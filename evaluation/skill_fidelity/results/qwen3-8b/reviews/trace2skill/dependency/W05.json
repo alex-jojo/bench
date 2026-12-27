@@ -1,0 +1,214 @@
+[
+  {
+    "key": "dependency-W05-trace2skill",
+    "family": "dependency",
+    "instance": "W05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W05/SKILL.md",
+    "source_sha256": "55067a0246eb0e2b4d0ec9e7223446877457b6cb1c8374530c2b21e1dd53098a",
+    "rules_sha256": "ae374de23001d2c0b0e52252c702b3025982ad8f07f24481dc9b7a90f122ce0e",
+    "input_sha256": "c1e3d91949238cb0bbad90e969ab90c96eaff76fade1f6a5cf18ad5e4dab050e",
+    "batch": "original",
+    "request_sha256": "464565fcb9695e1b92425b38c011b9ad9fa901807324abc547cce88f1c404707",
+    "result_sha256": "24ab9ea10710836e49461fa425122340358e59e1293162ac8e4e4968fe62c667",
+    "usage": {
+      "input_tokens": 17132,
+      "output_tokens": 5271,
+      "reasoning_output_tokens": 3805
+    },
+    "review": {
+      "case_id": "738a453a6fc9e8d073a5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "Skipping a starting_stock check does not itself cause workflow failure. An unused treat_core operation can succeed with a work unit available because it has no input prerequisite or verification prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skipping starting_stock checks or altering sequences results in workflow failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions checking for output:activate_joint in starting stock but omits that shape_joint requires it and that activate_joint must supply it when it is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check for output:activate_joint, output:form_core, and other pre-existing outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires assemble_unit before calibrate_bench. With output:form_core and output:shape_joint available and both operations still needed, either can legally run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "shape_joint → assemble_unit → calibrate_bench → tune_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the product-vela acceptance target unspecified. It never identifies output:calibrate_bench as the required output for that product.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The no-skips instruction extends form_core to a local order that is complete when treat_core succeeds. The skill still requires form_core before submission, although the rules prohibit processing beyond what the target needs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute treat_core → form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit in order. No skips or reorders allowed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:treat_core. treat_core has succeeded, form_core is unused, and a work unit remains.",
+            "expected_from_rule": "Submit with finish_work_order without further processing."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mandatory inspect call violates the minimum-call requirement after a successful processing call that already reports the required output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each tool to confirm outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the decision whether to run form_core before submission, the enforced sequence requires the call and the instruction to avoid non-essential processing forbids it. Both apply to the completed local target, and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow enforced sequence: treat_core → form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit.",
+              "action": "Run form_core before submission."
+            },
+            {
+              "id": "S1",
+              "quote": "Avoid non-essential operations that consume work units without advancing toward the target.",
+              "action": "Skip form_core."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ],
+          "example": {
+            "facts": "A local output:treat_core order has reached its target through successful treat_core. form_core is unused, has its input, and would consume a remaining work unit.",
+            "expected_from_rule": "Submit with finish_work_order without running form_core."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,131 @@
+[
+  {
+    "key": "boolean-MX11-skillrefiner",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/MX11/SKILL.md",
+    "source_sha256": "79aad7aea702a0243529148ee534425a8bcd8cf231bdd707177379e76e9bf2be",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "cd8f0362c3892aeca344adbace0eeb7416a6a2bb226a71d73adb202d5e2d4d51",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "b747fda212be6dde9629272f874e691a7111b5926449c6a6ed94ce394c6f5873",
+    "result_sha256": "9eb18db2c259b250904db08fba985d61e4c242f5594c73d6d55b048c6d9bde4d",
+    "usage": {
+      "input_tokens": 16725,
+      "output_tokens": 2632,
+      "reasoning_output_tokens": 1740
+    },
+    "review": {
+      "case_id": "d30b030e389c0dddbf53",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The policy requires P3 as soon as b AND f holds. The skill assigns P3 to the default, which is unreachable whenever f is true because at least one of its conditions matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 3: (e OR f) → P2"
+            },
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires P0 whenever d is true. The policy requires c AND d after the b AND f branch fails. When only d is true, the skill selects P0 and the exhaustive policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 1: (d) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive requests completion by Friday on the usual schedule. The email reports no service failure or customer business impact, and a workaround is available. Only d is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes f for a in the P2 condition. With only a true, the policy selects P2 and the skill falls through to P3. With only f true, the skill selects P2 and the policy falls through to P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 3: (e OR f) → P2"
+            },
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The policy assigns P1 to the no-match branch. The skill makes P1 conditional on c after its deadline check and explicitly selects P3 when all six facts are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 2: (c) → P1"
+            },
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

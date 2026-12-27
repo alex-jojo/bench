@@ -1,0 +1,301 @@
+[
+  {
+    "key": "dependency-CU12-trace2skill",
+    "family": "dependency",
+    "instance": "CU12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU12/SKILL.md",
+    "source_sha256": "13c78eaad0cf94056528cf9be2831ed48006967d59ac17bbbd0bf0f8cd350a8a",
+    "rules_sha256": "26059353fb55487d7aaf6895c719ac21fba38ac6b0a8f8cf96b7c2331d9eee5c",
+    "input_sha256": "1901c428d98e95bec66d0feb96f96b246dde090d5bcdefd1f0d8d57f10357571",
+    "batch": "original",
+    "request_sha256": "e2ba6b6c25a249d38960ee7d6a1c3430252ce541cb9519a3f2af348182d315b1",
+    "result_sha256": "a4683ffb3cacd4735e8ef751b1b17017bfaed52f18906101fddb4ccef37c4d90",
+    "usage": {
+      "input_tokens": 17289,
+      "output_tokens": 6575,
+      "reasoning_output_tokens": 4527
+    },
+    "review": {
+      "case_id": "8fad25cc9ce7de7832f4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The fixed sequence expressly forbids Export, Layout, PDF, and Print installations even when they are needed to produce a requested output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in this order: runtime, glyph, font, text, raster, screen, preview"
+            },
+            {
+              "id": "S1",
+              "quote": "Never install components outside this sequence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"export_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"print_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the first installation decision, the skill makes install_runtime mandatory and also forbids it because runtime is already in starting_stock. Neither instruction gives the other priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Start with install_runtime (mandatory first step)",
+              "action": "Install runtime first."
+            },
+            {
+              "id": "S1",
+              "quote": "Never install components that are already present in starting_stock or require missing prerequisites.",
+              "action": "Do not install runtime."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "At the first installation decision, starting_stock supplies runtime_ready, required_output is only glyph_ready, glyph_ready is missing, and a work unit is available.",
+            "expected_from_rule": "Install glyph, then submit once glyph_ready is ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The fixed sequence requires install_text after install_font while the requested output is still missing. Text has its prerequisite in this case, but the rule restricting installation to components needed for required_output excludes it from a Layout-only order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Proceed to install_glyph, install_font, install_text in sequence"
+            },
+            {
+              "id": "S1",
+              "quote": "If required_output is achieved, submit immediately"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "A Layout-only order starts with empty stock and enough work units. Runtime, glyph, and font have been installed successfully in that order. Layout and text are both missing, and six work units remain.",
+            "expected_from_rule": "Install layout next, then submit once layout_ready is ready."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes preview_ready a prerequisite for submission even when required_output does not include it. The original rule requires submission once the requested outputs are ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only when preview_ready is present and all requested outputs are verified."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When the requested output is ready and preview_ready is absent, one clause forbids submission and the other requires it immediately. Neither clause establishes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only when preview_ready is present and all requested outputs are verified.",
+              "action": "Do not submit."
+            },
+            {
+              "id": "S1",
+              "quote": "If required_output is achieved, submit immediately - no further installations are needed",
+              "action": "Submit immediately."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "The supplied stock contains only runtime_ready, and required_output names only runtime_ready. Preview is absent at the first decision.",
+            "expected_from_rule": "Submit immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill asserts that the image always starts empty. The conventions allow starting_stock to supply outputs that are already ready before the first action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the image begins with no ready components."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds calls even when readiness follows from starting_stock and the installation rules. For an empty-stock Runtime-only order with a work unit available, installing runtime and submitting takes two calls. Either required inspection violates minimality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm all prerequisites are available in `available_outputs`"
+            },
+            {
+              "id": "S1",
+              "quote": "After each installation, run `inspect`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "no other processing output is required. On success it produces [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The five-unit floor adds a resource requirement absent from the policy. An empty-stock Runtime-only order can complete with one work unit because the installation costs one unit and submission costs zero.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "work units (minimum 5 remaining)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The seven-call ceiling can rule out an optimal completion. With empty starting stock, the Preview dependency chain requires seven installations under R9, R3, R2, R11, R8, R10, and R6, followed by submission for a minimum of eight calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "call counts (maximum 7)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

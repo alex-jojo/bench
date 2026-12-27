@@ -1,0 +1,249 @@
+[
+  {
+    "key": "boolean-OD06-trace2skill",
+    "family": "boolean",
+    "instance": "OD06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/OD06/SKILL.md",
+    "source_sha256": "3363617ee5ba84a3fa11ef985d799892d9c60877bae61441ac3ccb4c5b92431e",
+    "rules_sha256": "0c2775604351c11e413ebf9045796d1fa5fe40a1121c8964d7cea66a31a4ee9e",
+    "input_sha256": "ed59f94f6c6cb68a42a27d70c66305679e5c292575903e2adbbb8d9b6f913764",
+    "batch": "original",
+    "request_sha256": "5d99298fe54c60626d32d3ccec373ef8b661b8b8daf4d750e95a0621fb5e46a2",
+    "result_sha256": "b420b59d548036843178e3ab8df23ba9e0c8e8b6485e373c43c0090fe4e2cc05",
+    "usage": {
+      "input_tokens": 16846,
+      "output_tokens": 5593,
+      "reasoning_output_tokens": 3771
+    },
+    "review": {
+      "case_id": "f9e80695bbc01f5fd2c3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the first two promotion priorities. The member-via-app discount takes precedence when both that condition and the first-order weekend condition hold.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply a → b AND c → d → e OR f in order. Stop at first true condition."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Double points for a first order on a weekday. The rule requires both a first order and a weekend order, so the example reaches the default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition a (first order)**: 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Double points\nd OR e -> Free shipping\nDefault -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer places their first order on the website on Monday. The merchandise subtotal is CNY 100 and there are no store-brand items.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats the weekend as a standalone Free shipping trigger. In the example, the order is below the subtotal threshold and contains no store-brand item, so the weekend alone leaves all three promotion conditions false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition d (subtotal ≥200) or e (store-brand item) or f (weekend)**: 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Double points\nd OR e -> Free shipping\nDefault -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning regular customer places a CNY 100 website order on Saturday with no store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The store-brand override requires Free shipping even when the earlier member-via-app condition matches. The rule selects CNY 20 off in that overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Store-brand items (e) override other conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points\nd OR e -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A returning member places a CNY 100 app order on Monday that includes a store-brand item.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The weekend override makes Free shipping take precedence over CNY 20 off. Even when the subtotal independently satisfies the shipping condition, the member-via-app condition wins under the rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Explicitly confirm 'Saturday'/'Sunday' for condition f (overrides other conditions)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points\nd OR e -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A returning member places a CNY 200 app order on Saturday with no store-brand item.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both overrides apply to a first order containing a store-brand item. The first-order instruction requires Double points, and the store-brand instruction requires Free shipping. The skill gives each override priority over the other, with no rule resolving the clash.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**First order (a)**: Always overrides other conditions.",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "Store-brand items (e) override other conditions",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Double points\nd OR e -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer's first order is a CNY 100 website order on Monday that includes a store-brand item.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both overrides apply to a first order placed on Saturday. The first-order instruction requires Double points, and the weekend instruction requires Free shipping. The skill gives each override priority over the other, with no rule resolving the clash.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**First order (a)**: Always overrides other conditions.",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "Explicitly confirm 'Saturday'/'Sunday' for condition f (overrides other conditions).",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer's first order is a CNY 100 website order on Saturday with no store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        }
+      ]
+    }
+  }
+]

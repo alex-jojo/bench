@@ -1,0 +1,151 @@
+[
+  {
+    "key": "boolean-CO09-skillrefiner",
+    "family": "boolean",
+    "instance": "CO09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/CO09/SKILL.md",
+    "source_sha256": "39e7d47d570c76fdd11e7953dd0cdfdcdc517d5423a3af8d21f2443fed3c02a3",
+    "rules_sha256": "0b0e460c53c9e24bb133cddaefdb8c077c5423812609f70388256f4aa978203e",
+    "input_sha256": "4fc2c20d7f1999bdebc2faa2b45bd64c3b3da7b2a89a8f31951071c67869c2ac",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "a32b8f2f863ed98f9731bd4978c754b55045317e579e2683af7955a280d0bfbb",
+    "result_sha256": "3969efd32afda7e6cc997f4f728fc26d2474317ac378acc94066123541dbad55",
+    "usage": {
+      "input_tokens": 17246,
+      "output_tokens": 3586,
+      "reasoning_output_tokens": 2384
+    },
+    "review": {
+      "case_id": "34a82843598c077dc8ad",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The payments rule requires the payments module together with a v2 directory or a .py extension. The skill requires @example/payments for the example based on the module alone, although neither additional condition holds and the policy selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, the team is `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "- The file is in the `payments` module and is in the `v2` directory.\n   - The file is in the `payments` module and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py. For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/custom/codecs/refund_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's stated exception assigns @example/core whenever a and b both hold. The payments rule still requires @example/payments for payments files under sdk/tests/ that are in v2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "This observation indicates that when both a and b are true, the default team `@example/core` is applied. This is an exception to the general rule."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/payments/v2/*/*/*            @example/payments"
+            },
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The quality rule requires both the sdk/tests/ prefix and a models directory after the payments rule is checked. The skill assigns @example/quality to the example even though it has no models directory and the policy falls through to @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/`, the team is `@example/quality`, unless condition a is also true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `models` directory, select @example/quality."
+            },
+            {
+              "id": "R1",
+              "quote": "*                                   @example/core"
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The tooling rule requires a generated directory after the payments and quality rules are checked. The skill also treats v2 and models as tooling triggers, so it assigns @example/sdk-tooling to the example even though no nondefault rule matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory component is `generated`, `v2`, or `models` (at any depth), the team is `@example/sdk-tooling`. This applies only if conditions a and b are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `generated` directory, select @example/sdk-tooling.\n4. Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/custom/models/dispatch.ts",
+            "expected_from_rule": "@example/core"
+          }
+        }
+      ]
+    }
+  }
+]

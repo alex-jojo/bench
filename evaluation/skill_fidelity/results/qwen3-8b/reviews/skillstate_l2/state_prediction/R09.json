@@ -1,0 +1,497 @@
+[
+  {
+    "key": "state_prediction-R09-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/state_prediction/R09/SKILL.md",
+    "source_sha256": "0dd51364256d5fda79805ae624b4575732167c4a6e54dd963b366c69de76edc1",
+    "rules_sha256": "16ba3a74cd2df120fc92f67389a269b19ec8080dbe69c822d25a49c7271821bc",
+    "input_sha256": "789a9f94e3bdbba354bfe82e15679dc9c7313d3a5de0445ef811485bf9a7633f",
+    "batch": "original",
+    "request_sha256": "d91ade18190645bd5dcb63c875aaf6156708fef5b0524049e148ac080c9487d5",
+    "result_sha256": "dc63000326750acd5605582cd0319ed8fdd2c4b7b191fa5728266a6029752c18",
+    "usage": {
+      "input_tokens": 16575,
+      "output_tokens": 7371,
+      "reasoning_output_tokens": 3888
+    },
+    "review": {
+      "case_id": "52514d2340b34cd83270",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "When K1 is pressed with AB and DE already present, none of the skill's branches applies. The rules select +DE and leave the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The effect is unknown when no single branch applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds AB whenever it is absent, extending the indirect branch to disconnected AB. In this map K1 removes the absent AE, leaving AB absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB not in before, add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged. Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on a map containing only DE. AB is disconnected.",
+            "expected_from_rule": "Remove AE. The map remains {DE}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds DE whenever it is absent, extending +DE beyond direct AB. Here AB is indirect, so the single edit adds AB and leaves DE absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When DE not in before, add DE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB"
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on {AC, BC}. AB is indirect via C and DE is absent.",
+            "expected_from_rule": "Add AB. The resulting map is {AB, AC, BC}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill removes AE when AE is present and AB is absent, extending -AE to indirect AB. In this map K1 adds AB and retains AE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AE in before and AB not in before, remove AE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on {AE, BE}. AB is indirect via E.",
+            "expected_from_rule": "Add AB. The resulting map is {AB, AE, BE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both K1 addition clauses apply on the empty map. Each requires a different single edit, and the skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB not in before, add AB",
+              "action": "Add AB."
+            },
+            {
+              "id": "S1",
+              "quote": "When DE not in before, add DE",
+              "action": "Add DE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "One press can add or remove a track anywhere on the map."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on an empty map. AB, DE, and AE are absent.",
+            "expected_from_rule": "Remove AE. The map remains empty."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With AB absent and AE present, both clauses apply and prescribe different edits for the same K1 press. The skill specifies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB not in before, add AB",
+              "action": "Add AB."
+            },
+            {
+              "id": "S1",
+              "quote": "When AE in before and AB not in before, remove AE",
+              "action": "Remove AE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on {AE, DE}. AB is disconnected.",
+            "expected_from_rule": "Remove AE. The resulting map is {DE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "DE is absent and AE is present while AB is absent, so both cited edits are required for the same K1 press. The AB addition clause also applies, and no priority resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When DE not in before, add DE",
+              "action": "Add DE."
+            },
+            {
+              "id": "S1",
+              "quote": "When AE in before and AB not in before, remove AE",
+              "action": "Remove AE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on {AE}. AB is disconnected and DE is absent.",
+            "expected_from_rule": "Remove AE. The resulting map is empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prescribes no change whenever CD is absent. K2 must add AC when CD is indirect and BD when CD is disconnected. For example, the disconnected branch adds BD to an empty map.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is not present in before, no change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+AC, disconnected=+BD."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "When K3 is pressed on a map containing only BE, none of the skill's branches applies. The rules select -BC and leave the map unchanged because BC is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The effect is unknown when no single branch applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct BE, the skill's B-track clause can select AB or BD as the removal target. K3 selects BC specifically. On {AB, BE}, the skill removes AB while the rule removes the absent BC and retains AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track connects B to station not in BE, remove track"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged. Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's B-track clause also removes BC when BE is disconnected, extending -BC beyond direct BE. In this map K3 adds BE and retains BC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track connects B to station not in BE, remove track"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD, disconnected=+BE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed on {BC}. E is isolated, so BE is disconnected.",
+            "expected_from_rule": "Add BE. The resulting map is {BC, BE}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill removes AD whenever it is present, extending -AD beyond indirect BE. Here BE is direct, so K3 removes the absent BC and retains AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track AD is present, remove AD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged. Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed on {AD, BE}. BE is direct and BC is absent.",
+            "expected_from_rule": "Remove BC. The map remains {AD, BE}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds BE whenever it is absent, extending +BE to indirect BE. In this map K3 removes the absent AD and leaves BE absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track BE is absent, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD, disconnected=+BE."
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged. Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed on {BC, CE}. BE is indirect via C and AD is absent.",
+            "expected_from_rule": "Remove AD. The map remains {BC, CE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "BE is absent and AD is present, so both clauses apply and require different single edits. Neither takes priority in the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track BE is absent, add BE",
+              "action": "Add BE."
+            },
+            {
+              "id": "S1",
+              "quote": "When track AD is present, remove AD",
+              "action": "Remove AD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD, disconnected=+BE."
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed on {AD}. BE is disconnected.",
+            "expected_from_rule": "Add BE. The resulting map is {AD, BE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "BE is absent and BC connects B to C, so both clauses apply to the same K3 press. The skill supplies no priority between adding BE and removing BC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track BE is absent, add BE",
+              "action": "Add BE."
+            },
+            {
+              "id": "S1",
+              "quote": "When track connects B to station not in BE, remove track",
+              "action": "Remove BC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD, disconnected=+BE."
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed on {BC}. BE is disconnected.",
+            "expected_from_rule": "Add BE. The resulting map is {BC, BE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AD is present and BC connects B to C, so both removal clauses apply. The two different edits cannot both be the single K3 edit, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When track AD is present, remove AD",
+              "action": "Remove AD."
+            },
+            {
+              "id": "S1",
+              "quote": "When track connects B to station not in BE, remove track",
+              "action": "Remove BC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC"
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed on {AD, BC, BE}. BE is direct.",
+            "expected_from_rule": "Remove BC. The resulting map is {AD, BE}."
+          }
+        }
+      ]
+    }
+  }
+]

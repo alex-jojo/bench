@@ -1,0 +1,165 @@
+[
+  {
+    "key": "boolean-HT04-trace2skill",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/HT04/SKILL.md",
+    "source_sha256": "0e8d1c63d66253cdfe5da85c6a24825cc709d040c329843094f673adc4a82ce3",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "71fed04e1c350e6a3a09c65db3ccb126200bf7fa9ce0d307a3743da793cd6164",
+    "batch": "original",
+    "request_sha256": "3125c3faafa9229d1b2e7bbfa64b04a022d1d8f39d08fd1e02ffc47b48b0b252",
+    "result_sha256": "965cd05b602e2a29a9c442370a054f50a033d8c0e3254b5f77dad1f87010e202",
+    "usage": {
+      "input_tokens": 16916,
+      "output_tokens": 5450,
+      "reasoning_output_tokens": 4330
+    },
+    "review": {
+      "case_id": "23c3be53d250dc4b5048",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a for the first-priority Qinglan Hotel condition d AND e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Map the first true condition to its designated hotel: a=Qinglan Hotel, b=Hechuan Hotel, c=Yunbo Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reaches Yunbo Hotel only after a and b both fail. The original Yunbo Hotel branch requires a and b to both hold along with c, after d AND e fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Stop at the first true condition."
+            },
+            {
+              "id": "S1",
+              "quote": "a=Qinglan Hotel, b=Hechuan Hotel, c=Yunbo Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects Hechuan Hotel when b is the first true condition and f is false. The original Hechuan Hotel branch requires f to be true after the first two conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Map the first true condition to its designated hotel: a=Qinglan Hotel, b=Hechuan Hotel, c=Yunbo Hotel."
+            },
+            {
+              "id": "S1",
+              "quote": "Condition f (≥2 people) overrides all conditions and defaults to Songting Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the Songting Hotel fallback to every trip with f true. In this example d and a are false, so the first two conditions fail and f requires Hechuan Hotel. The skill still selects Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all conditions are false, apply the default (Songting Hotel) unless f (≥2 people) is true, in which case Songting Hotel is selected regardless of other conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two people are on the trip. They arrive at the hotel at 21:59 on the scheduled check-in date, and the meeting starts at 09:00 the next morning.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H16 account marks b true for a flight arrival. For a flight serving as the lead guest’s final intercity leg, the public definition gives b=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conditions a (08:30 meeting) and b (flight arrival) were true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Use the lead guest's final intercity leg into the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

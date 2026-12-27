@@ -1,0 +1,141 @@
+[
+  {
+    "key": "boolean-HT11-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT11",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/HT11/SKILL.md",
+    "source_sha256": "7ec795c1d9c33163706116d08d8e72657c708c28b4fe1ddaf9e6c0f61faa9e4e",
+    "rules_sha256": "a3d99ed069b8cf2c0f28711d5c18cc812a16b10eaff160a89f703f99954a6b36",
+    "input_sha256": "2c4c122bea95f8dec6d60da74b905c49bb2586c445ccc8ab950629685ff48b59",
+    "batch": "original",
+    "request_sha256": "60588056a4660e20f69a2ad50a7fc05c541345dc22ae97a9855fee8da75b8c1c",
+    "result_sha256": "d7275a548a42024d9d66808952e44aca9104fe785fca4809d5acb94262a66de7",
+    "usage": {
+      "input_tokens": 16876,
+      "output_tokens": 3371,
+      "reasoning_output_tokens": 2362
+    },
+    "review": {
+      "case_id": "a97460e93e0177be7ca4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes b AND e for c OR (a AND e). It can select Hechuan when c and a are both false, and it can bypass Hechuan even when c is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest arrives by train (b = true) and it's their first visit (e = true), **Hechuan Hotel** is selected."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c OR (a AND e) -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes c for b in the Qinglan condition. Whenever the skill selects Qinglan, c is true, so the first reference condition selects Hechuan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the stay covers at least three consecutive nights (c = true) and there are at least two people (f = true), **Qinglan Hotel** is chosen."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c OR (a AND e) -> Hechuan Hotel\nb AND f -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill puts Yunbo first, so it selects Yunbo when a and d are true even if c triggers the reference rule's higher-priority Hechuan branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **If a = true (meeting < 09:00) AND d = true (arrival ≥ 22:00)** → **Yunbo Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c OR (a AND e) -> Hechuan Hotel\nb AND f -> Qinglan Hotel\nd -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ],
+          "example": {
+            "facts": "The guest arrives at 22:00 on the scheduled check-in date for a three-night booking and has an 08:59 meeting the next morning.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a necessary for Yunbo. When a, b and c are false and d is true, the reference selects Yunbo after both earlier conditions fail, while the skill selects Songting.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **If a = true (meeting < 09:00) AND d = true (arrival ≥ 22:00)** → **Yunbo Hotel**"
+            },
+            {
+              "id": "S1",
+              "quote": "**Songting Hotel** is the default for all other cases."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c OR (a AND e) -> Hechuan Hotel\nb AND f -> Qinglan Hotel\nd -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

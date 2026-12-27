@@ -1,0 +1,125 @@
+[
+  {
+    "key": "boolean-MX10-skillopt",
+    "family": "boolean",
+    "instance": "MX10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/MX10/SKILL.md",
+    "source_sha256": "3f2983e45ae0a9efe82f0249f90ecbe4c9448b37db23d543d559c78091ed4d87",
+    "rules_sha256": "6af48c73d3b8806d912d60366bc6894889661a2e7b5697823a59bc9353f2a5ca",
+    "input_sha256": "5d1e507044f04e5a7d9d5327362137347c73425e604f06ef725e3a436b8282fe",
+    "batch": "original",
+    "request_sha256": "06bfd6c2453a28e2f2c71f11d3941dc5315a109924dcc0f7e8603636b3a5c68c",
+    "result_sha256": "6073f837e873d176e37aa60ebe6ac04413612de8abb4955715b0d6183e9924ed",
+    "usage": {
+      "input_tokens": 16339,
+      "output_tokens": 3127,
+      "reasoning_output_tokens": 2364
+    },
+    "review": {
+      "case_id": "f8b082b937ea24effd02",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill broadens the P0 trigger from a AND d to d OR (e AND f). In the example, d makes the skill require P0, while a is false and b AND e makes the original policy require P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (d OR (e AND f)) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive gives a deadline for planned work that affects the customer's business. The email reports no service failure. Thus b, d and e are true, and a is false.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes c its trigger for P2 after its earlier tests fail. When only c is true, the original policy's first two tests fail and its third test requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If c → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If c OR f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 as its fallback. When all six facts are false, all conditions in both lists fail and the original fallback requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a AND b a trigger for P1. When only a, b and f are true, the skill's first condition fails and its second requires P1. The original policy's first two conditions fail and f requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c OR f, submit P3"
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

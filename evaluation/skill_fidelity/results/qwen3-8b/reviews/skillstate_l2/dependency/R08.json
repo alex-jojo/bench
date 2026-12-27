@@ -1,0 +1,176 @@
+[
+  {
+    "key": "dependency-R08-skillstate_l2",
+    "family": "dependency",
+    "instance": "R08",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/dependency/R08/SKILL.md",
+    "source_sha256": "063e2d63790f77d9c0495d8494560f3afb2a23d55bc92ab1ecf9b0274ab2eeb6",
+    "rules_sha256": "bb2de5a00a78134c4970ba75be9dc3159888dd33775de0109bc8d7d2d08dc743",
+    "input_sha256": "58f217778c8b1f53e16c89d7da709a6fb5a1bd16debd195c82e35a20bc3e60f9",
+    "batch": "original",
+    "request_sha256": "bd0a8e7216e201ebabc2cec1116d7852dbfb9add5262e2641ce5f891fcfced73",
+    "result_sha256": "34a387daf2654e6237d3006bbd2957253dc51c4a8aea872dcb1b70a98d09a9dc",
+    "usage": {
+      "input_tokens": 17486,
+      "output_tokens": 6228,
+      "reasoning_output_tokens": 4995
+    },
+    "review": {
+      "case_id": "9c146cc94d448aeb98d6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no success guidance for index_accounts on a base worksheet before the listed expansions have been performed. The base worksheet is its only required input output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "available_outputs contains 'base_worksheet' && available_outputs contains 'account_expanded' && available_outputs contains 'period_expanded' && available_outputs contains 'source_rows' && available_outputs contains 'store_expanded'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says load_dictionary attaches the dictionary on a direct dictionary request even before account_index exists. The missing prerequisite voids the candidate, so the minimum-call route starts with index_accounts.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'dictionary_attached' and 'dictionary_attached' not in available_outputs, add 'dictionary_attached' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "The order requests dictionary_attached. The starting worksheet has only base_worksheet, with three calls and two work units left.",
+            "expected_from_rule": "Call index_accounts first."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no successful load_dictionary branch when dictionary_attached is missing and needed as an intermediate input for map_lines.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'dictionary_attached'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says expand_account opens the account group on a direct account expansion request even before period_expanded exists. The missing prerequisite voids the candidate, so the minimum-call route starts with expand_period.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'account_expanded' and 'account_expanded' not in available_outputs and remaining_calls > 0 and work_units > 0, add 'account_expanded' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "The order requests account_expanded. The starting worksheet has only base_worksheet, with three calls and two work units left.",
+            "expected_from_rule": "Call expand_period first."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no successful expand_account branch when account_expanded is missing and needed as an intermediate input for expand_store.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'account_expanded'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the aggregate branch. The public convention describes the replacement effect, but the skill set leaves out the rule that mapped_rows is the complete required input for producing store_totals.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

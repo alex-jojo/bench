@@ -1,0 +1,141 @@
+[
+  {
+    "key": "boolean-MX09-skillopt",
+    "family": "boolean",
+    "instance": "MX09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/MX09/SKILL.md",
+    "source_sha256": "f5d970b9ee1f77818c99f862a19c63e38ae9385e7f4d908d70b5eebf244e3cc9",
+    "rules_sha256": "c78bb437c6903e35b6ca09ea3e4ec4493ef4c820521ce0c1814bf5ab494ff288",
+    "input_sha256": "46a6ca367816b902c473060ac4f252092b1eb4a6d3d39869cc591a4860579e54",
+    "batch": "original",
+    "request_sha256": "12301ff5544ca424386672991a5e93193c771f42c6e1c351f44ecff9c1a4bbff",
+    "result_sha256": "f184c4b9cb91ed689f4475c7999a8265dbfbbfa5b29bca0c14ad2a55e78a2076",
+    "usage": {
+      "input_tokens": 16319,
+      "output_tokens": 2577,
+      "reasoning_output_tokens": 1671
+    },
+    "review": {
+      "case_id": "aa3c57ce6851c67237a7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The policy requires P3 when a, c, and e are true. The skill assigns P3 only by default, and e guarantees that its P2 condition is true, so the skill can never reach its default in the required branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (e OR f) is true, label P2"
+            },
+            {
+              "id": "S1",
+              "quote": "Default: P3 if all conditions false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The policy tests business impact and a deadline for P1 after its first condition fails. The skill substitutes lack of a workaround for business impact. It therefore assigns P1 when only c and d are true, which sends the policy to its P0 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (c AND d) is true, label P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND d, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "With the earlier conditions false in both sequences, the skill treats executive status alone as sufficient for P2. The policy requires f for P2 and selects its P0 default in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (e OR f) is true, label P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue.\n3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "An executive sends a routine request, reports no service failure, states no deadline, and asks to follow the usual schedule. Thus e is true and a, d, and f are false.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The policy assigns P0 only when all three policy conditions fail. The skill makes a AND b sufficient for P0 even when the first two policy conditions fail and f requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a AND b) is true, label P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

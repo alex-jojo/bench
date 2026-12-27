@@ -1,0 +1,166 @@
+[
+  {
+    "key": "multi_select-PR04-skillrefiner",
+    "family": "multi_select",
+    "instance": "PR04",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/PR04/SKILL.md",
+    "source_sha256": "c28aabe84a84dc6bd3ff35095e8cc79a2da1a36e399f4af4f8342414b8d91193",
+    "rules_sha256": "c966e53b457ca291321642e678018218dbaa00334e28063ffaa58c624811e2ba",
+    "input_sha256": "5f97ac82c0c237559ae252c37f862304b4930ba6c2d27ba77acc332d9207aab4",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "93e1c64347145de2a83686c674593f70bf128f991886b915e5599c65baa17bc1",
+    "result_sha256": "cceb56e975e5fe5f675c4a0c8e8cb38799788cad637527d9566d3d80037d2486",
+    "usage": {
+      "input_tokens": 17933,
+      "output_tokens": 3148,
+      "reasoning_output_tokens": 2052
+    },
+    "review": {
+      "case_id": "051ab9b36355d14835f5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes premium tier and matching entity IDs prerequisites for Check B. R1 makes B applicable to every supplier, including standard suppliers.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable when (supplier_tier == 'premium' AND applicant_entity_id == account_owner_entity_id)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes personal data access for overseas settlement in Check C's applicability rule. With direct settlement, it includes domestic suppliers with personal data access and excludes overseas suppliers with anonymous data access. R1 requires the opposite applicability decisions in those two cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable when (settlement_channel == 'direct' AND data_access == 'personal')."
+            },
+            {
+              "id": "S1",
+              "quote": "Check C requires 'direct' channel and 'personal' data access"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats platform settlement alone as sufficient for Check D and includes it for domestic platform settlement. R1 also requires overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable when settlement_channel == 'platform'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier settles domestically through a platform.",
+            "expected_from_rule": "Omit Check D from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes premium tier necessary for Check E. R1 also requires E for standard suppliers with anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check E depends on 'premium' tier and non-'none' data access"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill includes Check F for any onsite service, including service by a standard supplier. R1 also requires premium tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable when onsite_service == 'true'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "A standard supplier's staff will work onsite.",
+            "expected_from_rule": "Omit Check F from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill's report procedure omits R2's evidence ID policy. The first successful inspection issues the episode's ID for that check, repeat inspections return the same ID, and a different inspection order can change the IDs that must be copied from the current episode.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

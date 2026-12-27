@@ -1,0 +1,187 @@
+[
+  {
+    "key": "boolean-CO12-skillopt",
+    "family": "boolean",
+    "instance": "CO12",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/CO12/SKILL.md",
+    "source_sha256": "85ec195b8623937bd28261c284f79d6919a19052aeef2fe4c316fe0a88ef7945",
+    "rules_sha256": "6f54e6cbeceb12dd859840aff9cab518fc9d69548bb9d1a4ae9b9a317061d330",
+    "input_sha256": "566ce37ddff12876ab49029768d742df72e8b10ce1b4093b4365113015d364bc",
+    "batch": "original",
+    "request_sha256": "7415e6a6099b0ee2a9ecdad2428fd375d9e884bedb2ec5f870f4ce3dbbb46b56",
+    "result_sha256": "7b298399c9d251bd594cd3325d9a70ceeb3fd526679fe653e152f0f9f9537ef6",
+    "usage": {
+      "input_tokens": 17059,
+      "output_tokens": 4097,
+      "reasoning_output_tokens": 2806
+    },
+    "review": {
+      "case_id": "fb978f2b485265bab2c4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first skill branch selects @example/core whenever a holds, and Selection makes a necessary for that owner. The policy selects @example/core first when c AND (e OR f) holds, regardless of a. When only a holds, the policy selects @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a (directory after sdk/src/sdk/tests is payments) → @example/core"
+            },
+            {
+              "id": "S1",
+              "quote": "@example/core: Only when a is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If any of the following conditions holds, select @example/core.\n   - The file is in both the `generated` and `models` directories.\n   - The file is in the `generated` directory and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/quality."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The b branch selects @example/sdk-tooling when a is false. When b and d hold and c is false, the higher-priority core rule does not match and the policy selects @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if b (path starts with sdk/tests) → @example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill permits @example/payments only when b is false and at least one of c, d, or e holds. The sole policy rule for that owner requires both b and d, so the skill's branch reverses a required condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "@example/payments: Only when (c OR d OR e) is true and a/b are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/tests/*/v2/*/*/*               @example/payments"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects @example/quality when only f holds. The policy's quality rule requires a, so a Python filename alone cannot select that owner.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if f (filename ends with .py) → @example/quality"
+            },
+            {
+              "id": "S1",
+              "quote": "@example/quality: Only when f is true and all other conditions are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/*/payments/*/*/*/*             @example/quality"
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six features are false, neither set of ordered conditions matches. The skill's fallback selects @example/core, while the policy's fallback selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default → @example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "All six features are false on this path. The default requires @example/core, while Selection forbids that owner because a is false. The skill gives neither clause priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default → @example/core",
+              "action": "Select @example/core."
+            },
+            {
+              "id": "S1",
+              "quote": "@example/core: Only when a is true",
+              "action": "Do not select @example/core."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/sdk-tooling."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/custom/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        }
+      ]
+    }
+  }
+]

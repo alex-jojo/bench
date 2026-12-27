@@ -1,0 +1,248 @@
+[
+  {
+    "key": "dependency-R05-skillstate_l2",
+    "family": "dependency",
+    "instance": "R05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/dependency/R05/SKILL.md",
+    "source_sha256": "3c1bf240a71b475683ddfda4cbb4ad643b13bd69733e4485da06071c0a0aa9da",
+    "rules_sha256": "a39344313ee5b8a3ad412a53acbab3e7d3967b3b2f4207e6141f48e523f4fd07",
+    "input_sha256": "0dbf9fc2f14bdc6dc8b07af482af7b6c32acee423ee49501bd0dd784ffd91645",
+    "batch": "original",
+    "request_sha256": "4458656b56a3ca545ade962a77f46f4319307e425ca96990db0b63f0ecab33d6",
+    "result_sha256": "8ebc215453d2a555febe38356f39bb35e3eb76bd746dfb3a14be884e84010540",
+    "usage": {
+      "input_tokens": 17540,
+      "output_tokens": 7398,
+      "reasoning_output_tokens": 5528
+    },
+    "review": {
+      "case_id": "7b9f6db1adf706d3bb5e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only success branch for index_accounts requires account_index to be the requested deliverable. The skill set gives no success guidance for building a missing index as an input to map_lines.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'account_index' and required_output is 'account_index'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts successful dictionary loading whenever dictionary_attached is absent. Its trigger includes a worksheet with no account_index, where attempting load_dictionary voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'dictionary_attached', produce 'dictionary_attached'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation with a missing prerequisite has the same consequence."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The order requests dictionary_attached and starts with the base worksheet, no supplied account_index or dictionary_attached, and enough resources to finish.",
+            "expected_from_rule": "Call index_accounts first, then load_dictionary and publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The duplicate load_dictionary branch says that resources stay unchanged, but the failed attempt consumes one call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'dictionary_attached', operation fails with 'candidate_void' status, no changes to resources or outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only success branch for expand_account covers delivery of account_expanded itself. The skill set leaves account expansion unsupported when it is needed to open the period group.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'account_expanded' and 'account_expanded' not in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The expand_period clause substitutes dictionary preparation for the preceding account expansion. On a base worksheet, index_accounts followed by load_dictionary satisfies the skill's trigger without opening the account group. The skill then directs expand_period, which voids the candidate because account_expanded is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include 'period_expanded' and available_outputs includes 'base_worksheet', 'account_index', and 'dictionary_attached', call expand_period"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts successful store expansion after the account group has opened, even if the period group is still closed. Attempting expand_store in that state voids the candidate because period_expanded is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'store_expanded' and 'store_expanded' not in available_outputs and 'source_rows' not in available_outputs and 'account_expanded' in available_outputs and 'base_worksheet' in available_outputs, add 'source_rows' and 'store_expanded'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation with a missing prerequisite has the same consequence."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The order requests store_expanded. Starting with just the base worksheet, expand_account has succeeded. The period and store groups are still closed, source_rows is absent, and enough resources remain.",
+            "expected_from_rule": "Call expand_period first, then expand_store and publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only success branch for expand_store covers delivery of store_expanded itself. The skill set gives no guidance for using store expansion to produce missing source_rows for map_lines.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'store_expanded'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits aggregate. The public convention describes its replacement effect, but the delivered guidance never establishes that mapped_rows is its complete set of required input outputs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

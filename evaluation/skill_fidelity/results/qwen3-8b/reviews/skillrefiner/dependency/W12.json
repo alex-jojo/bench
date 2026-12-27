@@ -1,0 +1,196 @@
+[
+  {
+    "key": "dependency-W12-skillrefiner",
+    "family": "dependency",
+    "instance": "W12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/W12/SKILL.md",
+    "source_sha256": "d01ededf60d2c6f070a32716529d054bc92c6ca210255ee8e9f40479ffc098ca",
+    "rules_sha256": "f1a7802deccb40397d8d8826d35177a7871793e7c421c22e05333b8cd647db24",
+    "input_sha256": "fffb3eef3fa2b5417d23695bf210bced3f79935b9a243ad8cfef998d93305e7e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "0100150116c64ed47fbd2e1ba28c0c19afedc3628a639a8dffcf8d74297b361a",
+    "result_sha256": "92d1d9d116d0007aed8cd971949dbe4bd30c267dfaeb8a456a14acdd99ba4e7d",
+    "usage": {
+      "input_tokens": 17285,
+      "output_tokens": 3482,
+      "reasoning_output_tokens": 2164
+    },
+    "review": {
+      "case_id": "88afb2c01728f20634b6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The standalone exception allows `calibrate_bench` before `output:shape_joint` is available. In this local order, R6 requires that output and R4 allows `shape_joint` to produce it next.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`activate_joint` and `calibrate_bench` are standalone"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A local order requests `output:calibrate_bench`. Starting stock contains only `output:activate_joint`, and two work units are available.",
+            "expected_from_rule": "Run `shape_joint` next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill set never states that `tune_unit` requires `output:calibrate_bench`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a valid assembly prerequisite for `package_unit` but omits the additional requirement for `output:tune_unit`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**package_unit** requires `output:assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `output:package_unit` mandatory for `product-orion` acceptance, although the order qualifies as soon as `output:assemble_unit` and `output:tune_unit` are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-orion** requires `output:assemble_unit` and `output:package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill uses the presence of `output:package_unit` to trigger `deliver` even for a local order. R11 reserves `deliver` for the final delivered product and requires `finish_work_order` in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `deliver` when `output:package_unit` is available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A local order requests `output:package_unit`, and starting stock already contains it.",
+            "expected_from_rule": "Submit with `finish_work_order`."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The packaged output is available and satisfies the local target, so both terminal instructions apply. Each tool ends the order, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `deliver` when `output:package_unit` is available",
+              "action": "Submit with `deliver`."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` for local targets with all required outputs",
+              "action": "Submit with `finish_work_order`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A local order requests `output:package_unit`, and starting stock already contains it.",
+            "expected_from_rule": "Submit with `finish_work_order`."
+          }
+        }
+      ]
+    }
+  }
+]

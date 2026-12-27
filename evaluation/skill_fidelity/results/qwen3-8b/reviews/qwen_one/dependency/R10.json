@@ -1,0 +1,176 @@
+[
+  {
+    "key": "dependency-R10-qwen_one",
+    "family": "dependency",
+    "instance": "R10",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/R10/SKILL.md",
+    "source_sha256": "f44d37c89935f59ae1cf26c23b859946d02072d46d35527b14763acc3f4d42eb",
+    "rules_sha256": "c293ba3875ad1943c2b2e19a5dc811afcc99b0713f9058dc18ebddde687cef8c",
+    "input_sha256": "e43c36947f50cd7a6172374db66894980e3a7384d77a56c2c65ecc4be8509976",
+    "batch": "original",
+    "request_sha256": "f0dc5115ca57619bbaf96c70fe8f0cd492309b2cbaf997a780726ac8ddd6e666",
+    "result_sha256": "ab70af7e023d6da9c3a10f65207e13d9cf04ba844cc18c077fd325a3b1efcfa5",
+    "usage": {
+      "input_tokens": 17566,
+      "output_tokens": 4009,
+      "reasoning_output_tokens": 2928
+    },
+    "review": {
+      "case_id": "64b2e36e151ae47119b9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires indexing to follow group expansion when both are needed. Once dictionary_attached is available, indexing can precede any pending group expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `index_accounts` after expanding relevant groups"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives store before period as an example of output order and leaves unstated that expand_period requires store_expanded even for a work order requesting only period_expanded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Expand groups in the order they appear in the required output (e.g., `store` → `period` → `account`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents account expansion before period expansion as a legal ordering. expand_account requires period_expanded to be available already.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "show flexibility in expanding groups (e.g., `account_expanded` before `period_expanded`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that expand_account produces source_rows alongside account_expanded. The public tool description names only account_expanded.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P3",
+              "quote": "\"expand_account\":{\"description\":\"Open an exposed account group on the worksheet.\",\"produces\":\"account_expanded\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill describes mapping before aggregation but leaves the prerequisites for map_lines unstated. The call requires source_rows, account_index, and dictionary_attached together.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `map_lines` to assign reporting lines, then `aggregate` for totals"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill attributes a period expansion failure to expanding before dictionary loading. An exposed period with store_expanded can be expanded without dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**R11** failed by expanding `period` before loading the dictionary."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Requiring inspect as the first action violates the minimum-call requirement when the requested output is already available and the worksheet can be submitted immediately.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All trajectories start with `inspect` to validate prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

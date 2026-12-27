@@ -1,0 +1,230 @@
+[
+  {
+    "key": "multi_select-GB12-trace2skill",
+    "family": "multi_select",
+    "instance": "GB12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/GB12/SKILL.md",
+    "source_sha256": "9910a6f37a66e4942bd226e8989056d9ec34e110ce5fef2e14782d70393c9193",
+    "rules_sha256": "00ad5c3c546ce900f19b44431056ea661971d0326090f0019491aabbafd0ae46",
+    "input_sha256": "cb25d70a94969d439618df6068898c57318a0663a76b4cbc0723ddf28e46b6dc",
+    "batch": "original",
+    "request_sha256": "3044fa4f85e80107cbb291c08fc09e917dec1844e626c131f8e2e2fdfa16e593",
+    "result_sha256": "28afff02662856e139377d52baa247ef71459a77dd17e61aecaec72811dd045b",
+    "usage": {
+      "input_tokens": 17582,
+      "output_tokens": 3702,
+      "reasoning_output_tokens": 2310
+    },
+    "review": {
+      "case_id": "7a5817784144242475f9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Tea is always required. The skill gives no instruction to include it for a nonmember whose order is not gift-wrapped.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Cookies are always required. The skill gives no instruction to include them for nonmembers.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires the birthday card for an unwrapped first order when birthday is true. The policy requires a prior purchase for the card, so this order must exclude it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `birthday` is true and `gift_wrap` is false, include c (Birthday card)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "birthday=true, gift_wrap=false, first_order=true.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly excludes the birthday card for a gift-wrapped order even when birthday is true and first_order is false, which is a case where the policy requires the card.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Exclude c (Birthday card) if `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The policy requires a tasting sample on every first order. The skill gives no instruction to include it on an unwrapped first order for a nonmember.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires a tasting sample whenever gift_wrap is true, including when neither of the policy's qualifying conditions holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `gift_wrap` is true **or** `member` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "gift_wrap=true, member=false, first_order=false.",
+            "expected_from_rule": "Exclude d."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires decorative ribbon on every gift-wrapped order, including courier deliveries, which the policy excludes from the ribbon rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required **if and only if** `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "gift_wrap=true, courier=true.",
+            "expected_from_rule": "Exclude e."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires extra cushioning for gift-wrapped pickup orders. The policy requires it only for courier delivery.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `gift_wrap` is true **or** `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "gift_wrap=true, courier=false.",
+            "expected_from_rule": "Exclude f."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a brand sticker on gift-wrapped orders. The policy excludes the sticker on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker)**: Required if `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After applying its birthday exception, the skill requires a coaster when gift_wrap is true and birthday is false. The policy excludes the coaster on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `gift_wrap` is true **but** excluded if both `gift_wrap` and `birthday` are true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,139 @@
+[
+  {
+    "key": "boolean-MX10-skillrefiner",
+    "family": "boolean",
+    "instance": "MX10",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/MX10/SKILL.md",
+    "source_sha256": "a336c53b78629ba678298449b7b76a59cbd45db0a69454ce334a3f0b7ffa3048",
+    "rules_sha256": "6af48c73d3b8806d912d60366bc6894889661a2e7b5697823a59bc9353f2a5ca",
+    "input_sha256": "3fd39c30c2a1886a06fa751aeda4c657a9845febb98a3236fa1c2e2a980afc52",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "2f1e6fcaf6725fd58cec4f711bba356f047b2f623abc8657f7b23a6b31bf8ca4",
+    "result_sha256": "5c226c1757de1a0085719656a6401ba9415eb655eee91b9cc7360a7d34af618b",
+    "usage": {
+      "input_tokens": 16730,
+      "output_tokens": 2132,
+      "reasoning_output_tokens": 1338
+    },
+    "review": {
+      "case_id": "5d6df2ccf00d9180f4a5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The original policy requires both a service failure and a deadline for P0. The skill requires P0 for a service failure alone. In the example, all three original conditions are false, so the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a OR f)** → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND d, submit P0"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure with a workaround and no business impact, deadline, or urgent request. Only a is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original P2 branch requires business impact and an executive sender after the P0 check. The skill substitutes lack of a workaround for executive sender. With only b and c true, the skill reaches P2 and the original policy reaches P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(b AND c)** → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "If c OR f, submit P3"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original policy selects P3 when c or f holds and both earlier conditions fail. The skill assigns P3 to its fallback. With all six facts false, the skill selects P3 and the original policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c OR f, submit P3"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original policy reserves P1 for the fallback. The skill assigns P1 to a deadline or executive sender when its first condition fails. With only b and e true, the skill selects P1 and the original policy requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(d OR e)** → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

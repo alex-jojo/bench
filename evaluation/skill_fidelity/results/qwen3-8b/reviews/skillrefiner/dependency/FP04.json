@@ -1,0 +1,145 @@
+[
+  {
+    "key": "dependency-FP04-skillrefiner",
+    "family": "dependency",
+    "instance": "FP04",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/FP04/SKILL.md",
+    "source_sha256": "dbf7ea588e53eaecaa97560a9ed1f1e88567fca7fe7fb33a42379c5b1783c61b",
+    "rules_sha256": "4d321aae22a5c7507b0d4a6083d71e317164903432887cf4f63cbee0cc473082",
+    "input_sha256": "8b400a99295b9f2ea43368bcd84add1d9c449bfbe39995138ad72205631c7215",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "a9ebfe52354880828f8b2fa0a9d9fc979463553d26cff9989d7a32a73074bc36",
+    "result_sha256": "327c8f4d955b942ccc285df96ff245a67865c86f394ef9f63b89dafe7cd2d80d",
+    "usage": {
+      "input_tokens": 17556,
+      "output_tokens": 3087,
+      "reasoning_output_tokens": 2227
+    },
+    "review": {
+      "case_id": "c6fff21d1a5e521abe06",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the transitive dependency on wall_network but omits the intermediate step. build_wall_footprints uses wall_network to produce wall_footprints, the direct prerequisite for extrude_walls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**extrude_walls** depends on **wall_network**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies resolve_door_positions as the producer of door_positions but omits its room_boundaries prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**resolve_door_positions** must execute before **cut_openings** to provide **door_positions**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the stitch_sheets step and its source_sheets prerequisite, leaving out how to obtain assembled_plan when it is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places calibrate_mosaic before axis extraction but omits the assembled_plan prerequisite for calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Calibrate_mosaic** must precede **extract_wall_axes**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction that a processing tool must be named in the instance's processing list.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill imposes one inventory requirement on every publication. Each standalone deliverable requires only its own named artifact, so the skill excludes valid submissions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**publish** is only valid when **floor_slabs**, **walls_with_openings**, and **assembled_plan** are in inventory."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

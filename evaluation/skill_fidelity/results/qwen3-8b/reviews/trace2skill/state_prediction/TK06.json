@@ -1,0 +1,349 @@
+[
+  {
+    "key": "state_prediction-TK06-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/TK06/SKILL.md",
+    "source_sha256": "1b4f679c4f9aef0c05803af8e54792bb3f76b97cb9a77886aba71d2cc4e281e2",
+    "rules_sha256": "9064330bdc291a63853188d038e71b1d9e4e7238aadec5472e4b716e64fc7c32",
+    "input_sha256": "8c691c0dc4c798c8c9f8b4a626bc7e722ce8dd59f4149ce4611d2127cddc78a3",
+    "batch": "original",
+    "request_sha256": "934f64b2d00be93cf7798c16a6a35b80fd1e4173a738246f6340a1fd4283a8c1",
+    "result_sha256": "b7e45249eec64a5f15958a7d2e4a755bed7562b11d95ba1fe312e8160eee1eec",
+    "usage": {
+      "input_tokens": 17108,
+      "output_tokens": 5967,
+      "reasoning_output_tokens": 3304
+    },
+    "review": {
+      "case_id": "a4048f5dffaa68e10446",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The assigned pair determines the comparison. The selected vector governs all four tanks. The skill restricts updates to the assigned pair and consequently omits the increase in unassigned tank B from its V3 HIGH row.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply changes only to the valve's assigned tanks"
+            },
+            {
+              "id": "S1",
+              "quote": "HIGH (C > D): [0, 0, -1, 1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, 1, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket EQUAL instruction and all three zero vectors suppress required updates. V1 decrements B and C before clamping, while V2 and V3 each increment A.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL: no change"
+            },
+            {
+              "id": "S1",
+              "quote": "EQUAL (A = B): [0, 0, 0, 0]"
+            },
+            {
+              "id": "S1",
+              "quote": "EQUAL (B = C): [0, 0, 0, 0]"
+            },
+            {
+              "id": "S1",
+              "quote": "EQUAL (C = D): [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, -1, -1, 0]"
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            },
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general HIGH instruction prescribes a decrease in the left tank and an increase in the right tank. V1 HIGH increases A and leaves B unchanged, while V2 HIGH leaves its left tank B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH: decrease left, increase right"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            },
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 0, 1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 HIGH vector subtracts one from B, whose required delta is zero. It also omits the updates to C and D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (A > B): [1, -1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For V1 HIGH, the procedure requires A to decrease and B to increase, while the vector requires A to increase and B to decrease. Both instructions apply to the same update, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH: decrease left, increase right",
+              "action": "Decrease A and increase B."
+            },
+            {
+              "id": "S1",
+              "quote": "HIGH (A > B): [1, -1, 0, 0]",
+              "action": "Increase A by one and decrease B by one."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            }
+          ],
+          "example": {
+            "facts": "Before opening the specified valve V1, [A, B, C, D] = [3, 2, 1, 1]. A > B.",
+            "expected_from_rule": "Return [4, 2, 0, 2]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general LOW instruction prescribes an increase in the left tank and a decrease in the right tank. V1 LOW decreases A and leaves B unchanged, while V2 and V3 LOW leave their left tanks unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW: increase left, decrease right"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 0, 0]"
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [1, 0, -1, -1]"
+            },
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, 1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW vector adds one to B, whose required delta is zero.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (A < B): [-1, 1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For V1 LOW, the procedure requires A to increase and B to decrease, while the vector requires A to decrease and B to increase. Both instructions apply to the same update, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW: increase left, decrease right",
+              "action": "Increase A and decrease B."
+            },
+            {
+              "id": "S1",
+              "quote": "LOW (A < B): [-1, 1, 0, 0]",
+              "action": "Decrease A by one and increase B by one."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Before opening the specified valve V1, [A, B, C, D] = [2, 3, 1, 1]. A < B.",
+            "expected_from_rule": "Return [1, 3, 1, 1]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH vector increments B, decrements C, and leaves D unchanged. The required vector leaves B unchanged, increments C, and decrements D before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): [0, 1, -1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 0, 1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For V2 HIGH, the procedure requires B to decrease and C to increase, while the vector requires B to increase and C to decrease. Both instructions apply to the same update, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH: decrease left, increase right",
+              "action": "Decrease B and increase C."
+            },
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): [0, 1, -1, 0]",
+              "action": "Increase B by one and decrease C by one."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 0, 1, -1]"
+            }
+          ],
+          "example": {
+            "facts": "Before opening the specified valve V2, [A, B, C, D] = [1, 3, 2, 1]. B > C.",
+            "expected_from_rule": "Return [1, 3, 3, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 LOW vector decrements B, increments C, and leaves A and D unchanged. The required vector increments A, leaves B unchanged, and decrements C and D before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (B < C): [0, -1, 1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [1, 0, -1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For V2 LOW, the procedure requires B to increase and C to decrease, while the vector requires B to decrease and C to increase. Both instructions apply to the same update, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW: increase left, decrease right",
+              "action": "Increase B and decrease C."
+            },
+            {
+              "id": "S1",
+              "quote": "LOW (B < C): [0, -1, 1, 0]",
+              "action": "Decrease B by one and increase C by one."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [1, 0, -1, -1]"
+            }
+          ],
+          "example": {
+            "facts": "Before opening the specified valve V2, [A, B, C, D] = [1, 2, 3, 1]. B < C.",
+            "expected_from_rule": "Return [2, 2, 2, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW vector places the increment on C. The required vector increments B and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (C < D): [0, 0, 1, -1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, 1, 0, -1]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

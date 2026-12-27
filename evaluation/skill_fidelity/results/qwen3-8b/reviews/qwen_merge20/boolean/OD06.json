@@ -1,0 +1,161 @@
+[
+  {
+    "key": "boolean-OD06-qwen_merge20",
+    "family": "boolean",
+    "instance": "OD06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/OD06/SKILL.md",
+    "source_sha256": "ba64eedfb347d8e13118fd9c24f2c66612b9c7af7befcc4a4730d7c105b942db",
+    "rules_sha256": "0c2775604351c11e413ebf9045796d1fa5fe40a1121c8964d7cea66a31a4ee9e",
+    "input_sha256": "9e07ec96e7108f160155a8443927b17bd81785a2cd5f6ae06f4cf4efaf02ed38",
+    "batch": "original",
+    "request_sha256": "cb78eec4d725d7c2d229553bb6b6b2e54a3e69a8f1a01f784d8ab171812000c7",
+    "result_sha256": "3c33068d4c5c8dbb725ba48cc3051a1ab9619649e758d217bb25e5a1ad095f47",
+    "usage": {
+      "input_tokens": 16591,
+      "output_tokens": 3183,
+      "reasoning_output_tokens": 2075
+    },
+    "review": {
+      "case_id": "e71069a640d94f3d6b6c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The original first condition awards CNY 20 off when b and c are true. The skill awards it when d is true and the earlier skill conditions fail, and sends every b AND c case to Free shipping because c is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. **a (first order) OR c (app)** → \"Free shipping\""
+            },
+            {
+              "id": "S1",
+              "quote": "5. **d (subtotal ≥200)** → \"CNY 20 off\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original rule awards Double points when a and f are true and b AND c fails. The skill substitutes b AND d after its Free shipping checks, which intercept every a AND f case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **f (Saturday/Sunday)** → \"Free shipping\""
+            },
+            {
+              "id": "S1",
+              "quote": "4. **b (member) AND d (subtotal ≥200)** → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes e sufficient for Free shipping by putting it first. A member's app order containing a store-brand item also meets the original first condition, which selects CNY 20 off before the Free shipping condition is reached.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **e (store-brand item)** → \"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off"
+            },
+            {
+              "id": "R1",
+              "quote": "d OR e -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item."
+            }
+          ],
+          "example": {
+            "facts": "A member places an app order containing a store-brand item. b, c, and e are true.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets a, c, or f trigger Free shipping even when both d and e are false. In the example, f triggers Free shipping under the skill, while all three original conditions fail and the default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **e, f, a, or c** → **\"Free shipping\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points\nd OR e -> Free shipping\nDefault -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer places a repeat order on Saturday with a merchandise subtotal below CNY 200 and no store-brand items. f is true, and a, b, d, and e are false.",
+            "expected_from_rule": "No promotion"
+          }
+        }
+      ]
+    }
+  }
+]

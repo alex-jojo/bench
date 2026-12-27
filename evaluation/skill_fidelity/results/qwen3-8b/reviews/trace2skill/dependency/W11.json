@@ -1,0 +1,360 @@
+[
+  {
+    "key": "dependency-W11-trace2skill",
+    "family": "dependency",
+    "instance": "W11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W11/SKILL.md",
+    "source_sha256": "b172d89663cbb3307c729547d60aae8a961cb1ea84f37699b77492745ddde50f",
+    "rules_sha256": "f97e5c4219645d93ea2355352afef6fca006272234a8dd5551c648d78559f68a",
+    "input_sha256": "1bac83cc0209fab1d701c5ff2221e0039318cc8d46e1da73fb56295cb8407a4d",
+    "batch": "original",
+    "request_sha256": "2df7620b0e79c18f1b795f5efe524aded32be6cd90f2372999bbfaa7b5f3b7d1",
+    "result_sha256": "217908ce43d2f9010636e175bef5ebeb757678620df69e7ffa9e762d77bca8a4",
+    "usage": {
+      "input_tokens": 17561,
+      "output_tokens": 9922,
+      "reasoning_output_tokens": 7313
+    },
+    "review": {
+      "case_id": "3db30a083b45cb0a2901",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never identifies output:treat_core as the required input to form_core.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends skipping unneeded processing to required prerequisites. It directs the executor to skip activate_joint and run shape_joint directly, even though shape_joint requires the missing output:activate_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute only operations whose outputs are explicitly required by the target deliverable's acceptance rule."
+            },
+            {
+              "id": "S1",
+              "quote": "For local targets requiring single outputs (e.g., `output:activate_joint`), produce the output directly without intermediate steps."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local output:shape_joint order starts with neither joint output in stock and two work units available.",
+            "expected_from_rule": "Run activate_joint, then shape_joint, then finish_work_order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists a sequence in which form_core precedes assemble_unit but never establishes output:form_core as a required assembly input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never identifies output:shape_joint as the required input to calibrate_bench.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires completion of five operations before tune_unit. Its sole required processing input is output:calibrate_bench, which can already be in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For `tune_unit`, ensure all five prerequisites (activate_joint, assemble_unit, form_core, shape_joint, treat_core) are completed before execution."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill states the assembly prerequisite and lists a sequence with tuning before packaging, but never establishes output:tune_unit as a required packaging input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a delivered order that still needs packaging, the packaging prerequisite requires completing assemble_unit, while the direct-output restriction forbids that operation because its output is absent from the delivery acceptance list. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute only operations whose outputs are explicitly required by the target deliverable's acceptance rule.",
+              "action": "Skip assemble_unit."
+            },
+            {
+              "id": "S1",
+              "quote": "Critical outputs like `assemble_unit` must complete before `package_unit`.",
+              "action": "Run assemble_unit before package_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A delivered order starts with output:form_core and output:tune_unit available, output:assemble_unit and output:package_unit missing, and two work units available.",
+            "expected_from_rule": "Run assemble_unit, then package_unit, then deliver."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never identifies output:tune_unit as the acceptance requirement for product-orion.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The explicit packaging instruction extends package_unit to delivery orders whose required output is already supplied. It requires processing after the acceptance condition is already met, when the rules require reusing the supplied output and submitting.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `package_unit` for delivery targets to prevent premature submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ],
+          "example": {
+            "facts": "A delivered order starts with output:package_unit already available.",
+            "expected_from_rule": "Submit with deliver."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The explicit packaging instruction requires package_unit even when the supplied workpiece has already been packaged, while the no-reprocessing instruction forbids repeating that completed operation. The skill states no priority between the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `package_unit` for delivery targets to prevent premature submission.",
+              "action": "Run package_unit."
+            },
+            {
+              "id": "S1",
+              "quote": "**No reprocessing**: Inspect available_outputs before processing to avoid reprocessing completed operations.",
+              "action": "Do not run package_unit again."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Processing is single-use."
+            },
+            {
+              "id": "P3",
+              "quote": "Infer earlier processing from starting_stock and the applicable rules."
+            }
+          ],
+          "example": {
+            "facts": "A delivered order starts with output:assemble_unit, output:tune_unit, and output:package_unit already available.",
+            "expected_from_rule": "Submit with deliver."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver from the final delivered target to product targets. It selects deliver for product-orion even though that order must use finish_work_order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` for local targets and `deliver` for product/delivery orders."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A product-orion order starts with output:tune_unit already available.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds a call even when starting_stock already establishes that the workpiece meets the target, violating the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always execute `inspect` before critical steps like `package_unit` or submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill imposes a five-work-unit reserve even when a critical operation is the only missing step. For example, tune_unit costs one unit when its required calibration output is already available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Maintain at least 5 work units for critical operations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

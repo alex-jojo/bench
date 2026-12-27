@@ -1,0 +1,199 @@
+[
+  {
+    "key": "state_prediction-TK04-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/TK04/SKILL.md",
+    "source_sha256": "5f36a141db56aaf88e329eacf648f2523fac284f5a8c18b49373344240f9d7fb",
+    "rules_sha256": "db1767c837369c59a99a7167ba48e1b983f292895b33d035158b5dfbcb286c7c",
+    "input_sha256": "5698be8f7efd9237fca2c06aa217675f4c336a876dbf1fc443c22727c356f69b",
+    "batch": "original",
+    "request_sha256": "b1ee799aded94a7ec079a134fc6aca341f2491d0722950228d4eaf42b5900291",
+    "result_sha256": "7c98bb1c2a501b9566a8aa90323ac6dba8611501298c05ead68896bf6af6d51d",
+    "usage": {
+      "input_tokens": 16928,
+      "output_tokens": 2896,
+      "reasoning_output_tokens": 1395
+    },
+    "review": {
+      "case_id": "c6efc3fb31d3613b60cc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 on EQUAL, the skill assigns a zero vector where the rule decrements A and increments C before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | EQUAL (A = B)  | [0, 0, 0, 0]     |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 on LOW, the skill assigns a zero vector where the rule increments B.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | LOW (A < B)    | [0, 0, 0, 0]     |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, 1, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 on HIGH, the skill decrements D before clamping and leaves A and B unchanged. The rule increments A, decrements B, and leaves D unchanged. The validation example also misclassifies the required change to A.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V2    | HIGH (B > C)   | [0, 0, 1, -1]    |"
+            },
+            {
+              "id": "S1",
+              "quote": "Unexpected modifications (e.g., A changing when V2 is active) indicate incorrect delta vectors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [1, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 on EQUAL, the skill assigns a zero vector where the rule increments B and C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V2    | EQUAL (B = C)  | [0, 0, 0, 0]     |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [0, 1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 on EQUAL, the skill assigns a zero vector where the rule increments D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | EQUAL (C = D)  | [0, 0, 0, 0]     |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [0, 0, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 on LOW, the skill assigns a zero vector where the rule increments A and C and decrements D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | LOW (C < D)    | [0, 0, 0, 0]     |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [1, 0, 1, -1]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the one-opening requirement to every valve. When V1 is specified, this clause also requires opening V2 and V3, which the convention requires to remain inactive.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each valve must be opened exactly once."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once. The other two valves remain inactive."
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            }
+          ],
+          "example": {
+            "facts": "The supplied action specifies V1.",
+            "expected_from_rule": "Open V1 exactly once and keep V2 and V3 inactive."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply when V1 is specified. One requires V2 and V3 to remain inactive and the other requires both to open. The skill gives neither clause priority and states no resolving exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only the specified valve may open once; others must remain inactive.",
+              "action": "Keep V2 and V3 inactive."
+            },
+            {
+              "id": "S1",
+              "quote": "Each valve must be opened exactly once.",
+              "action": "Open V1, V2, and V3 exactly once each."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "You are given the current water levels (\"before\") and a specified valve (\"action\"). Only the specified valve opens, exactly once. The other two valves remain inactive."
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            }
+          ],
+          "example": {
+            "facts": "The supplied action specifies V1.",
+            "expected_from_rule": "Open V1 exactly once and keep V2 and V3 inactive."
+          }
+        }
+      ]
+    }
+  }
+]

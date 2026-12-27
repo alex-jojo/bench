@@ -1,0 +1,223 @@
+[
+  {
+    "key": "boolean-MX01-skillopt",
+    "family": "boolean",
+    "instance": "MX01",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/MX01/SKILL.md",
+    "source_sha256": "407fb8fb0314b0697e3709caae813d97ee7a9d5056666e266eeae2386b4ceee9",
+    "rules_sha256": "5136f05f1afa8720be1c92a3578fb1673491564f944eaa8875a94abdda0d1302",
+    "input_sha256": "d0ae2eb685f27b27f81499937f4c71321bd624630010671ad7b4e9192dc67ba5",
+    "batch": "original",
+    "request_sha256": "d22467cb4b98cb080780d402d1a4333ddea663acadf61a7de922743c471b8e68",
+    "result_sha256": "13b34c97e3e8bed0aff3a7d47987e2661e09706a57c2a43a84b5899607c5b24f",
+    "usage": {
+      "input_tokens": 16413,
+      "output_tokens": 6022,
+      "reasoning_output_tokens": 4354
+    },
+    "review": {
+      "case_id": "cdf7fb78260b1548dac7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first list selects P1 when a AND b holds and e AND f is false. The dependency also makes a AND b necessary for P1. The original policy selects P3 whenever a AND b holds, so P1 can occur only when that conjunction is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. If (a AND b), then P1"
+            },
+            {
+              "id": "S1",
+              "quote": "P1 requires service failure (a) and customer impact (b)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue.\n3. If e AND f, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The first list gives e AND f priority over both a AND b and c AND d. The original policy evaluates e AND f only after both earlier conditions fail. Correcting the label for e AND f would still leave those earlier decisions overridden.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (e AND f), then P0\n2. If (a AND b), then P1\n3. If (c AND d), then P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P2; otherwise continue.\n3. If e AND f, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The later selection retains the deadline condition for P2 but lets a service failure take the place of having no workaround. In the example its first two conditions are false and a AND d is true, so it prescribes P2 even though a workaround is available and the original policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Selection: P0 if (f OR e), P1 if (b AND c), P2 if (a AND d), else P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure, confirms that a workaround has prevented business impact, states a completion deadline, and asks the team to follow the usual schedule. Only a and d are true.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both ordered lists select P0 when e AND f is the sole matching original condition, with the later list using f OR e. The dependency also requires e AND f for P0. The original policy selects P1 in that branch and selects P0 only when all three conjunctions are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (e AND f), then P0"
+            },
+            {
+              "id": "S1",
+              "quote": "(f OR e) → P0"
+            },
+            {
+              "id": "S1",
+              "quote": "P0 requires executive sender (e) and urgent request (f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If e AND f, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The later list substitutes business impact and no workaround for the executive sender and urgent request conditions that govern P1. With only b and c true, it selects P1 even though every original condition is false and the policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(b AND c) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND b, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "3. If e AND f, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both lists default to P3. When all six facts are false, neither list matches a condition and both select P3, while the original default requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            },
+            {
+              "id": "S1",
+              "quote": "default → P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first list reaches a AND b because f is false and requires P1. The later list matches f OR e because e is true and requires P0. No instruction gives either list priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. If (a AND b), then P1",
+              "action": "P1"
+            },
+            {
+              "id": "S1",
+              "quote": "(f OR e) → P0",
+              "action": "P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure affecting the customer's business and asks the team to follow the usual schedule. Facts a, b, and e are true, and f is false.",
+            "expected_from_rule": "P3"
+          }
+        }
+      ]
+    }
+  }
+]

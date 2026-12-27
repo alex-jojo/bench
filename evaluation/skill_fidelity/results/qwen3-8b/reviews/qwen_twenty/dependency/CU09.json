@@ -1,0 +1,259 @@
+[
+  {
+    "key": "dependency-CU09-qwen_twenty",
+    "family": "dependency",
+    "instance": "CU09",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/dependency/CU09/SKILL.md",
+    "source_sha256": "76dbe1d531b21360fcb4ceaf6876da81f2bc3b89dd2d93f3d1c202437fae16d9",
+    "rules_sha256": "d0d614e37dac1f32cc69b79489e17dc5421fba66929a5fdcf75d1ae43dce61c8",
+    "input_sha256": "1f44ad963c4ac72493a76abafa7cba6c7347cf473eea5f549d31d78342d14738",
+    "batch": "original",
+    "request_sha256": "60bc56816073e2239504c548c3c768a490e4533d5f4fe0f2f61731ea474372ed",
+    "result_sha256": "d7067e3be27fb20d5c84f8d8ca71b0db7bb4af0e7fc9ce2a23d1d129ce1fd4b7",
+    "usage": {
+      "input_tokens": 25144,
+      "output_tokens": 8064,
+      "reasoning_output_tokens": 6225
+    },
+    "review": {
+      "case_id": "c91b939d3897fd0b031a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The font skills direct the executor to install Font first on a font-only order. When glyph_ready is missing, install_font would void the image. Installing Glyph first satisfies the missing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R03",
+              "quote": "Install `install_font` directly to achieve `font_ready`."
+            },
+            {
+              "id": "CU09-R04",
+              "quote": "Install Required Component First"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only font_ready. Starting stock supplies runtime_ready alone, and enough calls and work units remain.",
+            "expected_from_rule": "Call install_glyph next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the earlier Font installation was unrelated to Layout. In the sequence it describes, Font supplies font_ready, which install_layout requires.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R07",
+              "quote": "Prior installations (`runtime`, `glyph`, `font`) were unrelated to the target output, as they were not prerequisites for `layout_ready` in this case."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes text_ready mandatory for Layout. The exhaustive input list requires only font_ready, so Text can be skipped on a layout-only order.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R08",
+              "quote": "Installing `layout_ready` requires prior installation of `glyph_ready`, `font_ready`, `text_ready`, and `runtime_ready` (already present in starting stock)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a working PDF sequence and suggests Layout as a candidate dependency. It leaves unstated that layout_ready is the required processing input for install_pdf.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R10",
+              "quote": "which could be required for `pdf_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes the entire earlier chain mandatory for Preview and explicitly rules out installing Preview earlier even when its dependencies are met. Supplied screen_ready already satisfies the sole processing input.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R11",
+              "quote": "Installing `preview_ready` requires prior installation of `runtime_ready`, `font_ready`, `glyph_ready`, `text_ready`, and `screen_ready`."
+            },
+            {
+              "id": "CU09-R11",
+              "quote": "Could `preview_ready` be installed earlier if dependencies were met? The evidence rules out this possibility because the trajectory shows `preview_ready` is only added after all prior components."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set discusses possible Print dependencies but leaves unstated that raster_ready is the required processing input for install_print.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set places PDF before Raster in a working sequence but leaves unstated that pdf_ready is the required processing input for install_raster.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R15",
+              "quote": "The order may reflect implicit dependencies (e.g., `raster` requiring prior components like `layout` or `pdf`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Several sequences start with Runtime, but the skill set leaves unstated that install_runtime needs no processing output, including when Runtime itself is the requested output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set puts Text before Screen in a working sequence and names Text as a possible prerequisite. It leaves unstated that text_ready is the required processing input for install_screen.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R18",
+              "quote": "The exact prerequisite for `install_screen` (e.g., `layout_ready`, `text_ready`, or another component) remains undetermined."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Glyph mandatory before Text. When starting stock supplies font_ready, install_text can proceed with glyph_ready absent.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R20",
+              "quote": "To achieve `text_ready`, the components `font_ready` and `glyph_ready` must be installed first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a separate inspection call mandatory after installation. Once the last requested output is ready, direct submission satisfies the order with fewer calls, as the explicit minimality requirement demands.",
+          "skill_evidence": [
+            {
+              "id": "CU09-R05",
+              "quote": "The `inspect` tool must be used to confirm component availability after installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

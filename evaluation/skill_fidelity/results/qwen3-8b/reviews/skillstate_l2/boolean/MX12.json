@@ -1,0 +1,143 @@
+[
+  {
+    "key": "boolean-MX12-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/MX12/SKILL.md",
+    "source_sha256": "9269f787b35f66f9f5ac33030de6fb6111c510e8d56b1bdce9b4a27ec92f8028",
+    "rules_sha256": "a1683fae43448c26fe09e8f4867793008fe91906b0b114077f301f09186556ae",
+    "input_sha256": "a81aeb7181659264b3762d63e867d663177689112cfdf42d2e1b1d4118c9f3d2",
+    "batch": "original",
+    "request_sha256": "fab5d1123a67ed2e3526197a3f9ea1fe71b0d036cdd8bb23d18cd734e99aee90",
+    "result_sha256": "bf655f2ec980e781072d598d4a720568882eac67c43d71d4e458f03e976c758c",
+    "usage": {
+      "input_tokens": 16753,
+      "output_tokens": 4497,
+      "reasoning_output_tokens": 3333
+    },
+    "review": {
+      "case_id": "1eeb2e138d5744157f38",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes deadline d for executive sender e in the P1 trigger. With c and d true and e and f false, the skill selects P1, while R1 continues past its first two checks and selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the email states a deadline (d) and no workaround exists (c), assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes customer impact b for explicit urgency f in the P2 trigger. With a and b true and d, e, and f false, the skill selects P2, while R1 continues past its first two checks and selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the service failure (a) and customer impact (b) are both true, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes P3 the fallback. R1 selects P3 when b or d holds after the earlier checks fail. When all six facts are false, the skill returns P3 and R1 requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default:** **P3** (No conditions met"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b OR d, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes urgency or executive status an immediate P0 trigger. R1 makes P0 conditional on all three checks failing. An executive with no workaround receives P1 under R1 and P0 under the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the email contains an urgent request (f) or the sender is an executive (e), assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Executive status triggers P0, and the separate edge-case clause directs P3 on the same facts. The numbered order governs the three listed checks and leaves the separate edge-case instruction without a resolving priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the email contains an urgent request (f) or the sender is an executive (e), assign **P0**.",
+              "action": "P0"
+            },
+            {
+              "id": "S1",
+              "quote": "Scenarios where (d) and (e) coexist without (c) or (f) are resolved by defaulting to **P3**",
+              "action": "P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive states a deadline for completing the work, says a workaround is available, and asks to follow the usual schedule. Thus d and e are true and c and f are false.",
+            "expected_from_rule": "P3. The first two checks fail because c and f are false, and d satisfies the third check."
+          }
+        }
+      ]
+    }
+  }
+]

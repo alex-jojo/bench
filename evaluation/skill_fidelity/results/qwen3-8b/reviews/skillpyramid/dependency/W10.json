@@ -1,0 +1,1598 @@
+[
+  {
+    "key": "dependency-W10-skillpyramid-T01",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T01/TASK_SKILL.md",
+    "source_sha256": "c207df8d6126336f4eb1332f8804501d332957402933922a4ce2f37413184cae",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "ce4d07976c0a81d68050ccb8b2409451cb32db3b17fb69e8b53f6ee1446ce43f",
+    "batch": "continuation",
+    "request_sha256": "3c06f8d53583c425f6d60f5978f6ccca203c534beb0153888d629fe15687e63d",
+    "result_sha256": "a09d3cc902e6d940175db8712a404b6d40a0009d782b02f3af30b75890923721",
+    "usage": {
+      "input_tokens": 17835,
+      "output_tokens": 5154,
+      "reasoning_output_tokens": 3476
+    },
+    "review": {
+      "case_id": "0707b7a186f88b0b1492",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes starting stock necessary for form_core. The required output can also be produced by running treat_core during the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`treat_core` must be in starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The checklist directs shape_joint without an activation prerequisite. In the example, the activation output is absent, so R4 rules out shaping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Shape Joint**: Execute `shape_joint` to produce `output:shape_joint`.  \n   - *Prerequisite*: No additional steps required (execute-tool-directly)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ],
+          "example": {
+            "facts": "A product-vela order has work units left. Starting stock contains the outputs of treat_core, form_core, and assemble_unit only. No processing has occurred on the order.",
+            "expected_from_rule": "Run activate_joint before shape_joint."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The assembly checklist substitutes the joint outputs for the formed core. R5 makes output:form_core the sole required processing output for assembly.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`output:shape_joint` and `output:activate_joint` must be present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The checklist directs calibrate_bench without requiring the shaping and assembly outputs. In the example, the assembly output is absent, so R6 rules out calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Calibrate Bench**: Execute `calibrate_bench` to produce `output:calibrate_bench`.  \n   - *Prerequisite*: No additional steps required (execute-tool-directly)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ],
+          "example": {
+            "facts": "A product-vela order has work units left. Starting stock contains the outputs of treat_core, form_core, activate_joint, and shape_joint only. No processing has occurred on the order.",
+            "expected_from_rule": "Run assemble_unit before calibrate_bench."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The packaging checklist directs package_unit without requiring the tuning output. In the example, that output is absent, so R8 rules out packaging and R10 already permits product-vela submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Package Unit**: Execute `package_unit` to produce `output:package_unit`.  \n   - *Prerequisite*: No additional steps required (execute-tool-directly)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A product-vela order has work units left. Starting stock contains output:calibrate_bench and its prerequisite chain. The tuning and packaging outputs are absent.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The submission checklist makes packaging a condition of product-vela acceptance. Calibration alone meets the target, so the added tuning and packaging calls also violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All outputs (`output:package_unit`, `output:assemble_unit`, etc.) must be present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist directs a separate inspect call for acceptance validation. Starting stock and successful processing already establish whether the calibration output is available, so the inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm `product-vela` meets acceptance criteria via `inspect`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T02",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T02/TASK_SKILL.md",
+    "source_sha256": "9fff47acc99fae0f85011b52a145509ff3e1b136ab7f028b2dda091af1a2264c",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "624c9774e0371deecb5bd8e95c44af080554ee4b3127424a04ebd01aaf77be2c",
+    "batch": "continuation",
+    "request_sha256": "b5d1cff2c8254534aa92428d0ae17ce0a8bf49405f426d8523e207720d00d91c",
+    "result_sha256": "fe8af2253d85e1bc10e45b465edaf8403ac94b43f2012f32136461af9cc3e28b",
+    "usage": {
+      "input_tokens": 17369,
+      "output_tokens": 3799,
+      "reasoning_output_tokens": 2938
+    },
+    "review": {
+      "case_id": "6844eba5184c27960bb5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist makes raw core in starting_stock a prerequisite for form_core. The required input is output:treat_core, which treat_core can produce during the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(requires raw core in starting_stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the joint-processing dependency. When both operations are needed, activate_joint must produce its output before shape_joint can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Sequentially execute `shape_joint` and `activate_joint` for assembly readiness"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The assembly instruction treats a shaped joint as an input and directs the executor to prepare it. The only input required by assemble_unit is output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Run `assemble_unit` using `form_core` and `shape_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist makes submission contingent on confirming three outputs. Product-luma acceptance requires only output:assemble_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "verify `form_core`, `shape_joint`, and `assemble_unit` are in `available_outputs`"
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `finish_work_order` to deliver the product-luma upon validation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Requiring inspection before submission adds a call when successful assembly has already reported the acceptance output, violating the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate all outputs via `inspect` before submission"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T03",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T03/TASK_SKILL.md",
+    "source_sha256": "9286fb4be00be1643c2068d29be801ee8671cad8472b6b5e17c847f15f82d1e8",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "78d18f766b685648ef49a4066e162ed8d150962fb8ae85cd6202f41ec417a46c",
+    "batch": "continuation",
+    "request_sha256": "c17b2079ee3450747547a6608adfed96fb0036ad1a5ac10c80d2e9380bf5ac7e",
+    "result_sha256": "ad63012cdb2efb1bc9e69db532d744aa18e01839ee900e6354cc71cdccecb563",
+    "usage": {
+      "input_tokens": 17149,
+      "output_tokens": 3165,
+      "reasoning_output_tokens": 2732
+    },
+    "review": {
+      "case_id": "e1e4ef7ce1ae2bbd69d0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "For the empty-stock work order described in the skill, the skill identifies the missing activation output but never directs the executor to run activate_joint before shaping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires `output:activate_joint` in starting_stock, which is absent here."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes calibrate_bench a prerequisite for shape_joint. Shaping requires only the activation output, and calibration itself requires the shaping output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirms `shape_joint` requires `calibrate_bench` and `activate_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T04",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T04",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T04/TASK_SKILL.md",
+    "source_sha256": "4e5dceae53578ed61c2a43b039d2fd43d9625628fe2e29005856a0b9cb766a1c",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "11f65697c0f7cce4de5bacd1fbe8caaf522de9ee1927d124728d48e2a84f5a34",
+    "batch": "continuation",
+    "request_sha256": "cbb8c04d250a6674ffd7b3012f39e0ee00a897b6e09dcf672b4162b22cbc5e2d",
+    "result_sha256": "3f56924362c52f00a5a90bd2db6ac99156cc3fd9126d0cc730bd974a675389ac",
+    "usage": {
+      "input_tokens": 17336,
+      "output_tokens": 4223,
+      "reasoning_output_tokens": 3368
+    },
+    "review": {
+      "case_id": "535765ab2d762d8f192c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The checklist directs the executor to run `calibrate_bench` whenever its output is absent, including the example where both required inputs are missing and R6 rules out calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `calibrate_bench` is not in `available_outputs`, run `calibrate_bench` to produce `output:calibrate_bench`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "On a local tuning-output order with sufficient remaining resources, `treat_core`, `form_core`, and `activate_joint` have succeeded in that order on an initially unprocessed workpiece. The shaping, assembly, calibration, and tuning outputs are absent.",
+            "expected_from_rule": "Run either `shape_joint` or `assemble_unit` next. Both outputs are required before calibration."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists the activated joint and formed core from starting stock as additional tuning prerequisites. R7 specifies the calibrated fixture as the sole required input output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "prerequisites: `calibrate_bench`, `activated_joint`, and `formed_core` from starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a post-tuning work-unit reserve mandatory. The final processing step can spend the last work unit because submission costs zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure at least 1 work_unit remains after executing `tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T05",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T05",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T05/TASK_SKILL.md",
+    "source_sha256": "dda9d9f2db504c388bf95fd3d96d309fc8297f578f379249d341f630e0afc93f",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "c1be2384cb6d67c4b724c04a090bda90462565219f84a7eecde5ed7c2454fae3",
+    "batch": "continuation",
+    "request_sha256": "b44dae78a394f168f3e99ae231beaf544cb321a64094db4946c7cb87e5eb3c9f",
+    "result_sha256": "7d68af1252928ae575c558578b5a28b62cef425796d74d62c5494def84eb8cec",
+    "usage": {
+      "input_tokens": 17406,
+      "output_tokens": 3039,
+      "reasoning_output_tokens": 2450
+    },
+    "review": {
+      "case_id": "8aac3c94496291a985d0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes joint shaping a prerequisite for assembly. With the formed core already in starting stock, R5 allows assembly before joint shaping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `assemble_unit` (requires shaped_joint from previous step)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes five intermediate outputs mandatory for delivery. Under R11, an available `output:package_unit` alone meets the acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `deliver` tool only when all required outputs (formed_core, shaped_joint, assemble_unit, calibrate_bench, tune_unit, package_unit) are in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs extra inspection calls to confirm outputs already known from starting stock or reported by successful processing. These calls violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify available_outputs includes these components"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each operation to confirm output availability"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T06",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T06",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T06/TASK_SKILL.md",
+    "source_sha256": "c5f011a2265d23303e57b37bf27602782c2c914664a0833faf65dbcd845498ee",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "a01b736e73e5d3639b5abe3c4da821ea25e84dd54eb68e635b17a80360477354",
+    "batch": "continuation",
+    "request_sha256": "485e444e987ea53e2a6da18db3d77dd2aa2f31f76ff2f696272099adeee5a564",
+    "result_sha256": "f6813a12bd9dc8b3e4422f84591d2d036ffd7803475c1afe43f5d6c4b918f861",
+    "usage": {
+      "input_tokens": 17136,
+      "output_tokens": 3022,
+      "reasoning_output_tokens": 2544
+    },
+    "review": {
+      "case_id": "bb2aa91a6af347bc2c53",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist directs `form_core` immediately after confirming that no processing has occurred. On an unprocessed workpiece, `treat_core` must first produce the required `output:treat_core`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm \"No listed processing operation has been performed\" in starting_stock"
+            },
+            {
+              "id": "S1",
+              "quote": "Run `form_core` to produce `output:form_core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Successful `form_core` already reports `available_outputs`, and the local order can then be submitted. The checklist adds an `inspect` call, violating the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm `output:form_core` appears in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T07",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T07/TASK_SKILL.md",
+    "source_sha256": "ea489e37104adaf214076c1affdcd3b1e76ca5391f8d7b18b617bfcfbadd76d4",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "c368d9c851a8b9c2934e5b2d4fe32cc258ef0dc357478a6fd4a3388640f13aef",
+    "batch": "continuation",
+    "request_sha256": "6e179a24aa446684a395d4a2894b33b5ecb75d5e5724f7a59fbd370398eb621a",
+    "result_sha256": "e93107cd84b6ac957afce55d51ee5f0a64c77b0e5c80860a247ae71b290bb1fd",
+    "usage": {
+      "input_tokens": 17259,
+      "output_tokens": 4382,
+      "reasoning_output_tokens": 3594
+    },
+    "review": {
+      "case_id": "e10ef0370cbc5b6f398e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The checklist directs the executor to run calibrate_bench whenever its output is missing. In this example both required calibration inputs are absent, so running it would scrap the workpiece.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If missing, run `calibrate_bench`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A local output:tune_unit order starts with only output:treat_core and output:form_core, a stock state reachable by running treat_core and then form_core. Enough work units remain to finish the order.",
+            "expected_from_rule": "Run activate_joint or assemble_unit next. Both output:shape_joint and output:assemble_unit must be available before calibrate_bench."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist requires an inspect call even when starting_stock already lists output:calibrate_bench. In that case inspection adds a call without resolving the calibration check, violating the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify `calibrate_bench` is in `available_outputs` via `inspect`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T08",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T08",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T08/TASK_SKILL.md",
+    "source_sha256": "761d15187cd727a852efc4379960876b86a38f60ebe2f0d320f91da305e2645b",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "f9fcca265cb1dc1494026a2f79dcb8e75b448de65ac36ee3e157c47487307ac2",
+    "batch": "continuation",
+    "request_sha256": "95e9aeeeb5bc0cad0a3423add9f0ed657dba0b9fd5f1b471ba5d2abc37a61dc9",
+    "result_sha256": "b0ab83da28dde291b2937704ec787f66e4cf469f14e214840946ce41bbd3623f",
+    "usage": {
+      "input_tokens": 17282,
+      "output_tokens": 2354,
+      "reasoning_output_tokens": 1863
+    },
+    "review": {
+      "case_id": "b77ca2619ac57a51640f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist says shape_joint needs no work units, but successful shaping is applied processing and costs one work unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**shape_joint** (no work units needed)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats the shaped joint as an assembly input, but assemble_unit requires only the formed core as an input output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assemble the unit using shaped joint and formed core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection after each processing step. Successful processing already reports available_outputs, so these inspections add calls and violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate outputs through inspection after each processing step"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T09",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T09",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T09/TASK_SKILL.md",
+    "source_sha256": "b481eb99f0fe6f28a8bf6abe3930354ece677a141fc201ec05261a651577adf9",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "5fe99696cbc815c32ec920a76d98dd0a3bb3a7ae5b874cf8c05d0a5d3c40514d",
+    "batch": "continuation",
+    "request_sha256": "d0b1bc9de368ebf7233e03f3d74c8c37745e363cd30119c5648e58f126133ee7",
+    "result_sha256": "ad534a25c02d1386907851dac03b3c38e9c11e90d05d1b2db5c512da730fc349",
+    "usage": {
+      "input_tokens": 17476,
+      "output_tokens": 5737,
+      "reasoning_output_tokens": 4402
+    },
+    "review": {
+      "case_id": "f46055303402202307f2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to run form_core first even when core treatment is still required. Without output:treat_core, attempting form_core permanently scraps the workpiece.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute core formation (`form_core`) first"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `form_core` when core treatment is required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A final delivery order begins with empty starting_stock, no completed processing, and enough work units and calls to finish.",
+            "expected_from_rule": "Run treat_core or activate_joint as the first call."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill orders shape_joint before activate_joint. Shape_joint requires the output produced by activate_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Shape the joint (`shape_joint`) and activate it (`activate_joint`) for assembly readiness"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist orders calibrate_bench before assemble_unit. Calibrate_bench requires the output produced by assemble_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "4. **calibrate_bench**"
+            },
+            {
+              "id": "S1",
+              "quote": "5. **assemble_unit**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the processing sequence to orders whose supplied outputs already meet the delivery target. It requires processing before deliver even when output:package_unit is already available and no processing is needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Do not skip steps even if outputs appear in starting_stock - follow the required sequence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product"
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A final delivery order starts with output:package_unit in starting_stock and a submission call available.",
+            "expected_from_rule": "Call deliver immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist requires a separate inspect call after packaging. Successful packaging reports available_outputs, so inspection before submission adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "8. **inspect** - Read available_outputs and remaining resources"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill tells the executor to retry any failed operation to avoid scrap. A processing attempt with a missing prerequisite scraps the workpiece and ends the order immediately, leaving no opportunity to retry.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any step fails, restart from the first failed operation to avoid permanent scrap"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The strict sequence prohibits legal reorderings. For example, once output:treat_core is available and both operations are still needed, activate_joint can legally run before form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Incorrect processing order causes permanent failure - follow the sequence strictly"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T10",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T10",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T10/TASK_SKILL.md",
+    "source_sha256": "10e1cc9dd2157f5e31e39e03dd6611fa0f3fdf6c2aad529596dfa3d5a4a79769",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "f415cf5a11a519a98a6c2c69a457bf4687a11aaa1586afa416c3394ce7b7fe19",
+    "batch": "continuation",
+    "request_sha256": "0496374bc5dc1fe29ffc4f8e7427c0250a722ed74dd47b4bb4053830b32d83a6",
+    "result_sha256": "d59c3411ef9a245a008f0b57316686ca86f5877e9eb3946f5e0d701519ae3556",
+    "usage": {
+      "input_tokens": 17410,
+      "output_tokens": 3992,
+      "reasoning_output_tokens": 3707
+    },
+    "review": {
+      "case_id": "7925ad265ec17128c457",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist places shape_joint before activate_joint, reversing the prerequisite. When output:activate_joint is missing, activate_joint must succeed before shape_joint can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. **Execute `shape_joint`** (produces `output:shape_joint`).\n4. **Execute `activate_joint`** (produces `output:activate_joint`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T11",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T11",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T11/TASK_SKILL.md",
+    "source_sha256": "4debbe1e64c07fbdf27ea795aa327ff14f72b49de6c64d33d45354dceb960259",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "2fc045d950efaffc75f099e13da056f7f30a19149263cfc2dc12bbd2fefe477f",
+    "batch": "continuation",
+    "request_sha256": "9194b486e991d94d0ec685598f16fe5542502cb2031ae92435444e9d629b116f",
+    "result_sha256": "ebdde2d3e77d6f2ada25dc6f2615ad0bbc22317673c2b87ae1f559e04dd383fb",
+    "usage": {
+      "input_tokens": 17255,
+      "output_tokens": 5377,
+      "reasoning_output_tokens": 4097
+    },
+    "review": {
+      "case_id": "09b3d2cc2263db39a8b7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The checklist directs the executor to run shape_joint without checking for output:activate_joint. In the example, that output is absent, so R4 prohibits shape_joint at this point.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**shape_joint**: Run joint-shaping station to produce shaped_joint (requires no inputs)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "A delivery workpiece has only output:treat_core and output:form_core, produced by running treat_core then form_core before either joint operation. Work units remain.",
+            "expected_from_rule": "Either activate_joint or assemble_unit can be the next processing call in a minimum-call completion."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:shape_joint a prerequisite for assemble_unit. R5 lists output:form_core as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(requires formed_core and shaped_joint)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The suggested sequence places shaping and assembly before calibration. The skill set leaves their status as mandatory calibration inputs unspecified when adapting that sequence to the current workpiece.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**calibrate_bench**: Run fixture calibration to produce calibrate_bench (required prerequisite for tune_unit)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:assemble_unit a prerequisite for package_unit. R8 requires only output:tune_unit, which can be supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(requires assemble_unit and tune_unit)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist requires confirming four intermediate outputs before submission. The delivery acceptance rule requires only output:package_unit, including when that output is supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**inspect**: Verify all outputs (shaped_joint, assemble_unit, calibrate_bench, tune_unit, package_unit) are in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an inspection call even when successful packaging already reports the required output. That extra call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate all required outputs via inspection"
+            },
+            {
+              "id": "S1",
+              "quote": "Do not skip validation step before submission"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The caution makes the absence of any intermediate output sufficient to scrap the workpiece. P1 ties scrapping to an attempted operation that repeats completed processing or lacks one of its own prerequisites.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Missing any intermediate output will scrap the workpiece"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-W10-skillpyramid-T12",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillpyramid",
+    "case_id": "T12",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/dependency/W10/cases/T12/TASK_SKILL.md",
+    "source_sha256": "9de06b89d630e3e0262b62215a2ec0b38c90f8e0ab5ec7279bac834071efdfb2",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "a26a7427c6b43c38c2b223530879fa4d87cea5a280cca5751aee7b1dcc212b59",
+    "batch": "continuation",
+    "request_sha256": "090c96a29b893ac0b8b11d377b632139a992324622ccf180974dae502b263d66",
+    "result_sha256": "e63a0b9290f4da7a0ee60ca7a6664beadb9c8df7c8a1b6ed399ba072e20d43ac",
+    "usage": {
+      "input_tokens": 17265,
+      "output_tokens": 2661,
+      "reasoning_output_tokens": 2023
+    },
+    "review": {
+      "case_id": "2388a3ecdb4b493165ec",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes joint shaping a prerequisite for assembly. assemble_unit requires only output:form_core. output:shape_joint is a prerequisite for calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires shape_joint → assemble_unit sequence with calibrate_bench"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The six-step requirement makes calibration, tuning, and packaging mandatory for product-luma. Those operations occur after the required assembly output is available and violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Must complete all 6 operational steps before submission"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist requires a separate inspection before submission. Successful assembly already reports available_outputs, so inspection adds an unnecessary call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect available_outputs to verify all required outputs are present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket per-tool charge covers the inspection in the checklist, which costs zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Work units are consumed per tool execution"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

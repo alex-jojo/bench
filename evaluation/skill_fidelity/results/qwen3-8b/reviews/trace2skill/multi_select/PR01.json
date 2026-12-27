@@ -1,0 +1,331 @@
+[
+  {
+    "key": "multi_select-PR01-trace2skill",
+    "family": "multi_select",
+    "instance": "PR01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/PR01/SKILL.md",
+    "source_sha256": "c1f81a2570ded49bd12c66d2d4ec88471e2d9f06acc86a2bd77cad064cae8b85",
+    "rules_sha256": "d38f1719cd0f84b48e43da8b72e0320f4e26350065f22c3aefce2452394f9b14",
+    "input_sha256": "532ec3913357d7e63fc15e3e769dbbb8c1db744fcec44700e5e234b100909319",
+    "batch": "original",
+    "request_sha256": "aaeba59e3e5a6a72de15d50a078f6887fffacb29bdc953da11206d4405b69d37",
+    "result_sha256": "47198fb51da7bf6a83f80668a050a7bfb6630aa05188b52057f03c5f060af663",
+    "usage": {
+      "input_tokens": 21673,
+      "output_tokens": 4012,
+      "reasoning_output_tokens": 1848
+    },
+    "review": {
+      "case_id": "1ad68435c29cc9a3087c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes A inapplicable for standard-tier or direct-settlement applications, although A is always required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Not required for standard tiers (R07) or direct settlements (R03)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Premium tier makes A required under one clause and direct settlement makes A inapplicable under the other. Both govern the same applicability decision, and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `supplier_tier = premium` (R19, R20) or `settlement_channel = platform` (R15).",
+              "action": "Treat A as required."
+            },
+            {
+              "id": "S1",
+              "quote": "Not required for standard tiers (R07) or direct settlements (R03).",
+              "action": "Treat A as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application is premium-tier and uses direct settlement.",
+            "expected_from_rule": "Treat A as required."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes B inapplicable for premium-tier applications and for standard-tier applications with matching entity IDs, although B is always required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Not required for premium tiers (R03) or standard tiers with matching entity IDs (R07)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Platform settlement makes B required under one clause and premium tier makes B inapplicable under the other. Both govern the same applicability decision, and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel = platform` (R15, R19) or `data_access = anonymous` (R20).",
+              "action": "Treat B as required."
+            },
+            {
+              "id": "S1",
+              "quote": "Not required for premium tiers (R03) or standard tiers with matching entity IDs (R07).",
+              "action": "Treat B as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application is premium-tier and uses platform settlement.",
+            "expected_from_rule": "Treat B as required."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill marks C required for direct settlement even in the domestic case. The complete applicability rule requires overseas settlement as well.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel = direct` (R03, R08)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic direct settlement and has verified direct-settlement documents.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes C when documents are unverified. C is required for overseas direct settlement regardless of document quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "or unverified documents (R08)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Direct settlement makes C required under one clause and unverified documents make C inapplicable under the other. Both clauses apply, and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel = direct` (R03, R08).",
+              "action": "Treat C as required."
+            },
+            {
+              "id": "S1",
+              "quote": "Inapplicable for platform/direct settlements (R03) or unverified documents (R08).",
+              "action": "Treat C as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ],
+          "example": {
+            "facts": "The application uses overseas direct settlement and has unverified direct-settlement documents.",
+            "expected_from_rule": "Treat C as required."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill marks D required for platform settlement with a matching authorizing entity, including domestic applications. The complete applicability rule restricts D to overseas platform settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel = platform` and `authorized_entity_id` matches applicant (R19)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "D: Platform payment authorization: check the authorizing entity and the signature verification record."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic platform settlement and the authorizing entity matches the applicant.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes D when the authorizing entity does not match. D is required for overseas platform settlement regardless of the authorization finding.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "or unmatched authorizations (R08)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes E when a data-processing term is missing. Personal data access makes E required even when the terms are defective.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "or missing terms (R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats invalid credentials as necessary for F and explicitly excludes valid credentials. Onsite service makes F required regardless of credential validity.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required only when `onsite_service = true` (R07, R08) and staff qualification is invalid (R17)."
+            },
+            {
+              "id": "S1",
+              "quote": "or valid credentials (R08)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The verification workflow directs the executor to use a first-inspection reward on the current application before reporting. Live inspection feedback omits the reward and supplies no score through its absence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For each check, verify applicability using profile attributes and first-inspection reward"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

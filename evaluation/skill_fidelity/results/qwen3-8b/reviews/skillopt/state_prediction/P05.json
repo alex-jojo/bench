@@ -1,0 +1,271 @@
+[
+  {
+    "key": "state_prediction-P05-skillopt",
+    "family": "state_prediction",
+    "instance": "P05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/P05/SKILL.md",
+    "source_sha256": "493da7044cbc0178877108d2ceb5003e5d240c71566fc241daf0c52046b79882",
+    "rules_sha256": "2526039f3618ac7eef08c51f9020f0a586c7cedbd272915bcd65fc80de9a00df",
+    "input_sha256": "6ec8a9162d6f8c2ed8717be14ce7fb930121ed92bebe093de85ce9b3a39c33fe",
+    "batch": "original",
+    "request_sha256": "f334fc06cbb219e8a1f4512801ee689b97588ffcfda9bdf5ac472e4e5c588a6a",
+    "result_sha256": "75a0f62b160bca92335e5cba37f4757496be1011e9fd1c550e1aa2f885ce5063",
+    "usage": {
+      "input_tokens": 16664,
+      "output_tokens": 5617,
+      "reasoning_output_tokens": 3410
+    },
+    "review": {
+      "case_id": "0564626357d36ce512db",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "Both g2 branches prescribe neighbor flips. The self stencil updates only the clicked cell for either original value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked 0: Flip self, left (B), and down (D)"
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked 1: Flip self, right (C), and up (A)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            },
+            {
+              "id": "R2",
+              "quote": "clicked_update=flip, stencil=self"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The stated g2 table gives 1 for input 00, but the original table gives 0. The self stencil leaves the original table unused during g2 clicks.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g2**: 1110 (clicked 0) / 0001 (clicked 1)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R2",
+              "quote": "neighbor_table_00_01_10_11=[0, 1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The g2 transition requires flipping B from 1 to 0, while the lookup requires leaving B at 1 for input 01. Both skill instructions apply and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked 0: Flip self, left (B), and down (D)",
+              "action": "Set B to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "**g2**: 1110 (clicked 0) / 0001 (clicked 1)",
+              "action": "Set B to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g2\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g3\",\"E\":\"g3\",\"F\":\"g1\",\"G\":\"g2\",\"H\":\"g1\",\"I\":\"g3\"}."
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down"
+            }
+          ],
+          "example": {
+            "facts": "Click C with C=0 and B=1. Clicks on C and B can set those two bits independently.",
+            "expected_from_rule": "Set C to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 rule prescribes up and down for a clicked 0 and left and right for a clicked 1. The original uses only the right neighbor for either clicked value, with boundary clipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked 0: Flip self, up (A), and down (D)"
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked 1: Flip self, left (F), and right (H)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a clicked 0 and an affected neighbor at 1, the stated g3 table returns 1. The original entry for 01 returns 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g3**: 1110 (clicked 0) / 0001 (clicked 1)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The g3 transition requires flipping A from 1 to 0, while the lookup requires leaving A at 1 for input 01. Both skill instructions apply and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked 0: Flip self, up (A), and down (D)",
+              "action": "Set A to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "**g3**: 1110 (clicked 0) / 0001 (clicked 1)",
+              "action": "Set A to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g2\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g3\",\"E\":\"g3\",\"F\":\"g1\",\"G\":\"g2\",\"H\":\"g1\",\"I\":\"g3\"}."
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click D with D=0 and A=1. Clicks on D and A can set those two bits independently.",
+            "expected_from_rule": "Set D to 1, flip E, and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 rule adds a left neighbor for a clicked 0 and substitutes a down-right neighbor for a clicked 1. The original uses only the lower neighbor for either clicked value, with boundary clipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked 0: Flip self, left (A), and down (E)"
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked 1: Flip self and down-right (E)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a clicked 0 and an affected neighbor at 1, the stated g1 table returns 1. The original entry for 01 returns 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g1**: 1110 (clicked 0) / 0001 (clicked 1)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The g1 transition requires flipping E from 1 to 0, while the lookup requires leaving E at 1 for input 01. Both skill instructions apply and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked 0: Flip self, left (A), and down (E)",
+              "action": "Set E to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "**g1**: 1110 (clicked 0) / 0001 (clicked 1)",
+              "action": "Set E to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g2\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g3\",\"E\":\"g3\",\"F\":\"g1\",\"G\":\"g2\",\"H\":\"g1\",\"I\":\"g3\"}."
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click B with B=0 and E=1. A click on B can set B, then a click on E can set E without changing B.",
+            "expected_from_rule": "Set B to 1 and E to 0. Leave every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

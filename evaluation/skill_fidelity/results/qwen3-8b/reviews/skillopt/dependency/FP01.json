@@ -1,0 +1,157 @@
+[
+  {
+    "key": "dependency-FP01-skillopt",
+    "family": "dependency",
+    "instance": "FP01",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/FP01/SKILL.md",
+    "source_sha256": "a777963706562f9aaded17a6a83793939214f216e73429da97dcf8d2b03f8ec6",
+    "rules_sha256": "7d52aa7ab21d6206162abdb03bc1cc79c51faa6ecb24a72bf947a8f2364a3cf1",
+    "input_sha256": "439879787460015c4f9767ff329aff67bbc3849f2d0e42a6a14f412e2d34ebb4",
+    "batch": "original",
+    "request_sha256": "1c07e918762121ef08aef7f27808d5aea57088655803820c41c1599025effe0d",
+    "result_sha256": "a3d97cdc852814513dccf47051202df25cdec4bf33776e03d6462f63e2cb055f",
+    "usage": {
+      "input_tokens": 17494,
+      "output_tokens": 6228,
+      "reasoning_output_tokens": 5179
+    },
+    "review": {
+      "case_id": "eeceef7a569fea33b013",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits how to obtain a missing west_metric by running calibrate_west_sheet with source_sheets available.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits how to obtain a missing east_metric by running calibrate_east_sheet with source_sheets available.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a trigger for requiring stitch_sheets before extraction but omits the prerequisite that both metrics must be present to invoke stitch_sheets.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**stitch_sheets** required if east_metric and west_metric are present before extract_wall_axes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the requirement to confirm assembled_plan in inventory before invoking extract_wall_axes.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction that processing is limited to tools named in this instance's processing list.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the complete_model publication gate to every deliverable. It blocks publish in the door_positions example, where the requested artifact is already available and immediate publication is the only minimum-call action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**publish**: Requires **walls_with_openings** and **floor_slabs** in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests door_positions. Starting stock contains door_positions and the intermediate outputs used to produce it, with neither floor_slabs nor walls_with_openings.",
+            "expected_from_rule": "Invoke publish immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The literal required_output check demands a complete_model inventory entry for a complete_model work order. The publication rule accepts the work order once floor_slabs and walls_with_openings are confirmed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only invoke `publish` when task's `required_output` is present in inventory"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

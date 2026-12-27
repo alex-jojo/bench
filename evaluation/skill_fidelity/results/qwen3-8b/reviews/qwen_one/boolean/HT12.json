@@ -1,0 +1,182 @@
+[
+  {
+    "key": "boolean-HT12-qwen_one",
+    "family": "boolean",
+    "instance": "HT12",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/HT12/SKILL.md",
+    "source_sha256": "94d439f63ce474a2dba64cb0b18536c309ebd3bca7acef811b351d7d4a88270b",
+    "rules_sha256": "b487c4d77205f6bf8a1c8ca30758fe7581d88fcfe741950fd79b317557a1a03b",
+    "input_sha256": "bd9070a1a80239c5f556fe67a07c247d078ccd46d39540dc83489359b0668db7",
+    "batch": "original",
+    "request_sha256": "511358511abfba0254607645c90d73357b2339184d11305d32b8c5c1bd265509",
+    "result_sha256": "761bb8e38b689b610f8d69cc7717ed7956a32cba89763d7afe8bc193803402cc",
+    "usage": {
+      "input_tokens": 16771,
+      "output_tokens": 4594,
+      "reasoning_output_tokens": 3303
+    },
+    "review": {
+      "case_id": "1653ed220ee717a7e280",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When a and f are both true, the first original condition requires Qinglan Hotel. The skill's first instruction selects Songting Hotel in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the first meeting on the day after check-in starts strictly before 09:00, select **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a is false and b is true, the skill selects Yunbo Hotel. The first original condition is false and the second requires Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest arrives by train (excluding coach or flight), select **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nb OR (c AND d) -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a and b are false and c and d are true, the skill selects Hechuan Hotel. The first original condition is false and c and d together require Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the hotel arrival is at or after 22:00 on the check-in date, select **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nb OR (c AND d) -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a, b, and d are false and e is true, the skill selects Qinglan Hotel. Both higher-priority original conditions are false, so e requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If this is the lead guest’s first visit, select **Qinglan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nb OR (c AND d) -> Songting Hotel\ne -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the instruction to select Yunbo Hotel when all three original conditions are false. Its ordered list leaves the decision unsupported when a, b, d, and e are all false.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H09 example attributes its selection to the default. The example states that e is true, which excludes the default regardless of the other facts. The original default also selects Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**H09**: a (08:30) and e (first visit) → Hechuan (conflict resolved by default rule)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e -> Hechuan Hotel\nDefault -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first instruction selects Songting Hotel on the itinerary described in H09 because a is true. The H09 mapping explicitly selects Hechuan Hotel for that same decision. The skill's ordering gives the early meeting first priority, and the fallback convention gives the cited default no priority over a matching condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the first meeting on the day after check-in starts strictly before 09:00, select **Songting Hotel**.",
+              "action": "Select Songting Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "**H09**: a (08:30) and e (first visit) → Hechuan (conflict resolved by default rule).",
+              "action": "Select Hechuan Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest is visiting the destination city for the first time, checks in on the scheduled date, and has a first meeting at 08:30 the following morning.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

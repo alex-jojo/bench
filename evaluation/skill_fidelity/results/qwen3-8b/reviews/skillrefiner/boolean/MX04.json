@@ -1,0 +1,143 @@
+[
+  {
+    "key": "boolean-MX04-skillrefiner",
+    "family": "boolean",
+    "instance": "MX04",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/MX04/SKILL.md",
+    "source_sha256": "d891bc758a98f91e3316ed0c28b122c7b6cab144e09ee5ad521639091d1f59ef",
+    "rules_sha256": "435656a1f2b2697042f8d7ae53aedd23fcab969148e62b880ccd43d90c1ce9f7",
+    "input_sha256": "dfcd055c32a7ae3cd84f331b1913a8f36f3c7b3f6e3ba78fe05a98379a9e0d7e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "4c433950351cab7dc533b3e7fdf3445f9e47882ed986236c7aa7a0a16098745e",
+    "result_sha256": "e46bdc9ce2e188dcd654e6aece69ef551f4e3042b006b51c13908fefdf8da19a",
+    "usage": {
+      "input_tokens": 16949,
+      "output_tokens": 2969,
+      "reasoning_output_tokens": 2120
+    },
+    "review": {
+      "case_id": "111396d88997c095fd4d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When a and c are true and d, e, and f are false, the skill reaches its third condition and requires P2. The first reference condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "b OR c OR a → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c, submit P3"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets d alone trigger P1. In the example, b and e are false, so the reference P1 condition fails and the default requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "d OR e → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND d OR e, submit P1"
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive asks for a report by Friday on the usual schedule and mentions another way to obtain it. There is no service failure or customer business impact. Only d is true.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting f first makes the skill require P0 even when a higher-priority reference condition matches. In the example, e makes the reference select P1 before evaluating f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the first matching condition; otherwise use the default branch."
+            },
+            {
+              "id": "S1",
+              "quote": "1. **Condition 1**: f → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive explicitly asks for urgent attention to a report without stating a deadline. Another way to obtain the report is available, and there is no service failure or customer business impact. Only e and f are true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both policies reach their default. The skill requires P3 and the reference requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P2."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

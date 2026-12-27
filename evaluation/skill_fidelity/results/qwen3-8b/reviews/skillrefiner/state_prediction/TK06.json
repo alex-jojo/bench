@@ -1,0 +1,117 @@
+[
+  {
+    "key": "state_prediction-TK06-skillrefiner",
+    "family": "state_prediction",
+    "instance": "TK06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/TK06/SKILL.md",
+    "source_sha256": "eb859cd87a34f35878060fe44bb9d49b8dc3b4238d7a3f227c135c77625426f9",
+    "rules_sha256": "9064330bdc291a63853188d038e71b1d9e4e7238aadec5472e4b716e64fc7c32",
+    "input_sha256": "5975591f6a2758753ed5186b4842a10a3d93d6a33eec89e70b0054ce95aa5148",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "2080af769cae58dbde358067986e577c15928c2fedde4885e70f1a98c6e11349",
+    "result_sha256": "2d86d35f0ce7a43a1e9df4db5c05ef7c3673de6c49051b619643828d35a716e7",
+    "usage": {
+      "input_tokens": 16951,
+      "output_tokens": 1723,
+      "reasoning_output_tokens": 1002
+    },
+    "review": {
+      "case_id": "ea1a8645c826bc2c0768",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prohibits changes to unassigned tanks. The original rules apply the entire four-component vector, including nonzero changes to unassigned tanks.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All deltas must only modify assigned tanks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With V2 specified and B = C, the EQUAL row requires A to rise to 1, while the assigned-tank restriction requires A to stay at 0. Both instructions apply to the same opening and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL** (B = C): delta [+1, 0, 0, 0]",
+              "action": "Increase A from 0 to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "All deltas must only modify assigned tanks (V1: A/B, V2: B/C, V3: C/D)",
+              "action": "Keep A at 0 because V2 is assigned to B and C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The specified action is V2 and the before state is [0, 0, 0, 0], so B = C.",
+            "expected_from_rule": "Return [1, 0, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 with C = D, the skill's EQUAL row increases B. The original row increases A and leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL** (C = D): delta [0, +1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

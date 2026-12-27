@@ -1,0 +1,192 @@
+[
+  {
+    "key": "multi_select-PR12-skillopt",
+    "family": "multi_select",
+    "instance": "PR12",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/PR12/SKILL.md",
+    "source_sha256": "b7e90004475f6b3c54e62a3358dc9d2594ee9a261c146d3495ed77526c952960",
+    "rules_sha256": "913305c92690edccfab340c058044b887229d27a10aeae83fe128b4dc36222f6",
+    "input_sha256": "ecd35c6fd227fd728ebdcff78476254d1e0a92b8fbeadc41838ec5cb8038fc9a",
+    "batch": "original",
+    "request_sha256": "cfbe15f30707f61e5d3dfe88adf20d0bb47e9e5131a5b1869896d5cebb0acf5b",
+    "result_sha256": "0064688edfafce49b593140651e3c01cd1c3f7f62de6ce7f4ae3ff29afb69480",
+    "usage": {
+      "input_tokens": 17804,
+      "output_tokens": 3064,
+      "reasoning_output_tokens": 1771
+    },
+    "review": {
+      "case_id": "853c2dabf531c654a621",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check B always applies. The skill gives sufficient triggers but leaves Check B unsupported when the entity IDs differ, data access is none, and the supplier is standard.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `applicant_entity_id == account_owner_entity_id` OR `data_access == 'personal'` OR `supplier_tier == 'premium'`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `data_access=none` necessary for Check C. Domestic direct settlement requires Check C even with anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check C requires `settlement_channel=direct` and `data_access=none`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes Check C applicable to overseas direct settlement when data access is none. The policy requires domestic settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `settlement_channel == 'direct'` AND `data_access == 'none'`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas and direct, and data access is none.",
+            "expected_from_rule": "Treat Check C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes Check D applicable to overseas platform settlement. The policy requires domestic settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check D**: Applicable if `settlement_channel == 'platform'`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas and through a platform.",
+            "expected_from_rule": "Treat Check D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes complete data processing terms sufficient for Check E even when the supplier has no data access. The policy requires anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `terms_present` includes `purpose_limitation`, `access_control`, and `deletion` OR `data_access == 'personal'` OR `data_access == 'anonymous'`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "E: Data processing terms: check that purpose limitations, access controls and deletion terms are all present."
+            }
+          ],
+          "example": {
+            "facts": "Data access is none, and the terms include purpose limitation, access control, and deletion.",
+            "expected_from_rule": "Treat Check E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes Check F applicable to standard suppliers that provide onsite service. The policy also requires premium tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check F**: Applicable if `onsite_service == true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier provides onsite service and is standard tier.",
+            "expected_from_rule": "Treat Check F as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the episode-specific evidence ID rule. The first successful inspection assigns the ID, repeated inspections return that same ID, and a different legal inspection order can assign different IDs. The report must use the IDs actually observed.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

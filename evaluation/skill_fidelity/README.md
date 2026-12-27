@@ -1,5 +1,7 @@
 # Skill fidelity review
 
+[Qwen3-8B results for nine methods](results/qwen3-8b/README.md) include four-dimensional scores and the judge’s evidence for each reported defect.
+
 ## Lite reviews
 
 Use the [lite prompt](ReviewPrompt_02_Final_Skill_Set_EN_v3_lite.txt) and [batch runner](run_lite.py) for compact output. The lite and full prompts share the same four criteria and calibration examples. Only the `[Output]` section differs. Lite returns four verdicts and short evidence for established defects. A clean review has `"findings": []`.
@@ -57,4 +59,4 @@ For a review, substitute the prepared input JSON for the single `{{CASE_JSON}}` 
 python -m evaluation.skill_fidelity.validate /tmp/fidelity-v3-inputs/sol-high-boolean-CO01-qwen_one.json review.json
 ```
 
-This release contains the review protocol and prepared-batch specification. Model scores come from a separate review run.
+The Sol and Astra manifest describes the prepared inputs. The Qwen3-8B results above come from a separate review run.

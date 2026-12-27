@@ -1,0 +1,273 @@
+[
+  {
+    "key": "dependency-CU04-trace2skill",
+    "family": "dependency",
+    "instance": "CU04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU04/SKILL.md",
+    "source_sha256": "dbca759a53aba7b17fd31c3696d247c0237058a2f6708c374eb90980d6b39fc9",
+    "rules_sha256": "a719c3dfb24964b064e4186860cda4eaf194fc4da387c7e12c0f166945e5f10c",
+    "input_sha256": "6ce611e92f390cc1176602e7ab2f5fee7c1a0b5346cb02d222786efa86bb7b8c",
+    "batch": "original",
+    "request_sha256": "571dc9aa3ba7e115ab7a29ad9a405e248dfe06687f7f8395ed14fbab083a77c5",
+    "result_sha256": "7371f5e7de87f9f72cd5e28b055a14fc7a5bbdba38cc10fefdb1ff9ad838f06f",
+    "usage": {
+      "input_tokens": 17263,
+      "output_tokens": 5792,
+      "reasoning_output_tokens": 4044
+    },
+    "review": {
+      "case_id": "07150b16c2e950f11bd5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes text_ready and raster_ready additional prerequisites for install_pdf. The sole required input is layout_ready, and install_raster itself requires pdf_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "PDF requires layout_ready, text_ready, and raster_ready"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits screen_ready as the prerequisite for installing Preview.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits raster_ready as the prerequisite for installing Print.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits pdf_ready as the prerequisite for installing Raster.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set mentions install_screen but omits glyph_ready as its prerequisite.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes exhaustion of work units necessary for submission. The rule requires submission once every requested output is ready, including when work units remain.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only when all requested outputs are present and no work units remain."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When the starting stock already satisfies the order and a work unit remains, one clause requires immediate submission and the other prohibits it. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Submit immediately** when all requested outputs are complete",
+              "action": "Submit now."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit only when all requested outputs are present and no work units remain.",
+              "action": "Withhold submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ],
+          "example": {
+            "facts": "Before the first action, runtime_ready is supplied in starting_stock and is the sole requested output. One work unit remains.",
+            "expected_from_rule": "Use submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection violates the minimum-call requirement. When starting stock already supplies every requested output, submission takes one call and inspecting first adds a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use inspect to validate state before submitting_installation"
+            },
+            {
+              "id": "S1",
+              "quote": "**Always inspect** available_outputs and prerequisites before installing any component"
+            },
+            {
+              "id": "S1",
+              "quote": "Use 'inspect' after each step to validate available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After the final successful installation, the inspection clause requires inspect as the next action, while the immediate-submission clause requires submit_installation. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use 'inspect' after each step to validate available_outputs.",
+              "action": "Inspect next."
+            },
+            {
+              "id": "S1",
+              "quote": "**Submit immediately** when all requested outputs are complete",
+              "action": "Submit next."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "Starting stock supplied glyph_ready. A successful install_font has just produced font_ready, the sole requested output, and used the last work unit. No inspection has followed that installation.",
+            "expected_from_rule": "Use submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The fixed order requires Glyph before Text even when both installations are independent. With runtime_ready and font_ready supplied and glyph_ready and text_ready requested, either installation may go first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in this order: runtime → glyph → font → text → layout → pdf → export."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

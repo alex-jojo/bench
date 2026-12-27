@@ -1,0 +1,117 @@
+[
+  {
+    "key": "boolean-MX02-skillopt",
+    "family": "boolean",
+    "instance": "MX02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/MX02/SKILL.md",
+    "source_sha256": "a5055d254652c6abb4bb28018aa012f76a9fe6ff8ff20eaef83142a775609294",
+    "rules_sha256": "db98f5cc3872ab7deedffa7d6dc63f0a5a230a4a7d366f3ad66dce5a8be4ad1a",
+    "input_sha256": "b6b2593bb7a298bb528dd3bb692d8c5fb22a0a9d7cd1abdf352aa826652a9d37",
+    "batch": "original",
+    "request_sha256": "a3876eff25ebb8f6e1c927b3412e40d7471080fb613327d1ecfe0e1ab9b8c746",
+    "result_sha256": "afc815fa483c22f6e6727cc2168270f910ab1169cee20d2c0368b529ebaa3ca3",
+    "usage": {
+      "input_tokens": 16340,
+      "output_tokens": 2287,
+      "reasoning_output_tokens": 1552
+    },
+    "review": {
+      "case_id": "2373ed35b0df159ba3a0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires P0 for either a deadline or an urgent request. R1 requires both no workaround and a deadline for P0. In the example, only R1's third condition matches, so the required label is P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (d OR f) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND d, submit P0; otherwise continue.\n2. If a AND e, submit P1; otherwise continue.\n3. If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports that an invoice discrepancy has delayed the customer's payment and asks for immediate correction. The email identifies a manual workaround, states no deadline, and reports no service failure.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "After its P0 condition fails, the skill requires P1 for either a service failure or no workaround. R1 requires a service failure and an executive sender after its first condition fails. The example matches neither policy's first condition and reaches R1's P2 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a OR c) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND e, submit P1; otherwise continue.\n3. If b AND f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P2."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure with a workaround and no effect on the customer's business. The email states no deadline and requests no urgent action.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both sets of conditions fall through to their default. The skill requires P3, while R1 requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P2."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

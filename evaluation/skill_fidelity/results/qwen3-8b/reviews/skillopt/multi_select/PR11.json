@@ -1,0 +1,224 @@
+[
+  {
+    "key": "multi_select-PR11-skillopt",
+    "family": "multi_select",
+    "instance": "PR11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/PR11/SKILL.md",
+    "source_sha256": "2e51964af3be7fb7ec3f01d26da5046be953ef2f84f0db8437b909c98518dc79",
+    "rules_sha256": "4e560216eaffde00ddfa9d3d226ec37bb92dcc49f70b193dba63eacbc5cc22e4",
+    "input_sha256": "cdf44c9123a5fdea0f808297b73951f966dd17834b47f827d59f3be00d02b837",
+    "batch": "original",
+    "request_sha256": "920afce8f8614d26045bdae94622cc5a08a8d744af10b4102676daa2064af369",
+    "result_sha256": "1d183f5425f3ca91d5d7fbb4851294d4c2e8e31e6a75fcb22f86e934ee6a296e",
+    "usage": {
+      "input_tokens": 17699,
+      "output_tokens": 4237,
+      "reasoning_output_tokens": 2845
+    },
+    "review": {
+      "case_id": "a003872c7aa12e2f0d9f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no guidance that A also applies when data access is personal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `data_access != 'personal'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no guidance that C applies to domestic direct settlement when data access is personal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `settlement_channel == 'direct'` and `data_access in ['anonymous', 'none']`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes C required for overseas direct settlement with anonymous data access. C requires domestic settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `settlement_channel == 'direct'` and `data_access in ['anonymous', 'none']`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas and direct. Data access is anonymous.",
+            "expected_from_rule": "Classify C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes D required for overseas platform settlement. D requires domestic settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check D**: Applicable if `settlement_channel == 'platform'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas and uses a platform.",
+            "expected_from_rule": "Classify D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no guidance that E applies when data access is personal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check E**: Applicable if `data_access in ['anonymous', 'none']`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes E required when the supplier has no data access. E applies only to anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check E**: Applicable if `data_access in ['anonymous', 'none']`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "data_access is none when the supplier has no data access"
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access.",
+            "expected_from_rule": "Classify E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes F required even when all services are off site. F requires onsite service.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check F**: Always applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "onsite_service is true when the supplier's staff will work on site and false when they will provide all services off site."
+            }
+          ],
+          "example": {
+            "facts": "The supplier will provide all services off site.",
+            "expected_from_rule": "Classify F as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits how evidence IDs are assigned on the first successful inspection, retained on repeats, and potentially changed by a different legal inspection order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns reward 0 to an uninspected check, which has no step label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "reward 0 for uninspected checks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An uninspected check has no step label."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

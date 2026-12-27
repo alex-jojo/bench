@@ -1,0 +1,263 @@
+[
+  {
+    "key": "dependency-FP01-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP01",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/FP01/SKILL.md",
+    "source_sha256": "6fa579d2d52e29203e4a7f1ede904b9f49441261fff3cd4d580d8b8f05998b68",
+    "rules_sha256": "7d52aa7ab21d6206162abdb03bc1cc79c51faa6ecb24a72bf947a8f2364a3cf1",
+    "input_sha256": "b2235f733f000185ccfae35a9408c8ea585c0717f9de340a658c8c2acc923c93",
+    "batch": "original",
+    "request_sha256": "ff081f47c4f66ed5c100f6d0c864e019ff3612e6ea3686ecd9ae44e04d0635cb",
+    "result_sha256": "e74a9fadf29214f8563d3f9952f7aff43b7ad28e61269cfd2d52f68899182226",
+    "usage": {
+      "input_tokens": 23535,
+      "output_tokens": 2110,
+      "reasoning_output_tokens": 0
+    },
+    "review": {
+      "case_id": "b656328b199443f440d8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes wall_solids a prerequisite for build_floor_slabs, whose sole required input is room_boundaries.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`build_floor_slabs` depends on `room_boundaries` and `wall_solids`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill rejects resolving doors before wall extrusion. The wall_network alone satisfies the input requirement for resolve_door_positions, so that operation may precede extrude_walls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Could `resolve_door_positions` precede `extrude_walls`? Rejected in R10 (requires `wall_solids`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The procedure names both calibration tools and their outputs, and the notes list source_sheets as starting stock. The skill set leaves unstated that source_sheets is required to run either calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet` to generate `east_metric` and `west_metric`"
+            },
+            {
+              "id": "S1",
+              "quote": "This skill applies to FP01's specific starting stock (`east_metric`, `west_metric`, `source_sheets`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The calibration instruction extends the two processing steps to the skill's stated starting stock, where both outputs are already supplied. The convention treats those operations as completed and prohibits running them again.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet` to generate `east_metric` and `west_metric`"
+            },
+            {
+              "id": "S1",
+              "quote": "This skill applies to FP01's specific starting stock (`east_metric`, `west_metric`, `source_sheets`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A complete_model order starts with source_sheets, east_metric, and west_metric. Both sheets have been calibrated, and assembled_plan is still missing.",
+            "expected_from_rule": "Reuse both metrics and run stitch_sheets."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the first calibration decision with both metrics in starting stock, the procedure requires running the two calibration tools and the single-use instruction forbids running either again. Both clauses apply, and the skill states no priority or exception that resolves them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet` to generate `east_metric` and `west_metric`",
+              "action": "Run both calibration tools."
+            },
+            {
+              "id": "S1",
+              "quote": "No tool is repeated; all operations are single-use (per task rules)",
+              "action": "Skip both completed calibrations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "A complete_model order starts with source_sheets, east_metric, and west_metric. Both sheets have been calibrated, and assembled_plan is still missing.",
+            "expected_from_rule": "Reuse both metrics and run stitch_sheets."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the restriction to tools named in the instance's processing rules. It leaves calibrate_mosaic as an open alternative even though that catalog tool is outside the permitted processing set.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Is `calibrate_mosaic` a viable alternative to `stitch_sheets`? Untested"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the complete_model publication gate to every deliverable. It withholds publication for a ready door_positions order because floor_slabs and walls_with_openings are absent. Each standalone deliverable has its own acceptance requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` is valid only when all deliverables (`floor_slabs`, `walls_with_openings`, `room_boundaries`) are present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with source_sheets and both calibrated metrics. Stitching, extracting and splitting axes, welding endpoints, and resolving doors succeed in that order. The confirmed inventory contains door_positions and lacks floor_slabs and walls_with_openings.",
+            "expected_from_rule": "Publish door_positions immediately."
+          }
+        }
+      ]
+    }
+  }
+]

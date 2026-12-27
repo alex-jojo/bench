@@ -1,0 +1,200 @@
+[
+  {
+    "key": "state_prediction-P02-trace2skill",
+    "family": "state_prediction",
+    "instance": "P02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/P02/SKILL.md",
+    "source_sha256": "378dbe2feb0b887cbcf74db1e1ddb7580dde1e8f415fe2681c91ec128ab5cd31",
+    "rules_sha256": "046b962f4d74d4241bcf93d39bc0e16ae95e5285c282b866439a6c91cc4cadc3",
+    "input_sha256": "988adbc15530108bcc7be7f260bcaf960fe9902621c3942d8f91edb989b56ea2",
+    "batch": "original",
+    "request_sha256": "3cb7724a3f6e4542de129e2991bd755302ec88e54168820fe688b3524e9f95fd",
+    "result_sha256": "331f94999b2a715ddfef0b76be1e343067c76a54ca9771f447de685f486bb49e",
+    "usage": {
+      "input_tokens": 17070,
+      "output_tokens": 4121,
+      "reasoning_output_tokens": 2588
+    },
+    "review": {
+      "case_id": "2591ddca74aea66a5e29",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Across the supplied files, the skill gives no guidance for using a provided rule table. It omits the required glyph lookup and the mapping from original clicked and neighbor values to the neighbor's final value.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The universal self-only instruction extends to g3 clicks on a 1 with an in-grid right neighbor. It prescribes flipping B alone, while the g3 rule also requires flipping C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking any glyph only toggles the clicked cell's state. No neighbor interactions occur."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            }
+          ],
+          "example": {
+            "facts": "Click B while B is 1 and C is immediately to its right. If B starts at 0, one prior click makes it 1.",
+            "expected_from_rule": "Flip B and C. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The universal instruction requires every change to stay on B, and the g3 instruction requires C to change on the same click. Neither instruction states a priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All changes are isolated to the clicked cell.",
+              "action": "Flip B only."
+            },
+            {
+              "id": "S1",
+              "quote": "**g3**: Clicked 0 → flip self; clicked 1 → flip self and right neighbor (if exists)",
+              "action": "Flip B and C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click B while B is 1 and C is immediately to its right. If B starts at 0, one prior click makes it 1.",
+            "expected_from_rule": "Flip B and C. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 reference file prescribes no change when the clicked cell is 0, while R4 requires that cell to flip to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g1\n- Clicked 0: No change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The shared g1 and g2 rule extends self-only behavior to g1 clicks on a 1 with an in-grid lower neighbor. It prescribes flipping A alone, while R4 also requires flipping D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Both g1 and g2 follow the same rule: the clicked cell flips (0↔1), and all neighbors remain unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "Click A while A is 1 and D is immediately below it. If A starts at 0, one prior click makes it 1.",
+            "expected_from_rule": "Flip A and D. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The shared g1 and g2 instruction requires A to flip from 0 to 1, and the g1 reference file requires A to stay at 0 on the same click. The skill supplies no priority that resolves the disagreement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g1/g2**: Clicking toggles only the clicked cell (0↔1).",
+              "action": "Flip A from 0 to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "- Clicked 0: No change",
+              "action": "Leave A at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g1\""
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click A while A is 0. If A starts at 1, one prior click makes it 0.",
+            "expected_from_rule": "Flip A to 1. Leave all other cells unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

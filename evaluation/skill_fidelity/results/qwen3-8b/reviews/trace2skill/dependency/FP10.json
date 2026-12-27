@@ -1,0 +1,197 @@
+[
+  {
+    "key": "dependency-FP10-trace2skill",
+    "family": "dependency",
+    "instance": "FP10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/FP10/SKILL.md",
+    "source_sha256": "4e7cdbfa7e5c8ad3a936e477e1dc40ba87f339263484192a790eb14cf9457d65",
+    "rules_sha256": "19f8aad1005e94abf82cd0a03aa6285a9e90fbcb88166e6d646955672a9580b2",
+    "input_sha256": "7f89dfa2ac79dbf8047bf0694542866152b5f53dfe377e4f578a3b8bbf3b6b28",
+    "batch": "floor_plan_replacement",
+    "request_sha256": "cc6ca1e47f7bb0bbb444b1b17fcdfe881a0365e9ca68c2a599b68204cc58921f",
+    "result_sha256": "11b64f8680344f88b541642830030d0b7d421619fd2a5b2254983be4c96958e7",
+    "usage": {
+      "input_tokens": 17505,
+      "output_tokens": 4768,
+      "reasoning_output_tokens": 3369
+    },
+    "review": {
+      "case_id": "1f8951d2143ce23a28aa",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the step that turns split_axes into wall_network and leaves out wall_network as the required input for both room tracing and door placement.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill's wall sequence starts at build_wall_footprints and gives no guidance that room_boundaries must be available for that operation.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires extrusion before door placement. When wall_footprints and wall_network are available and both operations are still needed, door placement may legally come first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Execute in sequence**: Follow logical order: `calibrate_mosaic` → `trace_rooms` → `build_floor_slabs`; `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no step for producing assembled_plan from source_sheets when calibration is needed and assembled_plan is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set starts its axis chain at wall_axes and omits the step that produces wall_axes from metric_mosaic.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set refers to the public tool interface but omits the instance restriction that a processing tool must be named in processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the public task/tool interface for the current work order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the complete-model requirement for floor slabs and walls with openings to a door-only order. It requires obtaining those missing artifacts before publishing even though the confirmed door positions already satisfy acceptance and the minimum-call rule requires publishing immediately.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm `floor_slabs`, `walls_with_openings`, `door_positions`, and `metric_mosaic` exist in inventory before `publish` using `inspect`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "A door-only order starts with door_positions and its full prerequisite chain in starting_stock. Floor slabs and walls with openings are absent.",
+            "expected_from_rule": "Publish the requested door_positions immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an inspection before publishing even when the last receipt already confirms the inventory. That inspection adds a call in violation of the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "before `publish` using `inspect`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

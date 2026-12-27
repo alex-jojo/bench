@@ -1,0 +1,179 @@
+[
+  {
+    "key": "state_prediction-P10-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "P10",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/state_prediction/P10/SKILL.md",
+    "source_sha256": "0d4ea3de814bd02b4a813b7ed1071127c7a12d52a75ff2f5b1a51ec931d055eb",
+    "rules_sha256": "ea122a61e9f0b2dc0c4615b97dbbe9b92e01253ed7639a7b7f8bbe8af2caef94",
+    "input_sha256": "4225169a821da67cc59bddfa5f0538d73395d7e4e97efae8616408a77da061d9",
+    "batch": "original",
+    "request_sha256": "a2008e817cf862ca94eb892d9c72d341a057b3ca384db92e01fbca98cba6ef20",
+    "result_sha256": "49fa2274067997793e8fbe2123555b965a524990b8df6f15aed791911278a9aa",
+    "usage": {
+      "input_tokens": 17226,
+      "output_tokens": 5025,
+      "reasoning_output_tokens": 3570
+    },
+    "review": {
+      "case_id": "064a37e870b656c637dc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill defaults to a self-toggle for g2 and explicitly leaves F unchanged when E starts at 1. The rule sets the existing right neighbor to the clicked cell's original value, so F must become 1 if it starts at 0 in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assume self-toggle unless further evidence is available."
+            },
+            {
+              "id": "S1",
+              "quote": "**Click E (g2, value 1)**:  \n  - E toggles to 0.  \n  - No neighbor changes (per H05/H06)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "When g3 starts at 0, the rule sets its left neighbor to 1, changing it only if it starts at 0. The skill extends that flip to a left neighbor that already holds 1, so it sends B to 0 in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the original value was 0**: Toggle its left neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g3\",\"B\":\"g1\",\"C\":\"g3\",\"D\":\"g1\",\"E\":\"g2\",\"F\":\"g2\",\"G\":\"g2\",\"H\":\"g1\",\"I\":\"g3\"}."
+            }
+          ],
+          "example": {
+            "facts": "Click C with C=0 and B=1. These values are reachable by flipping C if needed, then using B's self-flip if needed.",
+            "expected_from_rule": "Flip C to 1 and keep B at 1. Every other cell stays unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure leaves the left neighbor unchanged when g3 starts at 1. The rule sets an existing left neighbor to 0, so clicking C with C=1 and B=1 must change B to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the original value was 1**: No neighbor changes (unconfirmed)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats I's left neighbor as out of bounds. H is directly left of I, so clipping does not skip H.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking I (bottom-right corner) toggles itself only (no left neighbor)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=left, boundary=clip"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For I starting at 0, the procedure requires flipping H because H exists, while the I-specific instruction requires leaving H unchanged. The caveat about possible boundary exceptions gives no priority between these instructions when the left neighbor is in bounds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the original value was 0**: Toggle its left neighbor (if exists).",
+              "action": "Flip H to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicking I (bottom-right corner) toggles itself only (no left neighbor).",
+              "action": "Flip only I and keep H at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"H\":\"g1\",\"I\":\"g3\""
+            }
+          ],
+          "example": {
+            "facts": "Click I with I=0 and H=0. These values are reachable by flipping I if needed, then using H's self-flip if needed.",
+            "expected_from_rule": "Flip I to 1 and set H to 1. Every other cell stays unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

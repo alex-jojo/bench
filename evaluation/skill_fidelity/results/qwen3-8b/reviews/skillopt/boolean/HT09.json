@@ -1,0 +1,265 @@
+[
+  {
+    "key": "boolean-HT09-skillopt",
+    "family": "boolean",
+    "instance": "HT09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/HT09/SKILL.md",
+    "source_sha256": "d6427b19a3eb52dca39a04ee2a809edbdc611f73c5103cb05876428855d76018",
+    "rules_sha256": "72401142876d1f2a8a78f97968ba094c5bd085963d2a7cf975c36c7e760aaf80",
+    "input_sha256": "57a695995defeb45cc2f7a70dc58a96af7a32bf25d8deddf18ba0c84ef1540a2",
+    "batch": "original",
+    "request_sha256": "07509e49d054aadf07e9138101ab56e95b23712672ae495b5359b3f04b879e88",
+    "result_sha256": "4638d0e5848006c3d3cd511707b8ce2d27a8f8e154c127d50558c25a59eeaf66",
+    "usage": {
+      "input_tokens": 16508,
+      "output_tokens": 5613,
+      "reasoning_output_tokens": 3596
+    },
+    "review": {
+      "case_id": "b075f48d3f3e7a0bbde3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes Songting Hotel when a is true. When d is also true, the first original condition requires Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`Songting Hotel` is excluded when `a` is true (H03)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first selection clause requires Yunbo Hotel and H13 prohibits it for the same itinerary. The public ordering governs the three selection conditions and gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` is true (meeting < 09:00) → select **Yunbo Hotel**",
+              "action": "Select Yunbo Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "`Yunbo Hotel` is excluded when `d` is true (H13)",
+              "action": "Exclude Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "Hotel arrival is at 22:00 on the check-in date and the meeting starts at 08:59 the next morning. Both a and d are true.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H13 excludes Yunbo Hotel on d alone. The original late-arrival condition takes priority over Yunbo Hotel only if a or f is also true. In the example both are false, so the first condition fails and c and e require Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`Yunbo Hotel` is excluded when `d` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "22:00 on the check-in date or 00:20 the following day for the same booked night"
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "A solo traveler on their first visit books three consecutive nights, arrives at 22:00 on the check-in date, and has a meeting at 09:00 the next morning. Here c, d, and e are true, and a and f are false.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H08 excludes Yunbo Hotel whenever c is true. With c and e true and d false, the original second condition requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`Yunbo Hotel` is excluded when `c` is true (H08)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first selection clause requires Yunbo Hotel and H08 prohibits it for the same itinerary. The first-true convention resolves the order of the selection conditions and supplies no priority between the selection and the exclusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` is true (meeting < 09:00) → select **Yunbo Hotel**",
+              "action": "Select Yunbo Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "`Yunbo Hotel` is excluded when `c` is true (H08)",
+              "action": "Exclude Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest is on their first visit, books three consecutive nights, arrives at 21:59 on the check-in date, and has a meeting at 08:59 the next morning. Here a, c, and e are true and d is false.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With c and e true and a, b, and d false, the skill selects Qinglan Hotel under its third condition. The original second condition instead requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `c` is true (≥3 nights) → select **Qinglan Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With b true and a, c, and d false, the skill selects Hechuan Hotel. Both earlier original conditions fail and the third requires Qinglan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `b` is true (train arrival) → select **Hechuan Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel\nb -> Qinglan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With a true and b, c, and d false, the skill selects Yunbo Hotel and neither Yunbo exclusion applies. All three original conditions fail, so the original rule requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` is true (meeting < 09:00) → select **Yunbo Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel\nb -> Qinglan Hotel\nDefault -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both policies reach their defaults. The skill selects Songting Hotel and the original rule requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default (all false) → select **Songting Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

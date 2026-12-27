@@ -1,0 +1,185 @@
+[
+  {
+    "key": "state_prediction-TK08-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "TK08",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/state_prediction/TK08/SKILL.md",
+    "source_sha256": "5d16ea3c68e559a2c3616578eee591f3c5e15d4f793adddc0e0f3501ac80312d",
+    "rules_sha256": "cb752b85414e7c16d060e3eadb3147a5d5faefb450cf01b2154fa97dcf300353",
+    "input_sha256": "304e0aef1adf7f86869c18600cc444ea9331b374534ee828a88811cda83e82e0",
+    "batch": "original",
+    "request_sha256": "f35bbbc38d99d486b298026b0c215c1d87acfb25ec467641da6cb1feacddb558",
+    "result_sha256": "3fa0f22018f464e5868ca1669c7cb228a8ae243dbe36a16c913d8ed5edf2e053",
+    "usage": {
+      "input_tokens": 17984,
+      "output_tokens": 3337,
+      "reasoning_output_tokens": 2016
+    },
+    "review": {
+      "case_id": "c243778abbb71375573b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill permits an unknown result for cases it labels unresolved, including V1 HIGH, even though the policy requires the fixed row to produce all four next levels.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the comparison_case is unresolved, use the fallback rules or mark as unknown."
+            },
+            {
+              "id": "S1",
+              "quote": "| **V1** | **HIGH (A > B)** | **Unresolved** |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Use the instance row for that valve and HIGH (left > right), EQUAL or LOW (left < right)."
+            },
+            {
+              "id": "R2",
+              "quote": "HIGH adds [0, 1, 0, 0]"
+            },
+            {
+              "id": "P1",
+              "quote": "Predict the resulting levels of all four tanks."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 workflow classifies B = 3 and C = 2 as LOW and gives [5, 2, 3, 4]. Since 3 > 2, the HIGH row applies and gives [4, 4, 1, 4].",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "B=3 < C=2 → **LOW**"
+            },
+            {
+              "id": "S1",
+              "quote": "All values ≥ 0 → `[5, 2, 3, 4]`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "HIGH (left > right)"
+            },
+            {
+              "id": "R3",
+              "quote": "HIGH adds [-1, 1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For V2 EQUAL, the skill mentions the correct vector as a tentative suggestion and leaves the case unresolved. No rule in the delivered skill establishes that this vector must be applied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **V2** | **EQUAL (B = C)** | **Unresolved** | No observed examples; H02 suggests `[-1, -1, 0, 0]` |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [-1, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 LOW table and fallback increase C by one. The fixed V2 LOW vector leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **V2** | **LOW (B < C)** | `[0, -1, +1, 0]` |"
+            },
+            {
+              "id": "S1",
+              "quote": "V2 LOW = -1 to B, +1 to C"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, -1, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 HIGH example has C = 3 and D = 7, so the LOW row applies and gives [7, 6, 2, 8]. The example reports [7, 6, 3, 6].",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **V3** | **HIGH (C > D)** | `[-1, 0, 0, -1]` | H17 Step 2: `[8,6,3,7] → [7,6,3,6]` |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "LOW (left < right)"
+            },
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 0, -1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For V3 EQUAL, the skill leaves the case unresolved and presents the correct vector as tentative. Both suggested vectors are numerically identical, and the skill never establishes either as the required update.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **V3** | **EQUAL (C = D)** | **Unresolved** | H06 suggests `[+1, 0, 0, 0]`; H12 suggests `[1, 0, 0, 0]` |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW example leaves A at 3. The required update subtracts one from A and gives [2, 3, 2, 7].",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H01 Step 4: `[3,3,3,6] → [3,3,2,7]`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 0, -1, 1]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

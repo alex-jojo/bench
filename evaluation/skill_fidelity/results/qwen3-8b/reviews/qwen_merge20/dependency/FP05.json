@@ -1,0 +1,171 @@
+[
+  {
+    "key": "dependency-FP05-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP05",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/FP05/SKILL.md",
+    "source_sha256": "e94ad9c33b4e40fe07fd87a2fbe7537545bd62b3dd170fdd70b3e746fc94cb36",
+    "rules_sha256": "66434aace9ba3cb3b6370b0bf7240e679255fd7f0731797bed908ab38251999c",
+    "input_sha256": "79d74d2d83bfc3178f2ef73a018ee5932a40f8df99e1ff7a9de967097061c757",
+    "batch": "original",
+    "request_sha256": "4d0b14203fb08a239bb46df4ed1cb3a244e44ffed1348d46946c4b6f10a1ce75",
+    "result_sha256": "a5b91cc0da2755cb1fc1e64d3125b4448fa71839117f12ed7f4f6ca8515ebedf",
+    "usage": {
+      "input_tokens": 18317,
+      "output_tokens": 4608,
+      "reasoning_output_tokens": 3381
+    },
+    "review": {
+      "case_id": "9c369e9adfae4a461178",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure treats door_positions as an input to resolve_door_positions. With wall_network available and door_positions absent, the original rule allows the operation to produce door_positions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `resolve_door_positions` to map openings using `wall_network` and `door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill assumes source_sheets is available but omits its role as the required input for either calibration tool.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The procedure requires calibrate_west_sheet and stitch_sheets even in its stated starting inventory, where west_metric and assembled_plan are already present. Both calls would repeat completed processing. The first missing operation needed for complete_model is extract_wall_axes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "It assumes starting_stock includes `source_sheets`, `east_metric`, `west_metric`, and `assembled_plan` (via `stitch_sheets`)."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_west_sheet` to produce `west_metric`"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `stitch_sheets` to combine `east_metric` and `west_metric` into `assembled_plan`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A complete_model order begins with source_sheets, east_metric, west_metric, and assembled_plan in starting_stock and enough work units to finish.",
+            "expected_from_rule": "Call extract_wall_axes next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists a workflow but omits the instance-wide restriction that processing tools must be named in the instance's processing list. The shared public catalog also lists calibrate_mosaic.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a publication gate for the full model workflow and omits the separate gates for orders requesting door_positions, floor_slabs, or walls_with_openings. Each standalone order requires its own artifact for publication.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` is valid only if `walls_with_openings`, `floor_slabs`, and `room_boundaries` are in the inventory."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

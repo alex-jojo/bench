@@ -1,0 +1,282 @@
+[
+  {
+    "key": "state_prediction-Q06-skillrefiner",
+    "family": "state_prediction",
+    "instance": "Q06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/Q06/SKILL.md",
+    "source_sha256": "172b4f5acf53984decff579c1ac2b892fe2e249803b7890c3659715bdd8682bd",
+    "rules_sha256": "2bc77add9c24f85b7e117fc207f3499cb47408ac806348fd73068a1dffde3df9",
+    "input_sha256": "4163430503964029ed08539ee8ea5d2e7dea2107924c6ece909ddadaed8e42ea",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "3926729871db2dca2f757c5160046918871dad2b0ce1c6dc20718dc7cfbec6fb",
+    "result_sha256": "950b3560828cec995d51ffdf127d1a1ffae77d2539d1ed35fce95eed4b369c3b",
+    "usage": {
+      "input_tokens": 16961,
+      "output_tokens": 5957,
+      "reasoning_output_tokens": 3777
+    },
+    "review": {
+      "case_id": "f564933928315500eece",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives partial card movements and leaves the exact source order unspecified. For K1 BOTH_RIGHT, the full skill set leaves the order of the three left-half cards undetermined even after identifying that the G cards stay put.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Form next_state by copying the cards from before in that order."
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies [3,1,2,4,5,6]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 BOTH_LEFT sends the rightmost G card to the right half when it starts at position 2. The skill requires that destination across the branch, including when the rightmost G starts at position 3 and the rule sends it to position 2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_LEFT**: Move the right G card to the right half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies [1,3,4,5,6,2]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on [G32, B94, G54, B81, R83, R85].",
+            "expected_from_rule": "[G32, G54, B81, R83, R85, B94]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "In K1 SPLIT, the skill sends the right G card to the left half. The prescribed source order keeps every right-half card in the right half.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**SPLIT**: Move the right G card to the left half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies [1,2,3,6,5,4]"
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill cites a swap involving G44 as a K1 BOTH_RIGHT effect. In that branch both G cards occupy positions 4 through 6, and the prescribed order fixes each of those positions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "affects left half via card swaps (H14: G44 swapped with B76)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies [3,1,2,4,5,6]."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K2 BOTH_LEFT moves the rightmost B card to a left-half position when it starts at position 2. The skill requires a left-half destination across the branch, including when the rightmost B starts at position 3 and the rule sends it to position 4.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_LEFT**: Move the right B card to the left half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_LEFT applies [4,1,2,3,5,6]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [B94, G32, B81, G54, R83, R85].",
+            "expected_from_rule": "[G54, B94, G32, B81, R83, R85]"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The K2 SPLIT rule exchanges the B cards' halves when they start at positions 1 and 4. The skill requires that exchange for all split placements. With B cards at positions 2 and 5, the rule moves them to positions 1 and 4, leaving each in its original half.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**SPLIT**: Swap left B to right half and right B to left half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies [2,3,4,5,6,1]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [G32, B94, R83, G54, B81, R85].",
+            "expected_from_rule": "[B94, R83, G54, B81, R85, G32]"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K2 BOTH_RIGHT moves the rightmost B card to the left half when it starts at position 6. The skill also requires that move when the rightmost B starts at position 5, which the rule leaves fixed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_RIGHT**: Move the right B card to the left half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies [1,6,3,4,5,2]."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [G32, R83, G54, B94, B81, R85].",
+            "expected_from_rule": "[G32, R85, G54, B94, B81, R83]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 BOTH_LEFT, the skill sends the rightmost R card to the right half. That card must start at position 2 or 3, and the prescribed order fixes both positions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_LEFT**: Move the right R card to the right half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies [5,2,3,4,1,6]"
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The K3 SPLIT rule exchanges the R cards' halves when they start at positions 3 and 6. The skill requires that exchange for all split placements. With R cards at positions 2 and 5, the rule moves them to positions 3 and 6, leaving each in its original half.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**SPLIT**: Swap left R to right half and right R to left half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [6,1,2,3,4,5]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [G32, R83, B94, G54, R85, B81].",
+            "expected_from_rule": "[B81, G32, R83, B94, G54, R85]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 BOTH_RIGHT, the skill sends the leftmost R card to the left half. Both R cards start in the right half, and the prescribed order cycles cards within that half.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_RIGHT**: Move the left R card to the left half"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies [1,2,3,5,6,4]."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

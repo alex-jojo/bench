@@ -1,0 +1,261 @@
+[
+  {
+    "key": "multi_select-OL06-skillstate_l2",
+    "family": "multi_select",
+    "instance": "OL06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/OL06/SKILL.md",
+    "source_sha256": "1a055e05e8a8952b29ff0328b1afa9b7b363600f2cac6d0e4357466e3b8f8440",
+    "rules_sha256": "2524ced9e62cd7e6c646e764577c2add4cdaba9adef0a50ff59cba3ff55747cd",
+    "input_sha256": "6338f6326fddca8673a21ccee4edbfe9d3fe889b90224f6150f676967bd8c112",
+    "batch": "original",
+    "request_sha256": "b73505de28b02b0fd83558191116e95e3b9a15f1a0eefbfe4bc5bea494955161",
+    "result_sha256": "725785cb8a8893639eeb801b173963caf365f66db3a2113c113590de16aa5c1c",
+    "usage": {
+      "input_tokens": 17416,
+      "output_tokens": 3045,
+      "reasoning_output_tokens": 1394
+    },
+    "review": {
+      "case_id": "85aab3ff3a0eadf505a7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires including b whenever support_requested is true, dropping the requirement that cohort_training be false. When both attributes are true, the complete policy requires skipping b.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b** — Include if support_requested is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when support_requested=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "support_requested=true and cohort_training=true.",
+            "expected_from_rule": "Skip b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses cohort_training=true as the sole inclusion trigger for c. The policy requires c whenever cohort_training=false or normally_remote=false. The skill therefore skips c whenever cohort_training=false and includes it incorrectly when cohort_training=true and normally_remote=true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c** — Include if cohort_training is true. Skip if cohort_training is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The inclusion clause for d substitutes cross_city_move for the policy's support_requested or company_equipment triggers. It requires d when cross_city_move=true, support_requested=false, and company_equipment=true, a profile for which the complete policy excludes d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** — Include if cross_city_move is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when support_requested=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The unconditional skip instruction for d contradicts the policy whenever support_requested=true or company_equipment=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** — Include if cross_city_move is true. Always skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when support_requested=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When cross_city_move=true, the conditional inclusion instruction and the unconditional skip instruction both apply to d. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if cross_city_move is true.",
+              "action": "Include d."
+            },
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when support_requested=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=true and support_requested=true.",
+            "expected_from_rule": "Include d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The unconditional skip instruction for e contradicts the policy whenever support_requested=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** — Include if cross_city_move = true and support_requested = false. Always skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When cross_city_move=true and support_requested=false, the conditional inclusion instruction and the unconditional skip instruction both apply to e. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if cross_city_move = true and support_requested = false.",
+              "action": "Include e."
+            },
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip e."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when support_requested=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=true and support_requested=false.",
+            "expected_from_rule": "Include e."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes f unconditional. When cohort_training=false and normally_remote=true, neither inclusion trigger holds, so the complete policy requires skipping f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f** — Always include."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cohort_training=true or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cohort_training=false and normally_remote=true.",
+            "expected_from_rule": "Skip f."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces cohort_training with support_requested in the rule for x. With cross_city_move=false, it includes x when only support_requested is true and skips x when only cohort_training is true. The policy requires the opposite in both profiles.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x** — Include if support_requested is true or cross_city_move is true. Skip if support_requested is false and cross_city_move is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when cohort_training=true or cross_city_move=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly skips y whenever support_requested=false. The policy still requires y when cross_city_move=false, including when support_requested=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y** — Include if support_requested is true. Skip if support_requested is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when support_requested=true or cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,129 @@
+[
+  {
+    "key": "boolean-MX03-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX03",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/MX03/SKILL.md",
+    "source_sha256": "fd2829913091aab0243f64929f90ede17c899f453b18a4608ef2591833128d19",
+    "rules_sha256": "366617858decb412ad6cb6902f16cd0a7b362cd4cbb03a5b4a7b7980c4f30138",
+    "input_sha256": "3f97ec054115de18610de3f31d6f60dfb3a568f4b46d3d090a11e09def4cdd34",
+    "batch": "original",
+    "request_sha256": "1d88858599a89c11926cbd43fedc19baaa333d78940971116ffd123b540b501d",
+    "result_sha256": "22e16fad999128f877adc5d63b5534c3d84d4bfe6c4716230082cdab97df61e7",
+    "usage": {
+      "input_tokens": 16507,
+      "output_tokens": 2785,
+      "reasoning_output_tokens": 1904
+    },
+    "review": {
+      "case_id": "1ad2a072dcfb41fc5064",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires P0 when either e or f holds. The original requires both. In the example, e alone triggers the skill's P0 branch, while all three original conditions are false and the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If (e OR f)** → **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If e AND f, submit P0; otherwise continue.\n2. If a AND c, submit P2; otherwise continue.\n3. If b AND d, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive asks to follow the usual schedule and identifies an available workaround. There is no reported service failure, customer business impact, or stated deadline. Only e is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses d as its P2 trigger after its earlier branches fail. The original uses a AND c after P0 fails. A stated deadline with all other facts false triggers P2 in the skill and reaches the original P1 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if d** → **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses P3 as its fallback, which requires d to be false. The original selects P3 only when b and d are both true and both earlier conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else** → **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND d, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a, b, and c hold and e and f are false, the skill requires P1. The original requires P2 because a AND c matches, so its P1 default cannot apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if (a AND b AND c)** → **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

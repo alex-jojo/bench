@@ -1,0 +1,119 @@
+[
+  {
+    "key": "multi_select-MR05-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/MR05/SKILL.md",
+    "source_sha256": "bbb9c9275c949db404f2cfade0b7d73b04a79faf191ddf2c7cb1f9defc627988",
+    "rules_sha256": "59a37888a97898748735a9dbcfc7b9efd853d54425960f8ffadd81c0da7d3500",
+    "input_sha256": "d6ec2327fc05c6d18eae0a23cbd95cefd9da728ddb1cd4b9a3aaa22f40a71f5c",
+    "batch": "original",
+    "request_sha256": "994d52c8d267398ef7e5a05e38a5714cefcf0e34914407d5b0d0bb6b238a5dc8",
+    "result_sha256": "3cd4f841f098f21306c9a1b358cf7fe9068d3e87f2dd096ed7758d97bb8591b2",
+    "usage": {
+      "input_tokens": 17090,
+      "output_tokens": 2035,
+      "reasoning_output_tokens": 1359
+    },
+    "review": {
+      "case_id": "899d835af9b245dbcfd9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The ON clause substitutes training for remote_attendees. It prescribes turning f on for an in-person training session with breakout groups, where the complete policy requires f to stay off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if training is true and breakout_groups is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional OFF clause extends the instruction to leave f off to bookings with remote attendees and breakout groups, where the policy requires f to be on. In this example the skill's ON clause does not apply because training is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "remote_attendees and breakout_groups are true. training, presentation, and large_meeting are false.",
+            "expected_from_rule": "Enable f before confirming the room is ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When training and breakout_groups are both true, the conditional ON clause and the unconditional OFF clause both apply to f at room readiness. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if training is true and breakout_groups is true.",
+              "action": "Turn f on."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave f off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "training, breakout_groups, and remote_attendees are true. presentation and large_meeting are false.",
+            "expected_from_rule": "Enable f before confirming the room is ready."
+          }
+        }
+      ]
+    }
+  }
+]

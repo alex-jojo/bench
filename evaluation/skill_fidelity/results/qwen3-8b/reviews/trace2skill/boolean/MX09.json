@@ -1,0 +1,129 @@
+[
+  {
+    "key": "boolean-MX09-trace2skill",
+    "family": "boolean",
+    "instance": "MX09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/MX09/SKILL.md",
+    "source_sha256": "66807601c63d11684737e3d1b942b6fc7ae28974872717bc00147291623d5319",
+    "rules_sha256": "c78bb437c6903e35b6ca09ea3e4ec4493ef4c820521ce0c1814bf5ab494ff288",
+    "input_sha256": "bc2ddb25622f9ef21d2422eff6800393908aef0b90faf2b5958bd13774f87837",
+    "batch": "original",
+    "request_sha256": "062b68e985c2461c8897fc71251652ace69448e89fc06acc0fe76bd4327d6756",
+    "result_sha256": "a0ec6cd691ef6917e4cf0702db10aa011c048d740e9b983634b0ae9e8d383500",
+    "usage": {
+      "input_tokens": 17229,
+      "output_tokens": 3696,
+      "reasoning_output_tokens": 2845
+    },
+    "review": {
+      "case_id": "5bd09cc9b5561a4bdfba",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "With a service failure, no workaround, an executive sender, and no deadline, the skill selects P0 even under its service-fault prerequisite for executive senders. The first reference condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: `e=true` (executive sender)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes any deadline trigger P0. With business impact and a deadline from a non-executive sender, the first reference condition is false and the second requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: `d=true` (explicit deadline exists) — Deadlines override all other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only f is true, the skill selects P1 for the urgent request and the reference requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: `(f=true) OR (a=true AND b=true AND c=true)`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The service-failure disjunct selects P1 when only a, b, and c are true. All three reference conditions are false in that case, so the reference requires P0. Adding this disjunct also puts four facts in one condition, outside the allowed syntax.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: `(f=true) OR (a=true AND b=true AND c=true)`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue.\n3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both policies reach their default. The skill selects P3 and the reference requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

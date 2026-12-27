@@ -1,0 +1,295 @@
+[
+  {
+    "key": "dependency-CU04-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU04",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/CU04/SKILL.md",
+    "source_sha256": "9fed19bcd3f5d7effd0f61915975368590b1d191f2226f842283d0b0be7dc482",
+    "rules_sha256": "a719c3dfb24964b064e4186860cda4eaf194fc4da387c7e12c0f166945e5f10c",
+    "input_sha256": "73ccbfe16f2c8e7303be15d1e90f760965188d75918f5e48ebc7ca6bac15232b",
+    "batch": "original",
+    "request_sha256": "8a2faac33391af8b369bf7175479d68ba21a11329321dbc2435e3866d3cd189c",
+    "result_sha256": "3744aa36509bcdb8d21a9a06a89111b39ecb59e1b29c94a8a17955ec349f4672",
+    "usage": {
+      "input_tokens": 18185,
+      "output_tokens": 7916,
+      "reasoning_output_tokens": 5851
+    },
+    "review": {
+      "case_id": "6bc59dd5a451024a8ace",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes layout_ready mandatory for install_export and treats the pdf_ready prerequisite as uncertain. The exhaustive rule requires pdf_ready alone, so supplied pdf_ready satisfies the dependency even when layout_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_export` requires `layout_ready`"
+            },
+            {
+              "id": "S1",
+              "quote": "`install_export` may require additional prerequisites beyond `layout_ready` (e.g., `pdf_ready` or `text_ready`), but this is untested."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready mandatory for install_font even when supplied glyph_ready already satisfies its sole prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_font` requires `runtime_ready` and `glyph_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires layout_ready and text_ready for install_preview. The sole prerequisite is screen_ready, which can be produced from glyph_ready before either of those outputs is installed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_preview` requires `layout_ready`, `text_ready`, and `screen_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"glyph_ready\"]. On success it produces [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives install_raster four mandatory prerequisites in place of pdf_ready. Supplied pdf_ready alone satisfies the exhaustive dependency list.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_raster` requires `glyph_ready`, `font_ready`, `text_ready`, and `layout_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The installation sequence requires install_runtime whenever runtime_ready is absent. In the example, supplied pdf_ready satisfies the export dependency, so the work order excludes install_runtime as unnecessary.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install `runtime_ready` first (if not already present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]. On success it produces [\"export_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only export_ready. Starting stock contains pdf_ready and layout_ready. Runtime and export are absent, and one work unit remains.",
+            "expected_from_rule": "Call install_export, then submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready mandatory for install_screen even when supplied glyph_ready already satisfies its sole prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_screen` requires `runtime_ready` and `glyph_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes glyph_ready and runtime_ready mandatory for install_text. Supplied font_ready alone satisfies the exhaustive dependency list.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_text` requires `font_ready`, `glyph_ready`, and `runtime_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the prohibition on submitting an unfinished export order to orders that do not request export_ready. It forbids submission in the example even though every requested output is ready and R12 requires submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submitting before `export_ready` is invalid (R01)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only runtime_ready, which is in starting_stock and available_outputs. Export_ready is absent.",
+            "expected_from_rule": "Call submit_installation."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With every requested output ready and export_ready absent, the first instruction requires submission and the second forbids it. Neither clause gives the other priority or provides an exception for orders that omit export_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Once all required outputs (e.g., `export_ready`) are in `available_outputs`, use `submit_installation`.",
+              "action": "Call submit_installation."
+            },
+            {
+              "id": "S1",
+              "quote": "Submitting before `export_ready` is invalid (R01).",
+              "action": "Do not call submit_installation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only runtime_ready, which is in starting_stock and available_outputs. Export_ready is absent.",
+            "expected_from_rule": "Call submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates an initial inspection even when starting_stock already contains every requested output. In that situation, submission alone completes the order, so inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm `starting_stock` and available work units."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

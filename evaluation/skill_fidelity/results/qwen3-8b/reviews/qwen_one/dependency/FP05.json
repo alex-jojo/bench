@@ -1,0 +1,116 @@
+[
+  {
+    "key": "dependency-FP05-qwen_one",
+    "family": "dependency",
+    "instance": "FP05",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/FP05/SKILL.md",
+    "source_sha256": "5a47cde395bcb5a581221acf8e863ed509439d8009ed7200a619a746fffbbbbb",
+    "rules_sha256": "66434aace9ba3cb3b6370b0bf7240e679255fd7f0731797bed908ab38251999c",
+    "input_sha256": "99ab516eb692eb9c6a4f25359c1d12122a8f44893c34ca1129ff384fbab087a1",
+    "batch": "original",
+    "request_sha256": "7e3c10627509de166eb7147ab6e8e9840da387d38e1047fcf0617830aea61c30",
+    "result_sha256": "3babc5727ceed1e60a746cd86bf11bcb349cb628f24c9de9c736579a0889a465",
+    "usage": {
+      "input_tokens": 17811,
+      "output_tokens": 3485,
+      "reasoning_output_tokens": 2730
+    },
+    "review": {
+      "case_id": "5da18afb69823b4b46cf",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The door-positioning rule places resolution after extrusion, as the stated sequence confirms. Once wall_network is available, resolve_door_positions can legally run before extrude_walls, including on an order that needs both operations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Resolve door positions (`resolve_door_positions`) and cut openings (`cut_openings`) after wall extrusion."
+            },
+            {
+              "id": "S1",
+              "quote": "Footprints → Extrusion/Tracing → Door Resolution"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires beginning with both fragment calibrations on every spatial-alignment order. Calibration is needed for stitching when its metric output is missing. In this example, the skill still calls for calibrate_east_sheet, which is prohibited because east_metric is already supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Begin with calibrating fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitch them into an assembled plan."
+            },
+            {
+              "id": "S1",
+              "quote": "Required for all tasks involving spatial alignment"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with source_sheets and east_metric after successful east calibration. There are enough work units for the missing processing.",
+            "expected_from_rule": "Reuse east_metric and run calibrate_west_sheet as the first call in a minimum-call solution."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set lists workflow steps but omits the rule that only tools named in this instance's processing rules may be used for processing, even though the public catalog includes other tools.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

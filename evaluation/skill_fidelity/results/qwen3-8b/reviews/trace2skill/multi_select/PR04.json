@@ -1,0 +1,189 @@
+[
+  {
+    "key": "multi_select-PR04-trace2skill",
+    "family": "multi_select",
+    "instance": "PR04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/PR04/SKILL.md",
+    "source_sha256": "61fd519da8c76da4cad175441da8bd925bb9e59a18173bda60195067aa7658e8",
+    "rules_sha256": "c966e53b457ca291321642e678018218dbaa00334e28063ffaa58c624811e2ba",
+    "input_sha256": "8c2629b98cc6a0b0a5afaf16a3ab03604b2595c6d69c170f77af2af822497196",
+    "batch": "original",
+    "request_sha256": "a209300112efcb36a03e0b64cc27ea01393ee7822755a942db058922be531444",
+    "result_sha256": "85a22b69d0d77f99e60c4ef558b92be5ac590fabd339e9335327f8fada0d472d",
+    "usage": {
+      "input_tokens": 18886,
+      "output_tokens": 4314,
+      "reasoning_output_tokens": 3153
+    },
+    "review": {
+      "case_id": "5c2908693b9436f66143",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill correctly requires B for premium suppliers but leaves standard suppliers uncovered. B is required for both tiers.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `supplier_tier` is *premium*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C for domestic direct settlement, extending the inspection and report requirement beyond overseas direct settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel` is *direct*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=direct.",
+            "expected_from_rule": "C is inapplicable. Omit C from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves D unresolved and supplies no guidance to inspect and report D for overseas platform settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicability conditions unresolved; requires further investigation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no E applicability guidance for premium suppliers with personal data access, a branch where E is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `data_access` is *anonymous* or `supplier_tier` is *standard*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires E for standard suppliers even when they have no data access. The rule requires anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `data_access` is *anonymous* or `supplier_tier` is *standard*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "data_access=none and supplier_tier=standard.",
+            "expected_from_rule": "E is inapplicable. Omit E from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires F for standard suppliers who work onsite, dropping the premium-tier requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `onsite_service` is *true*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "F is inapplicable. Omit F from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a zero reward on a completed inspection as a possible signal of a material defect. For the current application, a first successful inspection's zero reward establishes inapplicability, and repeat rewards carry no new applicability label. Material defects are reported in the finding.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "A zero reward for a completed check may indicate a material defect, not inapplicability."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

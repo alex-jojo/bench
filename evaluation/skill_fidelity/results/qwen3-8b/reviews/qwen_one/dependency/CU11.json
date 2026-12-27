@@ -1,0 +1,199 @@
+[
+  {
+    "key": "dependency-CU11-qwen_one",
+    "family": "dependency",
+    "instance": "CU11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/CU11/SKILL.md",
+    "source_sha256": "bbf7a27b185a273247b0e67fa369369056945a418a0e193e468b48eacb92f6de",
+    "rules_sha256": "7793c1e17e7cf620bc0c7796a2270ffd22a3e5ff156738743f43bbbab569fe31",
+    "input_sha256": "c34059e0c3b207608f01eb4cba3a3e736f4f8e3c3eca00f4d3ca8c614e90b368",
+    "batch": "original",
+    "request_sha256": "ce18f59e6aef0eacf9efb21c334d5322d04da3ca178b5a375ee5e8b08633bfbe",
+    "result_sha256": "c77094d93e1a8a063b430649ee699a5ba451ca748d08d9ea51ac1053f947a42e",
+    "usage": {
+      "input_tokens": 17367,
+      "output_tokens": 5318,
+      "reasoning_output_tokens": 4030
+    },
+    "review": {
+      "case_id": "14616e2f380c097c0f13",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill predicts that Export installation fails without Font or Layout. Export requires only `pdf_ready`, which can be supplied in starting stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "installing **Export** without **Font** or **Layout**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Runtime is needed to install a missing Glyph. The skill extends that requirement to a Font order with Glyph already supplied and directs the executor to install Runtime first. Installing Font directly meets the prerequisite and the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Runtime** is a mandatory prerequisite for all components."
+            },
+            {
+              "id": "S1",
+              "quote": "Always install **Runtime** first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only `font_ready`. The supplied image contains only `glyph_ready`, and one installation work unit is available.",
+            "expected_from_rule": "Call `install_font`, then `submit_installation`."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no binding guidance that Preview requires `screen_ready`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions Raster as a possible dependency but leaves unstated that Print requires `raster_ready`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some components (e.g., **Preview**, **Print**) may require additional prerequisites not explicitly tied to the chain (e.g., **Text** or **Raster**)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Layout mandatory for Text, Raster, and Print. Once Font is ready, the executor can install Text, Raster, and Print in that order with Layout absent throughout.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Layout** is required for **PDF**, **Text**, **Print**, **Raster**, and **Screen**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves unstated that Raster requires `text_ready`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions PDF as a possible dependency but leaves unstated that Screen requires `pdf_ready`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Cases like **Screen** or **Preview** may depend on non-linear prerequisites (e.g., **PDF** or **Layout**) not covered in the base chain."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes prerequisite confirmation a separate condition for submission. The original rule requires submission as soon as every requested output is ready, including when starting stock supplies them all.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only after the target component is installed and all prerequisites are confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

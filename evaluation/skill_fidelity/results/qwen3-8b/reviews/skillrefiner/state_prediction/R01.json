@@ -1,0 +1,163 @@
+[
+  {
+    "key": "state_prediction-R01-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/R01/SKILL.md",
+    "source_sha256": "5b9d8580f362ca51ce34840c5f239cb59d8ee542feccbd9929eb8c9c68691d96",
+    "rules_sha256": "e6cf81a45ee44140851e51af6f996752ab79370ce8b1f5b8bd870627ab8ec2fc",
+    "input_sha256": "220b6bebec81cff9138f402cc349df0ece979772f9d5a658735fb1e332ef91cf",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "6c25954f30c20c8a305abad52fa5f8a04e542002c23329faa8c43f9c97065ef8",
+    "result_sha256": "b59ed0c596308fe30b69ae419d37494bc567baaaf8c2b4e1aba2af9070712c3c",
+    "usage": {
+      "input_tokens": 19186,
+      "output_tokens": 1418,
+      "reasoning_output_tokens": 392
+    },
+    "review": {
+      "case_id": "567605288bbe4f16b572",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prescribes adding AB for K1 in both branches where AB is absent. K1 must remove CD when AB is indirect and add AE when AB is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Pressing a button toggles the direct track between its inspection pair stations."
+            },
+            {
+              "id": "S1",
+              "quote": "If the track does not exist (disconnected or indirect), it is added"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AB, indirect=-CD, disconnected=+AE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The core rule prescribes removing CD when K2 inspects a direct pair. K2 must remove AC and retain CD. The skill mentions AC removal as a reported event without tying it to the direct branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the track exists (direct), it is removed"
+            },
+            {
+              "id": "S1",
+              "quote": "K2 (CD)** may affect tracks connected to C/D (e.g., R01/H02 step 2 removes AC)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AC"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prescribes adding CD when K2 inspects an indirect or disconnected pair. K2 must add AD in the indirect branch and BC in the disconnected branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the track does not exist (disconnected or indirect), it is added"
+            },
+            {
+              "id": "S1",
+              "quote": "K2 toggles CD (disconnected→direct)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AC, indirect=+AD, disconnected=+BC."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H17 verification describes BE becoming absent on the same press that removes DE. If BE starts present as stated, K3 selects the direct branch, which removes BE and retains every other track.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "K3 toggles BE (present→absent) despite removing DE (unexplained)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=-DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The core rule extends adding BE from K3's disconnected branch to its indirect branch. It prescribes adding BE in the example because the direct track is absent. The DE anecdote supplies no condition that overrides the core rule for an indirect pair.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the track does not exist (disconnected or indirect), it is added"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=-DE, disconnected=+BE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K3, the map contains only BD and DE. BE is absent, and B connects to E through D.",
+            "expected_from_rule": "Remove DE once. The resulting map contains only BD."
+          }
+        }
+      ]
+    }
+  }
+]

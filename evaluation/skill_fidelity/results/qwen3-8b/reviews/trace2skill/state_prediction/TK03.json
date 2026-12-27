@@ -1,0 +1,317 @@
+[
+  {
+    "key": "state_prediction-TK03-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/TK03/SKILL.md",
+    "source_sha256": "b782bf4e6ad92662f0bd86bf408ffae2eeabc4c5ca43149f7031566c4dbbcb8a",
+    "rules_sha256": "6085453adab12d5c497314ff775aa44c360512e1797601cb5ca4807f74d1f69e",
+    "input_sha256": "25e7f0c3647a3f368c109775bb25b08e976e99b6148c0ff71a19f676f8bb2413",
+    "batch": "original",
+    "request_sha256": "982c49b55bced77f3a713e4ad90b57f0f916ca834a8e50ad81337b50c5ad8e72",
+    "result_sha256": "0ac73802efe6c34b02997484c24b1daaf77e1c7d1bc5765755700aa25a8f71cb",
+    "usage": {
+      "input_tokens": 17517,
+      "output_tokens": 5903,
+      "reasoning_output_tokens": 3679
+    },
+    "review": {
+      "case_id": "93a5a937eb3fc5dc5b71",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The validation rule prohibits changes to unassigned tanks. The original rules use the assigned pair for comparison and allow the selected valve to change any tank.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Any change to unassigned tanks violates system constraints."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Compare the two assigned levels before the action."
+            },
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V2 EQUAL instruction requires decreasing A, while the validation instruction requires leaving A unchanged because V2 is assigned to B and C. Both instructions apply, and no visible priority resolves the conflict.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (B = C): [-1, 0, -1, 0]",
+              "action": "Return [0, 0, 0, 0]."
+            },
+            {
+              "id": "S1",
+              "quote": "Always verify that a valve's delta vector only modifies its assigned tanks (V1: A/B, V2: B/C, V3: C/D). Any change to unassigned tanks violates system constraints.",
+              "action": "Keep A at 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [-1, 0, -1, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "Clamp each result at zero."
+            }
+          ],
+          "example": {
+            "facts": "Before is [1, 0, 0, 0], the specified valve is V2, and B = C = 0.",
+            "expected_from_rule": "Return [0, 0, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 HIGH, the lookup vector increases B. The required vector increases A and leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (A > B): [0, +1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "HIGH adds [1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V1 HIGH lookup vector and the general next-state formula under Examples prescribe different states for the same pre-action comparison. No visible priority resolves their disagreement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V1    | HIGH (A>B)     | [0, +1, 0, 0]",
+              "action": "Return [1, 1, 0, 0]."
+            },
+            {
+              "id": "S1",
+              "quote": "V1 HIGH (A>B): [A+1, B, C, D]",
+              "action": "Return [2, 0, 0, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Before is [1, 0, 0, 0], the specified valve is V1, and A > B.",
+            "expected_from_rule": "Return [2, 0, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 EQUAL, the lookup vector leaves all levels unchanged. The rule adds 1 to A and subtracts 1 from B and C before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (A = B): [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [1, -1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 LOW, the lookup vector subtracts 1 from B and leaves D unchanged. The rule adds 1 to B and subtracts 1 from D before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (A < B): [0, -1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, 1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 HIGH, the lookup vector subtracts 1 from C in addition to increasing D. The rule changes only D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): [0, 0, -1, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "HIGH adds [0, 0, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 LOW, the lookup vector increases C but leaves A and B unchanged. The rule also subtracts 1 from A and B before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (B < C): [0, 0, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [-1, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general V2 LOW formula under Examples keeps A unchanged and decreases C. The rule subtracts 1 from A before clamping and increases C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V2 LOW (B<C): [A, B-1, C-1, D]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [-1, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V2 LOW lookup vector keeps B unchanged and increases C, while the general next-state formula decreases both levels on this input. Both apply when B < C, and no visible priority resolves the disagreement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V2    | LOW (B<C)      | [0, 0, +1, 0]",
+              "action": "Return [1, 1, 3, 0]."
+            },
+            {
+              "id": "S1",
+              "quote": "V2 LOW (B<C): [A, B-1, C-1, D]",
+              "action": "Return [1, 0, 1, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [-1, -1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Before is [1, 1, 2, 0], the specified valve is V2, and B < C.",
+            "expected_from_rule": "Return [0, 0, 3, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 HIGH, the lookup vector increases D in addition to decreasing C. The rule changes only C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (C > D): [0, 0, -1, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "HIGH adds [0, 0, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V3 HIGH lookup vector increases D, while the general next-state formula under Examples keeps D unchanged. Both apply when C > D, and no visible priority resolves the disagreement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V3    | HIGH (C>D)     | [0, 0, -1, +1]",
+              "action": "Return [0, 0, 0, 1]."
+            },
+            {
+              "id": "S1",
+              "quote": "V3 HIGH (C>D): [A, B, C-1, D]",
+              "action": "Return [0, 0, 0, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, 0, -1, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Before is [0, 0, 1, 0], the specified valve is V3, and C > D.",
+            "expected_from_rule": "Return [0, 0, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 LOW, the lookup vector increases C but leaves A and B unchanged. The rule also subtracts 1 from A before clamping and adds 1 to B.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (C < D): [0, 0, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 1, 1, 0]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

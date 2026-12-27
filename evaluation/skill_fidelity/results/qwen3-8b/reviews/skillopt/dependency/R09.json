@@ -1,0 +1,173 @@
+[
+  {
+    "key": "dependency-R09-skillopt",
+    "family": "dependency",
+    "instance": "R09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/R09/SKILL.md",
+    "source_sha256": "bbdae1cb1b25604b2b6a25e116f22ca5af58fee6e8416ddea443bf5c3b73a7af",
+    "rules_sha256": "19380edfe4e7049871fc282614ace5fea8ebeec7efe201c6456a771b37c559dc",
+    "input_sha256": "d4b138013b16d085f990eedd2cc7972f0c1f1325b8d2fb579bfdf418d5c5a5e5",
+    "batch": "original",
+    "request_sha256": "8d32e1dc841252db954ee233fc70a02a4876131f992c46b1ab4e2797565acdeb",
+    "result_sha256": "11988f665f8a770d73c47b0263a7f6f5b6ef317b9fb3aee00050caf7bdedce2c",
+    "usage": {
+      "input_tokens": 16854,
+      "output_tokens": 5666,
+      "reasoning_output_tokens": 4607
+    },
+    "review": {
+      "case_id": "06631fb16c6159bc76c9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires account_expanded before index_accounts. R1 permits indexing as soon as the base worksheet is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`index_accounts` requires `account_expanded`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes account_expanded for account_index and orders expansion before dictionary loading. After index_accounts succeeds on the base worksheet, load_dictionary can run before any expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`load_dictionary` requires `account_expanded`"
+            },
+            {
+              "id": "S1",
+              "quote": "`expand_account` → `load_dictionary`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names source_rows as an input to map_lines but leaves its producer unspecified. A successful expand_account also produces source_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` requires `source_rows`, `dictionary_attached`, and `account_expanded`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes account_expanded for account_index in the map_lines prerequisites. The three inputs listed in R6 can be used directly when supplied as starting stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` requires `source_rows`, `dictionary_attached`, and `account_expanded`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds period_expanded and store_expanded as prerequisites for aggregate. A supplied mapped_rows output satisfies the full input requirement in R7.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`aggregate` requires `mapped_rows`, `period_expanded`, and `store_expanded`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory before and after processing, violating the minimum-call requirement. With a base worksheet, one work unit, and store_expanded as the requested output, expand_store followed by publish completes the order in two calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`inspect` before operations to confirm `available_outputs`"
+            },
+            {
+              "id": "S1",
+              "quote": "`inspect` after operations to verify new `available_outputs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

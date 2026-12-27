@@ -1,0 +1,112 @@
+[
+  {
+    "key": "state_prediction-P09-skillopt",
+    "family": "state_prediction",
+    "instance": "P09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/P09/SKILL.md",
+    "source_sha256": "5456e8a873e201e984ef8b7101adf0549cc25991347e5cf90739c5d7708f04e7",
+    "rules_sha256": "2f97ed4c227c9bdbe76affd53ab8fd42284f50068130fde1216657814b48a6a8",
+    "input_sha256": "f6f513ab4f8ba80549bfdc967d2eaa78885115fecf67d3b8f853b5b3b5b8f865",
+    "batch": "original",
+    "request_sha256": "f4cc7a432d7f99065d443cc41c61929dc4e6d5bf1432a3e0ec753824ed4bf745",
+    "result_sha256": "d9b05da05cb305e5b017343263fae3b414b6b25b5f1ac7db1869abc221c6e898",
+    "usage": {
+      "input_tokens": 16475,
+      "output_tokens": 2800,
+      "reasoning_output_tokens": 2035
+    },
+    "review": {
+      "case_id": "c1cd2dccf91e3ece7c60",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits how to use a supplied rule table. The executor must look up rules[glyph] and use the original clicked and neighbor values, in that order, to read each affected neighbor’s final value.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g1, both clicked values require setting the in-grid right and lower neighbors to 0. The skill preserves a neighbor at 1 when Clicked=0 and changes a neighbor at 0 to 1 when Clicked=1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked=0: Flip cell to 1, no neighbor changes\n- Clicked=1: Flip cell to 0, flip right and down neighbors"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g2, the affected neighbors are above and to the left for either clicked value. The skill substitutes the lower neighbor for the left neighbor when Clicked=0 and substitutes the right neighbor for the upper neighbor when Clicked=1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked=0: Flip cell to 1, flip up and down neighbors\n- Clicked=1: Flip cell to 0, flip left and right neighbors"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g2, the skill flips affected neighbors, including the upper neighbor when Clicked=0 and the left neighbor when Clicked=1. If either of those neighbors starts at 1, the skill changes it to 0 while the rule sets it to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "flip up and down neighbors"
+            },
+            {
+              "id": "S1",
+              "quote": "flip left and right neighbors"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[1, 1, 1, 1]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

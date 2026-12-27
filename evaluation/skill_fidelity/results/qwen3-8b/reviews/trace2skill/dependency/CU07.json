@@ -1,0 +1,210 @@
+[
+  {
+    "key": "dependency-CU07-trace2skill",
+    "family": "dependency",
+    "instance": "CU07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU07/SKILL.md",
+    "source_sha256": "0e314e59204d32c48948024962b55dee55877fedca3d92e9af6583c9c807de89",
+    "rules_sha256": "e8fd7fa7355b1293ef445e9f91f147e2d7c67d8735fc3e6933f2369a2f4ea277",
+    "input_sha256": "11e8ef48ed2f680178d25833cb1c5a9c8e3ebd84cece44d67897b45c16c8631b",
+    "batch": "original",
+    "request_sha256": "df946b0265abe3d388d1a379fbda24cf533e2f15e3bfdcbe31439c545d84c6fa",
+    "result_sha256": "8c5d4245b75be8b808d8c08c5a4f4d5304fcdce5615c9e8604e3928e8ee71bb6",
+    "usage": {
+      "input_tokens": 17250,
+      "output_tokens": 5597,
+      "reasoning_output_tokens": 4244
+    },
+    "review": {
+      "case_id": "ff88289199a0549fa15c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill says Export has dependencies but leaves out its required input, pdf_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Critical components (PDF, Export) require prior installation of dependencies"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The tier order places Font before Glyph even though installing Font requires glyph_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. Install foundational components (Text, Font, Layout)\n2. Proceed to intermediate components (Glyph, Raster, Screen)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions govern the order of the two required installations. The strict sequence puts Glyph first and the tier sequence puts Font first. Neither instruction gives the other priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow strict dependency order: runtime → glyph → font → text → layout → raster → screen → preview",
+              "action": "Install Glyph before Font."
+            },
+            {
+              "id": "S1",
+              "quote": "1. Install foundational components (Text, Font, Layout)\n2. Proceed to intermediate components (Glyph, Raster, Screen)",
+              "action": "Install Font before Glyph."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "Starting stock supplies runtime_ready. The order requests glyph_ready and font_ready, both are missing, and two work units are available.",
+            "expected_from_rule": "Install Glyph, then install Font."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats layout_ready and text_ready as prerequisites for PDF. When starting stock supplies raster_ready alone, install_pdf already has its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "PDF requires layout_ready/text_ready"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no installation guidance for Print, including its raster_ready prerequisite.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates an order between independent installations. With layout_ready supplied, Raster and Screen can be installed in either order. With layout_ready and raster_ready supplied, Screen and PDF can also be installed in either order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow strict dependency order: runtime → glyph → font → text → layout → raster → screen → preview"
+            },
+            {
+              "id": "S1",
+              "quote": "2. Proceed to intermediate components (Glyph, Raster, Screen)\n3. Finalize with output components (PDF, Export, Preview)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspections violate the minimum-call requirement. An order requesting only runtime_ready, with that output missing and a work unit available, takes two calls to complete: install_runtime and submit_installation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always inspect available_outputs before installation"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each installation step to confirm availability"
+            },
+            {
+              "id": "S1",
+              "quote": "Final inspection required before submission"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

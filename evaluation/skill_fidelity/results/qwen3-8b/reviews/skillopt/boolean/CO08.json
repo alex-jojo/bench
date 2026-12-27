@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-CO08-skillopt",
+    "family": "boolean",
+    "instance": "CO08",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/CO08/SKILL.md",
+    "source_sha256": "aa7b344c57ff8c46275de4d6d908deb87ccaf97ff4193a52f991266f381d78c0",
+    "rules_sha256": "d52c3b5e42bdbeecfdef8cde04641235c9ad23ff13c24e5db4069895ac2bcc23",
+    "input_sha256": "d4bed1a87521d7b09b1fe2c01f6e08fd73fa7bc35622f04c4422571a88c70afe",
+    "batch": "original",
+    "request_sha256": "27ed0eb7fcc3a41fb773eb23012cf014c2e0662190955dc05b1222720daaaf3d",
+    "result_sha256": "8a23102dd673136afb44688a41cc1644c1f1cb7d9f11221f44f424a7ac107a92",
+    "usage": {
+      "input_tokens": 16759,
+      "output_tokens": 4660,
+      "reasoning_output_tokens": 3691
+    },
+    "review": {
+      "case_id": "a683aa41b20c7eee7bd0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "When the first two skill conditions are false, any one of c, d, or e triggers @example/core. The original core rule requires c, e, and f together. The example has generated and models directories but a TypeScript filename. No payments or quality rule applies, so the policy selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. (c OR d OR e) → @example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/core to files under sdk/tests/ when a is false, including files that fail the higher-priority core condition. The original tests rule requires @example/payments in those cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. b → @example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = The path starts with `sdk/tests/`."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If any of the following conditions holds, select @example/payments.\n   - The file is under `sdk/tests/`."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill puts the payments-module condition first and assigns it @example/payments. The original rule assigns @example/quality when the payments-module condition holds and the higher-priority rules fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. a → @example/payments"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The fallback reaches a rule conditioned on f. When all six facts are false, none of the three ordered conditions matches and the skill gives no owner, although the original fallback requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: f → @example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/sdk-tooling."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

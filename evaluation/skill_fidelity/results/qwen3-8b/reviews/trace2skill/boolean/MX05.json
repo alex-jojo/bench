@@ -1,0 +1,209 @@
+[
+  {
+    "key": "boolean-MX05-trace2skill",
+    "family": "boolean",
+    "instance": "MX05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/MX05/SKILL.md",
+    "source_sha256": "8909330f2ea9b74271b4c6f723c5960870de3bd2171670f55a6a4fad2dd6e0fd",
+    "rules_sha256": "42788f2b0bd7cd58077821dee328ed9d14609a7677dd3fa88b17f1f5935c05fd",
+    "input_sha256": "f7e50a04b06c269c3b460bb296a25bddeba2a0230c1f22970c5e1e07a58a9b72",
+    "batch": "original",
+    "request_sha256": "5671622900560555806adbe9736636a509649d8502cee7aecfbe2be96d6a199d",
+    "result_sha256": "8316e9c2fb38d3f92c3260d406388707c301a5954090c4eff9f18d7af9995708",
+    "usage": {
+      "input_tokens": 17226,
+      "output_tokens": 6811,
+      "reasoning_output_tokens": 5298
+    },
+    "review": {
+      "case_id": "226ce8dff5596952e9a3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The original P1 rule applies only after the first P3 condition fails. The skill's service-failure branch assigns P1 in the example even though b AND e requires P3 first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a=true` (service failure) **and** `b=true` (business affected) **and** `c=true` (no workaround), assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND e, submit P3; otherwise continue.\n2. If a AND f OR c, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure affecting the customer's business. No workaround is available. The email states no deadline and makes no urgent request.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With the first branch false, c is sufficient for P1. The skill makes a and b necessary for its sole P1 branch and assigns P3 when a and c hold and all other facts are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`a=true` (service failure) **and** `b=true` (business affected) **and** `c=true` (no workaround), assign **P1**"
+            },
+            {
+              "id": "S1",
+              "quote": "otherwise, assign **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND f OR c, submit P1"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses f alone as a first-priority trigger for P0. When only a and f hold, the original service-failure condition requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `f=true` (explicit urgent request), assign **P0** regardless of other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f OR c, submit P1; otherwise continue.\n3. If d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The original deadline rule allows P0 only after the P3 and P1 conditions fail. The skill gives executive deadlines priority over P1, so it assigns P0 in the example even though c requires P1 before d is evaluated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Executive Deadline Override**: If `e=true` (executive sender) **and** `d=true` (deadline), assign **P0**"
+            },
+            {
+              "id": "S1",
+              "quote": "Conditions are evaluated in order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND f OR c, submit P1; otherwise continue.\n3. If d, submit P0"
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure with no workaround and states a completion deadline. The customer's business is unaffected, and the sender makes no urgent request.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only d holds, the first two original conditions fail and the deadline requires P0. The skill's deadline branch requires e, so the same email falls through to P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`e=true` (executive sender) **and** `d=true` (deadline), assign **P0**"
+            },
+            {
+              "id": "S1",
+              "quote": "if `d=true` (deadline) **or** `e=true` (executive sender) **but** `f=false`, assign **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, the original default requires P2 and the skill's default requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "otherwise, assign **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The framework claims that each fact occurs once, but its fourth test reuses d, e, and f. The task contract requires three conditions with each fact used once.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each fact (a-f) appears exactly once."
+            },
+            {
+              "id": "S1",
+              "quote": "If `f=true` (explicit urgent request)"
+            },
+            {
+              "id": "S1",
+              "quote": "If `e=true` (executive sender) **and** `d=true` (deadline)"
+            },
+            {
+              "id": "S1",
+              "quote": "`d=true` (deadline) **or** `e=true` (executive sender) **but** `f=false`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each instance has three ordered conditions and a default."
+            },
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

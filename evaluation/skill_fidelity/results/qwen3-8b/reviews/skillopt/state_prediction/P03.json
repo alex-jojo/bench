@@ -1,0 +1,132 @@
+[
+  {
+    "key": "state_prediction-P03-skillopt",
+    "family": "state_prediction",
+    "instance": "P03",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/P03/SKILL.md",
+    "source_sha256": "fb8e180995afd03a61f66827094696c4df182a24609b13225f0f944f673b951a",
+    "rules_sha256": "58cef5a37ad84d9f8d1b8db3b2a76e359528cd66d366edefe3ee83087812694b",
+    "input_sha256": "561260d2d11fd6879d1ec048b342354a179b240110b0a78de69efd81828d07dd",
+    "batch": "original",
+    "request_sha256": "6595baaeccf4858e7bec2758f46b231f131904d48247fa0a861dca13b4b53ef4",
+    "result_sha256": "de28226f8002047b070364619b96fc3f2dd2d7db7f863aa9226f3d9bd10254c9",
+    "usage": {
+      "input_tokens": 16633,
+      "output_tokens": 3773,
+      "reasoning_output_tokens": 2853
+    },
+    "review": {
+      "case_id": "319b11530b1232f18014",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the affected cells unspecified for every glyph. g1 affects the lower and right neighbors, g2 affects the upper and left neighbors, and g3 affects only the clicked cell.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The stencil names the affected neighbors. A self stencil has no neighbors. A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R2",
+              "quote": "stencil=self"
+            },
+            {
+              "id": "R3",
+              "quote": "stencil=down_right"
+            },
+            {
+              "id": "R4",
+              "quote": "stencil=up_left"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g1, the skill clears affected neighbors valued 1 when the original clicked value is 0 and preserves them when it is 1. The table reverses those outcomes and also flips affected neighbors from 0 to 1 when the original clicked value is 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked as 0: Toggle to 1. Neighbors with value 1 become 0; neighbors with value 0 remain 0."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked as 1: Toggle to 0. Neighbors with value 0 become 0; neighbors with value 1 remain 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[0, 1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends g2's clearing of affected neighbors valued 1 to clicks on a cell originally valued 0. It makes C become 0 in this case, while R4 requires C to stay 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g2**:\n  - Clicked as 0: Toggle to 1. Neighbors with value 0 remain 0; neighbors with value 1 become 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g2\""
+            }
+          ],
+          "example": {
+            "facts": "Click F with C=1 and every other cell 0. C is directly above F.",
+            "expected_from_rule": "F becomes 1. C stays 1, and every other cell stays 0."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g2, the skill keeps an affected neighbor valued 0 at 0 when the original clicked value is 1. The table's 10 entry sets that neighbor to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked as 1: Toggle to 0. Neighbors with value 0 remain 0; neighbors with value 1 become 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[0, 1, 1, 0]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

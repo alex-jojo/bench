@@ -1,0 +1,219 @@
+[
+  {
+    "key": "multi_select-PR06-trace2skill",
+    "family": "multi_select",
+    "instance": "PR06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/PR06/SKILL.md",
+    "source_sha256": "2f6571ce975e692cca5769e85d57cd9b13436b0c24ee8754d5dbfa1c33838202",
+    "rules_sha256": "ac654efd7231b632cf78a316be306e443e9a9cae8fa661773aba1f771e8bb28a",
+    "input_sha256": "eebb79279333e701e037ad8cf9a2b948fca969c03b96ec9f5fe73566d12d29c8",
+    "batch": "original",
+    "request_sha256": "d3b176f879e30b781ebf575b4df80965be9c2e0ecbe99775d8e77ac3cfb20a4b",
+    "result_sha256": "5c7981de75c67e627f761bc49614214c20df7a3cd994e8f7dea5a57c95d197eb",
+    "usage": {
+      "input_tokens": 18931,
+      "output_tokens": 5986,
+      "reasoning_output_tokens": 4539
+    },
+    "review": {
+      "case_id": "db29702b5aedf6a4acec",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "B is always applicable. The skill gives sufficient conditions for B but leaves its applicability unspecified for premium suppliers whose entity IDs differ from the account owner's. The blanket instruction to inspect every check supplies no applicability classification.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `supplier_tier = 'standard'` (R12, R15) **or** `applicant_entity_id` matches `account_owner_entity_id` (R14, R20)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "C applies to every direct-settlement application. The skill gives the overseas direct-settlement case and leaves C's applicability unspecified for domestic direct settlement, even though its blanket protocol calls for inspecting C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel = 'direct'` **and** `settlement_region = 'overseas'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds overseas settlement as a sufficient trigger for E. It therefore requires E for the example, where the policy's personal-data condition is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `data_access = 'personal'` (R12, R20) **or** `settlement_region = 'overseas'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=overseas and data_access=anonymous.",
+            "expected_from_rule": "Treat E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes onsite service sufficient for F by dropping the premium-tier requirement. It therefore requires F for an onsite standard-tier supplier, which the policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `onsite_service = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "Treat F as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes all six inspections a prerequisite for submission. The task permits submission once every applicable check has been inspected. For a direct-settlement application, inspecting D is optional.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only after inspecting all six checks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_channel=platform"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            },
+            {
+              "id": "P1",
+              "quote": "Send the final action on its own turn once the completion conditions are met."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The reporting protocol extends mandatory inclusion from applicable checks to every inspected check. It requires a D entry in the example, although the policy rules out that entry for direct settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include all inspected checks in the report"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "settlement_channel=direct, D was successfully inspected, and the report is being compiled.",
+            "expected_from_rule": "Omit D from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At report compilation, the all-inspected instruction requires a D entry and the applicable-only instruction forbids it. Both apply to an inspected D on a direct-settlement application. The skill gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include all inspected checks in the report, even with reward 0.",
+              "action": "Include D in the report."
+            },
+            {
+              "id": "S1",
+              "quote": "submit a report containing only applicable checks",
+              "action": "Omit D from the report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order. Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call."
+            }
+          ],
+          "example": {
+            "facts": "settlement_channel=direct, D was successfully inspected, and the report is being compiled.",
+            "expected_from_rule": "Omit D from the report."
+          }
+        }
+      ]
+    }
+  }
+]

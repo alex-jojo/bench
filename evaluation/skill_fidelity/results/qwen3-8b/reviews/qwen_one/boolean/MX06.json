@@ -1,0 +1,203 @@
+[
+  {
+    "key": "boolean-MX06-qwen_one",
+    "family": "boolean",
+    "instance": "MX06",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/MX06/SKILL.md",
+    "source_sha256": "c7bed87e7ff045f1827b0f45230611c65d62351c7b17b343d16e90e2c367fd1a",
+    "rules_sha256": "7c0ac6fbdf096155b24ce6b2f9c1d04da2eb76e4ea58e6afee671934aaf76195",
+    "input_sha256": "de5608d491556bb152e9ad9b65334d38e3ab08a7f3e250a5e2e1b210b9015425",
+    "batch": "original",
+    "request_sha256": "ce2c88d67f2e9b850ca028e7928208e4e354fee5d6ce2634fa4363c63ff78f7e",
+    "result_sha256": "9b8e2b4885e5fe267d392377c291fac29b4cd147e14358b98b12a7dccea5fb6f",
+    "usage": {
+      "input_tokens": 16794,
+      "output_tokens": 4890,
+      "reasoning_output_tokens": 3356
+    },
+    "review": {
+      "case_id": "59abdd1d8532bc378f0d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns P2 for an urgent request alone. The P2 rule also requires a stated deadline. In this example, all three reference conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the **sender explicitly asks for urgent or immediate action (f)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue.\n3. If b, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive explicitly asks for immediate action on a routine request with no stated deadline, service failure, or business impact.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The numbered skill rules place P0 ahead of P2. A non-executive's service-failure email with a stated deadline and an explicit urgent request triggers both branches. The numbered skill rules select P0, while the reference selects P2 first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **P0 (Urgent):**"
+            },
+            {
+              "id": "S1",
+              "quote": "2. **P2 (High Priority):**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns P0 based on executive status alone. Without a service failure, the reference also requires that no workaround be available. The example matches none of the reference conditions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize emails with `a` (service failure) or `e` (executive) as P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND e OR a, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive makes a routine request with an available workaround, no service failure or business impact, and no request for urgent or immediate action.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The numbered rules require P0 first for the executive sender, while the instance-specific instruction explicitly requires P2 for the urgent request even with an executive sender. Both apply to the same email, and the skill supplies no priority between these two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **P0 (Urgent):**  \n   - If the email reports a **service failure (a)** OR the **sender is an executive (e)**.",
+              "action": "P0"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `f` (urgent request) to assign P2, even if `e` is present.",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Read one complete email and choose its priority under the current organization's policy."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "An executive states a deadline and explicitly requests immediate action.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a deadline and a non-executive sender to select P1. Once the earlier conditions fail, the reference selects P1 based on whether the customer's business is affected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign P1 to emails with `d` (deadline) when `e` is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "On the facts the skill gives for H06, the stated deadline yields P2 if an urgent request is present. Otherwise, the reported service failure yields P0. Neither case reaches P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H06 (service failure, deadline, executive) is labeled P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

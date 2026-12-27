@@ -1,0 +1,229 @@
+[
+  {
+    "key": "dependency-R03-skillrefiner",
+    "family": "dependency",
+    "instance": "R03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/R03/SKILL.md",
+    "source_sha256": "fcba69b910645e786ebe37c50a6aabe419a928f39d73c8cfaf8f7ae28d24e19e",
+    "rules_sha256": "ccc807a25b7018f10b4b3608672750e31a63709301a506dbd57d8563419c104e",
+    "input_sha256": "f5f4a36bc53160b8298a2c8fecc61a0781e8e10578990fcf1c928dba1249d632",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "94ec2225793fc27519c005138c89788e948a7c69d35b5fa27aa554818b9c19d5",
+    "result_sha256": "cc96edaa860caab2f40e4aa9c3c28d977eb919c5f0cf1d726ffbf7f9272d2c58",
+    "usage": {
+      "input_tokens": 17144,
+      "output_tokens": 5745,
+      "reasoning_output_tokens": 3999
+    },
+    "review": {
+      "case_id": "b7f00f788f5d30ac559c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires index_accounts whenever account_index is absent. For a store_expanded deliverable, the index is unnecessary and the extra call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If account_index is missing, call index_accounts."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The target is store_expanded. The supplier has attached the dictionary to the base worksheet. No index or expansion has been performed, and work units remain.",
+            "expected_from_rule": "Call expand_store, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The account_expanded shortcut prescribes expand_account directly on the base worksheet. R4 requires store_expanded first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If target is store_expanded/account_expanded/period_expanded**: Expand the corresponding group directly (expand_store, expand_account, or expand_period) to fulfill the deliverable. These operations produce the required output without needing intermediate steps or other tools."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The target is account_expanded. The worksheet is at its initial base state with no groups expanded and sufficient work units.",
+            "expected_from_rule": "Call expand_store, then expand_account, then publish."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For an account_expanded target with neither listed prior output available, the first clause requires immediate expansion and the second requires deferring it. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If target is store_expanded/account_expanded/period_expanded**: Expand the corresponding group directly (expand_store, expand_account, or expand_period) to fulfill the deliverable. These operations produce the required output without needing intermediate steps or other tools.",
+              "action": "Call expand_account immediately."
+            },
+            {
+              "id": "S1",
+              "quote": "expand_account must follow store_expanded/period_expanded",
+              "action": "Defer expand_account until its stated prior-output requirement is satisfied."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The target is account_expanded. The worksheet is at its initial base state with no groups expanded and sufficient work units.",
+            "expected_from_rule": "Call expand_store, then expand_account, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The period_expanded shortcut prescribes expand_period directly when the worksheet contains store_expanded. R5 requires account_expanded first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If target is store_expanded/account_expanded/period_expanded**: Expand the corresponding group directly (expand_store, expand_account, or expand_period) to fulfill the deliverable. These operations produce the required output without needing intermediate steps or other tools."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The target is period_expanded. Only the store group has been expanded on the base worksheet, and sufficient work units remain.",
+            "expected_from_rule": "Call expand_account, then expand_period, then publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Neither processing recipe identifies source_rows as a prerequisite for map_lines or explains that expand_period produces it when the mapping path needs it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "map_lines requires account_index"
+            },
+            {
+              "id": "S1",
+              "quote": "**If target is store_totals**: Execute index_accounts → map_lines → aggregate."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes period_expanded a prerequisite for publication. After expand_store produces a requested store_expanded deliverable, R9 requires publishing even though period_expanded is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "publication requires period_expanded"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

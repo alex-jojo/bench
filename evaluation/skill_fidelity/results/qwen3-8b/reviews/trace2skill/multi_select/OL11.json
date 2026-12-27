@@ -1,0 +1,179 @@
+[
+  {
+    "key": "multi_select-OL11-trace2skill",
+    "family": "multi_select",
+    "instance": "OL11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/OL11/SKILL.md",
+    "source_sha256": "823dd07f517036eb2fe6a672b002ff175add3387c32ffb2ea13c2fa917b417b0",
+    "rules_sha256": "84d30131fc40a8ec50b4c9cda8470396b8b702673ac5fb7d4aee9be032b4f946",
+    "input_sha256": "99fe93d44e201327e0a7ba13b9919294177c7d36f04bf8c78f7b97bcc2233dcc",
+    "batch": "original",
+    "request_sha256": "0eadc5aef8f072d0f049acc13ea89caf4b5d739f659bf5407018d8afad79e141",
+    "result_sha256": "c3175f9b3b105ff797133e41a135f7368f31ff1fd5e1c255487c7ed6f690348e",
+    "usage": {
+      "input_tokens": 17464,
+      "output_tokens": 2881,
+      "reasoning_output_tokens": 1763
+    },
+    "review": {
+      "case_id": "80ce4f22809f1567b027",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 always requires Appointment. The applicability rules and checklist leave its inclusion unspecified when cross_city_move and normally_remote are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Appointment (a)**: Required if `cross_city_move` or `normally_remote` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Onboarding contact for every employee. R1 excludes it for an employee staying in the same city, even when normally_remote is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Onboarding contact (b)**: Always required as a baseline"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when cross_city_move=true and normally_remote=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=false and normally_remote=true at the section inclusion decision.",
+            "expected_from_rule": "Omit section b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Training schedule for every employee. R1 excludes it whenever cross_city_move is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Training schedule (c)**: Always required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=false at the section inclusion decision.",
+            "expected_from_rule": "Omit section c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Equipment handover when company_equipment is true, reversing the equipment condition. R1 requires company_equipment and normally_remote both to be false for section d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Equipment handover (d)**: Required if `company_equipment` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when company_equipment=false and normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the cross_city_move condition for Relocation support and also treats a support request as sufficient. R1 excludes section e for every cross-city move, including when support_requested is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Relocation support (e)**: Required if `support_requested` is true or `cross_city_move` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Remote access when normally_remote is true, reversing the remote-work condition. R1 requires normally_remote and support_requested both to be false for section f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Remote access (f)**: Required if `normally_remote` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when support_requested=false and normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill defers Referral award to explicit policy and leaves both inclusion triggers unspecified. R1 requires section x when support_requested is true or cross_city_move is false.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when support_requested=true or cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill defers Anniversary benefit to explicit policy and leaves both inclusion triggers unspecified. R1 requires section y when cross_city_move is true or cohort_training is false.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when cross_city_move=true or cohort_training=false"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

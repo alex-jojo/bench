@@ -1,0 +1,167 @@
+[
+  {
+    "key": "boolean-OD07-qwen_merge20",
+    "family": "boolean",
+    "instance": "OD07",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/OD07/SKILL.md",
+    "source_sha256": "45950ad1fe4709f94e6344023bdf1dd9204264f085a5acb561c7c27649293ceb",
+    "rules_sha256": "7e996f04048cecebddcae6e704a8da6277787e8fa839e2b5dd25211090d84ed2",
+    "input_sha256": "f6a61c0e1b8293b8a7b058ca4090c3d046958afd21f80019688fd94b25ff4093",
+    "batch": "original",
+    "request_sha256": "6468bf7b12122271c57d3852d2b8efc10e873fec5c02a6885ae6922c81e09a6a",
+    "result_sha256": "bb9c58bb336ac533fc3f9cc36c11f95008a192751f8682c0c5afe06cbfdf1f1c",
+    "usage": {
+      "input_tokens": 16587,
+      "output_tokens": 5600,
+      "reasoning_output_tokens": 4320
+    },
+    "review": {
+      "case_id": "239ab963a61c872e3f08",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 substitutes membership, store-brand inclusion, and subtotal for the first-order trigger for CNY 20 off. Its membership rule selects CNY 20 off when b, d, and f require Double points. Its store-brand rule selects CNY 20 off when c AND e requires No promotion and neither earlier rule matches. Its subtotal rule selects CNY 20 off when only d is true and the reference default requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the customer is a member (b) or the order includes a store-brand item (e)** → Apply **\"CNY 20 off\"**."
+            },
+            {
+              "id": "S1",
+              "quote": "**If the subtotal ≥ CNY 200 (d)** → Apply **\"CNY 20 off\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off\nc AND e -> No promotion\nDefault -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns Double points to a first order when no higher-priority condition applies. R1 requires CNY 20 off when a is true and b AND d AND f is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**First-order (a)** maps to \"Double points\" if no higher-priority conditions apply"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "After its membership, store-brand, and subtotal checks fail, S1 applies Free shipping to weekend orders even when a is true. This extends the reference default to a first order where b AND d AND f is false and the first-order rule requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the order is placed on Saturday/Sunday (f)** → Apply **\"Free shipping\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer places a first order on Saturday with a CNY 100 merchandise subtotal and no store-brand item.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both defaults apply. S1 requires No promotion, while R1 requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: If all conditions are false, apply **\"No promotion\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "All three numbered conditions are false in this first-order case, so the default requires No promotion. The first-order clause also applies and requires Double points. S1 gives neither instruction priority over the other in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: If all conditions are false, apply **\"No promotion\"**.",
+              "action": "No promotion"
+            },
+            {
+              "id": "S1",
+              "quote": "**First-order (a)** maps to \"Double points\" if no higher-priority conditions apply",
+              "action": "Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Each instance has three ordered conditions and a default."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer places a first order on Monday with a CNY 100 merchandise subtotal and no store-brand item.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

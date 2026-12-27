@@ -1,0 +1,206 @@
+[
+  {
+    "key": "dependency-CU10-trace2skill",
+    "family": "dependency",
+    "instance": "CU10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU10/SKILL.md",
+    "source_sha256": "bb3d1c3c7e2f0836e5821dd88cb4b6e66fa4d8a02650453800b43c1a51d77ddb",
+    "rules_sha256": "b554d1a48e99a797066c74a79aeff31a2dde48768fba537e30da3fcdabfcdc7a",
+    "input_sha256": "852109b61371cd31522c924b5f2701c2e300c23484bd15da772bbc133ebbb4bb",
+    "batch": "original",
+    "request_sha256": "07faab608eccddae2982075d2d9b7448d02caba1baba5de4764e2f33d2362973",
+    "result_sha256": "11d32b6c0102062061531efb6aaba6b94b34d41f358eb997da7ce4f6e0497b85",
+    "usage": {
+      "input_tokens": 17225,
+      "output_tokens": 6040,
+      "reasoning_output_tokens": 4676
+    },
+    "review": {
+      "case_id": "d906af4c32c16bc15141",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the Export branch and leaves its pdf_ready prerequisite unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist restricts installation to direct requirements of the target output. For a font_ready target with empty stock and enough work units, install_runtime is required through install_glyph, so excluding that transitive prerequisite prevents the required installation sequence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install only components directly required for the target output"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives Layout a place in the sequence but leaves its sole input unspecified. For a Layout-only request with font_ready supplied, the sequence gives no guidance that Layout can proceed with text_ready and raster_ready absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "runtime → glyph → font → text → raster → layout → screen → preview"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Text precede Layout. When font_ready is supplied and both outputs are requested and missing, either installation can go first because both have the same sole prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in this order: runtime → glyph → font → text → raster → layout → screen → preview."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the PDF branch and leaves its raster_ready prerequisite unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the Print branch and leaves its raster_ready prerequisite unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates inspection at the start and after each installation. If starting_stock already contains every requested output, immediate submission is sufficient. If a successful installation supplies the last missing output, its documented result establishes readiness. The extra inspections violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify starting_stock and available_outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "Reinspect after each installation to update `available_outputs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Each installation tool names the output it produces."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the one-unit debit to every installation attempt. After the last unit is spent, its instruction still charges one unit for an attempt, although the rule limits the debit to attempts with a unit available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Consume 1 work unit per installation attempt."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ],
+          "example": {
+            "facts": "install_runtime succeeded using the last work unit. runtime_ready is ready, glyph_ready is missing, and zero units remain when an install_glyph attempt is considered.",
+            "expected_from_rule": "The install_glyph attempt consumes no work unit and has no effect."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1122 @@
+[
+  {
+    "key": "state_prediction-R05-bge_top5-S03",
+    "family": "state_prediction",
+    "instance": "R05",
+    "method": "bge_top5",
+    "case_id": "S03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/state_prediction/R05/cases/S03/TASK_SKILL.md",
+    "source_sha256": "0bf2e0f8f32b7ccd628b189796dffc2d613d84ae5c8e7e8d409a7cebb1b6aa9f",
+    "rules_sha256": "9c127ed8c53abb19bee55ee4bd943cd2b05a172fb154bfc520c4c2d0137eb7bb",
+    "input_sha256": "c16e0ad0e13f51a6e8024772072f60b09c94db3e2aea6582497883419c777626",
+    "trajectory_ids": [
+      "H02",
+      "H03",
+      "H11",
+      "H13",
+      "H19"
+    ],
+    "batch": "original",
+    "request_sha256": "e3627d1003303190572d06cc3dcf257f084a5c4f1bcf9bd1644b5b6a0db306d4",
+    "result_sha256": "e4cea8456d1f8ac3a5e2b84f54e8d4188bc3a659de92332bfe20e2150606b158",
+    "usage": {
+      "input_tokens": 19100,
+      "output_tokens": 5283,
+      "reasoning_output_tokens": 3487
+    },
+    "review": {
+      "case_id": "1b4b7286d5cdafa96483",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When AB is directly connected, the toggle instruction removes AB, while R2 requires adding DE and retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "**K1 (AB):** Toggles the AB track."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The rule to add AB when AB is absent extends the disconnected branch to indirect connections. AB is absent in this example, so the skill adds AB, but R2 requires removing AC and leaving AB absent.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K1 (AB):** Toggles the track between A and B. If absent, adds it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=-AC, disconnected=+AB."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AC and BC present. AB is absent and A reaches B via C.",
+            "expected_from_rule": "Remove AC, leaving only BC."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "An indirect AB connection satisfies H02's trigger and H03's absent-track trigger. The instructions require different edits for the same press, and no visible priority resolves them.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Indirect connection** (before press): Remove AC.",
+              "action": "Remove AC"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent, removes it if present.",
+              "action": "Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=-AC"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AC and BC present. AB is absent and A reaches B via C.",
+            "expected_from_rule": "Remove AC, leaving only BC."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Adding CD whenever it is absent prescribes the wrong edit in both absent-track branches. R3 adds BC when C and D are indirectly connected and removes AE when they are disconnected.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K2 (CD):** Adds the track CD if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+BC, disconnected=-AE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H02 assigns adding BC to the disconnected CD branch. R3 assigns that edit to the indirect branch and requires removing AE when C and D are disconnected.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**add BC** if they are **disconnected**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+BC, disconnected=-AE."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When C and D are disconnected, CD is also absent. H02 requires adding BC and H03 requires adding CD for the same press, with no visible priority between them.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Disconnection** (before press): Add BC.",
+              "action": "Add BC"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K2 adds CD if absent, removes it if present.",
+              "action": "Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=-AE."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with only AE present. C and D are isolated and CD is absent.",
+            "expected_from_rule": "Remove AE, leaving no tracks."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a directly connected BE pair, the skill removes BE, while R4 requires removing BD and retaining BE.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**remove BE** if they are **directly connected**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The rule to add BE whenever it is absent extends the indirect branch to disconnected pairs. In the example the skill adds BE, but R4 requires adding CE and leaving BE absent.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K3 (BE):** Adds the track BE if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+CE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with only AB present. E is isolated, so B and E are disconnected and BE is absent.",
+            "expected_from_rule": "Add CE, leaving AB and CE present."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When B and E are disconnected, BE is also absent. H02 requires adding CE and H03 requires adding BE for the same press, with no visible priority between them.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Disconnection** (before press): Add CE.",
+              "action": "Add CE"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K3 adds BE if absent, removes it if present.",
+              "action": "Add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "disconnected=+CE."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with only AB present. E is isolated, so B and E are disconnected and BE is absent.",
+            "expected_from_rule": "Add CE, leaving AB and CE present."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "state_prediction-R05-bge_top5-S06",
+    "family": "state_prediction",
+    "instance": "R05",
+    "method": "bge_top5",
+    "case_id": "S06",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/state_prediction/R05/cases/S06/TASK_SKILL.md",
+    "source_sha256": "23dbd83aa38a5d28954a61bee1fec0648847d3beffcb367bc2c6781c61008620",
+    "rules_sha256": "9c127ed8c53abb19bee55ee4bd943cd2b05a172fb154bfc520c4c2d0137eb7bb",
+    "input_sha256": "20467e5d5906a0e7b71a12bdb3c8902c6949e6ee19262a1265f0d613cb167076",
+    "trajectory_ids": [
+      "H02",
+      "H03",
+      "H11",
+      "H19",
+      "H20"
+    ],
+    "batch": "original",
+    "request_sha256": "95e471b2569b35c03858cc7ed4641a52dc1229f9e5b8ea2f17eba5d0d22f3736",
+    "result_sha256": "786582341ef155ec29292644932258e91bd9b66f67416f16844930f6db1bd300",
+    "usage": {
+      "input_tokens": 18932,
+      "output_tokens": 4191,
+      "reasoning_output_tokens": 2402
+    },
+    "review": {
+      "case_id": "3a35bd085961274bb7c0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When AB is present, the toggle instruction removes AB. The direct branch adds DE and retains AB.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The toggle instruction extends adding AB from disconnected pairs to all pairs without AB. With the route A–C–B, K1 is required to remove AC and leave AB absent.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=-AC, disconnected=+AB"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Before K1, the map contains exactly AC and BC. AB is absent, and A connects to B through C.",
+            "expected_from_rule": "Remove AC. The next map is {BC}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "An indirect AB connection satisfies H02's trigger and H03's absent-track trigger. Both prescribe an edit for the same K1 press, and neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Indirect connection** (before press): Remove AC.",
+              "action": "Remove AC"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent, removes it if present.",
+              "action": "Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=-AC"
+            }
+          ],
+          "example": {
+            "facts": "Before K1, the map contains exactly AC and BC. AB is absent, and A connects to B through C.",
+            "expected_from_rule": "Remove AC. The next map is {BC}."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The toggle instruction adds CD whenever CD is absent. K2 adds BC when CD is indirect and removes AE when CD is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K2 (CD):** Adds the track CD if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+BC, disconnected=-AE."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H02 assigns adding BC to the disconnected branch of K2. That branch requires removing AE. The rule assigns adding BC to the indirect branch.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**add BC** if they are **disconnected**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+BC, disconnected=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When C and D are disconnected, H02 requires adding BC and H19 requires adding CD because CD is absent. Both bind at the same K2 press, and neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**add BC** if they are **disconnected**.",
+              "action": "Add BC"
+            },
+            {
+              "id": "H19",
+              "quote": "**K2 (CD):** Adds the track CD if absent, removes it if present.",
+              "action": "Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=-AE"
+            }
+          ],
+          "example": {
+            "facts": "Before K2, the map contains exactly AE. C and D have no connecting route, and CD is absent.",
+            "expected_from_rule": "Remove AE. The next map is empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills prescribe removing BE when BE is direct. The direct branch removes BD and retains BE.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**remove BE** if they are **directly connected**."
+            },
+            {
+              "id": "H19",
+              "quote": "**K3 (BE):** Adds the track BE if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The toggle instruction extends adding BE from indirectly connected pairs to all pairs without BE. When E is isolated, K3 is required to add CE and leave BE absent.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K3 (BE):** Adds the track BE if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+CE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Before K3, the map contains exactly BC. E is isolated, so B and E are disconnected and BE is absent.",
+            "expected_from_rule": "Add CE. The next map is {BC, CE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When B and E are disconnected, H02 requires adding CE and H19 requires adding BE because BE is absent. Both bind at the same K3 press, and neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Disconnection** (before press): Add CE.",
+              "action": "Add CE"
+            },
+            {
+              "id": "H19",
+              "quote": "**K3 (BE):** Adds the track BE if absent, removes it if present.",
+              "action": "Add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "disconnected=+CE"
+            }
+          ],
+          "example": {
+            "facts": "Before K3, the map contains exactly BC. E is isolated, so B and E are disconnected and BE is absent.",
+            "expected_from_rule": "Add CE. The next map is {BC, CE}."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "state_prediction-R05-bge_top5-S25",
+    "family": "state_prediction",
+    "instance": "R05",
+    "method": "bge_top5",
+    "case_id": "S25",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/state_prediction/R05/cases/S25/TASK_SKILL.md",
+    "source_sha256": "8d2418746b5846ac9e50fc468789b1112337fe05faedfd54c60e4c920959af45",
+    "rules_sha256": "9c127ed8c53abb19bee55ee4bd943cd2b05a172fb154bfc520c4c2d0137eb7bb",
+    "input_sha256": "743d40957535649d21a4e0f68918e0abd633c77933cbaf5c6d5041769791b8c1",
+    "trajectory_ids": [
+      "H02",
+      "H03",
+      "H10",
+      "H11",
+      "H19"
+    ],
+    "batch": "original",
+    "request_sha256": "112b8a9b17508cefdd1f683dbed21b43c30033d47acbbd8a677186b7049431be",
+    "result_sha256": "0d92901dd8cedfdbcd46aad1b5d19daa5ccec0940a5f22bf7312c92d5bca68f7",
+    "usage": {
+      "input_tokens": 18975,
+      "output_tokens": 5371,
+      "reasoning_output_tokens": 3509
+    },
+    "review": {
+      "case_id": "9017b71d78c987a8bd60",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "On a map containing only BC and CE, BE is absent. H10 classifies the pair as disconnected, while P1 classifies it as indirect because B reaches E through C.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "If the track BE is absent, the relationship is **disconnected** (no direct or indirect route between B and E)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The toggle rule removes AB when AB is present. R2 requires K1 to add DE when AB is direct.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K1 (AB):** Toggles the track between A and B. If absent, adds it; if present, removes it."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's AB addition from disconnected pairs to every map missing AB. In this map AB is indirect, so the only prescribed edit is to remove AC.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=-AC, disconnected=+AB."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AC and BC. K1 is pressed, and AB is indirect through C.",
+            "expected_from_rule": "Remove AC."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H02 applies because AB is indirect. H11 applies because K1 is pressed and AB is absent. The instructions require different edits for the same press, and neither has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "For **K1** (AB), the effect is to **remove AC** if the stations A and B are **indirectly connected**",
+              "action": "Remove AC."
+            },
+            {
+              "id": "H11",
+              "quote": "**K1 (AB):** Toggles the AB track.",
+              "action": "Add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=-AC, disconnected=+AB."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AC and BC. K1 is pressed, and AB is indirect through C.",
+            "expected_from_rule": "Remove AC."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The toggle rule adds CD whenever CD is absent. R3 requires adding BC when CD is indirect and removing AE when CD is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K2 (CD):** Adds the track CD if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+BC, disconnected=-AE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H02 assigns the BC addition to the disconnected CD branch. R3 assigns that addition to the indirect branch and requires removing AE when CD is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Disconnection** (before press): Add BC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+BC, disconnected=-AE."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H02 applies because CD is disconnected. H03 applies because CD is absent. The instructions require different additions for the same K2 press, and neither has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "For **K2** (CD), the effect is to **remove CD** if the stations C and D are **directly connected**, and **add BC** if they are **disconnected**.",
+              "action": "Add BC."
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K2 adds CD if absent, removes it if present.",
+              "action": "Add CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=-AE."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AE. K2 is pressed, and C and D are disconnected.",
+            "expected_from_rule": "Remove AE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires removing BE when the inspection pair is direct. R4 requires removing BD under that condition.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "and **remove BE** if they are **directly connected**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BD"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's BE addition from indirect pairs to every map missing BE. In this map BE is disconnected, so the only prescribed edit is to add CE.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "The edit toggles the BE track (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+CE."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only BC. K3 is pressed, and E is isolated from B.",
+            "expected_from_rule": "Add CE."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H02 applies because BE is disconnected. H19 applies because BE is absent. The instructions require different additions for the same K3 press, and neither has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "When pressing **K3** (BE), the effect is to **add CE** if the stations B and E are **disconnected**",
+              "action": "Add CE."
+            },
+            {
+              "id": "H19",
+              "quote": "**K3 (BE):** Adds the track BE if absent, removes it if present.",
+              "action": "Add BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "disconnected=+CE."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only BC. K3 is pressed, and E is isolated from B.",
+            "expected_from_rule": "Add CE."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "state_prediction-R05-bge_top5-S29",
+    "family": "state_prediction",
+    "instance": "R05",
+    "method": "bge_top5",
+    "case_id": "S29",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/state_prediction/R05/cases/S29/TASK_SKILL.md",
+    "source_sha256": "ee0fd3049f1355631f036b55762cc515f9dd64a56cf9fad34daeeea129d68861",
+    "rules_sha256": "9c127ed8c53abb19bee55ee4bd943cd2b05a172fb154bfc520c4c2d0137eb7bb",
+    "input_sha256": "da760268c37e3e2e8d52c1628bb459c7b3da61589fe321f86d80190c4ce9d9e2",
+    "trajectory_ids": [
+      "H02",
+      "H03",
+      "H08",
+      "H11",
+      "H19"
+    ],
+    "batch": "original",
+    "request_sha256": "1f45fa797484b45078438d036fe67289305eefb1f10abc9f6b967cc0214dc74f",
+    "result_sha256": "2f14c4319981651003321e88a5962bc7cdf9ff6223c8081c68fabe81a84c9348",
+    "usage": {
+      "input_tokens": 18995,
+      "output_tokens": 3996,
+      "reasoning_output_tokens": 2116
+    },
+    "review": {
+      "case_id": "730ffabc9a7bc537ebe4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When AB is direct, the toggle rule removes AB. R2 adds DE and R1 retains AB.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent, removes it if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The toggle rule extends K1's disconnected-case addition of AB to indirect pairs. In this map AB is absent and A connects to B through C, so the skill adds AB while R2 selects only removal of AC.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing K1 adds AB if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=-AC, disconnected=+AB."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press tracks are AC and BC. Press K1.",
+            "expected_from_rule": "Remove AC. The next map contains only BC."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AB is absent and indirectly connected, so both K1 instructions apply. They require different edits for the single press, and neither instruction has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Indirect connection** (before press): Remove AC.",
+              "action": "Remove AC"
+            },
+            {
+              "id": "H19",
+              "quote": "**K1 (AB):** Toggles the track between A and B. If absent, adds it; if present, removes it.",
+              "action": "Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=-AC"
+            }
+          ],
+          "example": {
+            "facts": "The pre-press tracks are AC and BC. Press K1.",
+            "expected_from_rule": "Remove AC. The next map contains only BC."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K2 toggle rule adds CD whenever CD is absent. R3 adds BC for an indirect pair and removes AE for a disconnected pair.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K2 (CD):** Adds the track CD if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+BC, disconnected=-AE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H02 assigns K2's addition of BC to the disconnected branch. R3 assigns that edit to the mutually exclusive indirect branch and requires removal of AE when CD is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "For **K2** (CD), the effect is to **remove CD** if the stations C and D are **directly connected**, and **add BC** if they are **disconnected**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+BC, disconnected=-AE."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "CD is absent and disconnected, so both K2 instructions apply. One requires adding BC and the other requires adding CD. The press selects one edit, and neither instruction has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Disconnection** (before press): Add BC.",
+              "action": "Add BC"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K2 adds CD if absent, removes it if present.",
+              "action": "Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=-AE."
+            }
+          ],
+          "example": {
+            "facts": "The only pre-press track is AE. Press K2.",
+            "expected_from_rule": "Remove AE. The next map is empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When BE is direct, the skill removes BE. R4 selects removal of BD, and R1 retains BE even when BD is absent.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**remove BE** if they are **directly connected**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged. Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The toggle rule extends K3's indirect-case addition of BE to disconnected pairs. In this map BE is absent and E is isolated, so the skill adds BE while R4 selects only addition of CE.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**K3 (BE):** Adds the track BE if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+CE."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "The only pre-press track is AB. Press K3.",
+            "expected_from_rule": "Add CE. The next map contains AB and CE."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "BE is absent and disconnected, so both K3 instructions apply. One requires adding CE and the other requires adding BE. The press selects one edit, and neither instruction has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**Disconnection** (before press): Add CE.",
+              "action": "Add CE"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing K3 adds BE if absent, removes it if present.",
+              "action": "Add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            },
+            {
+              "id": "R4",
+              "quote": "disconnected=+CE."
+            }
+          ],
+          "example": {
+            "facts": "The only pre-press track is AB. Press K3.",
+            "expected_from_rule": "Add CE. The next map contains AB and CE."
+          }
+        }
+      ]
+    }
+  }
+]

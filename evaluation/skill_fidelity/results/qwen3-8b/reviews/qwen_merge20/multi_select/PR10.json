@@ -1,0 +1,247 @@
+[
+  {
+    "key": "multi_select-PR10-qwen_merge20",
+    "family": "multi_select",
+    "instance": "PR10",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/multi_select/PR10/SKILL.md",
+    "source_sha256": "58ddc78a7baef524e85e73bf4d3bf8c1f0ed1c7e3da14fa0576137b6b83c9a18",
+    "rules_sha256": "4128e50fceffdfddbbeb6f7528128779f08033e86f71e84a3ddea531dfa79b81",
+    "input_sha256": "55367c9647c129b03f11c4eed6ddfe06270838799f624aa5ed0520e571540365",
+    "batch": "original",
+    "request_sha256": "e32008c881badab8f78e73c0316941703daf8597df47688f04225f95ee596e49",
+    "result_sha256": "7cc8ab2306b4c303a304dcc533cf8194b7c0b2c888133ba6c48122317e54c170",
+    "usage": {
+      "input_tokens": 18759,
+      "output_tokens": 4778,
+      "reasoning_output_tokens": 3065
+    },
+    "review": {
+      "case_id": "85095dc570a175e36f83",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "B is always required. The skill gives sufficient triggers for B but leaves its applicability unsupported for a standard supplier whose entity ID differs from the account owner's.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `entity_id` matches or `supplier_tier` is `premium`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "C requires domestic direct settlement. The skill requires C for direct settlement even when payments are settled overseas.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `settlement_channel` is \"direct\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier settles overseas through direct payment.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "D requires domestic platform settlement. The skill requires D for platform settlement even when payments are settled overseas.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `settlement_channel` is \"platform\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier settles overseas through a platform.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "E requires personal data access. The skill makes premium tier an alternative trigger and therefore requires E for a premium supplier with only anonymous data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `data_access` is \"personal\" **or** `supplier_tier` is \"premium\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier is premium and has access only to anonymous data.",
+            "expected_from_rule": "Treat E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "F requires both onsite service and premium tier. The skill requires F for onsite service at standard tier as well.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `onsite_service` is `true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier is standard tier and provides onsite service.",
+            "expected_from_rule": "Treat F as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill imposes an inspection priority even though the task permits every inspection order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect checks in the order of priority: A, B, E, F, then C/D based on conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Approval requires every applicable finding to be free of defects. The skill's approval instruction checks only A, B, E, and F, so it prescribes approval when those findings are consistent and applicable C is defective.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Approve**: If all applicable checks (A, B, E, F) have consistent findings."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "A premium supplier settles domestically through direct payment, accesses personal data, and provides onsite service. Inspection is complete. A, B, E, and F have consistent findings, and C's document was invalid on the application date.",
+            "expected_from_rule": "request_changes"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At submission, the consistent A, B, E, and F findings trigger the approval instruction, while the defective applicable C finding triggers the request-changes instruction. Both apply to the same report decision, and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Approve**: If all applicable checks (A, B, E, F) have consistent findings.",
+              "action": "approve"
+            },
+            {
+              "id": "S1",
+              "quote": "**Request Changes**: If any applicable check has a defective finding",
+              "action": "request_changes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "A premium supplier settles domestically through direct payment, accesses personal data, and provides onsite service. Inspection is complete. A, B, E, and F have consistent findings, and C's document was invalid on the application date.",
+            "expected_from_rule": "request_changes"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-OD11-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/OD11/SKILL.md",
+    "source_sha256": "34701e2eb26e3222898bcaaa8eba16308fa8de48ef9235378f638c6144f1321c",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "7a32d24d066a740b95b13ce2cede0cd0c45917cac0eab2c73485c73ae3321395",
+    "batch": "original",
+    "request_sha256": "93666bd8fcb30291c437bd01806f827ff6c7209abc54daf013d84aa1e09b93c9",
+    "result_sha256": "8c9a060735550ffb93029ec2d25c35869fd5bf15424dfb29250dd4d83bc4005e",
+    "usage": {
+      "input_tokens": 16606,
+      "output_tokens": 2355,
+      "reasoning_output_tokens": 1269
+    },
+    "review": {
+      "case_id": "43a6264280b02edf4db4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the app requirement and selects Free shipping for the weekend store-brand order in the example. The order fails the app requirement and the customer-status condition, so the subtotal condition selects CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**\"Free shipping\"** if the order includes a store-brand item (e) **and** was placed on a weekend (f)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer with a prior completed order places an order outside the app on Saturday. It includes a store-brand item and has a CNY 200 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original customer-status rule selects No promotion if either a or b is true and free shipping does not apply. The skill uses a AND b and selects Double points, giving the wrong label even when both facts are true and neither shipping nor the subtotal condition applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**\"Double points\"** if the customer is a first-time order (a) **and** a member (b)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives CNY 20 off priority over the customer-status condition and therefore selects it in the example. With free shipping inapplicable, the original policy selects No promotion on a OR b before it reaches d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**\"CNY 20 off\"** if the merchandise subtotal before discounts and excluding shipping is at least CNY 200 (d)."
+            },
+            {
+              "id": "S1",
+              "quote": "correct label \"CNY 20 off\" overrides this"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A member places their first order. It contains no store-brand item and has a CNY 200 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all conditions in both policies are false, the skill defaults to No promotion and the original policy defaults to Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default:** **\"No promotion\"** if none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

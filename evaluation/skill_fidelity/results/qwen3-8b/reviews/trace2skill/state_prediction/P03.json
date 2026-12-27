@@ -1,0 +1,218 @@
+[
+  {
+    "key": "state_prediction-P03-trace2skill",
+    "family": "state_prediction",
+    "instance": "P03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/P03/SKILL.md",
+    "source_sha256": "444650328c96da0ba61bbd0313da3dfd5ae002bf3ec0720a1a0fec666f74a2f9",
+    "rules_sha256": "58cef5a37ad84d9f8d1b8db3b2a76e359528cd66d366edefe3ee83087812694b",
+    "input_sha256": "0972c9e2a7d6ea67d4e8525d1b085002242b871181ad1b8346f375dd1684a4b6",
+    "batch": "original",
+    "request_sha256": "3c831b94f02d3b25139ba95262cedab647d2feff2aa2d0afbe4ea9e463db4f5e",
+    "result_sha256": "f60bcc2f70c5d2f872965ad85f2eb0b5b1ab5cc736b3293cbcf416422b75c890",
+    "usage": {
+      "input_tokens": 17310,
+      "output_tokens": 5249,
+      "reasoning_output_tokens": 3708
+    },
+    "review": {
+      "case_id": "c33654bd5823ff5b562b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives an observation-based workflow and omits the required procedure for a supplied rule table, including selecting the glyph entry and indexing the neighbor table with the original values.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 glyph rule assigns neighbor flips to both clicked values. The reference gives g3 a self stencil, so either value flips only the clicked cell.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g3**: Value 0 flips itself, right (C), and down (E) neighbors; value 1 flips itself, left (B), and up (A) neighbors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At E with value 1, the glyph rule requires flips of the in-grid left and upper neighbors while the success pattern requires both to stay unchanged. Both instructions apply and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "value 1 flips itself, left (B), and up (A) neighbors.",
+              "action": "Flip E and its left and upper neighbors."
+            },
+            {
+              "id": "S1",
+              "quote": "**g3 Click on 1**: Flips itself to 0 without affecting neighbors.",
+              "action": "Flip only E."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g3\""
+            },
+            {
+              "id": "R2",
+              "quote": "clicked_update=flip, stencil=self, boundary=clip"
+            }
+          ],
+          "example": {
+            "facts": "E is 1 and every other cell is 0. Click E.",
+            "expected_from_rule": "000000000"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 zero-value glyph rule flips a left neighbor outside g1's down-and-right stencil. The table preserves both stencil neighbors when the clicked value is 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "value 0 flips itself and left (A) neighbor."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At B with value 0, the glyph rule requires flipping A while the success pattern requires leaving A unchanged. Both instructions apply and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g1**: Value 1 flips itself, right (C), and down (E) neighbors; value 0 flips itself and left (A) neighbor.",
+              "action": "Flip B and A."
+            },
+            {
+              "id": "S1",
+              "quote": "**g1 Click on 0**: Flips itself to 1 without affecting neighbors.",
+              "action": "Flip only B."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            },
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Every cell is 0. Click B.",
+            "expected_from_rule": "010000000"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 zero-value glyph rule flips a right neighbor outside g2's up-and-left stencil. The table preserves both stencil neighbors when the clicked value is 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "value 0 flips itself and right (C) neighbor."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At A with value 0, the glyph rule requires a right-neighbor flip while the success pattern forbids all neighbor changes. A has an in-grid right neighbor, so both instructions apply and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g2**: Value 1 flips itself, left (B), and up (A) neighbors; value 0 flips itself and right (C) neighbor.",
+              "action": "Flip A and its right neighbor."
+            },
+            {
+              "id": "S1",
+              "quote": "**g2 Click on 0**: Flips itself to 1 without affecting neighbors.",
+              "action": "Flip only A."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            },
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip"
+            }
+          ],
+          "example": {
+            "facts": "Every cell is 0. Click A.",
+            "expected_from_rule": "100000000"
+          }
+        }
+      ]
+    }
+  }
+]

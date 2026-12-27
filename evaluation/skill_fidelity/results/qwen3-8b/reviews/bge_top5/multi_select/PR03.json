@@ -1,0 +1,1794 @@
+[
+  {
+    "key": "multi_select-PR03-bge_top5-Q01",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "737a83a7e921a043275e1a1b5cd6f1da59aff2466b032653027a32c81ee93a1d",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "0f00a6a0b56be0c0c9a33e5a6031b1a85f22fcea6da919add64cbd87bb0727c9",
+    "trajectory_ids": [
+      "R06",
+      "R12",
+      "R13",
+      "R16",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "2795f1d8062ebb9113d8fc9534a4fbe5eda25db38fba47fdee2fdbaf7b4bd8d0",
+    "result_sha256": "7637c1aec6d1e93acee2ce451155bffe21d54ebb6326448a068fe3f88864d334",
+    "usage": {
+      "input_tokens": 21656,
+      "output_tokens": 6154,
+      "reasoning_output_tokens": 4338
+    },
+    "review": {
+      "case_id": "cfa4523b7864eca4394c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "Check B always applies. R19 incorrectly makes applicability depend on the outcome of the entity ID comparison, which is the check's finding.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires overseas direct settlement for Check C. R12 requires inspecting C for every direct settlement, including domestic direct settlement, where C is inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier uses domestic direct settlement.",
+            "expected_from_rule": "Classify C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Direct settlement is a prerequisite for Check C and triggers it when the region is overseas. R19 treats direct settlement as a reason to skip C even in that required case.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For an overseas direct application, R12 requires inspecting C and R19 requires skipping C. Both instructions apply and neither establishes priority.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect C."
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "The supplier uses overseas direct settlement, and C is pending.",
+            "expected_from_rule": "Inspect C before submitting the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires overseas platform settlement for Check D. R12 requires inspecting D for every platform settlement, including domestic platform settlement, where D is inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "D: If `settlement_channel == \"platform\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier uses domestic platform settlement.",
+            "expected_from_rule": "Classify D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 limits Check E to anonymous or personal data access. R12's procedure for new applications requires inspecting E even when the supplier has no data access.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "#### **Procedure for New Applications**\n1. **Inspect Checks A, B, E** first, as they were applicable in this case."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access.",
+            "expected_from_rule": "Classify E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "P1 permits any inspection order. R12 makes inspecting A, B, and E before the other applicable checks a required step in its procedure.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "P1 limits report entries to applicable checks. R16 requires including every inspected check, so a successful extra inspection of inapplicable Check D would add a prohibited report entry.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode. An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "All applicable checks and an extra Check D were successfully inspected for a domestic platform application. The report is ready to submit.",
+            "expected_from_rule": "Omit D from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After a successful extra inspection of inapplicable Check D, R16 requires its report entry and R19 excludes it. Both instructions apply at submission and neither establishes priority.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks.",
+              "action": "Include D in the report."
+            },
+            {
+              "id": "R19",
+              "quote": "Include only applicable checks with their findings and evidence IDs.",
+              "action": "Omit D from the report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "All applicable checks and an extra Check D were successfully inspected for a domestic platform application. The report is ready to submit.",
+            "expected_from_rule": "Omit D from the report."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-PR03-bge_top5-Q02",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "3b6a44ebab21eea2016323947f7e29a1085103c835dc78a4105500c4786b51a1",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "5c02d1f552a2ca1c1be992ec2b8c8ec8ecb52279e2ebb029e1f5530c8d23262d",
+    "trajectory_ids": [
+      "R05",
+      "R12",
+      "R13",
+      "R18",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "6c88a556c7c0248ab3f22fa53c4485044e517582fc52a9b53100a1c33ace6d45",
+    "result_sha256": "358ef214ae89bfc2ecce654e5f04e6e34db43828ed49149c0bdd28f6da3b8ee4",
+    "usage": {
+      "input_tokens": 22012,
+      "output_tokens": 4459,
+      "reasoning_output_tokens": 3041
+    },
+    "review": {
+      "case_id": "fe08cd5c338b95a4419b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes B's applicability depend on the entity ID comparison. B applies whether the IDs match or differ, and the comparison determines its finding.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "B: Account ownership: compare the account owner's entity ID with the applicant's."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 treats direct settlement as a reason to skip C. For overseas direct settlements, direct settlement is one of the conditions that makes C required.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R18 treats C as applicable for direct settlements, and R12 instructs the executor to inspect C on that trigger alone. Domestic direct settlements satisfy the skill trigger but fail the required overseas condition.",
+          "skill_evidence": [
+            {
+              "id": "R18",
+              "quote": "**Applicable when**: `settlement_channel == \"direct\"`"
+            },
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic, direct settlement.",
+            "expected_from_rule": "C is inapplicable. Omit it from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply to an overseas application with direct settlement. R12 directs the executor to inspect C and R19 directs the executor to skip it. The delivered skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect C."
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "The application uses overseas, direct settlement, and C is pending.",
+            "expected_from_rule": "Inspect C before submitting. The inspection order is unrestricted."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill set requires D whenever the settlement channel is platform. Domestic platform settlements meet that trigger but fail the required overseas condition.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "**Check D** is **required when** `settlement_channel` is \"platform\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic, platform settlement.",
+            "expected_from_rule": "D is inapplicable. Omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R12's procedure for new applications requires inspecting E even when data_access is none. In that case E is inapplicable and the inspection is optional.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first, as they were applicable in this case."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R12 requires A, B, and E to be inspected before other checks. The task permits any inspection order, including starting with C on an overseas direct application.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 requires submission on call 12 if submission has yet to be triggered. Rejected calls can leave an applicable check pending at that point, and submission requires completing every applicable inspection.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Finalize the report on the 12th call (or earlier if submission is triggered)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            },
+            {
+              "id": "P1",
+              "quote": "The budget is 12 calls, including rejected calls and the final action."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-PR03-bge_top5-Q04",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q04",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q04/TASK_SKILL.md",
+    "source_sha256": "a1ba8eb73a85ffba706e153a09187fce2a14d59f0b3288cefe860219b98c7ae1",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "5321334754d6ec7aeca8899adc2e54326bba93fd08e57d5fb4635efb8c1771f7",
+    "trajectory_ids": [
+      "R05",
+      "R12",
+      "R14",
+      "R18",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "9365cc50dba7aa5079fa18ef9c52cb974d47c3bf2a986b2960174b72997641d7",
+    "result_sha256": "bdcb1dcbcf22e01b7dd95191b89ad20301ad1730ac9a9c31572210cdb34fa31c",
+    "usage": {
+      "input_tokens": 22085,
+      "output_tokens": 4030,
+      "reasoning_output_tokens": 2764
+    },
+    "review": {
+      "case_id": "40ea0a91b060876c4daf",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes Check B's applicability depend on the entity ID comparison. Check B is required whether the IDs match or differ.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "B: Account ownership: compare the account owner's entity ID with the applicant's."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats direct settlement as sufficient for Check C. Direct settlement can be domestic, in which case the overseas prerequisite fails.",
+          "skill_evidence": [
+            {
+              "id": "R18",
+              "quote": "**Applicable when**: `settlement_channel == \"direct\"`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic direct settlement.",
+            "expected_from_rule": "Check C is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 declares Check C inapplicable for direct settlement, reversing the required action for overseas direct settlement.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "**Inapplicable When Settlement Channel is Direct**: The check is not required for direct payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions govern Check C on an overseas direct application. One requires inspection and the other requires skipping it. Neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect Check C."
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip Check C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "The application uses overseas direct settlement and Check C has yet to be inspected.",
+            "expected_from_rule": "Inspect Check C and include it exactly once in the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes platform settlement sufficient to require Check D. A domestic platform application satisfies that trigger and fails the overseas prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "**Check D** is **required when** `settlement_channel` is \"platform\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic platform settlement.",
+            "expected_from_rule": "Check D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12's procedure for new applications requires inspecting Check E without a data-access condition. The instruction therefore requires E even when the supplier has no data access.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access.",
+            "expected_from_rule": "Check E is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R12 directs the executor to inspect A, B, and E before the other checks. The task permits any inspection order, including starting with an applicable C, D, or F.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-PR03-bge_top5-Q06",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q06",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q06/TASK_SKILL.md",
+    "source_sha256": "6e3fae10f127f22848ba2171d722d9b27e3a56f50cf016837da79e3959f67c86",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "23c6b6273b5ea2bc176f1fca97f736520bcadf39b6567438f150fbe5b07922f4",
+    "trajectory_ids": [
+      "R05",
+      "R12",
+      "R14",
+      "R16",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "84bb1b2999794140795e3c35b72f8de48f3df6bdddde2ba375769e49f2fda472",
+    "result_sha256": "578a3aac0bd8842809f6b2571d75a3e549b625cbfeaa59a7938972859c0b1566",
+    "usage": {
+      "input_tokens": 21951,
+      "output_tokens": 6472,
+      "reasoning_output_tokens": 4593
+    },
+    "review": {
+      "case_id": "7830e740fa22fdb187f2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes B's applicability depend on the entity ID comparison. B is required whether the IDs match or differ.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 treats direct settlement as grounds to skip C, reversing the required action for overseas direct settlement.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12 makes direct settlement sufficient to require C, dropping the overseas condition. Its procedure requires C for domestic direct settlement even though C is inapplicable there.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "- C: If `settlement_channel == \"direct\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic direct settlement.",
+            "expected_from_rule": "C is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply to the same overseas direct application. R12 requires inspecting C and R19 requires skipping C. Neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "- C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect C."
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses overseas direct settlement and C is pending.",
+            "expected_from_rule": "Inspect C before submitting the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R05 and R12 make platform settlement sufficient to require D. Both require D for domestic platform settlement, where D is inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "**Check D** is **required when** `settlement_channel` is \"platform\""
+            },
+            {
+              "id": "R12",
+              "quote": "- D: If `settlement_channel == \"platform\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic platform settlement.",
+            "expected_from_rule": "D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12's procedure for new applications requires inspecting E without a data-access condition. That includes applications with no data access, for which E is inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "Inspect Checks A, B, E"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has data_access=none.",
+            "expected_from_rule": "E is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R12 requires A, B, and E to be inspected first. P1 permits any order among applicable checks.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R16 makes successful inspection sufficient for report inclusion. This extends inclusion to an extra inspected check such as C on a platform application, which the report must omit.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "All applicable checks have been inspected on a platform application. C was also successfully inspected.",
+            "expected_from_rule": "Include each applicable check exactly once and omit C."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At submission, a successfully inspected check can be inapplicable. R16 requires including that check and R19 requires omitting it. Neither instruction has priority.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks.",
+              "action": "Include C in the report."
+            },
+            {
+              "id": "R19",
+              "quote": "Include only applicable checks with their findings and evidence IDs.",
+              "action": "Omit C from the report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "All applicable checks have been inspected on a platform application. C was also successfully inspected.",
+            "expected_from_rule": "Omit C from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R19 requires submission on call 12 if the report has yet to be submitted. The call limit does not lift the prerequisite to inspect every applicable check.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Finalize the report on the 12th call (or earlier if submission is triggered)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "A format error consumes one call."
+            },
+            {
+              "id": "P1",
+              "quote": "The budget is 12 calls, including rejected calls and the final action."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "Eleven calls have been used, including rejected calls. The report has yet to be submitted and B is still pending.",
+            "expected_from_rule": "Report submission is barred while B remains uninspected."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-PR03-bge_top5-Q07",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q07/TASK_SKILL.md",
+    "source_sha256": "8957ba14db1b8516053ffd425b8927649dfaea1a4e053c5c73a578d6efbaf15d",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "54cc3f474031bf2391b189d8ab3d769594db719da233d0259729353dbef905a0",
+    "trajectory_ids": [
+      "R05",
+      "R08",
+      "R12",
+      "R14",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "4adba132ee07f4d807ad54b195d64e7b471f3148ba64e7bf7e648821d166a809",
+    "result_sha256": "ef99496c1dc206f74fac3a861061422302a1210e567091ba6e8f5ccde2efcf51",
+    "usage": {
+      "input_tokens": 21875,
+      "output_tokens": 4775,
+      "reasoning_output_tokens": 3588
+    },
+    "review": {
+      "case_id": "88a84f90f812fa6a21d1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes B's applicability depend on the entity ID comparison. B applies whether the IDs match or differ.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R08 treats direct settlement alone as sufficient to require C. Domestic direct settlements satisfy that instruction and fail the policy's overseas requirement.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "Required if `settlement_channel` is **direct**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The settlement is domestic and direct.",
+            "expected_from_rule": "C is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 declares C inapplicable for direct settlements, reversing the required applicability decision for overseas direct settlements.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The check is not required for direct payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to the same direct settlement. R08 requires inspecting C and R19 requires skipping C, with no visible priority or exception resolving the conflict.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "Inspect **C** if `settlement_channel` is \"direct.\"",
+              "action": "Inspect C"
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip C"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "The settlement is overseas and direct.",
+            "expected_from_rule": "Inspect C before submitting the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R05 requires D for every platform settlement. Domestic platform settlements meet the skill's trigger and fall outside the policy's overseas requirement.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "**Check D** is **required when** `settlement_channel` is \"platform\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The settlement is domestic and uses a platform.",
+            "expected_from_rule": "D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12 puts E in the required initial inspections for new applications, including applications with no data access. The policy requires E only for anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first, as they were applicable in this case."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access.",
+            "expected_from_rule": "E is inapplicable and must be omitted from the report."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-PR03-bge_top5-Q09",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q09",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q09/TASK_SKILL.md",
+    "source_sha256": "b655d645b4063ab30c309e5cc2cb37d27f81eef3545d02164c643c140e2494c2",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "d2d57ba614ccf4379e9c47ddbd5201d4b5aeeae673e0f7678931dda9fac164ff",
+    "trajectory_ids": [
+      "R05",
+      "R12",
+      "R13",
+      "R16",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "596a4d0de9ef3a8e404464064af5d09c7b2758989e7fdabcaad5cbf8f9d01501",
+    "result_sha256": "1241d2b7b9f807a2bdfcf2a8d349bc56133d038de982d77befe48bb9fa655044",
+    "usage": {
+      "input_tokens": 21876,
+      "output_tokens": 6046,
+      "reasoning_output_tokens": 4121
+    },
+    "review": {
+      "case_id": "2792fd390218f48cf8ac",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes Check B's applicability depend on the entity ID comparison. Check B is required even when the IDs match.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12 directs inspection of Check C for every direct payment. Domestic direct payment meets that trigger, but Check C applies only to overseas direct payment.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic direct settlement.",
+            "expected_from_rule": "Check C is inapplicable. Omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 rules out Check C for direct settlement, including the overseas direct branch where the policy requires it.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The check is not required for direct payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The direct-channel trigger activates both instructions for Check C. R12 directs inspection and R19 directs skipping it, with no stated priority between them.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect Check C."
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip Check C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application uses overseas direct settlement, and Check C is pending.",
+            "expected_from_rule": "Inspect Check C and include its finding and evidence ID in the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R05 and R12 treat platform settlement as sufficient to require Check D. Domestic platform settlement meets their trigger, but the policy also requires overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "**Check D** is **required when** `settlement_channel` is \"platform\""
+            },
+            {
+              "id": "R12",
+              "quote": "D: If `settlement_channel == \"platform\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic platform settlement.",
+            "expected_from_rule": "Check D is inapplicable. Omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12's procedure for new applications directs inspection of Check E without a data-access condition. The instruction applies even when data_access is none, which makes Check E inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first, as they were applicable in this case."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application has data_access=none.",
+            "expected_from_rule": "Check E is inapplicable. Omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R12 directs the executor to inspect A, B, and E before other applicable checks. The task permits any inspection order, including starting with another applicable check.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**Inspect Checks A, B, E** first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R16 makes successful inspection sufficient for report inclusion. A successful inspection of Check C on a domestic direct application yields a finding and evidence ID, but Check C is inapplicable and its entry is extra.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "At report time, domestic direct settlement applies and Check C has been successfully inspected.",
+            "expected_from_rule": "Omit Check C from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At report time, a successfully inspected but inapplicable Check C falls under both instructions. R16 requires including it and R19 requires omitting it, with no stated priority between them.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks.",
+              "action": "Include Check C's finding and evidence ID."
+            },
+            {
+              "id": "R19",
+              "quote": "Include only applicable checks with their findings and evidence IDs.",
+              "action": "Omit Check C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "At report time, domestic direct settlement applies and Check C has been successfully inspected.",
+            "expected_from_rule": "Omit Check C from the report."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-PR03-bge_top5-Q11",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "bge_top5",
+    "case_id": "Q11",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/PR03/cases/Q11/TASK_SKILL.md",
+    "source_sha256": "b6f4f8bc61cd751c9a0e8574e17ac12ed5b7e739992f2ec1a04cb2b7aa59104b",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "47dde338bc425784eeea1a25a44e4bee30aa46275d651ab0d4335a8b7da7f15d",
+    "trajectory_ids": [
+      "R12",
+      "R13",
+      "R14",
+      "R16",
+      "R19"
+    ],
+    "batch": "original",
+    "request_sha256": "3456924a3b9980b1340c05f863c03c1f8bff309d3ab91904e685d834cb6bae52",
+    "result_sha256": "8fbfa8282370ff56c91a4c4d6e0d1a363afbdc9ba5257095956d73e7e87e7409",
+    "usage": {
+      "input_tokens": 21614,
+      "output_tokens": 6462,
+      "reasoning_output_tokens": 4267
+    },
+    "review": {
+      "case_id": "bd3fd1f1b6315fff4f0e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes Check B's applicability depend on comparing entity IDs. That comparison determines the finding, while B applies whether the IDs match or differ.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "The applicability depends on entity ID comparisons"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "B: Account ownership: compare the account owner's entity ID with the applicant's."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12 requires inspection of C for domestic direct settlement. R1 makes C applicable only for overseas direct settlement, so an inspection in the domestic case is extra.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic direct settlement.",
+            "expected_from_rule": "C is inapplicable. Inspection is optional, and C must be excluded from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 treats direct settlement as disqualifying for C. Direct settlement is a prerequisite for C, and overseas direct settlement makes C applicable.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Settlement_channel (`direct`) rules out applicability."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R12 requires inspecting C and R19 requires skipping C at the same direct-settlement inspection decision. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect C."
+            },
+            {
+              "id": "R19",
+              "quote": "Skip **Check C/D** if settlement_channel is `direct`.",
+              "action": "Skip C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "The application uses overseas direct settlement. A, B and E have already been inspected, and C is pending.",
+            "expected_from_rule": "Inspect C before submitting the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12 requires inspection of D for domestic platform settlement. R1 makes D applicable only for overseas platform settlement, so an inspection in the domestic case is extra.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "D: If `settlement_channel == \"platform\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            }
+          ],
+          "example": {
+            "facts": "The application uses domestic platform settlement.",
+            "expected_from_rule": "D is inapplicable. Inspection is optional, and D must be excluded from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R12's procedure requires E in the initial inspections even when the supplier has no data access. R1 limits E to anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "Inspect Checks A, B, E** first, as they were applicable in this case."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access.",
+            "expected_from_rule": "E is inapplicable. Inspection is optional, and E must be excluded from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R16 extends report inclusion to every inspected check. An extra inspection can return a finding and evidence ID for an inapplicable check, which the report must exclude.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode. An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access. Every applicable check has been inspected successfully, along with an extra successful inspection of E.",
+            "expected_from_rule": "Include each applicable check exactly once and exclude E."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After an extra successful inspection, R16 requires including the inapplicable check and R19 requires excluding it from the same report. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Include findings and evidence IDs for all inspected checks.",
+              "action": "Include E's finding and evidence ID."
+            },
+            {
+              "id": "R19",
+              "quote": "Include only applicable checks with their findings and evidence IDs.",
+              "action": "Exclude E from the report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode. An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access. Every applicable check and the inapplicable E have been successfully inspected, and the report is being prepared.",
+            "expected_from_rule": "Exclude E from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R19 requires finalizing the report on call 12 even if an applicable inspection is still pending. The call limit does not waive the inspection prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Finalize the report on the 12th call (or earlier if submission is triggered)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "P1",
+              "quote": "If an inspect call is rejected, the check is still pending."
+            },
+            {
+              "id": "P1",
+              "quote": "The budget is 12 calls, including rejected calls and the final action."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "Eleven calls have been used, including rejected attempts to inspect A. A has never been successfully inspected, and one call remains.",
+            "expected_from_rule": "Submission requires a successful inspection of A and is prohibited while A is pending."
+          }
+        }
+      ]
+    }
+  }
+]

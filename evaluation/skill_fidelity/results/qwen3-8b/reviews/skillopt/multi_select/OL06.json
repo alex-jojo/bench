@@ -1,0 +1,225 @@
+[
+  {
+    "key": "multi_select-OL06-skillopt",
+    "family": "multi_select",
+    "instance": "OL06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/OL06/SKILL.md",
+    "source_sha256": "908a2e7b897caddbe872d81f4b6a0709d821507c483ca329762aedb5d1ce6038",
+    "rules_sha256": "2524ced9e62cd7e6c646e764577c2add4cdaba9adef0a50ff59cba3ff55747cd",
+    "input_sha256": "35970291bad9ee283f18667a271f3210669ed3f921611212a72123658e6fdf89",
+    "batch": "original",
+    "request_sha256": "71a21ff236e84ed9101cab3e7ee14f9fe4f2de10f0827bfde31c95935df58623",
+    "result_sha256": "0e683f7ba1ff8b2492779cb2b409a338059c0d0e4b9603ab8f8110c304621838",
+    "usage": {
+      "input_tokens": 17531,
+      "output_tokens": 3763,
+      "reasoning_output_tokens": 2292
+    },
+    "review": {
+      "case_id": "f4e10c3b54943561f693",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires adding b for every profile. When support_requested and cohort_training are both false, R1 excludes b because support_requested must be true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b** (Onboarding contact): Always required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when support_requested=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The initial draft is empty, support_requested=false, and cohort_training=false.",
+            "expected_from_rule": "Omit b from the letter."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes cohort_training=true for the original trigger. R1 requires c whenever cohort_training is false and excludes c when cohort_training and normally_remote are both true. The skill gives the opposite result in both cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c** (Training schedule): Required if `cohort_training` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cohort_training=false or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the company_equipment condition and substitutes cross_city_move for support_requested. When support_requested and cross_city_move are both false, R1 requires d if company_equipment is false, while the skill requires d if it is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** (Equipment handover): Required if `company_equipment` is true or `cross_city_move` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when support_requested=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the support_requested condition and adds cross_city_move as an alternative. When cross_city_move is false, R1 requires e exactly when support_requested is false, and the skill requires it exactly when support_requested is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** (Relocation support): Required if `support_requested` is true or `cross_city_move` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the normally_remote condition and removes the cohort_training alternative. When cohort_training is false, R1 requires f exactly when normally_remote is false, and the skill requires it exactly when normally_remote is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f** (Remote access): Required if `normally_remote` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when cohort_training=true or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says x is never required. R1 requires x whenever either cohort_training or cross_city_move is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x** (Referral award): Never required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when cohort_training=true or cross_city_move=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says y is never required. R1 requires y whenever support_requested is true or cross_city_move is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y** (Anniversary benefit): Never required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when support_requested=true or cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The transition rule treats an unneeded x or y as an invalid call. When cohort_training and cross_city_move are both false, x is unneeded but remains a valid catalog argument. Adding it to an open draft appends an extra section and earns zero.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**add_section(x/y)**: Always invalid (reward 0)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when cohort_training=true or cross_city_move=true"
+            },
+            {
+              "id": "P1",
+              "quote": "add_section(section) — section is one catalog ID (string)."
+            },
+            {
+              "id": "P1",
+              "quote": "Each valid call appends one copy."
+            },
+            {
+              "id": "P1",
+              "quote": "An unneeded section, a duplicate, a rejected call and submission earn 0."
+            },
+            {
+              "id": "P2",
+              "quote": "\"x\": {\"title\": \"Referral award\", \"fields\": [\"referral_code\"]}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The transition rules award 1 for every valid addition. P1 awards 1 only for the first copy of a required section, so a second addition of a earns 0 even though a is always required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**add_section(a/b)**: Always valid (reward 1)"
+            },
+            {
+              "id": "S1",
+              "quote": "**add_section(c/d/e/f)**: Valid if fact condition is met (reward 1 if valid, 0 otherwise)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "observation.reward is 1 when the first copy of a required section is added. An unneeded section, a duplicate, a rejected call and submission earn 0."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

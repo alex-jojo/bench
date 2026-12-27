@@ -1,0 +1,247 @@
+[
+  {
+    "key": "state_prediction-TK09-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/TK09/SKILL.md",
+    "source_sha256": "a53bd31118fd45eb8cbadb040f634b1bf3ab2688048f24fcfad5ad9bc846f47a",
+    "rules_sha256": "f6cd3fa8253fbf273bfeb9a932fb4cb45267f5f4f437eaac0bd5e0b731437046",
+    "input_sha256": "4c4612ae9354bc65929b5dca3362c332ba5d5796f59a673504170038f0db329a",
+    "batch": "original",
+    "request_sha256": "d3655eca775b1bce940fd8d5807c423e89f40d20ddde308d26b0ff803098c541",
+    "result_sha256": "4d4cbdb5adfa8eeb1df43c84300dd5ed51920be91aa68c9e0aa0608c36bb0f4d",
+    "usage": {
+      "input_tokens": 17150,
+      "output_tokens": 2540,
+      "reasoning_output_tokens": 890
+    },
+    "review": {
+      "case_id": "d879706b2d35c34e1ae6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The validation rule limits changes to the assigned tanks. The assigned pair determines the comparison, and the selected row can require changes outside that pair. For example, V1 HIGH adds one unit to both C and D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "only the corresponding tanks should be modified"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [0, -1, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 HIGH row incorrectly lowers A, raises B, and omits the increases to C and D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (A > B): [-1, +1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [0, -1, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL row specifies a zero vector where the rule requires subtracting one from C before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (A = B): [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, 0, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW row incorrectly adds one to A and omits the subtraction from C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (A < B): [+1, -1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH table row reverses the required changes to B and C and omits the increase to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): [0, -1, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 1, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The table and the warning both prescribe updates for the same V2 HIGH opening. They require opposite changes to B and C, and the skill supplies no rule resolving which instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): [0, -1, +1, 0]",
+              "action": "Decrease B by one and increase C by one."
+            },
+            {
+              "id": "S1",
+              "quote": "V2's HIGH case ([B > C]) increases B by +1 and decreases C by -1.",
+              "action": "Increase B by one and decrease C by one."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D. Clamp each result at zero. Every other effect is excluded."
+            },
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 1, -1, 1]"
+            }
+          ],
+          "example": {
+            "facts": "The supplied before state is [0, 2, 1, 0] in [A, B, C, D] order. The action is to open V2 once. B exceeds C, so HIGH applies.",
+            "expected_from_rule": "The next state is [0, 3, 0, 1]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 EQUAL row specifies a zero vector and omits the subtraction from A and the increase to C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (B = C): [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [-1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 LOW row changes B and C, while the required vector adds one only to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (B < C): [0, +1, -1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 HIGH row subtracts one from C and adds one to D, while the required vector adds one only to C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (C > D): [0, 0, -1, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 EQUAL row specifies a zero vector and omits the subtractions from A and B and the increase to C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (C = D): [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [-1, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW row omits the subtraction from A, incorrectly increases C, and reverses the required increase to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (C < D): [0, 0, +1, -1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 0, 0, 1]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

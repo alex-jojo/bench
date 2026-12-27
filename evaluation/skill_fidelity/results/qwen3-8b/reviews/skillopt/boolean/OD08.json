@@ -1,0 +1,133 @@
+[
+  {
+    "key": "boolean-OD08-skillopt",
+    "family": "boolean",
+    "instance": "OD08",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/OD08/SKILL.md",
+    "source_sha256": "82ed1fc1028ef5ea312f269ef5408fde4b69fb3dc71d9dfd1f1fcdf225ff2225",
+    "rules_sha256": "7d595403deb15eb1ba7d2abcd588f0143c65eefc5caab414565469792a5aa747",
+    "input_sha256": "4e7bc7869d5311b632e653fdf64f2d3b5c0a0de193b4e845f23eff05491f2942",
+    "batch": "original",
+    "request_sha256": "58dc1944d8f8b940fc69d53005f20d203a2192591cf474ef0172ba71487488f0",
+    "result_sha256": "a25081af2738cf8369c14708995ad139c612f14dd07fb78af01a26ec4dff54c5",
+    "usage": {
+      "input_tokens": 16292,
+      "output_tokens": 3288,
+      "reasoning_output_tokens": 2476
+    },
+    "review": {
+      "case_id": "16c4dfa754073d285adb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects Double points for a first order with all other facts false. The original rule requires a first order placed through the app on a weekend and gives CNY 20 off in that case with only the first-order fact true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 3: (prior_completed_orders == 0 OR membership_status == 'Member') → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND c AND f -> Double points"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses store-brand inclusion or weekend placement to trigger Free shipping. The original rule uses the subtotal threshold after the Double points check. With only the store-brand fact true, the skill selects Free shipping and the original rule gives CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 2: (product_brands includes 'store-brand' OR order_day is Saturday/Sunday) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> Free shipping"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion when all its conditions fail. The original rule assigns No promotion to a member's store-brand order after the first two checks fail and gives CNY 20 off when all three original conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none true, use default 'No promotion'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> No promotion\nDefault -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the CNY 20 off fallback with a first-priority test for app placement or the subtotal threshold. With only the subtotal threshold met, the skill selects CNY 20 off and the original rule selects Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "First true condition determines promotion."
+            },
+            {
+              "id": "S1",
+              "quote": "Condition 1: (order_channel == 'App' OR merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> Free shipping"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,172 @@
+[
+  {
+    "key": "state_prediction-Q01-skillrefiner",
+    "family": "state_prediction",
+    "instance": "Q01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/Q01/SKILL.md",
+    "source_sha256": "5ce3202788d09fbea0d6af29c4621e32901a5dce82a5fcd9379826aa284e37a5",
+    "rules_sha256": "a24e63568c9e14f53bd8a42551a4064583c7ce764d958536f6f7474f6cfb5881",
+    "input_sha256": "9eec8e9f974bd01022791ac7ab6d6e618b8ab97a5ced0ce05a74acf9eeed9eea",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "1c8f6d417c2f3066c7ebd1dd002074c7fd4c81b1088ac697fd1883af4c02040b",
+    "result_sha256": "fae7134b144e859ef9d36a2e7a000cfd8eaf2fba1cfe1b13a9510a4d13eadeaf",
+    "usage": {
+      "input_tokens": 16973,
+      "output_tokens": 4040,
+      "reasoning_output_tokens": 2895
+    },
+    "review": {
+      "case_id": "d2d6bf6490f8a12ca3e2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits two rule-selection branches in the instance-wide scope. It gives no instruction to compare recorded before and after states when histories are provided or to use the public task description and current state when reference material is unavailable.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            },
+            {
+              "id": "R1",
+              "quote": "With no reference material, use the public task description and the current state to make your best prediction."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general move instruction fixes the destination at the back. R1 requires insertion at the end specified by the branch, which can be the front.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Move** relocates the specified card to the end of the queue"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end"
+            },
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For the same K1 SPLIT press, the branch instruction requires moving R2 to the front and the general move instruction requires moving R2 to the back. Both apply and the skill states no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the rightmost red card to the front.",
+              "action": "Move R2 to the front."
+            },
+            {
+              "id": "S1",
+              "quote": "**Move** relocates the specified card to the end of the queue, preserving other card order.",
+              "action": "Move R2 to the back."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            },
+            {
+              "id": "R2",
+              "quote": "K1, inspecting R"
+            },
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "keeping the other five cards in order"
+            }
+          ],
+          "example": {
+            "facts": "The queue is [R1, B1, G1, R2, B2, G2] from front to back. K1 is pressed with the red cards in positions 1 and 4.",
+            "expected_from_rule": "Move R2 to the front, yielding [R2, R1, B1, G1, B2, G2]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 BOTH_RIGHT, the skill prescribes swapping the red cards. R2 requires moving the leftmost red card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_RIGHT**: Swap the two red cards."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 BOTH_LEFT, the skill's branch instruction selects the rightmost green card for the move to the back. R4 selects the leftmost green card.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_LEFT**: Move the rightmost green card to the end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves K3 BOTH_RIGHT unresolved. Its trace observations supply no binding instruction to perform the swap required by R4.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_RIGHT**: Unresolved"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

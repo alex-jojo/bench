@@ -1,0 +1,169 @@
+[
+  {
+    "key": "multi_select-MR11-qwen_merge20",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/multi_select/MR11/SKILL.md",
+    "source_sha256": "54cc585706ae973a715b32a501e8a1148802333559dd08064c2b0a7610bbd04e",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "ef9e549af39e629301aa44ce14e437c781575491a67b041343225fbf93c5fbe4",
+    "batch": "original",
+    "request_sha256": "2417db45360a018daa977b58dd2849900cece9f44daca8a8959be03d2d75b2de",
+    "result_sha256": "fe8cd64b4a9db1d9c69e421da19b6629713d9a9740a2273902269ab89dc2ca0f",
+    "usage": {
+      "input_tokens": 17928,
+      "output_tokens": 4546,
+      "reasoning_output_tokens": 3431
+    },
+    "review": {
+      "case_id": "6a8672c827a29ef0386e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires main lighting for large meetings or training but leaves it unsupported for small regular meetings, where it is also required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `large_meeting = true` or `training = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires the door occupancy sign for large meetings or remote attendance but leaves it unsupported for small in-person meetings, where it is also required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `large_meeting = true` or `remote_attendees = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes presentation for the large-meeting-without-breakouts trigger. It requires lectern amplification for a small meeting with a presentation, which the complete policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **Lectern amplification (e)**:  \n  - Required if `presentation = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the shared whiteboard decision unresolved for training without breakout groups. The complete policy requires it to stay off in that branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Could it be required for `training = true` when `breakout_groups = false` (e.g., R20)?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete operating policy for MR11:"
+            },
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to call ready() once all required devices are on. That trigger also matches when an extra device is on, but the completion rule requires the exact on-list.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Call `ready()` once all required devices are enabled."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when presentation=true\n- d: when remote_attendees=true\n- e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off. Enable one device at a time. Each addition is permanent."
+            },
+            {
+              "id": "P1",
+              "quote": "The budget is 12 calls, including rejected calls and the final action."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices. Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "A large in-person regular meeting has breakout groups and no presentation. Four valid calls enabled x, a, b, and f from the all-off state. The episode is open and the on-list is [x, a, b, f].",
+            "expected_from_rule": "Only a, b, and f are required. No policy-compliant completion is available because x is permanent and the on-list is inexact."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes reward verification mandatory during device setup, but live tool results omit rewards.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always enable devices one at a time and verify rewards."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

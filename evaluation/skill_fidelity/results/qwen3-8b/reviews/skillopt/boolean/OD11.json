@@ -1,0 +1,133 @@
+[
+  {
+    "key": "boolean-OD11-skillopt",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/OD11/SKILL.md",
+    "source_sha256": "c9b1332a350ec9f848f35dfaa11c2eb2f77089fe3e4c96b2c463da7aa5776219",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "1bd1fc446acf004211f4ad65129a16e2555025be235446805373d54caaf74381",
+    "batch": "original",
+    "request_sha256": "f147cb175929c5b646606fc9a92f25bedd2714fb87640dde30be222a35539da9",
+    "result_sha256": "690ffd30c0cc6473c1c7dd4fc9e842f1bdbd48d812ff24ead85ff4383e5ebd6e",
+    "usage": {
+      "input_tokens": 16306,
+      "output_tokens": 2521,
+      "reasoning_output_tokens": 1664
+    },
+    "review": {
+      "case_id": "69955a3466212c6ddf3e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the app-order requirement for Free shipping. In the example, its first two conditions fail and e AND f is true, so it selects Free shipping. The reference shipping condition fails because c is false, and a selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "if (a AND c) → 'Double points'; if (b AND d) → 'CNY 20 off'; if (e AND f) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer places their first order outside the app on Saturday and includes a store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion to its default. With all six facts false, the reference skips all three conditions and selects Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "default → 'No promotion'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes b necessary for CNY 20 off. In the reference, every order with b true is resolved by Free shipping or No promotion before the discount condition is reached.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "'CNY 20 off' requires (b AND d)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects Double points when a and c are true. If e is false in that branch, the reference skips Free shipping and selects No promotion because a is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ordered decisions: if (a AND c) → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

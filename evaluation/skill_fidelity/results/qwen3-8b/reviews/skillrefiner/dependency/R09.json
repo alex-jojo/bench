@@ -1,0 +1,244 @@
+[
+  {
+    "key": "dependency-R09-skillrefiner",
+    "family": "dependency",
+    "instance": "R09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/R09/SKILL.md",
+    "source_sha256": "4dfca4c6f1885f109e844d4c5c0698dc6feb6492cc555c059551198bded24bc3",
+    "rules_sha256": "19380edfe4e7049871fc282614ace5fea8ebeec7efe201c6456a771b37c559dc",
+    "input_sha256": "5f9f17a9cdde47416711b09d1aab63bed3053b1b69edc6e58f9cae16cfddb98b",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "76f92c19cec19433239256c0c1eb44acb1f6938ceeb57df01d6fd974b3c34d37",
+    "result_sha256": "eaaaf2b593292e0b2a84d1420388d5271584ce9c4e8bd0c318ef3736b0f9ef33",
+    "usage": {
+      "input_tokens": 17373,
+      "output_tokens": 6076,
+      "reasoning_output_tokens": 4404
+    },
+    "review": {
+      "case_id": "de6881a926c6e5c83aba",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes account expansion a prerequisite for indexing, although index_accounts can run on the base worksheet before any expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `index_accounts` is used: Requires `expand_account`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never states that load_dictionary requires account_index, leaving out the dependency that determines whether indexing is needed before loading.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The period recipe prescribes expand_period without a prerequisite for every period_expanded request. It therefore directs the executor to attempt expansion on a worksheet without store_expanded, where that attempt voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** required_output is `period_expanded`: Perform `expand_period` directly before publication. No prerequisites needed for this deliverable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "The order requests period_expanded. The worksheet has base_worksheet, neither expansion output is present, and enough work units remain for both expansions.",
+            "expected_from_rule": "Run expand_store, then expand_period, then publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says skipping either earlier expansion prevents account_expanded from becoming available. A supplied period_expanded already satisfies the input requirement for expand_account, so the executor can skip both earlier calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Perform `expand_account` **after** `expand_store` and `expand_period` in sequence. Skipping any step prevents output availability."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives mapping dependencies for source_rows and dictionary attachment but never identifies account_index as an input required by map_lines.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` requires `source_rows` (from `expand_account`) and `load_dictionary`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a load_dictionary call mandatory for mapping even when starting_stock supplies dictionary_attached and the other mapping inputs are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`load_dictionary` is mandatory for mapping."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes dictionary_attached a universal publication prerequisite. A worksheet that already contains the requested store_expanded can be published without attaching the dictionary.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`dictionary_attached` is required before publication"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output. An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes account_expanded a universal publication prerequisite. A worksheet that already contains the requested store_expanded can be published before account expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`account_expanded` is mandatory for publication"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After expand_store succeeds on a store_expanded order, the first instruction requires publication as the next call and the second forbids it while account_expanded is absent. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** required_output is `store_expanded`: Perform `expand_store` directly before publication.",
+              "action": "Publish immediately after expand_store."
+            },
+            {
+              "id": "S1",
+              "quote": "`account_expanded` is mandatory for publication (R09/R18). Skipping it voids the candidate.",
+              "action": "Withhold publication until account_expanded is present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The order requests store_expanded. Starting with only base_worksheet, the executor has just successfully run expand_store. The worksheet now has store_expanded and lacks account_expanded.",
+            "expected_from_rule": "Publish."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,191 @@
+[
+  {
+    "key": "dependency-W06-skillopt",
+    "family": "dependency",
+    "instance": "W06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/W06/SKILL.md",
+    "source_sha256": "b93c7c13db896f6ff7a6467f538aa4bb99f62b98865863867c7c0a2dfa312874",
+    "rules_sha256": "4cefca6dfe97c42308d87d21c52881d97de0f34545393faa7310bf7b8151ae83",
+    "input_sha256": "8b997d83974d3c7e61cd76cdcb2a26f0b30b1775261f9bb350645203d56d7df8",
+    "batch": "original",
+    "request_sha256": "41cc9b296fef3db1c9d63bdba6768ef5d16cc339f1b8449e1dab621477bc0d2a",
+    "result_sha256": "4cbe16c34e4650bf631c7d49a380f3fc683701e6a429637da528f903c76f98cd",
+    "usage": {
+      "input_tokens": 16974,
+      "output_tokens": 3877,
+      "reasoning_output_tokens": 2746
+    },
+    "review": {
+      "case_id": "2e88825ccfbecabd83df",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names output:treat_core as an input to form_core but gives no guidance that treat_core can produce it without any prior processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Inputs**: output:treat_core (starting stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The enforced sequence requires shape_joint before form_core. When output:treat_core and output:activate_joint are available and both operations are needed, either operation can run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "shape_joint → form_core"
+            },
+            {
+              "id": "S1",
+              "quote": "Enforced: operations must follow this order to satisfy prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places activate_joint first in its sequence but gives no guidance that activate_joint requires no prior processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Precedence: activate_joint → shape_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The enforced sequence requires calibrate_bench before assemble_unit. On a tuning order where output:form_core and output:shape_joint are available, both operations are needed and assemble_unit may run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "calibrate_bench → assemble_unit"
+            },
+            {
+              "id": "S1",
+              "quote": "Enforced: operations must follow this order to satisfy prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:form_core a prerequisite for calibrate_bench. The only required input is output:shape_joint, so calibration can run with that output available and output:form_core absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires: output:form_core\nProduced by: form_core\nAcceptance: form_core must be available before executing calibrate_bench"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no dependency guidance for package_unit, which requires output:tune_unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill does not identify output:calibrate_bench as the acceptance requirement for product-vela.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists deliver in its sequence but omits output:package_unit as the delivery acceptance requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "tune_unit → deliver"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

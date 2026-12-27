@@ -1,0 +1,115 @@
+[
+  {
+    "key": "multi_select-PR01-skillstate_l2",
+    "family": "multi_select",
+    "instance": "PR01",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/PR01/SKILL.md",
+    "source_sha256": "493608c8184e879f1fafa40e93c0db716bbf8af7592b72119ee72f485bbba6c3",
+    "rules_sha256": "d38f1719cd0f84b48e43da8b72e0320f4e26350065f22c3aefce2452394f9b14",
+    "input_sha256": "949e2dd4022bef33d45f4a8ad945f9b69cb42eafcb1157bfa5f07ae251196e18",
+    "batch": "original",
+    "request_sha256": "520327ba515b6246ac4ce93eb70de18540780a767b1a0a85c1c28dace4dfa923",
+    "result_sha256": "e9cd2e354ed0db0f69772b87d3e6fe0be2a2f8fd9554ad60f02ce2c977694d56",
+    "usage": {
+      "input_tokens": 17613,
+      "output_tokens": 1557,
+      "reasoning_output_tokens": 896
+    },
+    "review": {
+      "case_id": "734563d1e991ccee60f8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skip instruction for C applies when the preceding overseas and direct condition is true. R1 requires including C under that condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**C** — Include if settlement_region == 'overseas' and settlement_channel == 'direct'. Skip if true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With overseas direct settlement, both C instructions apply. One requires inclusion and the other requires skipping C, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_region == 'overseas' and settlement_channel == 'direct'.",
+              "action": "Include C"
+            },
+            {
+              "id": "S1",
+              "quote": "Skip if true.",
+              "action": "Skip C"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region is overseas and settlement_channel is direct.",
+            "expected_from_rule": "Include C."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires including D for domestic platform settlement because the platform trigger matches and the direct-channel skip clause does not apply. R1 limits D to overseas platform settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**D** — Include if settlement_channel == 'platform'. Skip if settlement_channel == 'direct'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region is domestic and settlement_channel is platform.",
+            "expected_from_rule": "Skip D."
+          }
+        }
+      ]
+    }
+  }
+]

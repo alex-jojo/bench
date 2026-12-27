@@ -1,0 +1,154 @@
+[
+  {
+    "key": "boolean-OD11-skillrefiner",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/OD11/SKILL.md",
+    "source_sha256": "e8b0a4ad3fd1d85e5d593257279fd3dc9e2feca1f0aaffc534c83ba5cc1d12cc",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "1d8a4dfa7ac9059f4b0857da824b712253c6810eae401d7c7b0a8ab334f70e7d",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "9cfb366633e582712f43124668d204ca5ecc036831891bcd124c48e32e2a56f5",
+    "result_sha256": "9c90f989082fe024ac39f9c22501b1f6f00d51714190b78d24ee1b7274222893",
+    "usage": {
+      "input_tokens": 16322,
+      "output_tokens": 2967,
+      "reasoning_output_tokens": 1935
+    },
+    "review": {
+      "case_id": "5431bfe9c307fb62b161",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 defines f as Saturday only. On a Sunday order, P1 makes f true and S1 makes it false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "f (order_day is Saturday)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "After the subtotal test fails, S1 lets a store-brand item or a Saturday order independently trigger Free shipping. R1 requires all three facts c, e, and f. In the example, the Saturday clause requires Free shipping, but e is false and the first-order condition selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if e (product_brands includes store-brand item) is true, select \"Free shipping\"."
+            },
+            {
+              "id": "S1",
+              "quote": "Else if f (order_day is Saturday) is true, select \"Free shipping\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A customer's first order is placed on Saturday, contains no store-brand item, and has a merchandise subtotal of CNY 150 before discounts and excluding shipping.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the No promotion branch for a first order or a Member order when the Free shipping condition is false. Its fallback gives no instruction keyed to either customer fact.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes the subtotal test decisive even when an earlier condition in R1 applies. In the example, S1 requires CNY 20 off, while the first true condition requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If d (merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200) is true, select \"CNY 20 off\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "An order is placed through the app on Saturday, includes a store-brand item, and has a merchandise subtotal of CNY 200 before discounts and excluding shipping.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When an order reaches the fallback in both S1 and R1, S1 requires No promotion and R1 requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else, select \"No promotion\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

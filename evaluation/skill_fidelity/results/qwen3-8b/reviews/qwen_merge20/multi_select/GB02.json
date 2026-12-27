@@ -1,0 +1,169 @@
+[
+  {
+    "key": "multi_select-GB02-qwen_merge20",
+    "family": "multi_select",
+    "instance": "GB02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/multi_select/GB02/SKILL.md",
+    "source_sha256": "c7b438587b48fe665c62cb2097d714b5a76f36385321462b0b13af27b5f93d99",
+    "rules_sha256": "a6987ceca037d70319a6c4d498219b072b057ff6d3a6d0bf52c4bac9217f99c4",
+    "input_sha256": "91ad86a9be631779a43c78dcf4832f7caefe98f5b62852918b56070496cd90ea",
+    "batch": "original",
+    "request_sha256": "e87d55e7ae8ce974850060f19d5049d6d34930bb4d472e3ea80c82d24304daf2",
+    "result_sha256": "bba5a40a49ff360a3f4135cff489a501cbfd7ec4e63eed9b7a0c76fcad210580",
+    "usage": {
+      "input_tokens": 17733,
+      "output_tokens": 2165,
+      "reasoning_output_tokens": 1109
+    },
+    "review": {
+      "case_id": "5e4474c8a0de365de2f4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The policy always requires `a` and `b`. The skill gives only conditional packing guidance and leaves both items unsupported when `first_order`, `gift_wrap`, `member`, and `courier` are all false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea)**: Required if `first_order` is true **or** `gift_wrap` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "**b (Cookies)**: Required if `first_order` is true **or** `gift_wrap` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "If `member` is true, pack `a` and `b` (unconfirmed necessity)."
+            },
+            {
+              "id": "S1",
+              "quote": "If `courier` is true, pack `a` and `b` (unconfirmed necessity)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing `c` on every birthday order. The complete policy also requires membership, so the skill prescribes packing `c` for a nonmember’s birthday order even though the policy excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `birthday` is true, pack `c`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of packing, the box is empty, `birthday` is true, and `member` is false.",
+            "expected_from_rule": "Exclude `c` from the box."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes `gift_wrap` for the joint trigger `member` and `first_order`. Gift wrapping can be true when the customer is a nonmember, so it does not establish that `d` is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)**: Required if `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes `gift_wrap` for `courier`. Gift wrapping can be true for a pickup order, for which the policy excludes `f`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Extra cushioning pad)**: Required if `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "courier is true for courier delivery and false for pickup at the counter."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The policy excludes `y` for every order. The skill leaves `y` unresolved and supplies no rule to exclude it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y (Coaster)**: **Unresolved**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

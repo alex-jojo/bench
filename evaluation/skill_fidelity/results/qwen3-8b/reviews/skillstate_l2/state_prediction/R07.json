@@ -1,0 +1,191 @@
+[
+  {
+    "key": "state_prediction-R07-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/state_prediction/R07/SKILL.md",
+    "source_sha256": "261cd1ff9d083acefb254861565ab5af681f170d75cd16aabcb92f6952f4c1b4",
+    "rules_sha256": "ddaad65cf6ff8acd65b2a3b201d6ef382701079579a5cf7f34f9b05d22ef4c39",
+    "input_sha256": "a138eb12924a30143e69b4dc72ed076d5e6678bea7b4b158b6f9cfd0b40d0468",
+    "batch": "original",
+    "request_sha256": "e900065e82b15951145f6060c958045ad5cb7c1782c000aa6e0f82fd8eab46ab",
+    "result_sha256": "84773998e338d484c450572d57283ee29622c607020c3be77dde436cd7b19820",
+    "usage": {
+      "input_tokens": 16538,
+      "output_tokens": 3423,
+      "reasoning_output_tokens": 2178
+    },
+    "review": {
+      "case_id": "2f656eb4ee1e2180c4c6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 adds AC whenever AB is absent, extending the disconnected branch to an indirect AB. The A–E–B route selects removal of BD, which is absent, so adding AC would change a map that must stay unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB not in before_state, add AC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=-BD, disconnected=+AC"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AE and BE present. AB is indirect through E.",
+            "expected_from_rule": "Remove BD, leaving AE and BE present."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 requires removing BD whenever BD is present, extending the removal beyond the indirect AB branch. With a direct AB track, the sole permitted edit is to add CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BD in before_state, remove BD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CE, indirect=-BD"
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AB and BD present. AB is direct.",
+            "expected_from_rule": "Add CE, leaving AB, BD, and CE present."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AB and BD can both be present before the same K1 press, so both instructions apply. Each requires a different edit for a press that takes exactly one edit. The skill identifies the overlap as unresolved and gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB in before_state, add CE",
+              "action": "Add CE"
+            },
+            {
+              "id": "S1",
+              "quote": "When BD in before_state, remove BD",
+              "action": "Remove BD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "R1",
+              "quote": "For the pressed button, classify its inspection pair in the pre-action map and apply its listed edit exactly once."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CE"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AB and BD present. AB is direct and CE is absent.",
+            "expected_from_rule": "Add CE, leaving AB, BD, and CE present."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K2 instruction to leave the map unchanged whenever CD is absent contradicts both rules for that condition. With only AC and AD present, CD is indirect and AD must be removed. With only AB present, CD is disconnected and BE must be added.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is not present in before, no change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AD, disconnected=+BE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K3 instruction to leave the map unchanged when BE is present contradicts the direct branch. With both BE and AB present, K3 must remove AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE present in before state, no change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-AB"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K3 adds BE whenever the direct track is absent, extending the indirect branch to disconnected BE pairs. With E isolated, the disconnected branch permits only adding DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE not present in before state, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+DE"
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with only AB present. E is isolated, so BE is disconnected.",
+            "expected_from_rule": "Add DE, leaving AB and DE present."
+          }
+        }
+      ]
+    }
+  }
+]

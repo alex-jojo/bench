@@ -1,0 +1,170 @@
+[
+  {
+    "key": "dependency-FP09-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP09",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/FP09/SKILL.md",
+    "source_sha256": "43e222b5200e76a307572f6fca817809b130e6678ab12c6becb483dccaef2133",
+    "rules_sha256": "36477b3d6ec61c0c34aedfa315f7452c9ff9a2c82599043fe1c7a7e084e90605",
+    "input_sha256": "654d0925017673d1cfd093138236def70bd3cddfaa9b13df112bb7185f695601",
+    "batch": "original",
+    "request_sha256": "65534adcd979d5bf56d271ff86b75996328f7d5838ab161a3160550485989afc",
+    "result_sha256": "754bc89908ebec1f73871e0dcd936d05785ddd45891443c72ef933cf37ca0863",
+    "usage": {
+      "input_tokens": 17952,
+      "output_tokens": 4481,
+      "reasoning_output_tokens": 3398
+    },
+    "review": {
+      "case_id": "c0d89e22078f960c313b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a position for trace_rooms in the sequence but leaves its required wall_network input unstated.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Step 7 directs the executor to build wall footprints before step 10 traces rooms. If room_boundaries are missing, the footprint call requires the output of the later step and is illegal in that order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "7. **Build Wall Footprints**: Run `build_wall_footprints`"
+            },
+            {
+              "id": "S1",
+              "quote": "10. **Trace Rooms**: Run `trace_rooms` to produce `room_boundaries`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names both fragment calibration calls and their outputs but omits the source_sheets prerequisite for both calls.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The sequence places extract_wall_axes after stitching but leaves its required assembled_plan input unstated.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves calibrate_mosaic unresolved even though the instance restricts processing to its named operations, which exclude that tool.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_mosaic` is untested in this instance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill limits publication guidance to orders requiring both model outputs and starting with an assembled plan and calibrated fragments. It omits the three single-deliverable publication branches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "This skill applies to work orders requiring `floor_slabs` and `walls_with_openings` as deliverables, with starting_stock including `assembled_plan` and calibrated fragments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The opening steps direct the executor to calibrate and stitch even though the skill's stated starting stock already contains the calibrated fragments and assembled plan. The convention requires reusing those outputs and prohibits repeating their producers.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet`"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `stitch_sheets` with `east_metric` and `west_metric`"
+            },
+            {
+              "id": "S1",
+              "quote": "with starting_stock including `assembled_plan` and calibrated fragments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

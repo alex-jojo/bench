@@ -1,0 +1,109 @@
+[
+  {
+    "key": "boolean-CO07-skillopt",
+    "family": "boolean",
+    "instance": "CO07",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/CO07/SKILL.md",
+    "source_sha256": "a78157840d4a8d1abb5d9bb925866708fba7411326add0aba27c5f07de9018a0",
+    "rules_sha256": "9439a66c34c38210f7711808b08d48d1c950dd1712b137030923a881fe12bb34",
+    "input_sha256": "9540e056bda2fd3642b82aeb17d8c84127751137ba06c4877199d1e5330f76a5",
+    "batch": "original",
+    "request_sha256": "47625a0691984bf54b0f05cff0ac94677dd9f288dd687530f416fcd00dc9e3bc",
+    "result_sha256": "9c6f1fadde76d46b8f40e79b2d4e8a77348f4699bb44ef23ba5a3e4f6bf32428",
+    "usage": {
+      "input_tokens": 16886,
+      "output_tokens": 2520,
+      "reasoning_output_tokens": 1786
+    },
+    "review": {
+      "case_id": "9d2f8ed9d9fe9150d3e1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For a v2 Python file under sdk/tests/ outside the payments module, the skill selects @example/quality, while the first original rule requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `b` is true (path starts with sdk/tests/), choose `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/payments to the payments module. When the higher-priority v2 Python test rule does not match, the payments-module rule requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` is true (directory immediately after sdk/src/ or sdk/tests/ is exactly payments), choose `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For generated or models files outside sdk/tests/ and the payments module, the skill selects @example/core, while the original directory rule requires @example/payments. In that same scope, v2 or .py alone triggers @example/core in the skill even though the original policy falls through to @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `c`, `d`, `e`, or `f` is true (contains generated/v2/models or .py), choose `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory.\n4. Otherwise, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six features are false, both policies reach their fallback. The skill selects @example/sdk-tooling, while the original fallback requires @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

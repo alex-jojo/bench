@@ -1,0 +1,125 @@
+[
+  {
+    "key": "multi_select-PR03-trace2skill",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/PR03/SKILL.md",
+    "source_sha256": "841f5cbde39a26e6e1cf5201a50fa1429e7420dc62412cb09af7edef1c7bf5e4",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "84516fc00068975af8ec21703bd2258b372bdace9cde46c7edf16227a7708e3b",
+    "batch": "original",
+    "request_sha256": "e39082aa596860a43c55dcc99a088d82a4efcb4a79fc9ba49268e697df2fc7de",
+    "result_sha256": "12a34fe74c4285289ccb8f756bd07825551f66410adadecfd82061ece9789e00",
+    "usage": {
+      "input_tokens": 18897,
+      "output_tokens": 4606,
+      "reasoning_output_tokens": 3831
+    },
+    "review": {
+      "case_id": "40dbf9933c0711ff78c8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says B depends on supplier_tier even though B is required for every application. The skill's own list covers both allowed tiers.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check B depends on supplier_tier"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats C as required for all direct settlements and for overseas platform settlements. In the example, its direct-settlement clause requires C even though the original rule also requires an overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if settlement_region=overseas AND settlement_channel=platform (R03) OR settlement_channel=direct (R07)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=direct",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats D as required for domestic platform settlements. The original rule requires both overseas settlement and platform payment.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check D: Required if settlement_channel=platform"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=platform",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes explicit confirmation of inapplicability a prerequisite for skipping an inspection. The completion rule requires inspection of every applicable check and permits skipping an inapplicable check without a separate confirmation step.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect all six checks unless inapplicability is definitively confirmed by attribute combinations. Omitting checks without explicit inapplicability evidence violates the policy requirement to complete all applicable checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

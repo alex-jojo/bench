@@ -1,0 +1,125 @@
+[
+  {
+    "key": "boolean-OD01-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD01",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/OD01/SKILL.md",
+    "source_sha256": "3c6c6ccf8e94a97db03b1a9ccc7d2864fdfd5a314944c99cb615de34139b1578",
+    "rules_sha256": "eb226e4931bd25116f0131899f59d4c7b702cdb069eec3b425cd22b163aa4211",
+    "input_sha256": "341d8893cd728f158316904d4e3dba4bdf5fd8aa23fbee9f557429492bf7ee5d",
+    "batch": "original",
+    "request_sha256": "7fc5cb2cd91af9fe536cbaa37e567130f6c00ca5230e99c4489ffd74f03821c0",
+    "result_sha256": "62efe3f2b2222c1b700e15a1c2ecbd2ee5396d109bbfc57120a715df256fe23b",
+    "usage": {
+      "input_tokens": 16512,
+      "output_tokens": 3040,
+      "reasoning_output_tokens": 2241
+    },
+    "review": {
+      "case_id": "6426be905bb09bfd4f57",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The first skill condition selects Double points when membership alone triggers it. The reference requires both membership and a store-brand item. In the example, all three reference conditions fail, so only the default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a OR b OR c)** → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping\nDefault -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item."
+            }
+          ],
+          "example": {
+            "facts": "A member orders outside the app, with a merchandise subtotal below CNY 200 and no store-brand item.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion to its fallback, which can apply only when both a and c are false. The reference selects No promotion when a and c are both true and b AND e is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default:** \"No promotion\""
+            },
+            {
+              "id": "S1",
+              "quote": "(\"No promotion\") applies only if all conditions fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a store-brand item for the subtotal threshold in the Free shipping condition. Its earlier discount condition also means Free shipping can be selected only when d is false, whereas the reference requires d to be true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **d** → \"CNY 20 off\"  \n3. **(e AND f)** → \"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND f -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a subtotal trigger for the CNY 20 off fallback. When only d and f are true, the skill selects CNY 20 off and the reference selects Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** → \"CNY 20 off\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND f -> Free shipping\nDefault -> CNY 20 off"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

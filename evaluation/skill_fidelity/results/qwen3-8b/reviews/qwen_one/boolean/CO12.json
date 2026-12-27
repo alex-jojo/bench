@@ -1,0 +1,117 @@
+[
+  {
+    "key": "boolean-CO12-qwen_one",
+    "family": "boolean",
+    "instance": "CO12",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/CO12/SKILL.md",
+    "source_sha256": "48be5e75be03b70bada210da7ee8ecf5dac8ed8caf9b6818494800672526ad2a",
+    "rules_sha256": "6f54e6cbeceb12dd859840aff9cab518fc9d69548bb9d1a4ae9b9a317061d330",
+    "input_sha256": "04d3d408b9e9c179557fbefec5c0f968ba97095a75cadb1b6676585c8b07a463",
+    "batch": "original",
+    "request_sha256": "272a471d827e328653a37ed5caeaf52369fa70a1c3150185d5f8f6ee5d1e138a",
+    "result_sha256": "05917eb068ca0c4a63b68785fb98b195a91aa55d3b89e04a54ba0b3f74843ef5",
+    "usage": {
+      "input_tokens": 17089,
+      "output_tokens": 3092,
+      "reasoning_output_tokens": 2121
+    },
+    "review": {
+      "case_id": "cb43c70d88b7b93803f5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes a `generated` directory sufficient for @example/core. The example has that directory but has neither a `models` directory nor a `.py` filename. It also matches neither of the next two rules, so the required owner is @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains `generated` (at any depth), the team is `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "The file is in both the `generated` and `models` directories.\n   - The file is in the `generated` directory and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments.\n3. If the file is in the `payments` module, select @example/quality.\n4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py. For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 substitutes membership in the `payments` module for the ordered `sdk/tests/` and `v2` condition that selects @example/payments. When the first two reference rules do not match, the `payments` module requires @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path is in `sdk/src/payments/` or `sdk/tests/payments/`, the team is `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments.\n3. If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns @example/quality to non-payments test paths that survive its generated rule. The reference assigns @example/quality only through the payments-module branch. Non-payments test paths that survive the reference core rule go to @example/payments for `v2` and @example/sdk-tooling otherwise.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` (excluding payments directories), the team is `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments.\n3. If the file is in the `payments` module, select @example/quality.\n4. Otherwise, select @example/sdk-tooling."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

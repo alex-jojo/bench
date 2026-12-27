@@ -1,0 +1,160 @@
+[
+  {
+    "key": "boolean-CO04-qwen_one",
+    "family": "boolean",
+    "instance": "CO04",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/CO04/SKILL.md",
+    "source_sha256": "ac5ff0cbd4ab276d8fd52edb1f5a9b9ca7a6ed000fbc863da0678500ff79f33b",
+    "rules_sha256": "7bce1aa8f72365629c25109a39483870e62d5b4ba442e153452b096f90019856",
+    "input_sha256": "9dc04e0f832099e33ef2abd6f632092d70e07be19f6ac38526b712d9673414cc",
+    "batch": "original",
+    "request_sha256": "0b891f955f469fa775c7f09e2305b5794f30ff27910d02940e9a54e48fc49748",
+    "result_sha256": "9b89043cc7c63d50d7500f49a740f656c30022ef7019df90fc4c72d550cc079a",
+    "usage": {
+      "input_tokens": 16966,
+      "output_tokens": 3652,
+      "reasoning_output_tokens": 2512
+    },
+    "review": {
+      "case_id": "96c74b5d92a13aad20fe",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The core rule drops the generated and models requirements. The example reaches the skill’s Python clause and receives @example/core, while all three ordered reference conditions fail and the default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the file ends with `.py` and does not meet the above conditions, the team is `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/custom/codecs/dispatch_codec.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns @example/payments to payment-module files even when the higher-priority core condition holds. The example satisfies both conditions, and the reference selects core first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the team is `@example/payments`."
+            },
+            {
+              "id": "S1",
+              "quote": "Prioritize checking for `payments` directories first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core.\n2. If the file is in the `payments` module, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/generated/models/refund.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill’s quality rule drops the v2 requirement. It assigns @example/quality to the example, a v1 test file that reaches the reference default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` but does not meet the above conditions, the team is `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory, select @example/quality."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/models/test_dispatch.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses generated tests as a positive trigger for @example/sdk-tooling, which the reference reserves for the fallback. For sdk/tests/orders/v2/generated/models/dispatch.test.ts, core and payments do not apply, and the v2 test rule requires @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` and contains the directory `generated`, the team is `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/tests/*/v2/*/*/*               @example/quality"
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill supplies no owner for a non-Python file under sdk/src/orders/. Every skill trigger fails, while the reference wildcard assigns @example/sdk-tooling.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "*                                   @example/sdk-tooling"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

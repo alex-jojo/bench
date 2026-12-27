@@ -1,0 +1,133 @@
+[
+  {
+    "key": "state_prediction-R01-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R01",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/state_prediction/R01/SKILL.md",
+    "source_sha256": "4d0e57f0e4b28da318c606a9a9d201aa92dda9ae52ab798c99978f0e275a0d22",
+    "rules_sha256": "e6cf81a45ee44140851e51af6f996752ab79370ce8b1f5b8bd870627ab8ec2fc",
+    "input_sha256": "f8987c83158c7a4f86813aadf61057e75a173871b0674fddb268c6155238670d",
+    "batch": "original",
+    "request_sha256": "1000455989e96ff985f69dc2fc688012d4aee771170d0c83d530bacd770fbb97",
+    "result_sha256": "707316867978084deeb086bc8bacc7bb2de12cec1f9ae06111912e9a39830b4c",
+    "usage": {
+      "input_tokens": 16578,
+      "output_tokens": 3489,
+      "reasoning_output_tokens": 2710
+    },
+    "review": {
+      "case_id": "3bac6c6af6f1cc5407ac",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set supplies K1's direct branch and leaves both other branches without instructions. K1 must remove CD when A and B are indirectly connected and add AE when they are disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB is present in the before state, remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AB, indirect=-CD, disconnected=+AE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 substitutes AC presence for CD being direct as the trigger for removing AC. With only AC present, C and D are disconnected, so K2 must add BC and retain AC. S1 instead removes AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AC is present in the before state, remove AC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AC, indirect=+AD, disconnected=+BC."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "With AC absent, the skill set gives no K2 edit. It omits the required addition of AD when C and D are indirectly connected and of BC when they are disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The effect is unknown when no single branch applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+AD, disconnected=+BC."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 extends K3's disconnected-branch instruction to every map without BE. In the example, BE is absent but B and E are connected through D, so S1 requires adding BE where K3 requires removing DE and retaining BD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE not in before, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=-DE, disconnected=+BE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            }
+          ],
+          "example": {
+            "facts": "The map before pressing K3 contains exactly BD and DE. There is no BE track, and B and E are connected through D.",
+            "expected_from_rule": "Remove DE. The next map contains only BD."
+          }
+        }
+      ]
+    }
+  }
+]

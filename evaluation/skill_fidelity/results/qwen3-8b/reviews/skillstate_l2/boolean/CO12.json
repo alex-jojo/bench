@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-CO12-skillstate_l2",
+    "family": "boolean",
+    "instance": "CO12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/CO12/SKILL.md",
+    "source_sha256": "d9aeef4512cff98e12566787910fda3a4528f345dfabdcf3bfb0ffb68256056b",
+    "rules_sha256": "6f54e6cbeceb12dd859840aff9cab518fc9d69548bb9d1a4ae9b9a317061d330",
+    "input_sha256": "af9694637fa8055eb610b17df330f9fa6aa89bff051052b738cc231a9efa37e8",
+    "batch": "original",
+    "request_sha256": "5906376e495354038ccb08b72a82694d8a65ecc36b1ed0152698d57af4fab08e",
+    "result_sha256": "8b1a829d75f66bf95896401751ab2f02307a681a8bb13211b7055f34eba3e9c9",
+    "usage": {
+      "input_tokens": 16961,
+      "output_tokens": 2647,
+      "reasoning_output_tokens": 1550
+    },
+    "review": {
+      "case_id": "6888b3f7fc7641f63f0d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 selects @example/core for a generated path whenever its earlier conditions are false. The example meets that trigger but has neither a models directory nor a .py extension. It is also outside sdk/tests/ and the payments module, so the original policy selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "\"label\": \"@example/core\",\n      \"description\": \"If the path contains a directory component named `generated`.\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The file is in both the `generated` and `models` directories."
+            },
+            {
+              "id": "R2",
+              "quote": "The file is in the `generated` directory and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Under the first-true convention, S1 gives @example/core lower priority than both other conditional owners. The original policy gives core first priority. All three original triggers and all three skill triggers can hold on the same path, in which case S1 selects @example/payments and the policy selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "\"fact\": \"a\",\n      \"label\": \"@example/payments\""
+            },
+            {
+              "id": "S1",
+              "quote": "\"fact\": \"b\",\n      \"label\": \"@example/quality\""
+            },
+            {
+              "id": "S1",
+              "quote": "\"fact\": \"c\",\n      \"label\": \"@example/core\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If any of the following conditions holds, select @example/core."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 uses membership in the payments module as the trigger for @example/payments. The original trigger is the conjunction of sdk/tests/ and a v2 directory, subject to core priority. A payments-module file can satisfy neither of those conditions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "\"label\": \"@example/payments\",\n      \"description\": \"If the path contains `payments` as the directory immediately after `sdk/src/` or `sdk/tests/`.\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 selects @example/quality for paths under sdk/tests/ after its payments-module test fails. The original policy selects quality for files in the payments module after the core and payments rules fail. S1 therefore selects quality for orders tests in v1 even when neither higher-priority original rule applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "\"label\": \"@example/quality\",\n      \"description\": \"If the path starts with `sdk/tests/`.\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,129 @@
+[
+  {
+    "key": "boolean-CO09-skillopt",
+    "family": "boolean",
+    "instance": "CO09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/CO09/SKILL.md",
+    "source_sha256": "9334c7f783c61b406cef4456e2960c62631c1af9477504ec4ee7c0d3365425b2",
+    "rules_sha256": "0b0e460c53c9e24bb133cddaefdb8c077c5423812609f70388256f4aa978203e",
+    "input_sha256": "84a8b9853b7c4962fdfb728c0202809d89b93d4a6b11247d92bd8fb7593b18a2",
+    "batch": "original",
+    "request_sha256": "cfc7f232fd04d6ba7d3b11d937acdff6de9b5b8a313bf93e5f7caa12520c354d",
+    "result_sha256": "a3832a6fd674b3d087055b10acbbb5c3882189077fc5af3b0922ab83e4e97a84",
+    "usage": {
+      "input_tokens": 17008,
+      "output_tokens": 3724,
+      "reasoning_output_tokens": 2858
+    },
+    "review": {
+      "case_id": "14d59b4dcbde6758fa40",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects @example/payments for the example based on its module alone. The payments rule also requires v2 or a .py extension. Neither holds, and the default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if a → @example/payments"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The file is in the `payments` module and is in the `v2` directory.\n   - The file is in the `payments` module and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/custom/codecs/refund_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes the tests prefix sufficient for @example/quality, dropping the models requirement and giving quality priority over qualifying payments files. It selects quality for the example, which lacks models and satisfies the first rule through payments and v2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If b → @example/quality\n- Else if a → @example/payments"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "1. If any of the following conditions holds, select @example/payments.\n   - The file is in the `payments` module and is in the `v2` directory."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `models` directory, select @example/quality."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/custom/codecs/refund_codec.test.ts",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats v2 and models as alternative triggers for @example/sdk-tooling. Both are present in the example, so the skill selects tooling. The original tooling rule requires generated, and neither earlier rule matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if (c OR d OR e) → @example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `generated` directory, select @example/sdk-tooling.\n4. Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/custom/models/dispatch.ts",
+            "expected_from_rule": "@example/core"
+          }
+        }
+      ]
+    }
+  }
+]

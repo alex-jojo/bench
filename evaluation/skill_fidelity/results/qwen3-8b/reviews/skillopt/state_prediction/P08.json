@@ -1,0 +1,220 @@
+[
+  {
+    "key": "state_prediction-P08-skillopt",
+    "family": "state_prediction",
+    "instance": "P08",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/P08/SKILL.md",
+    "source_sha256": "054cd35e3e625baa4fe073601dcddf911eaecca06942d5ad7ac07444847298d8",
+    "rules_sha256": "83e046483f5b02612ccf2c1c1945e199ae68e5a665ad0751a7a2105971bc9702",
+    "input_sha256": "a166f71178b522868a2d417b11c71251573ae9d10ccedb4c09f03507ee6af4da",
+    "batch": "original",
+    "request_sha256": "948b21ebbb930fd51af48fa1ac57e239c84efeacb24f109d37ebcf7c2a89613d",
+    "result_sha256": "14dc6c5366efe1a1232788ced5b0f09f2b5dd2d44a48a17553f8bab9670fa361",
+    "usage": {
+      "input_tokens": 16744,
+      "output_tokens": 4962,
+      "reasoning_output_tokens": 3095
+    },
+    "review": {
+      "case_id": "4671e6e38c44d434a64e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the glyph stencils that determine which cells receive neighbor updates. g2 has no affected neighbors, g3 affects the right neighbor, and g1 affects the lower neighbor, subject to clipping.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The stencil names the affected neighbors. A self stencil has no neighbors."
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right"
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general lookup preserves the affected neighbor's original value. The reference uses the glyph's table, so g3 maps 01 to 0 and g1 maps 00 to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- 00 → 0\n- 01 → 1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            },
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[1, 1, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 details misstate the configured table. The Click 0 line gives 10 as 1, and the Click 1 line gives 00 as 1. Both entries are 0 in the reference. The self stencil leaves the table unused.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **g2**:\n  - Click 0: `neighbor_table_00=0`, `neighbor_table_01=1`, `neighbor_table_10=1`, `neighbor_table_11=0`\n  - Click 1: `neighbor_table_00=1`, `neighbor_table_01=0`, `neighbor_table_10=0`, `neighbor_table_11=1`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "stencil=self, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 details set the affected neighbor to 1 when the clicked cell starts at 1. The reference sets the right neighbor to 0 for either original neighbor value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Click 1: `neighbor_table_00=1`, `neighbor_table_01=1`, `neighbor_table_10=1`, `neighbor_table_11=1`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "One click on A if it starts at 0, or two if it starts at 1, reaches A=1 and B=0. On the next click, the general 10 lookup requires B=0 and the g3 Click 1 lookup requires B=1. Both apply to the same neighbor update, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "10 → 0",
+              "action": "Set B to 0"
+            },
+            {
+              "id": "S1",
+              "quote": "Click 1: `neighbor_table_00=1`, `neighbor_table_01=1`, `neighbor_table_10=1`, `neighbor_table_11=1`",
+              "action": "Set B to 1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g3\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "The supplied action clicks A. Immediately before the click, A=1 and its right neighbor B=0.",
+            "expected_from_rule": "Flip A to 0, set B to 0, and keep the other cells unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 details set the affected neighbor to 0 for pair 00 on Click 0 and pair 11 on Click 1. The reference sets the lower neighbor to 1 for both pairs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **g1**:\n  - Click 0: `neighbor_table_00=0`, `neighbor_table_01=1`, `neighbor_table_10=0`, `neighbor_table_11=1`\n  - Click 1: `neighbor_table_00=1`, `neighbor_table_01=0`, `neighbor_table_10=1`, `neighbor_table_11=0`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Clicking B if needed gives B=1. Clicking E if needed then gives E=0 and leaves B unchanged because E affects only its lower neighbor. On the supplied click on B, the general 10 lookup requires E=0 and the g1 Click 1 lookup requires E=1. Both apply to the same neighbor update, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "10 → 0",
+              "action": "Set E to 0"
+            },
+            {
+              "id": "S1",
+              "quote": "Click 1: `neighbor_table_00=1`, `neighbor_table_01=0`, `neighbor_table_10=1`, `neighbor_table_11=0`",
+              "action": "Set E to 1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g1\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "The supplied action clicks B. Immediately before the click, B=1 and its lower neighbor E=0.",
+            "expected_from_rule": "Flip B to 0, set E to 1, and keep the other cells unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

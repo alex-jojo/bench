@@ -1,0 +1,283 @@
+[
+  {
+    "key": "state_prediction-TK12-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/TK12/SKILL.md",
+    "source_sha256": "2fedf26334c6d940cc309613f4a818d2d14180be278dd0c870494be2a060da57",
+    "rules_sha256": "5c885ce2eb725ee9d849cbc2a818c0316dcf377533259333552817e35da72d03",
+    "input_sha256": "96613108df5e8b8b39bd19528550b36f8aeb4cb578ddd7dd5442059d1f061838",
+    "batch": "original",
+    "request_sha256": "a6ce8549a90d64c8730bedfe23b2e4d1677ed7414e642d1e0558278fe751c846",
+    "result_sha256": "79a777733fb6a45230384e2bd3e7e458330198f995761ae0a320e8090ed14bf2",
+    "usage": {
+      "input_tokens": 17436,
+      "output_tokens": 4493,
+      "reasoning_output_tokens": 2385
+    },
+    "review": {
+      "case_id": "6a0e6b21ebc7081b44b8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts updates to assigned tanks. The rules allow changes outside that pair, including a decrease in D under V2 LOW when D is positive.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply changes **only** to tanks directly connected by the valve"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 HIGH vector omits the required decrease in D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use delta [-1, 0, +1, 0] if HIGH (A>B)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [-1, 0, 1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "V1 HIGH requires C to rise to 1 under the listed vector and to stay at 0 under the assigned-tank restriction. Both clauses apply, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (A>B): Δ = [-1, 0, +1, 0]",
+              "action": "Raise C from 0 to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure deltas affect only the valve's assigned tanks.",
+              "action": "Keep C at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [-1, 0, 1, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The specified action is V1. Before is [1, 0, 0, 1], so A > B.",
+            "expected_from_rule": "The next state is [0, 0, 1, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL vector leaves A unchanged. The original row subtracts 1 from A before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (A=B): Δ = [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW vector reverses the required signs for both A and C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "[+1, 0, -1, 0] if LOW (A<B)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "V1 LOW requires C to fall to 0 under the listed vector and to stay at 1 under the assigned-tank restriction. Both clauses apply, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (A<B): Δ = [+1, 0, -1, 0]",
+              "action": "Lower C from 1 to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "Apply changes **only** to tanks directly connected by the valve",
+              "action": "Keep C at 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 1, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The specified action is V1. Before is [1, 2, 1, 0], so A < B.",
+            "expected_from_rule": "The next state is [0, 2, 2, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH vector adds 1 to C and omits the required addition to A and subtraction from D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B>C): Δ = [0, -1, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [1, -1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "V2 LOW requires D to fall to 0 under the listed vector and to stay at 1 under the assigned-tank restriction. Both clauses apply, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (B<C): Δ = [0, 0, +1, -1]",
+              "action": "Lower D from 1 to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "Apply changes **only** to tanks directly connected by the valve",
+              "action": "Keep D at 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 1, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The specified action is V2. Before is [0, 0, 1, 1], so B < C.",
+            "expected_from_rule": "The next state is [0, 0, 2, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 HIGH vector directs the required increase in B to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (C>D): Δ = [0, 0, -1, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, 1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 EQUAL vector omits the required increase in C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (C=D): Δ = [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [0, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW vector omits the increases in A and B, reverses the sign for C, and adds a decrease in D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (C<D): Δ = [0, 0, +1, -1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [1, 1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The prediction workflow directs valve selection by goal and tank levels. The task fixes the valve through the supplied action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize valves influencing goal-dependent tanks (e.g., select V2 to raise C when B < C)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once. The other two valves remain inactive."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

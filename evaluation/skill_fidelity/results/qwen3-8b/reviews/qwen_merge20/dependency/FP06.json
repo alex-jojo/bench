@@ -1,0 +1,196 @@
+[
+  {
+    "key": "dependency-FP06-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/FP06/SKILL.md",
+    "source_sha256": "01295374e7bd65cbc96c24092d14622da7f4f0d79f73e253cab219d82372b56e",
+    "rules_sha256": "e47bbc028ba3480a580e5095d000bfdec45e4ce36e18beba6fb64bec069f8d62",
+    "input_sha256": "192bc763cf09673f9a7c4f55272726a1fd0cfc6fb08b3a5cfc3bc1e7b49d6779",
+    "batch": "original",
+    "request_sha256": "324711fc5a6c160995a8303eb4057be716eb3893309df14af6a54fd95ab8e915",
+    "result_sha256": "022a0449570f7a7d4a5a10fe5cf796be90c6877d4a34e12878524f4ee2c21db7",
+    "usage": {
+      "input_tokens": 18067,
+      "output_tokens": 5423,
+      "reasoning_output_tokens": 4054
+    },
+    "review": {
+      "case_id": "61f48fe1232335b871ca",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies `split_intersections` as the producer of `split_axes` but leaves out its required input, `wall_axes`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`split_intersections` is required to produce `split_axes`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill tells the executor to run `trace_rooms` but never states that `wall_footprints` must be available first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `trace_rooms` to produce `room_boundaries`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The workflow starts by checking for downstream stock and omits the prerequisites for producing missing `assembled_plan`, `metric_mosaic`, and `wall_axes`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "confirm starting_stock includes `assembled_plan`, `metric_mosaic`, `split_axes`, `wall_axes`, and `wall_network`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes the necessity of `calibrate_east_sheet` and `calibrate_west_sheet` depend on starting stock. The exhaustive processing rules exclude both tools, and the convention requires reusing a supplied `metric_mosaic`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "are `calibrate_east_sheet`/`calibrate_west_sheet` required?"
+            },
+            {
+              "id": "S1",
+              "quote": "This depends on whether the starting_stock includes calibrated outputs or requires explicit calibration."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a publication check for `complete_model` and leaves out the acceptance conditions for orders that request `door_positions`, `floor_slabs`, or `walls_with_openings` individually.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The required initial `inspect` adds a call even when `starting_stock` already confirms every artifact the step checks, violating the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm starting_stock includes `assembled_plan`, `metric_mosaic`, `split_axes`, `wall_axes`, and `wall_network`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "By saying that repeating any step voids the candidate and listing `inspect` as a step, the skill extends the voiding rule to a second inspection. The rule voids the candidate for repeated processing, while a second inspection reads the inventory and costs a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Initialize Inventory**: Use `inspect`"
+            },
+            {
+              "id": "S1",
+              "quote": "Repeating any step (e.g., recalibrating) after completion voids the candidate."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Use inspect for inspection and the work order's submission_tool for submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Processing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order. Every attempted action costs one call."
+            },
+            {
+              "id": "P3",
+              "quote": "Read available_outputs and remaining resources."
+            }
+          ],
+          "example": {
+            "facts": "An open work order has completed one `inspect` and is about to attempt a second `inspect` before submission.",
+            "expected_from_rule": "The second `inspect` reads the current inventory and remaining resources, costs one call, and leaves the order open."
+          }
+        }
+      ]
+    }
+  }
+]

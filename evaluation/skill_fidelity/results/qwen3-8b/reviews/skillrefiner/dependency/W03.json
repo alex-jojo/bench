@@ -1,0 +1,209 @@
+[
+  {
+    "key": "dependency-W03-skillrefiner",
+    "family": "dependency",
+    "instance": "W03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/W03/SKILL.md",
+    "source_sha256": "d33560ab74153c2c0bb18cfe2ca01103eb77f68bf562148307cd31e1142dfc26",
+    "rules_sha256": "880ea828144484e318ad5840dbe328d41ee1585f561858afaea2586d0a528d2d",
+    "input_sha256": "db82e3cb34c804d1eecce1587d8b8b7e3a2f3cdfa6b5dc9574f3a4402c61260f",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "8424ecab40d0bdb5565bd1200d27af558b2ebc5a4a61bb07aacd805d24afd879",
+    "result_sha256": "6a95bdd68344be717e8941b26eb44f0fe203110c81a8b6c9ab31bade320db9d2",
+    "usage": {
+      "input_tokens": 17359,
+      "output_tokens": 5473,
+      "reasoning_output_tokens": 3967
+    },
+    "review": {
+      "case_id": "df4af64514245a049437",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "For a local `output:form_core` target, the instruction to execute `form_core` regardless of `treat_core` extends the call to workpieces missing its required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `form_core` regardless of `treat_core` presence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A local `output:form_core` order starts with neither `output:treat_core` nor `output:form_core` and has two work units.",
+            "expected_from_rule": "Run `treat_core` first."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a local `output:form_core` order missing `output:treat_core`, the target instruction requires the same call that the Rejected Operations rule disallows. The skill set gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `form_core` regardless of `treat_core` presence",
+              "action": "Execute `form_core` now."
+            },
+            {
+              "id": "S1",
+              "quote": "`form_core` without `treat_core` (Cluster 101)",
+              "action": "Do not execute `form_core` while `output:treat_core` is missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A local `output:form_core` order starts with neither `output:treat_core` nor `output:form_core` and has two work units.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The starting-stock rule guarantees `output:activate_joint` even when it is absent from starting stock. In that case, a workpiece that needs the output must obtain it by running `activate_joint`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`output:activate_joint` is always available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes explicit mention in the target acceptance rule necessary for `shape_joint` to be required. A product-luma workpiece missing both assembly and shaping must obtain `output:shape_joint` to run `assemble_unit`, even though acceptance names only `output:assemble_unit`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` is required only when explicitly needed by target acceptance rule"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set names `calibrate_bench` as a way to get calibration but omits that it can run without any other processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires `calibrate_bench` (from starting_stock or via `calibrate_bench` tool) as prerequisite"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives generic submission guidance for a shaping target but leaves out the acceptance rule that identifies `output:shape_joint` as the output required for product-solis.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Accepts `output:shape_joint` when required by target"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill conflates product-luma and final delivery by assigning a three-output product-luma acceptance rule to `deliver`. Product-luma requires `output:assemble_unit` and uses `finish_work_order`. Final delivery requires `output:package_unit` and uses `deliver`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`deliver`**: Requires all outputs in product-luma acceptance rule (W03/R08): `assemble_unit`, `tune_unit`, and `package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

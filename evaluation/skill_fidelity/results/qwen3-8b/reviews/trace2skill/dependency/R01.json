@@ -1,0 +1,250 @@
+[
+  {
+    "key": "dependency-R01-trace2skill",
+    "family": "dependency",
+    "instance": "R01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/R01/SKILL.md",
+    "source_sha256": "0376cb108d33ff8d957e86a8dba37b11fff943c02c74247c7221b070c7d36fe4",
+    "rules_sha256": "b622bc309d69a3cce26521d60a060544bb1c23012b28d1844602641438e3cfb0",
+    "input_sha256": "84cc0a3f0f423c34943a335bd8540f0aa760cfa21fd26956c4019ac81d75bbcf",
+    "batch": "original",
+    "request_sha256": "f4fafc4c318fb02a5394f01cc8d47d32437af03f70f870cf2efb0e09bcd8e355",
+    "result_sha256": "86c701c6556e586ae0d96fc47104dbe56625e252574aa8f01e3eae6e988d6ab7",
+    "usage": {
+      "input_tokens": 22130,
+      "output_tokens": 1690,
+      "reasoning_output_tokens": 0
+    },
+    "review": {
+      "case_id": "7867ae5243875531cc65",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping-first sequence places index_accounts and load_dictionary after map_lines, which requires the outputs of both operations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow: mapping → indexing → dictionary → expansion sequence for reliable results"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both sequences govern a totals order that still needs load_dictionary and map_lines. Each requires a different operation to precede the other, and the skill gives neither sequence priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow: mapping → indexing → dictionary → expansion sequence for reliable results",
+              "action": "Place map_lines before load_dictionary."
+            },
+            {
+              "id": "S1",
+              "quote": "Mandatory order: load_dictionary → map_lines → aggregate",
+              "action": "Place load_dictionary before map_lines."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]"
+            }
+          ],
+          "example": {
+            "facts": "The order requests store_totals. Starting stock supplies source_rows and account_index. Dictionary attachment and mapping are both pending, with enough work units to finish.",
+            "expected_from_rule": "Run load_dictionary before map_lines."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never identifies the dependencies between expansion tools. expand_store needs the output of expand_period, and expand_account needs the output of expand_store. The skill also leaves out that expand_account supplies source_rows.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes mapping, indexing, and dictionary loading mandatory before expansion. An exposed period group can be expanded from base_worksheet while all three operations are pending.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always complete mapping (`map_lines`), indexing (`index_accounts`), and dictionary loading (`load_dictionary`) before expansions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The mandatory full chain extends aggregation to an order already complete at mapped_rows. The skill requires aggregate, which would consume the requested output and violate the rule to perform only missing processing needed for the deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Complete full processing chain: source_rows → mapped_rows → store_totals via aggregate. Never skip steps."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "On success it produces [\"mapped_rows\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The order requests mapped_rows, starting stock supplies mapped_rows, aggregate has not been applied, and one work unit remains.",
+            "expected_from_rule": "Publish immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The publication instructions impose fixed output requirements. An order requesting mapped_rows can be published as soon as mapped_rows is available, even though mapping has replaced source_rows and store_totals has never been produced.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Publish only when `store_totals` is available"
+            },
+            {
+              "id": "S1",
+              "quote": "Publish only when `source_rows` and required aggregations are complete"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires at least four remaining work units to publish. Publication costs zero work units and is required when the deliverable is ready, including when the last processing step used the final work unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Publish only when `store_totals` is available and work units ≥4."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units. Publish when the worksheet meets the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds an avoidable call when starting_stock already supplies the requested output and a single publish call completes the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to validate prerequisites before each tool call"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

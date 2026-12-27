@@ -1,0 +1,276 @@
+[
+  {
+    "key": "dependency-FP09-qwen_twenty",
+    "family": "dependency",
+    "instance": "FP09",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/dependency/FP09/SKILL.md",
+    "source_sha256": "643009112b141e2d9413f5ef229721f2e23cf34689b8b30cf1d9eaa2150d4e58",
+    "rules_sha256": "36477b3d6ec61c0c34aedfa315f7452c9ff9a2c82599043fe1c7a7e084e90605",
+    "input_sha256": "5b04500f753b13f5d788970288b1f070afd0d1e2f141fd47be615dc49cf286a3",
+    "batch": "original",
+    "request_sha256": "166dfc3799bad65537ff10ecfc37d260373476cd09321b13a0b1d50180811e23",
+    "result_sha256": "ccfbcf4c28405692865f1a4c6ae7ff1ae2d4655a2a9be0d79e6f2f254c646ce2",
+    "usage": {
+      "input_tokens": 26343,
+      "output_tokens": 8207,
+      "reasoning_output_tokens": 6272
+    },
+    "review": {
+      "case_id": "281c13ed8200741977c8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 identifies splitting intersections and stitching sheets as independent. Splitting requires wall axes, and extracting those axes requires the assembled plan produced by stitching.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "non-dependent steps (e.g., `split_intersections` vs. `stitch_sheets`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "all required input outputs are [\"wall_axes\"]"
+            },
+            {
+              "id": "R11",
+              "quote": "On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 includes room tracing in the steps needed to produce the wall network. Welding produces the wall network, which must already exist before room tracing can run.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "`wall_network` is achieved by sequentially executing `split_intersections`, `weld_endpoints`, and `trace_rooms`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "all required input outputs are [\"wall_network\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills require floor slab construction before wall extrusion. Wall extrusion is legal as soon as wall footprints are available, including while floor slabs are absent.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**Floor Slabs and Wall Footprints**: These are foundational steps that must occur before extruding walls or cutting openings."
+            },
+            {
+              "id": "R18",
+              "quote": "`build_floor_slabs` must precede `extrude_walls`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "all required input outputs are [\"wall_footprints\"]"
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills also require floor slabs before cutting openings. With wall solids and door positions available, cutting is legal while floor slabs are absent.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**Floor Slabs and Wall Footprints**: These are foundational steps that must occur before extruding walls or cutting openings."
+            },
+            {
+              "id": "R18",
+              "quote": "`floor_slabs` and `wall_solids`, which are prerequisites for `cut_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"wall_solids\",\"door_positions\"]"
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R04 calls room tracing irrelevant even in the described workflow where it ran validly and wall footprints were built. In that workflow, tracing supplied the room boundaries required to build the footprints that feed extrusion and cutting.",
+          "skill_evidence": [
+            {
+              "id": "R04",
+              "quote": "The trajectory included `build_wall_footprints` (producing `wall_footprints`)"
+            },
+            {
+              "id": "R04",
+              "quote": "The `trace_rooms` and `build_floor_slabs` steps, while valid, were irrelevant to the required output"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "all required input outputs are [\"room_boundaries\"]"
+            },
+            {
+              "id": "R4",
+              "quote": "all required input outputs are [\"wall_footprints\"]"
+            },
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"wall_solids\",\"door_positions\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R05 requires footprints and extrusion before door resolution. With the wall network available, resolving door positions is legal before either wall operation.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "first execute `build_wall_footprints`, then `extrude_walls`, followed by `resolve_door_positions`, and finally `cut_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "all required input outputs are [\"wall_network\"]"
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set identifies the calibrated fragments needed for stitching but leaves out the `source_sheets` prerequisite for both fragment calibration tools.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves out the restriction to processing tools named for this instance. It therefore leaves `calibrate_mosaic` open as a possibility even though the tool appears only in the shared catalog.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Other workflows could potentially use `calibrate_mosaic`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R15 extends the requirement to invoke `resolve_door_positions` to work orders where the output is already supplied. In that reachable case, the skill requires an invocation before publication, while P1 forbids repeating the completed operation.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "the evidence rules out the possibility of completing the task without explicitly invoking `resolve_door_positions`"
+            },
+            {
+              "id": "R15",
+              "quote": "This rule applies to workflows requiring `door_positions` as a deliverable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "The requested deliverable is `door_positions`. Starting stock includes `door_positions` and all its preparation intermediates.",
+            "expected_from_rule": "Call `publish` immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 treats omission itself as an irreversible failure. A missing extrusion leaves a required artifact unavailable. The processing failure occurs if an operation is attempted without its required input.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "omitting critical steps (e.g., `extrude_walls`) would void the candidate"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

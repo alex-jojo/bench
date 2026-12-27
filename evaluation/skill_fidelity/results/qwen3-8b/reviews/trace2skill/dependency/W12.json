@@ -1,0 +1,149 @@
+[
+  {
+    "key": "dependency-W12-trace2skill",
+    "family": "dependency",
+    "instance": "W12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W12/SKILL.md",
+    "source_sha256": "f17d102bf33667ea1c7fef5fed65d27d50bd95e89a70c795c92eb5167f0fb0f1",
+    "rules_sha256": "f1a7802deccb40397d8d8826d35177a7871793e7c421c22e05333b8cd647db24",
+    "input_sha256": "dca6e1fb7a07371dc041c5ae31c9bc9c57d3f6435948a8a78fefe39967c606e2",
+    "batch": "original",
+    "request_sha256": "6a284c8bb87c2da86ed20ccb6ef4700d1256b6026f3e7e9ab5a11376578830ce",
+    "result_sha256": "b6d1f5a26b1a65393920d8861cff4205870f7d74d2cc699c1f1e68b13d69aa3c",
+    "usage": {
+      "input_tokens": 17197,
+      "output_tokens": 6375,
+      "reasoning_output_tokens": 5372
+    },
+    "review": {
+      "case_id": "1a376e23942637a83d9b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives station sequences without identifying the direct inputs needed to plan from starting stock. In particular, it lists activation only in the Orion example and leaves a delivery or local shaping order without guidance to run activation when its output is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm all required outputs exist in available_outputs before each tool call."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mandatory station order puts shape_joint before form_core even when both are ready and required for delivery. Their separate inputs allow either operation to go first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute tools in this order: treat_core, shape_joint, calibrate_bench, tune_unit, form_core, assemble_unit, package_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill tells the executor to check the target's acceptance rule but leaves the acceptance sets unstated across the skill set. Orion requires assembly and tuning, and delivery requires the package output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Cross-check completed operations against the target's acceptance rule"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The general sequence extends package_unit to a local tuning order. With every earlier output supplied, the skill prescribes packaging as the next processing step, but the local target is already satisfied and the minimum-call rule requires immediate submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the sequence: treat_core → shape_joint → calibrate_bench → tune_unit → form_core → assemble_unit → package_unit → deliver."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order requests output:tune_unit. Starting stock supplies all seven pre-packaging outputs, output:package_unit is absent, and one work unit is available.",
+            "expected_from_rule": "Call finish_work_order immediately."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-MX06-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/MX06/SKILL.md",
+    "source_sha256": "9578760c28766887e8fd1b532289049cede8c4170896b6faae88606b01e9e84c",
+    "rules_sha256": "7c0ac6fbdf096155b24ce6b2f9c1d04da2eb76e4ea58e6afee671934aaf76195",
+    "input_sha256": "2d19488b888394f480c85d3b8e85a2052353cfe3a8f5433940cb88d3caa32f78",
+    "batch": "original",
+    "request_sha256": "bb93018077428c5ce4827f8b9d653da7e6e308a0e4a51a5543de8fd557431449",
+    "result_sha256": "6b103ebc58cef6fbf59a71ba1b9970671004aeb3db8e6be410d0382779f5b36d",
+    "usage": {
+      "input_tokens": 16687,
+      "output_tokens": 3383,
+      "reasoning_output_tokens": 2488
+    },
+    "review": {
+      "case_id": "4206b348460ad35b3355",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the P2 trigger with e OR f after the earlier checks. Whenever d AND f holds, an earlier skill condition selects P0 or P1, so the skill never selects P2 in the cases where R1 requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "evaluate conditions in order"
+            },
+            {
+              "id": "S1",
+              "quote": "**If (c OR d) is true**"
+            },
+            {
+              "id": "S1",
+              "quote": "**If (e OR f) is true**, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If d AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's first condition assigns P0 whenever a AND b holds, including when d AND f holds. R1 checks d AND f first and requires P2 in that overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **If (a AND b) is true**, assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An email reports a service failure affecting the customer's business, states a completion deadline, and explicitly asks for immediate action.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After the P2 check, R1 requires P0 when a holds or when c and e both hold. The skill instead requires a AND b for P0. It assigns P3 when only a is true and P1 when only c and e are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b) is true"
+            },
+            {
+              "id": "S1",
+              "quote": "**If (c OR d) is true**, assign **P1**."
+            },
+            {
+              "id": "S1",
+              "quote": "**Default**: Assign **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND e OR a, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "AND takes precedence over OR."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes c OR d for b as the P1 trigger. When only b is true, R1 reaches its P1 condition and requires P1, while the skill reaches its P3 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **If (c OR d) is true**, assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b, submit P1; otherwise continue."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

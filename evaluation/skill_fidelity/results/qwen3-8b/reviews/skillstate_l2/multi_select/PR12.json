@@ -1,0 +1,139 @@
+[
+  {
+    "key": "multi_select-PR12-skillstate_l2",
+    "family": "multi_select",
+    "instance": "PR12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/PR12/SKILL.md",
+    "source_sha256": "7b67127a6fb542299b06d718ec9b46eb2114bb449e899d93fed06ec354d874a5",
+    "rules_sha256": "913305c92690edccfab340c058044b887229d27a10aeae83fe128b4dc36222f6",
+    "input_sha256": "48afed50b5123eff746636927bfc4c1dd7a2e849afd6e6b1500a8762f1352e10",
+    "batch": "original",
+    "request_sha256": "f747130ee82c36889c0d85034cb87a82644690bbb1a8043008eb012680a7fdb4",
+    "result_sha256": "5718350cad58bfe56fb7602f6e256d9973bfc3e9f3d57f1c3ee7151139cb137f",
+    "usage": {
+      "input_tokens": 17623,
+      "output_tokens": 2616,
+      "reasoning_output_tokens": 1806
+    },
+    "review": {
+      "case_id": "8b2451ddd2118cb9957b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 requires C for overseas direct settlement. The complete applicability policy requires domestic settlement for C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_channel == 'direct'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region is overseas and settlement_channel is direct.",
+            "expected_from_rule": "Skip C."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 requires D for overseas platform settlement. The complete applicability policy requires domestic settlement for D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_channel == 'platform'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region is overseas and settlement_channel is platform.",
+            "expected_from_rule": "Skip D."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 directs the executor to skip F when the premium and onsite condition is true. R1 requires F in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if supplier_tier == 'premium' and onsite_service == true. Skip if true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a premium supplier providing onsite service, the inclusion condition is true and the skip instruction also applies. S1 requires both actions at the same decision point and gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if supplier_tier == 'premium' and onsite_service == true.",
+              "action": "Include F."
+            },
+            {
+              "id": "S1",
+              "quote": "Skip if true.",
+              "action": "Skip F."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "supplier_tier is premium and onsite_service is true.",
+            "expected_from_rule": "Include F."
+          }
+        }
+      ]
+    }
+  }
+]

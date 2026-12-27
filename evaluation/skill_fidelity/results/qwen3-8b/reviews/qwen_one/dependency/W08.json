@@ -1,0 +1,242 @@
+[
+  {
+    "key": "dependency-W08-qwen_one",
+    "family": "dependency",
+    "instance": "W08",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/W08/SKILL.md",
+    "source_sha256": "048d1ca8f3b4dbbdc0499e745821fa8ed8e73ac75b423c29bc04bcb8cb44d7c1",
+    "rules_sha256": "150afdcfc0bf7d95a5719ae0294648c94caaf0b7f297b4cb40226ce236cc5d2e",
+    "input_sha256": "1e8baf6d7cc0e3f8efb8661380c15a73d23e46074300f7d05460aeea5c1a295a",
+    "batch": "original",
+    "request_sha256": "ef7219094e32f389ebdd4397a17293ae7f93b8c15037688073f280dc817f1eae",
+    "result_sha256": "69121fee4aff3814ee09f97b08b9d4318c927434627ed165aa11e5fc6c241b1e",
+    "usage": {
+      "input_tokens": 17352,
+      "output_tokens": 4314,
+      "reasoning_output_tokens": 2857
+    },
+    "review": {
+      "case_id": "5d615445f214f9dd8fec",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that activate_joint can produce its output without any prior processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats form_core as a prerequisite for shape_joint. Once activate_joint succeeds, shape_joint has its sole required input even if form_core is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "fails due to incorrect order (`shape_joint` without `form_core`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The assembly chain shows form_core but omits the additional requirement for output:shape_joint before assemble_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`treat_core` → `form_core` → `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that calibrate_bench requires output:assemble_unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the relative order of calibrate_bench and tune_unit is undefined. If both outputs must be produced, calibrate_bench must precede tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some steps (e.g., `calibrate_bench`, `tune_unit`) may not depend on others, but their order is not explicitly defined"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that package_unit requires output:tune_unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents a case in which multiple processing steps produce the same output. The exhaustive rules assign each processing operation a distinct output, and repeating an operation scraps the workpiece.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Cases where multiple steps produce the same output (e.g., R20)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a general completion check but omits that product-nova requires output:tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "only after all required outputs are achieved"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a general completion check but omits that the final delivered product requires output:package_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "only after all required outputs are achieved"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection first on every order. A local order whose target is in starting_stock can be submitted in one call, so requiring inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Begin with `inspect` to identify available outputs and avoid redundant steps."
+            },
+            {
+              "id": "S1",
+              "quote": "All trajectories"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

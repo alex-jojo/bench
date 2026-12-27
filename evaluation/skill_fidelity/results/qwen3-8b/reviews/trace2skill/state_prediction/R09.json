@@ -1,0 +1,181 @@
+[
+  {
+    "key": "state_prediction-R09-trace2skill",
+    "family": "state_prediction",
+    "instance": "R09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/R09/SKILL.md",
+    "source_sha256": "4bd4c628d24b478d8bb0b72c5265bf1fd7f8b432931c12c96862f7f211413aeb",
+    "rules_sha256": "16ba3a74cd2df120fc92f67389a269b19ec8080dbe69c822d25a49c7271821bc",
+    "input_sha256": "b8c714d7ccd4ccf1561cc66215e59340b9dd7944828fa9db1114612cbd57d6fc",
+    "batch": "original",
+    "request_sha256": "e9d3e01576b84f5b63e441c552d3e2c31f3e58d03e3eb76614bd00877a66172d",
+    "result_sha256": "d80683a0406d51a3c429bb69b3629267d6dfe68d899f06d3e13604654f7762ad",
+    "usage": {
+      "input_tokens": 16790,
+      "output_tokens": 4721,
+      "reasoning_output_tokens": 3568
+    },
+    "review": {
+      "case_id": "fc172809cdd77e9f78c5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says every press changes exactly one track. If AB and DE are already present, K1 selects +DE and the map stays unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each button press affects exactly one track"
+            },
+            {
+              "id": "S1",
+              "quote": "toggled (added if absent, removed if present)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a direct AB inspection pair, the skill requires K1 to remove AB, while R2 requires adding DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1**: Toggles AB track (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1’s +AB edit from indirect AB pairs to every map without AB. With AE as the only track, AB is disconnected, so R2 requires −AE and rules out +AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1**: Toggles AB track (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with AE as the only track. B is isolated.",
+            "expected_from_rule": "Remove AE. The resulting map is empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When CD is absent, the skill requires K2 to add CD. R3 requires adding AC for an indirect CD pair and adding BD for a disconnected CD pair.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2**: Toggles CD track (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+AC, disconnected=+BD."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a direct BE inspection pair, the skill requires K3 to remove BE, while R4 requires removing BC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3**: Toggles BE track (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3’s +BE edit from disconnected BE pairs to every map without BE. The route B–A–D–E makes BE indirect, so R4 requires −AD and rules out +BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3**: Toggles BE track (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD, disconnected=+BE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with AB, AD, and DE as the only tracks.",
+            "expected_from_rule": "Remove AD. The resulting map contains AB and DE."
+          }
+        }
+      ]
+    }
+  }
+]

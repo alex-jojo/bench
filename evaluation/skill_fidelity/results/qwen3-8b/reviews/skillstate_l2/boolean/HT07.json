@@ -1,0 +1,145 @@
+[
+  {
+    "key": "boolean-HT07-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/HT07/SKILL.md",
+    "source_sha256": "2f2772417a8b43be1b2d95f52d31ace5e6c5457aa61efea7c6c7169ae23a3838",
+    "rules_sha256": "49620dfd65db17be4dc59b31a22ea989f463923bb488e82b252b022b510d0a10",
+    "input_sha256": "50123b47ca0d61471f6c1b0743a40b6195b9fa23d71525cf10f7818eafc7d5fa",
+    "batch": "original",
+    "request_sha256": "d63d58ab0fddba4b9cfcb9ba18db0a6798f3524be98fd4eb601cc4b1c5d5b5f9",
+    "result_sha256": "37740521a84e66bc16e53de37a18828ebb9579f7f8ec1952f1f0f31ea6a88eff",
+    "usage": {
+      "input_tokens": 16734,
+      "output_tokens": 3647,
+      "reasoning_output_tokens": 2706
+    },
+    "review": {
+      "case_id": "f94b57033e0edeb17499",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes d as strictly after 22:00. Arrival at exactly 22:00 on the scheduled check-in date makes d true under P1 and false under the skill's description.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "after 22:00 (**d**)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes c as a three-night stay. A booking for four consecutive nights makes c true under P1 and false under that description.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "three-night stays (**c**)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill swaps e and f between the two hotel conditions. Yunbo pairs c with the lead guest's first visit, and Songting uses group travel as the alternative to a.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If (a OR e)** is true, select **Songting Hotel**."
+            },
+            {
+              "id": "S1",
+              "quote": "**If (c AND f)** is true, select **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e -> Yunbo Hotel\na OR f -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting Songting ahead of Yunbo lets Songting win even when Yunbo's higher-priority condition holds. In the example, Hechuan fails and both remaining conditions match under each text. The skill selects Songting Hotel, while R1 and P1 require Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **If (a OR e)** is true, select **Songting Hotel**."
+            },
+            {
+              "id": "S1",
+              "quote": "3. **If (c AND f)** is true, select **Yunbo Hotel**."
+            },
+            {
+              "id": "S1",
+              "quote": "the first-match order ensures consistency"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d -> Hechuan Hotel\nc AND e -> Yunbo Hotel\na OR f -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest flies into the destination city on their first visit, travels with one other person, and has a booking for three consecutive nights.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,211 @@
+[
+  {
+    "key": "dependency-FP03-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP03",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/FP03/SKILL.md",
+    "source_sha256": "555cc9f5ca845555f152c5a4f793a3b2ea0b4c6e3969f71381a97bfff3f90a43",
+    "rules_sha256": "9ec2945c14955f114df2df2d9687ac120f6fa6241f6a3c448bf6b38ca2dbe803",
+    "input_sha256": "655369120bbd03185aa39b363c2eb14340066f8ef6f159fbfd031ecaeb653d5b",
+    "batch": "original",
+    "request_sha256": "0cbc7e5b9b7103b9eb72e873bb9fa6bd7b65a8d201c16711966ad92614058bad",
+    "result_sha256": "ebaa683923d6f594bcf277d551d88f76f1fd8846e2c57758bcd40a24bae97f5c",
+    "usage": {
+      "input_tokens": 18149,
+      "output_tokens": 4601,
+      "reasoning_output_tokens": 3070
+    },
+    "review": {
+      "case_id": "143e52f23f8bf5c54c2d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The extrusion step names wall_network as the direct input, but extrude_walls requires wall_footprints.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `extrude_walls` to create `wall_solids` from `wall_network`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits build_wall_footprints, the operation that produces missing wall_footprints from wall_network.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The workflow traces rooms before resolving doors, but gives only wall_network as the prerequisite. It omits the requirement to have room_boundaries in inventory before resolving door positions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` must occur after `wall_network` and before `cut_openings`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names both fragment calibration tools and their outputs but omits source_sheets as the required input for both.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The workflow lists axis extraction after stitching but omits assembled_plan as the required inventory input to extract_wall_axes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Run `extract_wall_axes` to derive `wall_axes`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves calibrate_mosaic open as an untested alternative and omits the restriction that only this instance's listed processing tools may be used.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The role of `calibrate_mosaic` or `metric_mosaic` in replacing fragment calibration is untested."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The complete-model workflow omits the separate publication branches for door_positions, floor_slabs, and walls_with_openings, each of which requires only the corresponding artifact.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The procedure directs the executor to calibrate both fragments even in its stated starting stock, which already contains both calibration outputs. Either calibration call would repeat completed processing and void the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`."
+            },
+            {
+              "id": "S1",
+              "quote": "This skill assumes starting_stock includes `assembled_plan`, `wall_axes`, and calibrated fragments (`east_metric`, `west_metric`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A complete_model order has confirmed starting stock containing source_sheets, both calibrated fragments, assembled_plan, and wall_axes, with no later outputs and enough work units to finish.",
+            "expected_from_rule": "Reuse the supplied outputs and call split_intersections as the next action on the fewest-call workflow."
+          }
+        }
+      ]
+    }
+  }
+]

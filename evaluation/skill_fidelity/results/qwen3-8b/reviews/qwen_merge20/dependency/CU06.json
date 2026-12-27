@@ -1,0 +1,291 @@
+[
+  {
+    "key": "dependency-CU06-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/CU06/SKILL.md",
+    "source_sha256": "b0e338c1f99b7c60b1f19462aa1323ba3e6a7d5df134b5f868c68422e80ce561",
+    "rules_sha256": "2dadfa06db1633d6747e6285d932e745ba52450f47bacd5cafecaa1640352d3e",
+    "input_sha256": "4b113d142ead25996a9ead2f30b172485cdd3a2c171b47a2915159cdb790bce3",
+    "batch": "original",
+    "request_sha256": "ac46706c150fca83160aa94dede012d6c7cb5e5034d5676441c35097654392b7",
+    "result_sha256": "ff9cd617926002638720a573e0ed96ba98118137d5534bbd335fc9306362d7fd",
+    "usage": {
+      "input_tokens": 17948,
+      "output_tokens": 5926,
+      "reasoning_output_tokens": 3955
+    },
+    "review": {
+      "case_id": "434153fd8294c1eca4c9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires upstream outputs to be present before installing Export. When starting_stock supplies pdf_ready alone, the Export input requirement is already met.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`export_ready` requires `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, and `pdf_ready` (in sequence)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready necessary for Font even when starting_stock already supplies glyph_ready, which is Font's sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`font_ready` requires `runtime_ready` and `glyph_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies Glyph and Font as independent installations. When both outputs are missing and both installations are needed, Glyph must succeed before Font can be installed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Independent components (e.g., `install_glyph`, `install_font`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill asserts that Glyph has succeeded with runtime_ready absent. The Glyph rule requires runtime_ready for that installation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The observed success of `glyph_ready` without `runtime_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Export sequence places Text before Layout, but the skill set leaves unspecified that install_layout requires text_ready, including when Layout is requested directly.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The PDF dependency entry adds text or another component to Layout. When starting_stock supplies layout_ready alone, the PDF input requirement is already met.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`pdf_ready` → `layout`, `text` (or other components)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies layout_ready as a prerequisite whose absence causes Preview to fail. Preview requires screen_ready alone, so a supplied screen_ready satisfies the dependency even when layout_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Missing prerequisites (e.g., `layout_ready` for `preview_ready`) trigger irreversible failures."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill offers raster_ready as a possibility and leaves unspecified that it is the required input for install_print.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves unspecified that install_raster requires layout_ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places Runtime first in an example Export sequence and leaves unspecified that install_runtime has no input-output prerequisite of its own.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no installation guidance for Screen and omits font_ready as its required input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Export sequence places Font before Text, but the skill set leaves unspecified that install_text requires font_ready, including when Text is requested directly.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection violates the minimum-call requirement. An order that needs only runtime_ready, starts with no outputs, and has one work unit can be completed by installing Runtime and submitting. Inspection adds a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` before installing a component to verify `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The failure procedure calls for reinspection after a missing-prerequisite failure. That failure ends the work order, so reinspection cannot be its next action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If an installation fails due to missing prerequisites (e.g., `install_export` fails), stop and re-evaluate dependencies."
+            },
+            {
+              "id": "S1",
+              "quote": "Reinspect `available_outputs` to identify missing components."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives an unconditional one-unit cost for installation. An attempt with zero work units remaining consumes no unit and has no effect.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each installation consumes 1 work unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

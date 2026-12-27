@@ -1,0 +1,571 @@
+[
+  {
+    "key": "dependency-W01-qwen_merge20",
+    "family": "dependency",
+    "instance": "W01",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/W01/SKILL.md",
+    "source_sha256": "0f9811ad74d9bc06a4dd807d5bb7d61578c506a9e58efb582e2a5086f61ce4fe",
+    "rules_sha256": "25baa23d91819a5a37cceefab1af4c44d6b167020fc2b83eac925a9de50bb0c6",
+    "input_sha256": "cb9f0a94288833234248d2b7ba6ceb2d3c4cd1828ba1304dc24e8a864127eb8c",
+    "batch": "original",
+    "request_sha256": "d8924e1b6f338fc0e89e425c0f4a5d76967262db762df9500062badb00e89c26",
+    "result_sha256": "5d422d9d747635a280202f6fdfd40f37988fbbc78c7ea9c6f4562e8837f6b682",
+    "usage": {
+      "input_tokens": 18678,
+      "output_tokens": 9369,
+      "reasoning_output_tokens": 5097
+    },
+    "review": {
+      "case_id": "e33a4edf1474dba3bdf9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The guide covers local core treatment and bench calibration only when starting stock has no processing outputs. It leaves both orders without a processing rule when unrelated outputs are supplied and the requested output is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `output:treat_core` and starting_stock has no processed outputs."
+            },
+            {
+              "id": "S1",
+              "quote": "Target is `output:calibrate_bench` and starting_stock has no pre-existing outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For a local order requesting output:form_core without supplied output:treat_core, the guide gives no instruction to produce output:treat_core and then run form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `output:form_core` and `output:treat_core` is present in starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The guide claims form_core may also require calibration and joint shaping depending on the target. Its complete input list contains only output:treat_core and is fixed within the instance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` may require `calibrate_bench` and `shape_joint` (R11)"
+            },
+            {
+              "id": "S1",
+              "quote": "This conflict is unresolved and depends on the target."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "These rules are fixed within this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The activation rule requires activate_joint whenever the local target is output:activate_joint, including when that output is supplied. The product recipes likewise prescribe processing steps without conditioning them on whether their outputs are missing. The reference requires reuse of available outputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `output:activate_joint` and no prerequisites are needed."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `activate_joint`."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `form_core` (requires `treat_core`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A local order requests output:activate_joint, which is already available in starting_stock.",
+            "expected_from_rule": "Submit directly with finish_work_order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For a local order requesting output:shape_joint without supplied output:activate_joint, the guide gives no instruction to run activate_joint before shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `output:shape_joint` and `output:activate_joint` is in starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The guide attributes a possible exception to the activation prerequisite to R04. The supplied shaping rule makes output:activate_joint a fixed requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` requires `activate_joint` (R12), but some sources suggest it may not (R04)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The local assembly guidance leaves out the fixed output:shape_joint prerequisite and gives no local assembly path when either input is missing. The generic prerequisite check does not identify the inputs or how to obtain them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `assemble_unit` and `output:form_core` is available."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure all prerequisites are met before invoking a tool."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The guide presents output:treat_core as a possible direct assembly prerequisite. Assembly's complete input list contains output:form_core and output:shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires `form_core` (R13) and possibly `treat_core` (R14)"
+            },
+            {
+              "id": "S1",
+              "quote": "## Unresolved Cases"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The local tuning guidance leaves out the fixed output:calibrate_bench prerequisite and gives no local tuning path when either required input is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `tune_unit` and `assemble_unit` output is available."
+            },
+            {
+              "id": "S1",
+              "quote": "`tune_unit` may require `assemble_unit` (R15) or additional steps (R16)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The local packaging guidance leaves the order unsupported when output:package_unit and its required input output:tune_unit are missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `package_unit` and `tune_unit` output is available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The guide calls the tuning prerequisite for delivery unconfirmed. Whenever packaging is needed for delivery, its fixed input is output:tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` may require `tune_unit` (R17), but its necessity for delivery is unconfirmed (R20)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The product-luma recipe only applies with supplied output:treat_core. It leaves unsupported a product-luma order that still needs assembly and must produce its own treated core for form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `product-luma` and starting_stock includes `output:treat_core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The product-nova recipe requires both core outputs in starting stock. It leaves unsupported orders that need assembly and must first produce output:form_core or its treated-core input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `product-nova` and starting_stock includes `output:treat_core` and `output:form_core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivery recipe makes output:package_unit a precondition for running the tool that produces it, and directs scrapping when that acceptance output is missing. The rules require producing the package when missing and submitting once it is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target is `deliver` and all outputs in the acceptance rule are available."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `package_unit` (required for delivery)."
+            },
+            {
+              "id": "S1",
+              "quote": "If `package_unit` fails or outputs are missing, scrap and end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The guide extends deliver from final delivery to ordinary product orders. Its general submission rule therefore prescribes deliver for a ready product-nova order, where the reference requires finish_work_order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "use `deliver` for product/delivery orders."
+            },
+            {
+              "id": "S1",
+              "quote": "product/delivery order** (e.g., `product-luma`, `product-nova`, `deliver`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "The target is product-nova and starting_stock supplies output:tune_unit.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The submission discussion identifies product-luma as a local target. A local order names a processing output, while product-luma names a product with its own acceptance requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "local targets (e.g., `product-luma`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At submission for the completed product-luma recipe, the general product-order instruction requires deliver and the recipe requires finish_work_order. Both apply to the same submission, which ends the order, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "use `deliver` for product/delivery orders.",
+              "action": "deliver"
+            },
+            {
+              "id": "S1",
+              "quote": "5. Submit via `finish_work_order`.",
+              "action": "finish_work_order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with output:treat_core and enough work units to complete form_core, activate_joint, shape_joint, and assemble_unit in sequence. All four succeed and the order is ready for submission.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory preliminary inspection violates the minimum-call requirement when starting stock already establishes the available outputs. Inspection still costs a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm starting_stock and available_outputs before proceeding."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The guide extends the single-use scrap-and-end consequence to every tool failure. It therefore calls for scrapping and ending after an otherwise legal processing attempt runs out of work units, which the convention defines as having no effect.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a tool fails, scrap the workpiece and end the order (per single-use constraint)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit. With no work units left, a processing attempt has no effect."
+            }
+          ],
+          "example": {
+            "facts": "On a local form_core order, treat_core used the last work unit and produced output:treat_core. The executor attempts form_core for the first time with its input available and zero work units left.",
+            "expected_from_rule": "The attempt consumes one call and leaves the workpiece and order state unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The guide says failed steps reduce available work units. The convention charges a work unit for applied processing and expressly gives a processing attempt at zero units no effect.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "failed steps reduce available units."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit. With no work units left, a processing attempt has no effect."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

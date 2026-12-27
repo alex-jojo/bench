@@ -1,0 +1,174 @@
+[
+  {
+    "key": "state_prediction-P11-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/P11/SKILL.md",
+    "source_sha256": "17a11527c26e177c38c86a43b104c81bbd24bf55c4d2c6ee4e4d87a4132346f5",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "f3093790343a9a60ce0a14c75b3d4a4963c8c9c88dc162b735529b0e6c9bc186",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "c4b283e1ec248606a4b367bf3bb58809350bf959660b1c083758f96abde99a92",
+    "result_sha256": "77f5cb16ebee6aafc5ff246f913e2ba8e11d2bf77e4ffe533ca40ccfc358104c",
+    "usage": {
+      "input_tokens": 16706,
+      "output_tokens": 4061,
+      "reasoning_output_tokens": 2702
+    },
+    "review": {
+      "case_id": "5fb1282ef2bc2bf17f49",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the required lookup of rules[glyph] when a rule table is supplied and gives no guidance for reading each affected neighbor’s final value from the two original cell values.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on a 0, the skill flips any in-grid horizontal neighbors. R2 specifies a self stencil, which affects only the clicked cell.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked cell is 0**: Flip itself and left/right neighbors (if they exist)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g3 click on a 0, the skill leaves the right neighbor unchanged. R3 sets the in-grid right neighbor to 0, so a neighbor starting at 1 must change.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g3:\n- **Clicked cell is 0**: Flip itself only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g3 click on a 1, R3 flips the in-grid right neighbor only when that neighbor starts at 0. The skill also flips a neighbor starting at 1, sending I to 0 in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked cell is 1**: Flip itself and the right neighbor (if it exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"H\":\"g3\",\"I\":\"g3\""
+            }
+          ],
+          "example": {
+            "facts": "H and I both hold 1 immediately before clicking H. This is reachable by clicking H if needed to set H to 1, then clicking I if needed to set I to 1. I is at the right boundary.",
+            "expected_from_rule": "H becomes 0, I stays 1, and every other cell keeps its original value."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on a 0, the skill leaves the lower neighbor unchanged. R4 sets the in-grid lower neighbor to 1, so a neighbor starting at 0 must change.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g1:\n- **Clicked cell is 0**: Flip itself only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g1 click on a 1, R4 flips the in-grid lower neighbor only when that neighbor starts at 1. The skill also flips a neighbor starting at 0, sending E to 1 in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked cell is 1**: Flip itself and the cell below (down neighbor)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g2\",\"E\":\"g2\""
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            }
+          ],
+          "example": {
+            "facts": "B holds 1 and E, directly below B, holds 0 immediately before clicking B. This is reachable by clicking B if needed to set B to 1, then clicking E if needed to set E to 0.",
+            "expected_from_rule": "B becomes 0, E stays 0, and every other cell keeps its original value."
+          }
+        }
+      ]
+    }
+  }
+]

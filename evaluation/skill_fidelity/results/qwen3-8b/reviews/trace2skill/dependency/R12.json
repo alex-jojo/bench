@@ -1,0 +1,280 @@
+[
+  {
+    "key": "dependency-R12-trace2skill",
+    "family": "dependency",
+    "instance": "R12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/R12/SKILL.md",
+    "source_sha256": "1dc1163a69fef5052028a87e382d1ba3204eb3c4ae239722a412a191adba6cbf",
+    "rules_sha256": "aab8263b1821a090feeca499a68a777718d4ddabdf2b90a7fe9cc0ce09e9d200",
+    "input_sha256": "866ae6dfac795d52306831bce3b220dfad5d5929c9b785e383234aa067494432",
+    "batch": "original",
+    "request_sha256": "205ad80c7e0e2d24dd6d6632c0eb56e05146e7ecb003d55caa251b4f53a9df3c",
+    "result_sha256": "32de2f697b6218d449cc2bc741086498e3532dbfcc126e63ea422d0b99700b08",
+    "usage": {
+      "input_tokens": 17073,
+      "output_tokens": 7004,
+      "reasoning_output_tokens": 4881
+    },
+    "review": {
+      "case_id": "c80d309e415ead67dc9b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The enforced sequence makes dictionary preparation a prerequisite for account expansion. An exposed account group can be expanded from base_worksheet while dictionary_attached is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Enforce operation sequence**: `index_accounts` → `load_dictionary` → `map_lines` → `expand_account`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The prerequisite instruction places period expansion before store expansion. Store expansion requires account_expanded, and period expansion requires the store_expanded output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Complete account/period expansions before store expansion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When both expansions are still needed, the prerequisite instruction requires period expansion first and the enforced sequence requires store expansion first. Neither instruction gives the other priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Complete account/period expansions before store expansion",
+              "action": "Run expand_period before expand_store."
+            },
+            {
+              "id": "S1",
+              "quote": "Enforce operation sequence**: `index_accounts` → `load_dictionary` → `map_lines` → `expand_account` → `expand_store` → `expand_period`",
+              "action": "Run expand_store before expand_period."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "A period_expanded order has just completed expand_account. Neither store_expanded nor period_expanded is present, and enough work units remain for both expansions.",
+            "expected_from_rule": "Run expand_store as the next expansion."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never identifies expand_period as the operation that produces source_rows. The public tool description names period_expanded as its output, leaving the production step for a source_rows deliverable unstated.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P3",
+              "quote": "\"expand_period\":{\"description\":\"Open an exposed period group on the worksheet.\",\"produces\":\"period_expanded\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The enforced sequence places map_lines before the expansion that generates its source_rows prerequisite when those rows still need to be produced.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` → `expand_account` → `expand_store` → `expand_period`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a mapped_rows order that still needs the group expansions, the enforced sequence puts mapping before account expansion and the numbered workflow puts the required expansions before mapping. Both instructions govern the same ordering decision, and neither sets a priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Enforce operation sequence**: `index_accounts` → `load_dictionary` → `map_lines` → `expand_account`",
+              "action": "Run map_lines before expand_account."
+            },
+            {
+              "id": "S1",
+              "quote": "3. Expand required groups (period_expanded, account_expanded, store_expanded)\n4. Map lines with `map_lines` to generate `mapped_rows`",
+              "action": "Complete the required group expansions before map_lines."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ],
+          "example": {
+            "facts": "A mapped_rows order starts with base_worksheet, account_index, and dictionary_attached. No group has been expanded, source_rows is absent, and enough work units remain.",
+            "expected_from_rule": "Run expand_account as the next processing action."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unqualified mapping step extends the map_lines requirement to a source_rows order after its required expansions are complete. In that case the worksheet must be published. Mapping would consume a needless call and remove source_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. Expand required groups (period_expanded, account_expanded, store_expanded)\n4. Map lines with `map_lines` to generate `mapped_rows`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A source_rows order starts with account_index, dictionary_attached, and store_expanded. A successful expand_period has just produced source_rows, and a work unit remains.",
+            "expected_from_rule": "Publish the worksheet with source_rows."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The pre-publish checklist adds dictionary attachment and completion of all three group expansions as conditions for publication. An order requesting account_expanded can be published as soon as that output is present, even if the dictionary and the other two expanded outputs are absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- [ ] Confirm `dictionary_attached` exists via `inspect`\n- [ ] Validate all grouping expansions (account/period/store) are complete"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates inspection even when starting_stock already lists the requested output. In that case direct publication takes one call, and a mandatory inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. Inspect initial state for missing outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify worksheet meets deliverable criteria"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

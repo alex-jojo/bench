@@ -1,0 +1,168 @@
+[
+  {
+    "key": "state_prediction-Q01-qwen_one",
+    "family": "state_prediction",
+    "instance": "Q01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/state_prediction/Q01/SKILL.md",
+    "source_sha256": "7d426454d9de4c6d24d98d6bb9488fd6cacbf6597f724dee516f188cd2ac9db8",
+    "rules_sha256": "a24e63568c9e14f53bd8a42551a4064583c7ce764d958536f6f7474f6cfb5881",
+    "input_sha256": "337bc68beacf54553a29dd4b9c9c6423edbeabc4da33729ccc76ea3bbdea804a",
+    "batch": "original",
+    "request_sha256": "714260f51fbbb3516c78ab030046622c06cae163a7aca6185a503b7db1aea243",
+    "result_sha256": "cd95f1babc191aae4df51b5c53536a227a7474123616916a4cfc39f0356180e7",
+    "usage": {
+      "input_tokens": 20144,
+      "output_tokens": 1457,
+      "reasoning_output_tokens": 0
+    },
+    "review": {
+      "case_id": "902925e2d28cf33f2a8b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill cites histories but omits the required before-and-after comparison when histories are supplied. It also omits the lookup by action and branch when a rule table is supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            },
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[action][branch]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the K1 swap from BOTH_LEFT to all branches. In the example it swaps R1 and R2, while SPLIT requires moving R2 to the front. BOTH_RIGHT also requires a move.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always swap the two Red cards, regardless of their positions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1, inspecting R: BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}, SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}, BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on [R1, B1, G1, R2, B2, G2]. The red cards are at positions 1 and 4.",
+            "expected_from_rule": "Move R2 to the front, yielding [R2, R1, B1, G1, B2, G2]."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the K2 instruction to move the later blue card to the back from BOTH_LEFT to BOTH_RIGHT. Its caveat gives no condition that replaces that instruction. In the example the instruction moves B2 to the back, while BOTH_RIGHT requires moving B1 to the front.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If both in same half (BOTH_LEFT or BOTH_RIGHT):** Move the **later** Blue card to the end of the queue."
+            },
+            {
+              "id": "S1",
+              "quote": "the rule to move the later card to the end may not consistently apply"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2, inspecting B: BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}, SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}, BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [R1, R2, G1, B1, B2, G2]. The blue cards are at positions 4 and 5.",
+            "expected_from_rule": "Move B1 to the front, yielding [B1, R1, R2, G1, B2, G2]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Given the H02 example's stated facts, B12 is the rightmost blue card at position 6. K2 moves the other blue card to the front and preserves the order of the remaining cards, so B12 stays at position 6.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "In `H02` (BOTH_RIGHT), pressing K2 moves B12 (position 6) to position 5."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}."
+            },
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the K3 swap from BOTH_RIGHT to all branches. In the example it swaps G1 and G2, while BOTH_LEFT requires moving G1 to the back. SPLIT requires moving the rightmost green card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always swap the two Green cards, regardless of their positions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3, inspecting G: BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}, SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}, BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [G1, G2, R1, R2, B1, B2]. The green cards are at positions 1 and 2.",
+            "expected_from_rule": "Move G1 to the back, yielding [G2, R1, R2, B1, B2, G1]."
+          }
+        }
+      ]
+    }
+  }
+]

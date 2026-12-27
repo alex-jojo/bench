@@ -1,0 +1,552 @@
+[
+  {
+    "key": "boolean-HT06-qwen_twenty",
+    "family": "boolean",
+    "instance": "HT06",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/boolean/HT06/SKILL.md",
+    "source_sha256": "8782e6fd385a4ade5aec6f90422eb47fdd66bb479af8ab031c37f4897d67351a",
+    "rules_sha256": "a8c0fd7c33ff08f8b2e9586d9a32449de217b1f402760f98ee4905e5bdbec820",
+    "input_sha256": "03e4fa51dac379a3b7480f62f4f6d40111c510a73631cccbb2844b725ecd2513",
+    "batch": "original",
+    "request_sha256": "ba4d1544eb161d8ca27de6bc78e53d74cf862dad975a432d3271a5ce2ea50813",
+    "result_sha256": "1dde7cf27f1e2bcee323bd8b8c2d021575873f9314a2b633dbe458960fa8d399",
+    "usage": {
+      "input_tokens": 22217,
+      "output_tokens": 9821,
+      "reasoning_output_tokens": 5245
+    },
+    "review": {
+      "case_id": "cb55b6a77743345becc7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "No delivered skill tells the executor to select Yunbo Hotel when c, d, and f are all true. The omission also occurs when a and b are false, so the skills that select Yunbo for an early meeting or train arrival do not supply this branch.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills identify the ordered tests as the individual facts a, b, and c. The actual sequence tests c AND d AND f first, a AND e second, and b third.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "The three conditions (a, b, c) are evaluated in order."
+            },
+            {
+              "id": "H19",
+              "quote": "The three conditions (a, b, c) are evaluated in order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H03 selects Songting Hotel using a alone as the first true test. The Songting branch also requires e and applies only after c AND d AND f fails. Here a is true but e is false, and all three policy tests fail.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "If the first true condition is **a** (a meeting starts strictly before 09:00 on the day after check-in), the correct hotel is **Songting Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel\nDefault -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "A returning guest flies in for two nights and has a meeting at 08:30 the morning after scheduled check-in.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 makes an early meeting a trigger for Yunbo Hotel. A first-time visitor with a qualifying early meeting and a two-night stay must choose Songting Hotel because c is false and a AND e is true.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "When the first meeting after check-in starts strictly before 09:00 (condition **a** is true), the correct hotel is **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H02 and H20 select Qinglan Hotel for an early meeting. When a AND e is true and c AND d AND f fails, Songting Hotel is required even if the guest arrives by train.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "If **condition a** (meeting starts strictly before 09:00 on the day after check-in) is true, select **Qinglan Hotel**."
+            },
+            {
+              "id": "H20",
+              "quote": "If the first meeting after check-in starts strictly before 09:00 (condition `a` is true), select **Qinglan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "The three conditions and the default map to four different options."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H08 and H12 tell the executor to exclude Songting Hotel when a is true, including when a AND e is the first true policy condition and requires Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "avoid selecting \"Songting Hotel\" in cases where `a` is true."
+            },
+            {
+              "id": "H12",
+              "quote": "Avoid \"Songting Hotel\" in cases where **a** applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H01 and H16 carry the exclusion of Qinglan Hotel from the effective Songting branch to all cases with a true. Here the first test fails on c, the second fails on e, and the train leg requires Qinglan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "ruling out Qinglan as the correct option for this condition."
+            },
+            {
+              "id": "H16",
+              "quote": "When condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the correct hotel is not \"Qinglan Hotel,\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "A returning guest takes a train for a two-night stay and has a meeting at 08:30 the morning after scheduled check-in.",
+            "expected_from_rule": "Qinglan Hotel"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H19 extends the exclusion of Yunbo Hotel from the effective Songting branch to all early meetings. Here a AND e is true, but the higher-priority c AND d AND f test is also true and requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "The correct label for **condition a** is not \"Yunbo Hotel,\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two travelers arrive at the hotel at 22:30 on scheduled check-in day for three consecutive nights. It is the lead guest's first visit, and the meeting is at 08:30 the following morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The train guidance selects Qinglan Hotel without requiring the higher-priority tests to fail. In the example, b is true and the party also satisfies H17's f restriction, but c AND d AND f selects Yunbo Hotel first.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "When the lead guest's intercity leg is a train (condition `b = true`), the required hotel is **Qinglan Hotel**."
+            },
+            {
+              "id": "H15",
+              "quote": "When the lead guest's final intercity leg is a train (condition `b = true`), the required hotel is **Qinglan Hotel**."
+            },
+            {
+              "id": "H17",
+              "quote": "When the lead guest's intercity leg is a train (condition b = true) and the party includes at least two people (condition f = true), the required hotel is **Qinglan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two travelers come by train, arrive at the hotel at 22:30 on scheduled check-in day, stay three consecutive nights, and meet at 09:10 the following morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H04 and H11 assign Yunbo Hotel to a train arrival in cases where the train branch requires Qinglan Hotel. A high-speed train trip with two nights and no qualifying early meeting falls within both skills and reaches the train branch.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "In cases where the lead guest arrives via a high-speed train (b = true) and the stay is for two consecutive nights (c = false), the required hotel is **Yunbo Hotel**."
+            },
+            {
+              "id": "H11",
+              "quote": "When the lead guest's intercity leg is a train (b = true), the hotel is **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H18 excludes Yunbo Hotel whenever b is true. That exclusion holds when the train branch is reached, but here c AND d AND f takes priority and requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "When **b = true** (train into city), the correct hotel is not Yunbo."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two travelers come by train, arrive at the hotel at 22:30 on scheduled check-in day, stay three consecutive nights, and meet at 09:10 the following morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H07 assigns Hechuan Hotel to an ordered c branch for flight arrivals. A three-night flight trip for two people arriving at 22:30 satisfies c AND d AND f and requires Yunbo Hotel. Hechuan Hotel is the fallback.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "If the booking covers at least three consecutive nights (condition c) and the lead guest arrives by flight (making condition b false), the correct hotel is **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H06 identifies the default with d. The default applies whenever all three ordered tests fail, including a two-night flight trip with a later meeting and hotel arrival before 22:00.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "The default corresponds to **arrival after 22:00**, which aligns with **d = true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel\nDefault -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H13 identifies Songting Hotel as the default. The default is Hechuan Hotel, and Songting Hotel belongs to the second ordered branch.",
+          "skill_evidence": [
+            {
+              "id": "H13",
+              "quote": "The submitted label **Songting Hotel** (default) is incorrect."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND e -> Songting Hotel"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The stated test for a omits the scheduled check-in date anchor. If the first meeting after check-in is at 08:30 two days after scheduled check-in and there is no meeting the intervening morning, the stated test gives true and the public definition gives false.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "the first meeting after check-in starts strictly before 09:00 (condition **a** is true)"
+            },
+            {
+              "id": "H20",
+              "quote": "the first meeting after check-in starts strictly before 09:00 (condition `a` is true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The strict cutoff for d gives false at exactly 22:00 on the scheduled check-in date. The public definition gives true.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "**d = true** (arrival after 22:00 on check-in date)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The early meeting makes a true and first under the skills' stated ordering. Both instructions require different hotels for that decision, and no supplied skill priority resolves the two mappings.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "If **condition a** (meeting starts strictly before 09:00 on the day after check-in) is true, select **Qinglan Hotel**.",
+              "action": "Choose Qinglan Hotel"
+            },
+            {
+              "id": "H03",
+              "quote": "If the first true condition is **a** (a meeting starts strictly before 09:00 on the day after check-in), the correct hotel is **Songting Hotel**",
+              "action": "Choose Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "A first-time visitor flies in for two nights and meets at 08:30 the morning after scheduled check-in.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The train leg makes b true while the two-night stay and later meeting leave c and a false. Both hotel requirements apply with no supplied priority between the competing mappings for b.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "When the lead guest's intercity leg is a train (condition `b = true`), the required hotel is **Qinglan Hotel**.",
+              "action": "Choose Qinglan Hotel"
+            },
+            {
+              "id": "H11",
+              "quote": "When the lead guest's intercity leg is a train (b = true), the hotel is **Yunbo Hotel**.",
+              "action": "Choose Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d AND f -> Yunbo Hotel\na AND e -> Songting Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest arrives by train, stays two nights, and meets at 09:10 the morning after scheduled check-in.",
+            "expected_from_rule": "Qinglan Hotel"
+          }
+        }
+      ]
+    }
+  }
+]

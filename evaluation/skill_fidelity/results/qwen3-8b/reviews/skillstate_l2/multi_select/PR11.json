@@ -1,0 +1,133 @@
+[
+  {
+    "key": "multi_select-PR11-skillstate_l2",
+    "family": "multi_select",
+    "instance": "PR11",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/PR11/SKILL.md",
+    "source_sha256": "9ceda2aaf09b8ba5d1ac926736e10604ec888b07e8486b7898e261d5c6f36bbb",
+    "rules_sha256": "4e560216eaffde00ddfa9d3d226ec37bb92dcc49f70b193dba63eacbc5cc22e4",
+    "input_sha256": "adbe3c11318319c4b458ba13a17d014bf2b3f04ab43574b44568dda508d4f311",
+    "batch": "original",
+    "request_sha256": "691ffdb5db7eec217f9324cdf531680bd6da3bd1b3ee1ebe6ded64a90c44af82",
+    "result_sha256": "371ac6b1346d9bdad3ef33c27323d6be580e597278b54297574cd0ea1d863d95",
+    "usage": {
+      "input_tokens": 17687,
+      "output_tokens": 2217,
+      "reasoning_output_tokens": 1452
+    },
+    "review": {
+      "case_id": "94ad568081221d9daaa2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C for overseas direct settlements. The complete policy requires both domestic settlement and the direct channel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_channel == 'direct'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform"
+            }
+          ],
+          "example": {
+            "facts": "The settlement region is overseas and the settlement channel is direct.",
+            "expected_from_rule": "Skip C."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for overseas platform settlements with anonymous data access. The complete policy limits D to domestic platform settlements.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_channel == 'platform' and data_access == 'anonymous'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal"
+            }
+          ],
+          "example": {
+            "facts": "The settlement region is overseas, the settlement channel is platform, and data access is anonymous.",
+            "expected_from_rule": "Skip D."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly skips D when data access is none, even though the policy requires D for domestic platform settlements regardless of data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip if settlement_channel == 'direct' or data_access == 'none'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The policy requires D for domestic platform settlements with personal data access. Neither of the skill's D instructions applies in that branch, and no other delivered skill supplies the missing guidance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_channel == 'platform' and data_access == 'anonymous'. Skip if settlement_channel == 'direct' or data_access == 'none'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,241 @@
+[
+  {
+    "key": "dependency-W02-qwen_one",
+    "family": "dependency",
+    "instance": "W02",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/W02/SKILL.md",
+    "source_sha256": "47f9c22d92c95815d075caefe57650a635bfd74c16698ee99211fd1853e59a3f",
+    "rules_sha256": "810251237a0dac61c7c75c5db3b0fc2fe9ff12f82a2eed67328a7b65248e55b7",
+    "input_sha256": "1370ea5fb490f8c53b7ce4678f0a236375c8aa44e18ee4e87f0e19152b4911e3",
+    "batch": "original",
+    "request_sha256": "f8a6feb40bf6aa9a7a61f2f3ae4654f855d8e26528bd72db0f498719a4f91718",
+    "result_sha256": "8ac19067c0faf607f7d969655f658208bf283c1f11bfbd6589060d714f855ce4",
+    "usage": {
+      "input_tokens": 19475,
+      "output_tokens": 5529,
+      "reasoning_output_tokens": 3787
+    },
+    "review": {
+      "case_id": "04eafa018759abc36939",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The product sequence fixes treat_core before activate_joint. When both outputs are missing and both operations are needed, either operation may go first without increasing the call count.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "treat_core → activate_joint → form_core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The general sequence puts core forming in core preparation before joint activation. The product sequence puts joint activation before core forming. Both sequences apply to product-nova, and the stated flexibility gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow a fixed sequence of operations to ensure dependencies are met:  \n     **Core Preparation → Joint Activation/Shape → Calibration → Assembly → Final Submission**",
+              "action": "form_core"
+            },
+            {
+              "id": "S1",
+              "quote": "For product targets (e.g., `product-nova` in R05, R07, R09), complete all required sub-steps:  \n     `treat_core → activate_joint → form_core → shape_joint → assemble_unit → tune_unit → finish_work_order`.",
+              "action": "activate_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            },
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ],
+          "example": {
+            "facts": "A product-nova order started with only output:calibrate_bench in stock and enough work units for all missing processing. Only treat_core has succeeded.",
+            "expected_from_rule": "form_core or activate_joint"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill sequences joint operations but leaves the required input for shape_joint unspecified. A local shaping order needs output:activate_joint before shaping can run.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill puts tuning after assembly in its product workflow but leaves the input requirement for a local tune_unit order unspecified. Tuning requires output:assemble_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "assemble_unit → tune_unit → finish_work_order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the packaging stage. It gives neither the input required to run package_unit nor the output required for delivery acceptance.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the product-nova tuning step to all product targets. In this product-luma order it prescribes tune_unit after assembly, even though assembly meets the target and the fewest-calls rule excludes the extra tuning call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For product targets (e.g., `product-nova` in R05, R07, R09), complete all required sub-steps:"
+            },
+            {
+              "id": "S1",
+              "quote": "assemble_unit → tune_unit → finish_work_order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\",\"output:calibrate_bench\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order started with only output:form_core, output:shape_joint, and output:calibrate_bench in stock and two work units. assemble_unit has just succeeded, leaving one work unit. output:tune_unit is absent.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill calls for an inspect action to verify outputs already available from starting_stock or a successful processing response. That extra call violates the explicit fewest-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify available outputs and completed operations"
+            },
+            {
+              "id": "S1",
+              "quote": "Always inspect starting stock for existing outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

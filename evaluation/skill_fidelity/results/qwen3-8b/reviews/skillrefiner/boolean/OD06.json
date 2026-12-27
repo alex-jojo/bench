@@ -1,0 +1,106 @@
+[
+  {
+    "key": "boolean-OD06-skillrefiner",
+    "family": "boolean",
+    "instance": "OD06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/OD06/SKILL.md",
+    "source_sha256": "fdf31a19fe6c06949d2ba02ed477ce903a376f3e0cbdece41428893758c030b1",
+    "rules_sha256": "0c2775604351c11e413ebf9045796d1fa5fe40a1121c8964d7cea66a31a4ee9e",
+    "input_sha256": "cc4308e9a7cf1dd34f0eb076004dc0b10df85dbee5fc84977273d7e767dc0351",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "7e1665c018aa21ca29c00e0b0447b979f3796d6a332143130e5639eecc5d13d4",
+    "result_sha256": "f45cf9862c652c80f8c950e0cf38e8020d8982514e06d202b4861d1ecce6d321",
+    "usage": {
+      "input_tokens": 16350,
+      "output_tokens": 2036,
+      "reasoning_output_tokens": 1324
+    },
+    "review": {
+      "case_id": "25876f54d79819c13ad7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no guidance to select CNY 20 off for a member who orders through the app, the first-priority branch.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes membership for the weekend requirement in the Double points trigger. A first-order member who orders off-app on a weekday and meets neither shipping condition gets Double points under the skill, while the rules select No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` (first order) **and** `b` (member) are true → **Double points**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points\nd OR e -> Free shipping\nDefault -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes a weekend order sufficient for Free shipping. In the example, the skill's first condition is false and its weekend condition selects Free shipping. All three original conditions are false, so the default requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `f` (Saturday/Sunday) is true → **Free shipping**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points\nd OR e -> Free shipping\nDefault -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer with one prior completed order orders off-app on Saturday. The merchandise subtotal before discounts and excluding shipping is CNY 100, and the order contains no store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        }
+      ]
+    }
+  }
+]

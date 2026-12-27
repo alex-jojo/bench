@@ -1,0 +1,213 @@
+[
+  {
+    "key": "multi_select-PR10-trace2skill",
+    "family": "multi_select",
+    "instance": "PR10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/PR10/SKILL.md",
+    "source_sha256": "b0a8fa1a6d77811555ed820ed869631220f46f026a806b609ddb559a67d4a36a",
+    "rules_sha256": "4128e50fceffdfddbbeb6f7528128779f08033e86f71e84a3ddea531dfa79b81",
+    "input_sha256": "18fa4d730945e4ccb5eca54e363d92bc3000b807b1d98be94c18611e1352a0bb",
+    "batch": "original",
+    "request_sha256": "4d01d1911c552ad3445a728bfc7c09a0ce4eaa50a1436f65a07f06223846a7c3",
+    "result_sha256": "1ce4517d0e4be620a0404428ba6d13857f5056242288197f390bae6edab36418",
+    "usage": {
+      "input_tokens": 18877,
+      "output_tokens": 4770,
+      "reasoning_output_tokens": 3300
+    },
+    "review": {
+      "case_id": "9f8f53456add665b5395",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes B's applicability depend on supplier tier or an entity-ID match. B is always required. The ID match is what B inspects.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**B (Account ownership)**: Required if `supplier_tier=premium` or `applicant_entity_id == account_owner_entity_id`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "B: Account ownership: compare the account owner's entity ID with the applicant's."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C for direct settlement overseas. The rule requires both domestic settlement and direct payment.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**C (Direct settlement documents)**: Required if `settlement_channel='direct'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "An overseas application uses direct payment, has no data access or onsite service, and is standard tier.",
+            "expected_from_rule": "A and B apply. C is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for platform payment overseas. The rule requires both domestic settlement and platform payment.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**D (Platform payment authorization)**: Required if `settlement_channel='platform'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "An overseas application uses platform payment, has no data access or onsite service, and is standard tier.",
+            "expected_from_rule": "A and B apply. D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The inspection-order example names data_access as a determinant of D. Under the complete policy, changing data_access while holding the settlement fields fixed leaves D's applicability unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "checks dependent on two attributes first (e.g., D for platform/data_access)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires F for standard-tier suppliers that provide onsite service. The rule requires onsite service and premium tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**F (Onsite staff credentials)**: Required if `onsite_service=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "A standard-tier overseas application uses direct payment, has no data access, and provides onsite service.",
+            "expected_from_rule": "A and B apply. F is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prescribes inspecting checks that depend on two attributes before checks that depend on one. The task permits either inspection order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize checks dependent on two attributes first (e.g., D for platform/data_access), then single-attribute checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspecting inapplicable checks a prerequisite to submission. The task allows submission once every applicable check has been inspected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect all checks for every application."
+            },
+            {
+              "id": "S1",
+              "quote": "Cannot submit until all checks are inspected."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The report instructions use first-inspection reward to select entries. Rewards are labels in historical records and are absent from live results, where the report must include every applicable check.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include checks with first-inspection reward=1. Exclude checks with reward=0 (inapplicable) or unperformed checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

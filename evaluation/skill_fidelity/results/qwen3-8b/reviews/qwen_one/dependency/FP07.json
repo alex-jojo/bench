@@ -1,0 +1,135 @@
+[
+  {
+    "key": "dependency-FP07-qwen_one",
+    "family": "dependency",
+    "instance": "FP07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/FP07/SKILL.md",
+    "source_sha256": "dc72397a4e14ede5e9c27ab918e366a3dc92e4447e645e3c5bcbb9976ce4be09",
+    "rules_sha256": "9c8e6614a4afee2e65cb3109b99f7660540e85bad0e35790cdbc093f6bddd552",
+    "input_sha256": "34afc7850a58a9b0e00c94ac9a579fb0583a040da0600123bf8d22cb4d3f5b62",
+    "batch": "original",
+    "request_sha256": "6fd1f5b8cce52a09376ab1f9f00d7a3ca4a4e27cc82e31392629c6b9cc569291",
+    "result_sha256": "997f6f5490fa51ae25d4cbbb63a498436a9f707e5db6c146f48a736b6e35b7cf",
+    "usage": {
+      "input_tokens": 17701,
+      "output_tokens": 5316,
+      "reasoning_output_tokens": 4421
+    },
+    "review": {
+      "case_id": "d4070fb74d2e86c8c920",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The door_positions route calls resolve_door_positions directly, and the walls_with_openings route skips trace_rooms. Both prescribe resolution even when room_boundaries are absent. In the example, R8 bars resolution and the only next call on a minimum-call path is calibrate_east_sheet.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip steps 1–5, use 6 directly."
+            },
+            {
+              "id": "S1",
+              "quote": "Follow steps 1–4, 6–7, then 9."
+            },
+            {
+              "id": "S1",
+              "quote": "use `resolve_door_positions` to get `door_positions` before `cut_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests door_positions and has sufficient work units. The inventory contains only source_sheets and west_metric after successful west calibration.",
+            "expected_from_rule": "Call calibrate_east_sheet."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies missing metrics as a reason stitching fails but omits both calibration operations that produce the metrics from source_sheets.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `east_metric`/`west_metric` are absent, `stitch_sheets` fails"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction that processing may use only tools named in this instance's processing rules.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives separate paths for floor_slabs and walls_with_openings but omits that both artifacts are required to publish complete_model.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

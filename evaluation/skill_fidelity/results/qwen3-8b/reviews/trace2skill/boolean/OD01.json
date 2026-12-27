@@ -1,0 +1,169 @@
+[
+  {
+    "key": "boolean-OD01-trace2skill",
+    "family": "boolean",
+    "instance": "OD01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/OD01/SKILL.md",
+    "source_sha256": "d0ca770c72130d8501cc36c2201217e7cc061b14a02928086db32e36b80e6f3e",
+    "rules_sha256": "eb226e4931bd25116f0131899f59d4c7b702cdb069eec3b425cd22b163aa4211",
+    "input_sha256": "c5ada3e73c3c13534db6edb5d730c418c13656bc8495acb02c57d8507749c7c8",
+    "batch": "original",
+    "request_sha256": "ebdfd545ab3dd62fd4f801170ee0be203ff31a5c5f29bf3ecbab16333a2fd212",
+    "result_sha256": "ece49ad31bf196009b6c616e3fef96c5e941273c71ff14a252cdab6b7333d782",
+    "usage": {
+      "input_tokens": 16664,
+      "output_tokens": 4086,
+      "reasoning_output_tokens": 2903
+    },
+    "review": {
+      "case_id": "c0e78fccd0001793a1e2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the CNY 200 subtotal threshold for membership in the Double points condition. A Member with a store-brand item qualifies under R1 below CNY 200, while a Regular customer with a store-brand item is ineligible under R1 even at CNY 200.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(e AND d) → 'Double points' (store-brand item + subtotal ≥ CNY 200)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When both policies reach the first-time app condition, the skill assigns CNY 20 off and R1 requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(c AND a) → 'CNY 20 off' (app purchase + first-time customer)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND c -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Free shipping on this Saturday order even though the subtotal is below CNY 200. The customer meets neither of R1's earlier conditions, and the subtotal rules out Free shipping, so the default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check conditions sequentially: (e AND d) → f → (c AND a). Apply the first true condition's promotion."
+            },
+            {
+              "id": "S1",
+              "quote": "f → 'Free shipping' (Saturday order)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping\nDefault -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer with one prior completed order places a Saturday order with a CNY 100 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives Free shipping priority over the first-time app condition. Both conditions hold on this order even with R1's shipping threshold applied. With no store-brand item, R1 reaches the first-time app condition first and requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check conditions sequentially: (e AND d) → f → (c AND a). Apply the first true condition's promotion."
+            },
+            {
+              "id": "S1",
+              "quote": "f → 'Free shipping' (Saturday order)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A customer with zero prior completed orders places an app order on Saturday with no store-brand items and a CNY 200 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all conditions are false, the skill specifies No promotion and R1 requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all false, select 'No promotion' default."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

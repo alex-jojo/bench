@@ -1,0 +1,180 @@
+[
+  {
+    "key": "dependency-W07-qwen_one",
+    "family": "dependency",
+    "instance": "W07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/W07/SKILL.md",
+    "source_sha256": "6afac33019632f6f2bfde644659ba69a97db2d5d9b1061b605f3fcab310f2e71",
+    "rules_sha256": "86629fed47fc4385eaaab556c17fca1e6f194bbd480dc376e06b3a9fa5b0b28c",
+    "input_sha256": "639bcaec1b8cff143ab9fc4a0963a90147162d44bc9683d63a12cf7714eae5b7",
+    "batch": "original",
+    "request_sha256": "74934e09812c5e4556ff8bde660b2e4b7baf08d611cdc4a85c291dcf7a869360",
+    "result_sha256": "ad9dbc3b319eca5809698ded1361f6002e778cdfbb654733e1c8f745061e1078",
+    "usage": {
+      "input_tokens": 17256,
+      "output_tokens": 4227,
+      "reasoning_output_tokens": 3080
+    },
+    "review": {
+      "case_id": "8155d551d90263b4f1f1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The example gives a legal assembly order but leaves out the prerequisite map. Core treatment and joint activation start independently, core forming and joint shaping each require their own branch output, and assembly requires both branches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`treat_core` → `form_core` → `activate_joint` → `shape_joint` → `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the prerequisites beyond assembly. Calibration and tuning each require the assembly output, and packaging requires both calibration and tuning outputs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:calibrate_bench\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The generic submission instruction leaves out the acceptance conditions for product-nova and final delivery. Product-nova requires the tuning output, and delivery requires the packaging output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Once the target output is achieved, use `finish_work_order` or `deliver` (depending on the task) to complete the order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory initial inspection violates minimum total calls. Starting stock and fixed prerequisites already identify the missing processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Begin with `inspect` to identify available outputs and determine prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "These rules are fixed within this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory post-processing inspection violates minimum total calls. Successful processing already reports the available outputs, so a separate inspection adds a call before the next action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` post-processing to confirm outputs are available before proceeding."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The error-handling instruction treats a missing-prerequisite failure as recoverable within the order. The failed attempt permanently scraps the only workpiece and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a step fails due to missing prerequisites (e.g., R11, R12), re-evaluate the starting stock and adjust the sequence accordingly."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

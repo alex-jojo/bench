@@ -1,0 +1,224 @@
+[
+  {
+    "key": "multi_select-PR09-skillopt",
+    "family": "multi_select",
+    "instance": "PR09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/PR09/SKILL.md",
+    "source_sha256": "08f71f06411faf67abbd4936b28e71a44f196ca042f24d65116628049cabe965",
+    "rules_sha256": "4a2601190b73ad8b87f14a022d95cf96be02e40617fa47aade1af5e8bcc0eaf1",
+    "input_sha256": "bea3bc088640b5fade688066c4c995a25b4b602562dba9c0b15416de6428ad30",
+    "batch": "original",
+    "request_sha256": "b6ccee4ca17099e6c75b1a0999af041744ad53c3e96fc539cabb3d5b2b836f0a",
+    "result_sha256": "6cae56c97c63d908eeb7ee35c1dff7d61dfcb1b036f0479b08e6f7f3281d7a0e",
+    "usage": {
+      "input_tokens": 17797,
+      "output_tokens": 5462,
+      "reasoning_output_tokens": 3698
+    },
+    "review": {
+      "case_id": "2332f7432127161bac4b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 drops the domestic-settlement requirement for C and requires its inclusion for an overseas direct payment, where C is inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check C**: applicable if `settlement_channel == 'direct'`"
+            },
+            {
+              "id": "S1",
+              "quote": "Include all applicable checks with findings and evidence IDs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas through a direct payment.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 drops the domestic-settlement requirement for D and requires its inclusion for an overseas platform payment, where D is inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check D**: applicable if `settlement_channel == 'platform'`"
+            },
+            {
+              "id": "S1",
+              "quote": "Include all applicable checks with findings and evidence IDs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas through a platform.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes E universally applicable and requires its inclusion even when the supplier has no data access. R1 limits E to personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check E**: always applicable"
+            },
+            {
+              "id": "S1",
+              "quote": "Include all applicable checks with findings and evidence IDs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access.",
+            "expected_from_rule": "Treat E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The visible conventions require reporting IDs observed in the current episode. The delivered skill leaves unspecified when an ID is first issued, how repetition reuses it, and how another legal inspection order can change the assigned IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            },
+            {
+              "id": "P1",
+              "quote": "Use the returned finding and evidence_id strings for that check in the report."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 sets E's finding to 'incomplete' when a required term is missing and uses that finding to require request_changes for anonymous access. E is inapplicable in this case, so its defect cannot trigger request_changes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(data_access in ['personal','anonymous'] and E.finding == 'incomplete'), then request_changes."
+            },
+            {
+              "id": "S1",
+              "quote": "When inspecting check E: if terms_present lacks any element, set finding to 'incomplete'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always\n- C: when settlement_region=domestic and settlement_channel=direct\n- D: when settlement_region=domestic and settlement_channel=platform\n- E: when data_access=personal\n- F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur. Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable."
+            },
+            {
+              "id": "P1",
+              "quote": "E: Data processing terms: check that purpose limitations, access controls and deletion terms are all present."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas, data access is anonymous, and service is offsite. A and B are sound. A successful inspection of E shows deletion terms are missing.",
+            "expected_from_rule": "approve"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1's fallback allows approval when the only defective finding is from an applicable C or D because neither check can trigger request_changes in its ordered decisions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (onsite_service == true and F.finding == 'onsite_qualification_invalid') or (applicant_entity_id != account_owner_entity_id and B.finding == 'account_owner_mismatch') or (applicant_name != credential_name and A.finding == 'inconsistent') or (data_access in ['personal','anonymous'] and E.finding == 'incomplete'), then request_changes.\n- Else, approve"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct\n- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur. Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "C: Direct settlement documents: check the document number, issuer verification record and validity on the application date."
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and direct, data access is personal, and service is offsite. Applicant and credential names match, applicant and account owner entity IDs match, and E is sound with all required terms present. C has a defective finding for a document that was invalid on the application date.",
+            "expected_from_rule": "request_changes"
+          }
+        }
+      ]
+    }
+  }
+]

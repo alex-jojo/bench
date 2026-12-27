@@ -1,0 +1,125 @@
+[
+  {
+    "key": "boolean-HT10-skillopt",
+    "family": "boolean",
+    "instance": "HT10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/HT10/SKILL.md",
+    "source_sha256": "3687641b4678b26fda75cd6ef97b455fdf53d9ec3e0cbda30f4f065209899e5d",
+    "rules_sha256": "b0b1131055931ca611f593c62960b9cc892ade32c68b1ea01c7c325194deaf7e",
+    "input_sha256": "e57b105081b6b6a94a363301905ce55be151ee363ed97e88a12f9b7169999221",
+    "batch": "original",
+    "request_sha256": "7f15bfc2589afbe64f9462d12b44b9fb567cbac6bb92bcfb7fa7e9d641184b17",
+    "result_sha256": "8bb3b8299b56a6cd48cc45d3b728b276c52dbef3c4972d94f637c57c7f86b178",
+    "usage": {
+      "input_tokens": 16400,
+      "output_tokens": 2574,
+      "reasoning_output_tokens": 1755
+    },
+    "review": {
+      "case_id": "1880b9f3826efa3d4b69",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The Yunbo rule drops the train prerequisite and requires both e and f. It therefore selects Yunbo for the first-time visitor traveling with a companion by coach in this example. The coach makes b false, the one-night booking makes c false, and the late arrival selects Songting.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If e AND f → Yunbo Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND (e OR f) -> Yunbo Hotel\na AND c -> Hechuan Hotel\nd -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest is visiting the city for the first time and travels with one companion. Their final intercity leg is by coach. They reach the hotel at 22:00 on the scheduled check-in date for a one-night booking.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a solo returning guest arriving late by train, the skill selects Qinglan. The original order selects Hechuan if the early-meeting and three-night condition holds, and Songting otherwise.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If e AND f → Yunbo Hotel. 2. If b AND d → Qinglan Hotel. 3. If c AND a → Hechuan Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND (e OR f) -> Yunbo Hotel\na AND c -> Hechuan Hotel\nd -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both policies reach their defaults. The skill selects Songting, while the original rule requires Qinglan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

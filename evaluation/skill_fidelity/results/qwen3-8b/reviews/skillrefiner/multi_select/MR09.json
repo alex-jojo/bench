@@ -1,0 +1,147 @@
+[
+  {
+    "key": "multi_select-MR09-skillrefiner",
+    "family": "multi_select",
+    "instance": "MR09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/MR09/SKILL.md",
+    "source_sha256": "fca603377f25c82eaa078b728331ddddd0d217ca176a34223ac9f607a5f7abd8",
+    "rules_sha256": "8898c32b116e3ee65d7e6df7c0e8ae3e88692a58fe8dea8b52169f4d65f24470",
+    "input_sha256": "6a6c8ddcf364585ee067ffa59fea209661f28fae0fe6b3ae77c58489f801ed15",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "41d39c64fd1ea1366f87ad749c15b750b0fa23817aa4325e8570e0513a3d6516",
+    "result_sha256": "2fd3c5a77339c7eef14d0a486b2284e4c7906edc46525e7a97486bca71f337a7",
+    "usage": {
+      "input_tokens": 17415,
+      "output_tokens": 4265,
+      "reasoning_output_tokens": 3400
+    },
+    "review": {
+      "case_id": "71bec6ef3b6a489fe85c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires a for every booking. The skill supplies triggers for training and large meetings, leaving a unsupported when both attributes are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Main lighting)**: Required for training=true or large_meeting=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires b for every booking. The skill covers training, large meetings, and in-person attendance, leaving b unsupported for a small, fully remote meeting without training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Door occupancy sign)**: Required for training=true or large_meeting=true"
+            },
+            {
+              "id": "S1",
+              "quote": "Enabled for in-person attendance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires e only for training without breakout groups. The skill makes presentation and training independently sufficient. In the example the skill requires e, while the breakout groups exclude it under R1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required for presentation=true or training=true (MR09/R09, R10, R14). Always enabled for training sessions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At the start of the booking, all devices are off. Presentation, training, remote_attendees, and breakout_groups are true. Large_meeting is false.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires both remote attendees and breakout groups for f. The skill requires f whenever breakout groups are present, including in the example where everyone attends in person and R1 excludes f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Shared whiteboard link)**: Required for breakout_groups=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At the start of the booking, all devices are off. Breakout_groups and large_meeting are true. Remote_attendees, presentation, and training are false.",
+            "expected_from_rule": "Leave f off."
+          }
+        }
+      ]
+    }
+  }
+]

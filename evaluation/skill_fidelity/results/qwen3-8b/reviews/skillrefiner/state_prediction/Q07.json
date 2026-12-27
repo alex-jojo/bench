@@ -1,0 +1,301 @@
+[
+  {
+    "key": "state_prediction-Q07-skillrefiner",
+    "family": "state_prediction",
+    "instance": "Q07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/Q07/SKILL.md",
+    "source_sha256": "eb1494e8f585b6f657cb849872ea4a6aa955f601e71623e02e5d263c6b940e4b",
+    "rules_sha256": "7c13af317675f51ba54b67e0fe16339e9eabb0b8c8783c7b27c21a653a2889e4",
+    "input_sha256": "08931bafc959c333b439e21876ca3cbab51873d654e40a6e2ed0be565138ce7e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "fa9784530f8c44de5c817bf79eb4d3dd1edffcbdc9761e662b2d7c67a0ce3ef6",
+    "result_sha256": "b94e8389023508297708f9f259188b4b41ef7d6ce0dd2622a4e0a51cc38f23e6",
+    "usage": {
+      "input_tokens": 16888,
+      "output_tokens": 6534,
+      "reasoning_output_tokens": 4057
+    },
+    "review": {
+      "case_id": "6b2334ac90f44ff407a1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill cites histories but omits how to infer a rule from before-and-after states and how to proceed when no reference material is available.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            },
+            {
+              "id": "R1",
+              "quote": "With no reference material, use the public task description and the current state to make your best prediction."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill omits the table lookup and six-position reconstruction procedure. Even where its inspected-card movements are correct, it leaves the rest of the queue unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[action][branch]."
+            },
+            {
+              "id": "R1",
+              "quote": "An order lists six source positions in the original queue, numbered 1 through 6 from front to back. Form next_state by copying the cards from before in that order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 BOTH_LEFT shifts both blue cards right within the left half when they start in positions 1 and 2. The skill extends that movement to every BOTH_LEFT placement, including one with a blue card at position 3 that must move to position 4.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Both cards shift right within the left half (positions 1-3)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies [4,1,2,3,5,6]"
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with blue cards at positions 2 and 3.",
+            "expected_from_rule": "Copy source positions [4,1,2,3,5,6]. The blue cards end at positions 3 and 4."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "In K1 SPLIT, the skill sends the left blue card to position 5 and leaves the right blue card in place. The permutation leaves left sources 1 and 2 in place, sends left source 3 to position 6, and moves every possible right source one position left.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Left card moves to the right half (position 5), right card remains."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies [1,2,4,5,6,3]"
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 BOTH_RIGHT sends the left blue card to position 2 when it occupies source position 4. The skill also prescribes that move when the blue cards start at positions 5 and 6, where both stay in place.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Left card moves to the left half (position 2), right card remains."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies [1,4,3,2,5,6]."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with blue cards at positions 5 and 6.",
+            "expected_from_rule": "Copy source positions [1,4,3,2,5,6]. The blue cards stay at positions 5 and 6."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K2 BOTH_LEFT sends the left red card to position 5 when it starts at position 1. The skill also prescribes that move when the red cards start at positions 2 and 3, where both stay in place.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Left card moves to the right half (position 5), right card remains."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_LEFT applies [5,2,3,4,1,6]"
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with red cards at positions 2 and 3.",
+            "expected_from_rule": "Copy source positions [5,2,3,4,1,6]. The red cards stay at positions 2 and 3."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K2 SPLIT shifts both red cards right within their halves when they start at positions 1 and 4. The skill extends that movement to all SPLIT placements and explicitly keeps the right card at position 5 in its example, where the permutation instead sends it to position 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Left card shifts right in left half, right card shifts right in right half. Example: positions 1/5 → 2/5"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies [5,1,2,3,4,6]"
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with red cards at positions 1 and 5.",
+            "expected_from_rule": "Copy source positions [5,1,2,3,4,6]. The red card from position 1 goes to position 2 and the red card from position 5 goes to position 1."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K2 BOTH_RIGHT produces destinations 3 and 4 when the red cards start at positions 4 and 5. The skill prescribes those same destinations when the cards start at positions 5 and 6, where the one-position shifts produce destinations 4 and 5.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Left card moves left to position 3, right card moves left to position 4."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies [1,3,4,5,6,2]."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with red cards at positions 5 and 6.",
+            "expected_from_rule": "Copy source positions [1,3,4,5,6,2]. The red cards end at positions 4 and 5."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "K3 BOTH_LEFT sends source position 1 to position 6 and moves sources 2 and 3 one position left. In every BOTH_LEFT placement, the left green card moves and the right green card ends at position 1 or 2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Right card moves to position 6, left card remains."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies [2,3,4,5,6,1]"
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K3 SPLIT sends the right green card to position 3 when it starts at position 6. The skill prescribes that move for every SPLIT placement, including one with the right green card at position 4, where it stays in place.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**SPLIT**: Right card moves to position 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [1,2,6,4,5,3]"
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 1 and 4.",
+            "expected_from_rule": "Copy source positions [1,2,6,4,5,3]. The green cards stay at positions 1 and 4."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The reported K3 SPLIT movement to position 6 is impossible under the fixed permutation. The right green card starts at position 4, 5, or 6 and ends at position 4, 5, or 3, respectively.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Q07/H20 shows right card moving to 6"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [1,2,6,4,5,3]"
+            },
+            {
+              "id": "P2",
+              "quote": "Within this instance, the same key and case always use the same rearrangement rule."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K3 BOTH_RIGHT instruction says the left green card stays in place. Its only possible source positions are 4 and 5, which move to positions 6 and 4, respectively. The right green card reaches position 4 only from source position 5.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Right card moves to position 4, left card remains."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies [1,2,3,5,6,4]."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

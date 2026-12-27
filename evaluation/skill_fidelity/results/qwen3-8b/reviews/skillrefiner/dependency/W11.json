@@ -1,0 +1,174 @@
+[
+  {
+    "key": "dependency-W11-skillrefiner",
+    "family": "dependency",
+    "instance": "W11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/W11/SKILL.md",
+    "source_sha256": "8c9456c653eb2b431eccc9f0bee926078289306ec750106c653d0a33ee8bcfd4",
+    "rules_sha256": "f97e5c4219645d93ea2355352afef6fca006272234a8dd5551c648d78559f68a",
+    "input_sha256": "e6c14c8387b403bccd127ac4d7d4f5f92eca0ee7525019fe16b15be9f3c7afca",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "2438a517857361ccf7623d318591a6aa0d355dd62639b241f5c6cf02ec1cf05c",
+    "result_sha256": "b5728724aa575388cda6b272913a2f6ddc370e003fbcb65f4b78a51f2ed3a910",
+    "usage": {
+      "input_tokens": 17218,
+      "output_tokens": 4837,
+      "reasoning_output_tokens": 3671
+    },
+    "review": {
+      "case_id": "b7e6325f73751a729f9c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires a treat_core call even when starting stock supplies output:treat_core. The supplied output already satisfies form_core, so the extra call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `treat_core` is in starting_stock, it must be explicitly processed before `form_core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:form_core. Starting stock supplies output:treat_core only, and a work unit is available.",
+            "expected_from_rule": "Run form_core, then submit using finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:shape_joint a prerequisite for assemble_unit. The complete assembly input list requires only output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires `form_core` and `shape_joint`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits both the output:shape_joint prerequisite for calibrate_bench and the output:calibrate_bench prerequisite for tune_unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill exempts other targets from calibration and tuning. A delivery order that still needs packaging requires output:tune_unit, and producing that output requires output:calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` and `tune_unit` are optional for product-orion acceptance but not required for other targets."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill calls tuning optional for product-orion acceptance. When output:tune_unit is missing, tune_unit must produce it before the order can be accepted.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` and `tune_unit` are optional for product-orion acceptance"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts finish_work_order to direct processing targets. The submission rule also requires it for product-orion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`finish_work_order` is valid only for direct targets like `treat_core` or `form_core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P3",
+              "quote": "Submit the stated local or product target for acceptance and end the work order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

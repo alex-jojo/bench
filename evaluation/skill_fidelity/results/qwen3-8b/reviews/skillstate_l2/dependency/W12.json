@@ -1,0 +1,237 @@
+[
+  {
+    "key": "dependency-W12-skillstate_l2",
+    "family": "dependency",
+    "instance": "W12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/dependency/W12/SKILL.md",
+    "source_sha256": "feaafc490dbc39e7e68616acd08ce047c7948438e63340a8612714a7555aa48b",
+    "rules_sha256": "f1a7802deccb40397d8d8826d35177a7871793e7c421c22e05333b8cd647db24",
+    "input_sha256": "524ed617cda76ea71ac8b2f582ab3e95ef891a03501bc8fc6574147e0a785a16",
+    "batch": "original",
+    "request_sha256": "696f8b0c040ad25a38926c2943ce936da95e5e620e6f6acab55c576f0d439552",
+    "result_sha256": "31575b857b3692e9e69b09bb0b91736050951ebae8df157016d7c1bf2801f3bc",
+    "usage": {
+      "input_tokens": 18402,
+      "output_tokens": 7850,
+      "reasoning_output_tokens": 5965
+    },
+    "review": {
+      "case_id": "86657e3d58ae36f1eaa5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill predicts treat_core success only when its output is the order target. It leaves success unspecified when that output is missing and needed to run form_core for a form_core order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:treat_core' and action == 'treat_core'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill predicts activate_joint success only when its output is the order target. It leaves success unspecified when that output is missing and needed to run shape_joint for a shape_joint order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "required_output == 'output:activate_joint'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly calls treat_core a prerequisite for assemble_unit. The exhaustive input list requires only output:form_core, so supplied output:form_core satisfies the input requirement even when output:treat_core is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The presence of 'form_core' and 'treat_core' is confirmed as prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Even with both outputs listed by the skill available and sufficient resources, the skill leaves assemble_unit success unspecified when assembly is missing from a product-orion order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:assemble_unit'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The calibrate_bench failure branch extends candidate_void to a fresh call with its sole required input present. After activate_joint and shape_joint succeed on a tune_unit order, the missing core outputs trigger the skill's failure prediction even though calibration is legal and required for tuning.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output != 'output:calibrate_bench' && available_outputs does not contain 'output:form_core' || available_outputs does not contain 'output:shape_joint' || available_outputs does not contain 'output:activate_joint' || available_outputs does not contain 'output:treat_core', operation fails with candidate_void status"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "On a local tune_unit order, activate_joint and then shape_joint have succeeded. Those are the only available outputs. Calibration has never run, and two work units and three calls remain.",
+            "expected_from_rule": "Run calibrate_bench. It succeeds and produces output:calibrate_bench."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "When all four inputs listed by the skill are available on a tune_unit order and calibration is missing, neither skill branch applies. The skill leaves calibration success unspecified even though tuning requires its output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:calibrate_bench'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only tune_unit branch is limited to a tune_unit order with six listed outputs. It leaves success unspecified when supplied output:calibrate_bench is the only input available, and when tuning is needed for product-orion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:activate_joint' and 'output:assemble_unit' and 'output:calibrate_bench' and 'output:form_core' and 'output:shape_joint' and 'output:treat_core' and required_output is 'output:tune_unit'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends product-orion rejection to cases where an intermediate output is absent. Supplied assembly and tuning outputs satisfy the complete acceptance rule, but the skill predicts publication_rejected if calibration, forming, shaping, or treatment output is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs is missing any of output:assemble_unit, output:calibrate_bench, output:form_core, output:shape_joint, output:treat_core, output:tune_unit or required_output:product-orion is incomplete, publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "A product or delivery order requires all outputs in its acceptance rule."
+            }
+          ],
+          "example": {
+            "facts": "A product-orion order starts with only output:assemble_unit and output:tune_unit in starting_stock and has one call available for submission.",
+            "expected_from_rule": "Submit with finish_work_order. The product-orion submission is accepted."
+          }
+        }
+      ]
+    }
+  }
+]

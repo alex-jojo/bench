@@ -1,0 +1,143 @@
+[
+  {
+    "key": "boolean-CO11-skillrefiner",
+    "family": "boolean",
+    "instance": "CO11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/CO11/SKILL.md",
+    "source_sha256": "e4df8c05f005b0d3eec908ea1a27cf0c4a1838a2f385d3565bab36ef0506e9ef",
+    "rules_sha256": "068bdfc0d65a6285b1c9cd9bc0764cad3b1c2d1e4f474baad889c2dfbdaefaf7",
+    "input_sha256": "6a0c124e69a473c476b689ce1c3ca70896b95fa3cb9c0dffbfa358b63010fb61",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "2d9b1579b2d007a0b96b2b4b81226c8238e7fa869fa435b7d092dfebb437f037",
+    "result_sha256": "6a1f75ccca8bd8b08d1eb612c835c2231e785084a5bea763b92e3d5b7c03e8b4",
+    "usage": {
+      "input_tokens": 17003,
+      "output_tokens": 3624,
+      "reasoning_output_tokens": 2402
+    },
+    "review": {
+      "case_id": "d9d13775d255fa054d2e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For a Python file under `sdk/tests/` outside payments and the three named directories, condition b selects `@example/quality`. The first reference rule requires `@example/sdk-tooling`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/`, map to `@example/quality`. This is evaluated after conditions a and (c/d/e)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The directory rule selects `@example/sdk-tooling` where the reference requires `@example/core`, after the test-Python rule is ruled out. It also treats `v2` and `models` as independent triggers. With just one of those directories and no other reference trigger, the reference selects `@example/quality`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any of the directories `generated`, `v2`, or `models` exist at any depth in the path, map to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `v2` directory and is in the `models` directory."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Making payments the highest-priority rule extends `@example/payments` to files covered by the earlier test-Python or directory rules. For the example path, the skill selects `@example/payments`, but the reference stops at the test-Python rule and requires `@example/sdk-tooling`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, map to `@example/payments`. This takes precedence over all other conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and has a `.py` extension, select @example/sdk-tooling.\n2. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `v2` directory and is in the `models` directory.\n3. If the file is in the `payments` module, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v1/custom/codecs/test_refund_codec.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a Python file under `sdk/src/` outside payments and the three named directories, the skill's extension rule selects `@example/core`. No reference condition matches, so the reference requires `@example/quality`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the filename ends with `.py`, map to `@example/core`. This is evaluated after conditions a, (c/d/e), and b."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is under `sdk/tests/` and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six features are false, both policies reach their default. The skill selects `@example/core`, while the reference requires `@example/quality`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions apply, map to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

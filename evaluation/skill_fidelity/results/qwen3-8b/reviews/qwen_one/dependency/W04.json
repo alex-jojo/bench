@@ -1,0 +1,179 @@
+[
+  {
+    "key": "dependency-W04-qwen_one",
+    "family": "dependency",
+    "instance": "W04",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/W04/SKILL.md",
+    "source_sha256": "576be57072d668caf1bf270f1fe9b5bf0793baee76dc35e57ebfa832bdfba1d8",
+    "rules_sha256": "453030b37c727f0cc8e85a6bb198f22c0832454968d0443f64c8323fe1020d76",
+    "input_sha256": "d289cf671ab0e449e0d8cbb9e05bfd7d586ca1942648d5e66287a11d670833dd",
+    "batch": "original",
+    "request_sha256": "1c062e52e3d1dc51ea503e15c95a7d039d21f9b69a48d85183a8d9c87d1ec73f",
+    "result_sha256": "6c89931d8823d5de9b0c807cf13c921faad5e1346e8c44fbb7bc299fafa410c4",
+    "usage": {
+      "input_tokens": 17342,
+      "output_tokens": 4292,
+      "reasoning_output_tokens": 3174
+    },
+    "review": {
+      "case_id": "b2e492d2692ac0526d91",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivery sequence puts form_core before activate_joint, but the general prerequisite guidance gives only a weaker necessary condition. It leaves the specific requirement for output:form_core unstated for activation on other orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`activate_joint` requires `treat_core` or `form_core`"
+            },
+            {
+              "id": "S1",
+              "quote": "For product delivery, follow:"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves unspecified that calibrate_bench can run without any other processing output, including on a local order for calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some steps (e.g., `calibrate_bench`) may be optional or reorderable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the delivery chain remains valid without calibration. If tuning still needs to be performed and no calibration output is available, tune_unit cannot succeed until calibrate_bench produces its required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some steps (e.g., `calibrate_bench`) may be optional or reorderable, but their absence doesn’t invalidate the chain."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill fixes assemble_unit before tune_unit for delivery. Tuning may precede assembly once calibration is available because the two operations have independent prerequisites.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For product delivery, follow:"
+            },
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` → `tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill does not specify that output:shape_joint satisfies the processing requirement for product-solis.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill does not specify that output:assemble_unit satisfies the processing requirement for product-luma.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds a call when starting_stock already supplies the target output and the order can be submitted immediately.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Begin with `inspect` to identify starting stock and available outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

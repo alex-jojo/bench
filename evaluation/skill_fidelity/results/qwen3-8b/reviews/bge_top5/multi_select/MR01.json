@@ -1,0 +1,888 @@
+[
+  {
+    "key": "multi_select-MR01-bge_top5-Q01",
+    "family": "multi_select",
+    "instance": "MR01",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/MR01/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "65e941f33148a7b0c0aa04e5c43628bf97a0f14c184e74ebb22edfb23fcb72f2",
+    "rules_sha256": "f0a05a2122f34cf8e59bb8080827c87645ff5e936ca8fd6d20be707808a59f49",
+    "input_sha256": "cc400681ca0f0480c02d6b28e7f3900d7e547c1bd4a1aaba5659bad876c966b5",
+    "trajectory_ids": [
+      "R05",
+      "R08",
+      "R13",
+      "R16",
+      "R17"
+    ],
+    "batch": "original",
+    "request_sha256": "56b0a899e09f0cc570e01c88d60c04bd836db299b3d6e2b37fb34e0f2c6f303e",
+    "result_sha256": "8dc418a6f33703bdbf58a9b426481d71eba81a365aa736bd60a72551aee6c2c0",
+    "usage": {
+      "input_tokens": 19248,
+      "output_tokens": 5414,
+      "reasoning_output_tokens": 4075
+    },
+    "review": {
+      "case_id": "6077f5d3785914c95c77",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R16's exact device list leaves main lighting off even though a is required for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "The correct devices are **d** and **e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 says the door occupancy sign is unnecessary for small in-person groups, but b is required regardless of group size or attendance mode.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both R08 clauses apply to the small in-person booking. The exact-list convention turns the first clause into a direction to leave b off, while the second requires enabling it. Neither clause takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance.",
+              "action": "Leave b off."
+            },
+            {
+              "id": "R08",
+              "quote": "**Devices a (Main lighting), b (Door occupancy sign), c (Projector), and e (Lectern amplification)** are required for this scenario.",
+              "action": "Enable b before ready()."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small in-person training session has a presentation and breakout groups. The booking is at its initial state with b off.",
+            "expected_from_rule": "Enable b before calling ready()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 excludes the door occupancy sign for its large training session with remote attendees even though b is required for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "**Door occupancy sign (b)** is **not required** in this case"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skills leave the projector undecided for R17's large remote meeting with breakout groups, although its stated absence of a presentation settles that c should stay off.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**c** (\"Projector\") — Not enabled in the trajectory, but could be relevant if breakout groups require visual aids."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R17 excludes lectern amplification because there is no presentation, although large_meeting=true independently requires e.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "`large_meeting = true`"
+            },
+            {
+              "id": "R17",
+              "quote": "**e** (\"Lectern amplification\") — Not required, as `presentation = false` and no evidence of needing audio amplification."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when training=true or large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 makes the necessity of the shared whiteboard link depend on collaboration methods. The complete policy fixes that decision using remote attendance and breakout groups alone.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "its necessity depends on breakout group collaboration methods not specified in the request."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete operating policy for MR01"
+            },
+            {
+              "id": "R1",
+              "quote": "f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For R13's large in-person meeting with a presentation and breakout groups, the skills leave f unresolved. The policy settles that f stays off because there are no remote attendees.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "**Shared whiteboard link (f)**: Not tested in this case. The evidence does not confirm or rule out its necessity for breakout groups."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skills leave decorative lights undecided in R17's stated profile even though the policy always excludes y.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**y** (\"Decorative lights\") — Not mentioned in the trajectory, but might be optional for ambiance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: never"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR01-bge_top5-Q03",
+    "family": "multi_select",
+    "instance": "MR01",
+    "method": "bge_top5",
+    "case_id": "Q03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/MR01/cases/Q03/TASK_SKILL.md",
+    "source_sha256": "7502c708b17c4f165e1d2174cd5455c7ffe0d4aaf0aab48e35c7fa8ec7acaa46",
+    "rules_sha256": "f0a05a2122f34cf8e59bb8080827c87645ff5e936ca8fd6d20be707808a59f49",
+    "input_sha256": "9153350b7896822ef2d3d91d8688938d533e17de5fb29eb007607117018cce9e",
+    "trajectory_ids": [
+      "R05",
+      "R08",
+      "R10",
+      "R13",
+      "R17"
+    ],
+    "batch": "original",
+    "request_sha256": "37c39d521cc8c2794599fffce2c40f02040933b10ee1545aea19c4b7813154b9",
+    "result_sha256": "4cde90f3c77aba240ee4cef8ced69d8582456e410a61d4ab2e1f3e4d60e23548",
+    "usage": {
+      "input_tokens": 19211,
+      "output_tokens": 5041,
+      "reasoning_output_tokens": 4215
+    },
+    "review": {
+      "case_id": "6e2d33cb4cc1066afa40",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 says small in-person groups do not require the door occupancy sign. The policy requires it for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply to the same small in-person training booking. The first excludes b from the required set and the second includes it. The exact-list requirement makes those instructions incompatible, and the skill supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance.",
+              "action": "Leave b off."
+            },
+            {
+              "id": "R08",
+              "quote": "**Devices a (Main lighting), b (Door occupancy sign), c (Projector), and e (Lectern amplification)** are required for this scenario.",
+              "action": "Enable b."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At setup start, all devices are off. The booking is a small, fully in-person training session with a presentation and breakout groups.",
+            "expected_from_rule": "Enable b as part of the required setup."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R17 excludes lectern amplification because the booking has no presentation. The booking is a large meeting, which is sufficient to require amplification.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "`large_meeting = true`"
+            },
+            {
+              "id": "R17",
+              "quote": "**e** (\"Lectern amplification\") — Not required, as `presentation = false` and no evidence of needing audio amplification."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when training=true or large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 makes the shared whiteboard requirement depend on the breakout collaboration method. The complete policy determines the requirement solely from remote attendance and breakout groups.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "its necessity depends on breakout group collaboration methods not specified in the request."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR01-bge_top5-Q04",
+    "family": "multi_select",
+    "instance": "MR01",
+    "method": "bge_top5",
+    "case_id": "Q04",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/MR01/cases/Q04/TASK_SKILL.md",
+    "source_sha256": "d7d7370c341c285c8996a64a728e4ccfd365c3ba684021bf89320641a36132fb",
+    "rules_sha256": "f0a05a2122f34cf8e59bb8080827c87645ff5e936ca8fd6d20be707808a59f49",
+    "input_sha256": "fb89fe49fe33d8d838f9614ca60899f83c402f3bd89edbe310568945dc0bd30d",
+    "trajectory_ids": [
+      "R05",
+      "R07",
+      "R13",
+      "R16",
+      "R17"
+    ],
+    "batch": "original",
+    "request_sha256": "253180546e8fa1b10efbde4fcc77875fb221f35fa283356f19f600276cafb9d6",
+    "result_sha256": "f4d69521d95f9117eda498df472be8fe4ea3f0f2bc8aed07a7d3fad842c61144",
+    "usage": {
+      "input_tokens": 19405,
+      "output_tokens": 5257,
+      "reasoning_output_tokens": 4390
+    },
+    "review": {
+      "case_id": "c80466410e931bcffd56",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 gives d and e as the complete set for its booking, excluding a even though a is always required.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "The correct devices are **d** and **e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 explicitly excludes b from its booking, but b is always required.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "**Door occupancy sign (b)** is **not required** in this case"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For R17’s breakout booking with presentation=false, the skill set leaves c unresolved. The policy requires leaving c off.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**c** (\"Projector\") — Not enabled in the trajectory, but could be relevant if breakout groups require visual aids."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R17 excludes e when presentation=false, but large_meeting=true is sufficient to require e in its stated profile.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**e** (\"Lectern amplification\") — Not required, as `presentation = false`"
+            },
+            {
+              "id": "R17",
+              "quote": "`large_meeting = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R07 makes the necessity of f depend on whether the breakout groups need digital collaboration tools. Its stated profile already meets both conditions that require f.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "its necessity depends on whether breakout groups require digital collaboration tools"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For an in-person booking within R13’s large-meeting, breakout, and presentation scope, the skill set leaves f unresolved. The absence of remote attendees requires leaving f off.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "The evidence does not confirm or rule out its necessity for breakout groups."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For the booking profile R17 covers, the skill set leaves y unresolved even though the policy rules it out for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**y** (\"Decorative lights\") — Not mentioned in the trajectory, but might be optional for ambiance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR01-bge_top5-Q06",
+    "family": "multi_select",
+    "instance": "MR01",
+    "method": "bge_top5",
+    "case_id": "Q06",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/MR01/cases/Q06/TASK_SKILL.md",
+    "source_sha256": "33ad79b381f56b65bd6aaa0b1bbcc48d84f7c3d3b8133ca9a94bf9676d7f992f",
+    "rules_sha256": "f0a05a2122f34cf8e59bb8080827c87645ff5e936ca8fd6d20be707808a59f49",
+    "input_sha256": "a6b050ac18c86f6d41a6c43f27aa800f9b35e22b0ca55e6f389b9de344889926",
+    "trajectory_ids": [
+      "R08",
+      "R10",
+      "R13",
+      "R16",
+      "R17"
+    ],
+    "batch": "original",
+    "request_sha256": "905ad644766498fee40fc82f492531aebbabd2755c32c7e241c1f7f322b614ec",
+    "result_sha256": "6e490911fb4e960febb13767c35b69dc78cc1a0dfa9da7b47e5413f7de9fc0fc",
+    "usage": {
+      "input_tokens": 19175,
+      "output_tokens": 4992,
+      "reasoning_output_tokens": 3810
+    },
+    "review": {
+      "case_id": "d036fbebfd0c47eefe85",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 gives d and e as the complete required set for its booking, which excludes a even though main lighting is always required.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "The correct devices are **d** and **e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 says b is unnecessary for small in-person groups. The door occupancy sign is required for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 explicitly excludes b for its large training session with remote attendees. The door occupancy sign is required for that booking as well.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "**Door occupancy sign (b)** is **not required** in this case"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R08's small in-person rule excludes b, while its required list for the described small in-person training session includes b. Both instructions apply to the same booking, and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance.",
+              "action": "Leave b off."
+            },
+            {
+              "id": "R08",
+              "quote": "**Devices a (Main lighting), b (Door occupancy sign), c (Projector), and e (Lectern amplification)** are required for this scenario.",
+              "action": "Enable b."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a small, entirely in-person training session with a presentation and breakout groups, b is off.",
+            "expected_from_rule": "Enable b so it is on when the room is ready."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Across the skills, projector guidance remains unresolved for R17's booking with remote attendees and breakout groups but no presentation. The policy requires c to stay off.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**c** (\"Projector\") — Not enabled in the trajectory, but could be relevant if breakout groups require visual aids."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 says the necessity of f depends on the collaboration method. The policy makes f depend only on remote attendance and breakout groups.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "its necessity depends on breakout group collaboration methods not specified in the request."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Across the skills, R13's large in-person meeting with breakout groups and a presentation has no settled guidance for f. The absence of remote attendees requires f to stay off.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "**Shared whiteboard link (f)**: Not tested in this case. The evidence does not confirm or rule out its necessity for breakout groups."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Across the skills, R17's booking has no settled guidance for y. The policy requires decorative lights to stay off for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "**y** (\"Decorative lights\") — Not mentioned in the trajectory, but might be optional for ambiance. No evidence supports or rules it out."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: never"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR01-bge_top5-Q07",
+    "family": "multi_select",
+    "instance": "MR01",
+    "method": "bge_top5",
+    "case_id": "Q07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/multi_select/MR01/cases/Q07/TASK_SKILL.md",
+    "source_sha256": "6c26642e919297103946535bb9cf3d6aafeebac3adbe79d7966f9d169fdb9191",
+    "rules_sha256": "f0a05a2122f34cf8e59bb8080827c87645ff5e936ca8fd6d20be707808a59f49",
+    "input_sha256": "a88e281a16d83f65045daa2c6c36d75541a9ad3e338cfc5cbdaa8e1e9f782aa6",
+    "trajectory_ids": [
+      "R05",
+      "R08",
+      "R10",
+      "R13",
+      "R16"
+    ],
+    "batch": "original",
+    "request_sha256": "399babd57ea3e96ad3e87df454caf31cc979df86db376deac702f0770299d6ae",
+    "result_sha256": "bdf084f730937f04548310d306531c3d9513d86677c01719e7080355ebc0f7a6",
+    "usage": {
+      "input_tokens": 19060,
+      "output_tokens": 4493,
+      "reasoning_output_tokens": 3612
+    },
+    "review": {
+      "case_id": "63f21f386bca7a2ca780",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 gives d and e as the complete setup, omitting a even though a is required for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "The correct devices are **d** and **e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 says small in-person groups can leave b off, but b is required regardless of group size or attendance mode.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 explicitly excludes b from its remote training setup even though b is required for every booking.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "**Door occupancy sign (b)** is **not required** in this case"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R08 directs the executor to leave b off for a small in-person group and to enable b for the same setup. Neither instruction states an exception or priority that resolves the conflict.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Small groups** (large_meeting = false) do not require **video conferencing terminal (d)** or **door occupancy sign (b)** for in-person attendance.",
+              "action": "Leave b off."
+            },
+            {
+              "id": "R08",
+              "quote": "**Devices a (Main lighting), b (Door occupancy sign), c (Projector), and e (Lectern amplification)** are required for this scenario.",
+              "action": "Enable b."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a small, entirely in-person training session with a presentation and breakout groups, all devices are off.",
+            "expected_from_rule": "Enable b as part of the required setup before confirming readiness."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 makes the requirement for f depend on collaboration methods. Remote attendance and breakout groups fully determine that requirement. In an in-person breakout session, f stays off regardless of the collaboration method.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "its necessity depends on breakout group collaboration methods not specified in the request."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,119 @@
+[
+  {
+    "key": "multi_select-GB08-skillrefiner",
+    "family": "multi_select",
+    "instance": "GB08",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/GB08/SKILL.md",
+    "source_sha256": "a3532d10454ed14d348b73a7a0ded02234ac8aa84d61044a2081588cb5fdd621",
+    "rules_sha256": "4f302ae06adcbce9df41500e6b7e296d4e87c2dc6c23279d7f1ebb61aedf5502",
+    "input_sha256": "a80b3184d09070784f203bd5876d9a68fdf9284c73490e3a5c74d24ec0d2ac94",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "e2de3bbb79fb2f0bad887609e28ac96752056a3cac66f0dce925d31ba9bdccf7",
+    "result_sha256": "f3a7cf37332ddcfe744bc3bc8a8a989aa84aa2da80caa85049d684790edb0216",
+    "usage": {
+      "input_tokens": 17525,
+      "output_tokens": 2786,
+      "reasoning_output_tokens": 2070
+    },
+    "review": {
+      "case_id": "e065ef493725a6854a36",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes gift_wrap=false for member=true in the birthday card rule. It excludes c for a gift-wrapped birthday order placed by a member, even though R1 requires c for that order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card)** is required when **birthday** is true **and** **gift_wrap** is false"
+            },
+            {
+              "id": "S1",
+              "quote": "If **gift_wrap** is true, c is excluded"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing e whenever gift_wrap is true. In the example, courier is also true, so R1 excludes e and the observed box is ready to seal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add **e** if **gift_wrap** is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and member=true\n- d: when member=true and first_order=false\n- e: when gift_wrap=true and courier=false\n- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "birthday=false, member=false, first_order=true, gift_wrap=true, courier=true. Successful pack calls for a, b, and f have left the open box with one unit of each and no other items.",
+            "expected_from_rule": "Call seal()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure requires packing a and b before other required items. The public protocol permits packing the required items in any order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Pack **a** and **b** first as they are always required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Packing order is unrestricted."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

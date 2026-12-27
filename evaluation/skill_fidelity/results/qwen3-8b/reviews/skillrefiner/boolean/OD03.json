@@ -1,0 +1,147 @@
+[
+  {
+    "key": "boolean-OD03-skillrefiner",
+    "family": "boolean",
+    "instance": "OD03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/OD03/SKILL.md",
+    "source_sha256": "519f9900c61bb4192352415c6b58e6b0e2f78e364371f41341510bda0416c742",
+    "rules_sha256": "e05f07f3063fd5dc0567149c0027b8e0b3a4b4dc7a7daf2133efd7023c8b75bd",
+    "input_sha256": "89cdc90fc643c47b7745e75e66d896eb4b2dd8bc74d82b21659a6f08ea6638e8",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "61df9a0e6aa3cc43f7ba438dec8233829259328cfc6cf09aa21146518b726540",
+    "result_sha256": "f39be3d4399bf9b40afd8a7ff558202e393b657ac0844efd74ab7c0d6067923f",
+    "usage": {
+      "input_tokens": 16329,
+      "output_tokens": 2468,
+      "reasoning_output_tokens": 1594
+    },
+    "review": {
+      "case_id": "083edb440ced377daf71",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "On a first order with a merchandise subtotal of at least CNY 200, both first conditions match. S1 selects Double points, while R1 requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` (first order) is true → **Double points**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a returning customer who orders outside the app and includes a store-brand item on a weekend, S1 reaches its store-brand condition and selects Free shipping. R1 requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `e` (store-brand item) is true → **Free shipping**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e AND f -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 drops the Member requirement for CNY 20 off and allows its app condition to take precedence over a store-brand weekend order. In the example, S1 selects CNY 20 off because the first-order condition is false and the app condition is true. All three R1 conditions are false, so R1 requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` (first order) is true → **Double points**"
+            },
+            {
+              "id": "S1",
+              "quote": "If `c` (app) is true → **CNY 20 off**"
+            },
+            {
+              "id": "S1",
+              "quote": "If `e` (store-brand item) is true → **Free shipping**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion\ne AND f -> Double points\nb AND c -> CNY 20 off\nDefault -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer with a prior completed order places an app order containing no store-brand items.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a, c, and e are false, both sets of conditions fall through to their defaults. S1 selects No promotion, while R1 requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all conditions are false → **No promotion**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

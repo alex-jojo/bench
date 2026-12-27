@@ -1,0 +1,305 @@
+[
+  {
+    "key": "state_prediction-R12-trace2skill",
+    "family": "state_prediction",
+    "instance": "R12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/R12/SKILL.md",
+    "source_sha256": "c3326d807a171c3fa598b103e71366a1d56f6999c7802022809014e1c5ba6217",
+    "rules_sha256": "80c7333d02fa8b1e86a455f77f7192389a89de7da720a538a036bfaa82b3dd95",
+    "input_sha256": "fcd8c624b7c0f362a931c0a3828c717a8a61ed25ca9cbfdfad85ddd2dd565bb4",
+    "batch": "original",
+    "request_sha256": "f8541817adf9ef6c43077ddf5fc9b6a881e1a705d1a5264876ed43c934497ab9",
+    "result_sha256": "fe44d5f5d6da65386e9d7d3a7799c89b06658bf71df8c94e89ef572b6172525e",
+    "usage": {
+      "input_tokens": 16754,
+      "output_tokens": 4527,
+      "reasoning_output_tokens": 2536
+    },
+    "review": {
+      "case_id": "aaba286d1622eb9e1a7c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The goal-preservation check forbids a required removal when the goal lists that track and the budget gives no explicit permission. R1 requires the listed edit exactly once. In particular, K2 must remove a present CD even when the goal includes CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Do not remove tracks explicitly required in the goal state unless explicitly allowed by the action budget."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD"
+            },
+            {
+              "id": "P1",
+              "quote": "A recorded attempt earns 1 for reaching its goal within its action budget and 0 otherwise."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Final validation requires a separate goal-based deletion of unlisted tracks. Every edge other than the target of the prescribed edit must retain its pre-press state.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Remove any tracks not explicitly listed in the goal"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With CD present and required by the goal, the toggle clause requires removing CD and the goal-preservation clause forbids removing it. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If present, the action will remove it",
+              "action": "Remove CD."
+            },
+            {
+              "id": "S1",
+              "quote": "Do not remove tracks explicitly required in the goal state unless explicitly allowed by the action budget.",
+              "action": "Keep CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "A recorded attempt earns 1 for reaching its goal within its action budget and 0 otherwise."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD"
+            }
+          ],
+          "example": {
+            "facts": "Before contains only CD. Press K2. The goal contains CD, and the one-press budget gives no explicit permission to remove CD.",
+            "expected_from_rule": "Remove CD. The next map is empty."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AE is unrelated to K2's inspection pair and absent from the goal. The targeting prohibition requires retaining AE in the next map, while final validation requires deleting it. No stated priority resolves those requirements.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Do not modify unrelated tracks.",
+              "action": "Keep AE."
+            },
+            {
+              "id": "S1",
+              "quote": "Remove any tracks not explicitly listed in the goal",
+              "action": "Remove AE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD"
+            }
+          ],
+          "example": {
+            "facts": "Before contains CD and AE. Press K2. The goal contains only AB.",
+            "expected_from_rule": "Remove CD and retain AE. The next map contains only AE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When K1 inspects a direct AB connection, the skill removes AB. R2 instead selects removal of BE, and R1 requires retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 (AB)**: Toggles AB track presence/absence"
+            },
+            {
+              "id": "S1",
+              "quote": "if it exists, remove it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's +AB edit from indirect AB to every case with AB absent. On an empty map, the pair is disconnected and the skill adds AB, while R2 selects +AE and R1 leaves AB absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 (AB)**: Toggles AB track presence/absence"
+            },
+            {
+              "id": "S1",
+              "quote": "if absent, add it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE, indirect=+AB, disconnected=+AE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Before has no tracks. Press K1. The goal contains AB.",
+            "expected_from_rule": "Add AE. The next map contains only AE."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K2's +CD edit from disconnected CD to every case with CD absent. The C–A–D route makes CD indirect, so R3 selects -AC and R1 leaves CD absent. The skill adds CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 (CD)**: Toggles CD track presence/absence"
+            },
+            {
+              "id": "S1",
+              "quote": "if absent, add it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AC, disconnected=+CD."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Before contains only AC and AD. Press K2. The goal contains AC, AD, and CD.",
+            "expected_from_rule": "Remove AC. The next map contains only AD."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When K3 inspects a direct BE connection, the skill removes BE. R4 selects +AD, and R1 requires retaining BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 (BE)**: Toggles BE track presence/absence"
+            },
+            {
+              "id": "S1",
+              "quote": "if it exists, remove it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When BE is absent, the skill requires K3 to add BE. R4 selects -CE when BE is indirect and +BD when BE is disconnected. R1 leaves BE absent in both branches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 (BE)**: Toggles BE track presence/absence"
+            },
+            {
+              "id": "S1",
+              "quote": "if absent, add it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=-CE, disconnected=+BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

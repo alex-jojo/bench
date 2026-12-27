@@ -1,0 +1,209 @@
+[
+  {
+    "key": "multi_select-PR01-qwen_one",
+    "family": "multi_select",
+    "instance": "PR01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/multi_select/PR01/SKILL.md",
+    "source_sha256": "c0055a95a214df3b958897ef136bb7c8a4fe1334c168a4dbe0dce53d0103761d",
+    "rules_sha256": "d38f1719cd0f84b48e43da8b72e0320f4e26350065f22c3aefce2452394f9b14",
+    "input_sha256": "245c65a797ed4561d09ea42972f772609f2545cb5b275e3859177e40c61b5f92",
+    "batch": "original",
+    "request_sha256": "3d63affcd14c8ca102756a9415a1e5671e33ba8b6c8c6c4d7bca15f596b08569",
+    "result_sha256": "fc37f3a69a6eff916a5f51bdb636864787ac8996d26d7eaa34623ef0fafd25f3",
+    "usage": {
+      "input_tokens": 19775,
+      "output_tokens": 3328,
+      "reasoning_output_tokens": 2002
+    },
+    "review": {
+      "case_id": "f8e00bc4d0a54b448258",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the overseas requirement and directs the executor to apply Check C to a domestic direct supplier that works onsite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply if `settlement_channel == \"direct\"` and `onsite_service == true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and direct, and staff work onsite.",
+            "expected_from_rule": "Skip Check C."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check C is required for overseas direct settlement when services are offsite. The skill supplies an onsite trigger and leaves offsite application unresolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply if `settlement_channel == \"direct\"` and `onsite_service == true`."
+            },
+            {
+              "id": "S1",
+              "quote": "This suggests a possible exception or incomplete pattern."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The platform trigger drops the overseas requirement and directs the executor to apply Check D to domestic platform settlement even for a standard supplier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply if `settlement_channel == \"platform\"` or `supplier_tier == \"premium\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and through a platform, and the supplier tier is standard.",
+            "expected_from_rule": "Skip Check D."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The premium alternative bypasses the platform requirement and directs the executor to apply Check D to an overseas premium supplier paid directly.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply if `settlement_channel == \"platform\"` or `supplier_tier == \"premium\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is overseas and direct, and the supplier tier is premium.",
+            "expected_from_rule": "Skip Check D."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to apply Check E for anonymous data access. The complete policy requires personal data access for that check.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply if `data_access != \"none\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has anonymous data access.",
+            "expected_from_rule": "Skip Check E."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The premium alternative bypasses the onsite requirement and directs the executor to apply Check F to a premium supplier whose services are entirely offsite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply if `onsite_service == true` or `supplier_tier == \"premium\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier tier is premium and all services are offsite.",
+            "expected_from_rule": "Skip Check F."
+          }
+        }
+      ]
+    }
+  }
+]

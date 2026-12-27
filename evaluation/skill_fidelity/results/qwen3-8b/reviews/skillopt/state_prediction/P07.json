@@ -1,0 +1,161 @@
+[
+  {
+    "key": "state_prediction-P07-skillopt",
+    "family": "state_prediction",
+    "instance": "P07",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/P07/SKILL.md",
+    "source_sha256": "a3e55091f59ef955430c32cd347a990a2a455ad8429439f4dfba803cecd99eb4",
+    "rules_sha256": "25e15e5bcf2f4970f986049ab1c8b8db8db98cf9066f1ee18ce1e9b7107d3dc4",
+    "input_sha256": "01ddc45158d7b0dcb0e196d2d7ce7c4a8723f27ebfef8bcc0ac36f05294fd82e",
+    "batch": "original",
+    "request_sha256": "a47021deab88ba942acf58d416881eea016ca12424c83c5d6fb05376c7309bf0",
+    "result_sha256": "ef01c2ee0d6544924e052dae6d44f6f31376ec1108409b05d32764e333ded30a",
+    "usage": {
+      "input_tokens": 16530,
+      "output_tokens": 4011,
+      "reasoning_output_tokens": 2928
+    },
+    "review": {
+      "case_id": "db92eb33199fa3716049",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The lookup instruction identifies the input pair, but the skill set leaves unspecified that the selected table entry is the neighbor's final value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For each neighbor, use neighbor_table_00_01_10_11 based on (clicked_value, neighbor_value) pair"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 0, the skill substitutes a conditional left-neighbor flip for the required right-neighbor assignment to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Click 0**: Flip self to 1. Flip left neighbor if its original value is 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 1, the skill flips a right neighbor from 0 to 1 and leaves a right neighbor of 1 unchanged. The rule sets the right neighbor to 0 in both cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Click 1**: Flip self to 0. Flip right neighbor if its original value is 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g3 click on 0, the skill substitutes conditional top and bottom flips for the required left-neighbor assignment to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Click 0**: Flip self to 1. Flip top and bottom neighbors if their original value is 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]"
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g3 click on 1, the skill correctly brings a left neighbor of 0 to 1 and extends that update to the right neighbor. In the example it also flips C to 1, although C is outside B's left stencil and must retain 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Click 1**: Flip self to 0. Flip left and right neighbors if their original value is 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            },
+            {
+              "id": "P1",
+              "quote": "Check whether the clicked cell is 0 or 1 before the click."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click B with A=0, B=1, and C=0 on the top row.",
+            "expected_from_rule": "Set B to 0 and A to 1. Leave C at 0 and all other cells unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

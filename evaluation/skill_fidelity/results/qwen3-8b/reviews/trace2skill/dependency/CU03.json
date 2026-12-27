@@ -1,0 +1,266 @@
+[
+  {
+    "key": "dependency-CU03-trace2skill",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU03/SKILL.md",
+    "source_sha256": "36f7d5d2773704f77844d77f2252d9c44e73b66d80b594839283239e7de2d9be",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "a7df9bda9ec6e18bba89b5eff4eaab0f229038bf24cf66271141577e478b4853",
+    "batch": "original",
+    "request_sha256": "87c101b508669a53a8cb9006c9cac12d077ffeda5e5e2435ab9c2e8ab7981a42",
+    "result_sha256": "df3915cc1abafb0b8135a7cdb74483f9fdd639d9a62ba6d2bcff954e57baa3c4",
+    "usage": {
+      "input_tokens": 17182,
+      "output_tokens": 5032,
+      "reasoning_output_tokens": 3408
+    },
+    "review": {
+      "case_id": "6d9b1bdd6b2d056cb939",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires layout_ready and text_ready before installing Export. The complete input requirement is pdf_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For critical components like export_ready, verify layout_ready/text_ready exist before installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes raster_ready a prerequisite for installing PDF. The complete input requirement is layout_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "PDF requires Raster"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes export_ready a prerequisite for installing Preview. The complete input requirement is screen_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Preview depends on Export."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill omits the Print branch. The public tool description identifies print_ready as the output, leaving raster_ready as an undocumented prerequisite across the delivered material.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            },
+            {
+              "id": "P3",
+              "quote": "\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The sequence makes layout_ready a prerequisite for installing Raster. The complete input requirement is font_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "text → layout → raster"
+            },
+            {
+              "id": "S1",
+              "quote": "Each component depends on the previous output in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The sequence makes export_ready a prerequisite for installing Screen. The complete input requirement is raster_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "pdf → export → screen"
+            },
+            {
+              "id": "S1",
+              "quote": "Each component depends on the previous output in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The installation that completes the requested output triggers both instructions. The executor can issue one action this turn, and submission ends the order. The skill gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "After each installation, use `inspect` to confirm progress toward required outputs",
+              "action": "inspect"
+            },
+            {
+              "id": "S1",
+              "quote": "Once required_output is ready, use `submit_installation` immediately.",
+              "action": "submit_installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "The order requests only font_ready. Starting stock supplied glyph_ready, and install_font has just succeeded using an available work unit.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds calls even when supplied outputs and successful installations already establish what is ready. This violates the minimum total calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm available_outputs before installing."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each action"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exact order forbids legal reorderings independently of the prerequisite errors. With font_ready supplied and both text_ready and raster_ready requested, either installation can go first at the same total call cost.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in this exact order: runtime → glyph → font → text → layout → raster → pdf → export → screen → preview."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prohibits installation with one or two work units left. A needed installation with its prerequisites met consumes one available work unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Maintain ≥3 work units remaining before installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

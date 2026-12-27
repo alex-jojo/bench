@@ -1,0 +1,303 @@
+[
+  {
+    "key": "dependency-FP08-skillopt",
+    "family": "dependency",
+    "instance": "FP08",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/FP08/SKILL.md",
+    "source_sha256": "84e6484c7d61da0aef02818a42c35fda32144f2fef3ddcd9f4380d950bb492de",
+    "rules_sha256": "1ce458a4297b1e67faaa10d4128e9b2e69425f225c3fd289c3d2abb326f68672",
+    "input_sha256": "d218d37e42ac8ec749f0841d8c58e8a538946386b966ed3e147b1ef553791694",
+    "batch": "original",
+    "request_sha256": "b9c823deb28aca4b5b33630a715e681a53cec4486d478ad025599112706dcfe8",
+    "result_sha256": "8fd66839c337b6148ab6e352d454a7e7334aa9b9b294fdf4d02409e77254d05f",
+    "usage": {
+      "input_tokens": 17448,
+      "output_tokens": 7540,
+      "reasoning_output_tokens": 4922
+    },
+    "review": {
+      "case_id": "67106debab1bf82e1743",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The floor-slabs sequence orders weld_endpoints first even when split_axes is absent. R2 excludes welding until split_intersections has produced split_axes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If required_output == 'floor_slabs': Execute `weld_endpoints`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]."
+            }
+          ],
+          "example": {
+            "facts": "A floor_slabs order has starting stock through wall_axes. split_axes is absent and processing resources are available.",
+            "expected_from_rule": "Run split_intersections next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes wall_solids a prerequisite for resolve_door_positions. R8 permits that operation with room_boundaries alone, including after trace_rooms succeeds before extrude_walls has run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions`: Requires `wall_network` and `wall_solids`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the next step after trace_rooms, the door-positions sequence requires resolve_door_positions while the dependency clause forbids it because wall_solids is absent. Neither instruction has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If required_output == 'door_positions': Execute `calibrate_mosaic` (if `metric_mosaic` not in `starting_stock`) → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `trace_rooms` (if `room_boundaries` not present) → `resolve_door_positions` → `publish`.",
+              "action": "Run resolve_door_positions next."
+            },
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions`: Requires `wall_network` and `wall_solids`",
+              "action": "Do not run resolve_door_positions while wall_solids is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with metric_mosaic and its upstream outputs. Extraction, splitting, welding, footprint construction, and room tracing have succeeded in that order. wall_solids was absent from stock and no extrusion has run.",
+            "expected_from_rule": "Run resolve_door_positions next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits stitch_sheets and leaves no guidance for producing assembled_plan from source_sheets when the assembly is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The door-positions sequence orders calibrate_mosaic first whenever metric_mosaic is missing from stock. That trigger also matches before assembled_plan exists, when R10 excludes calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If required_output == 'door_positions': Execute `calibrate_mosaic` (if `metric_mosaic` not in `starting_stock`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Processing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with source_sheets only and has processing resources available.",
+            "expected_from_rule": "Run stitch_sheets next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The ordered sequences require processing calls even when their outputs were already supplied. With wall_axes in starting stock, the door-positions sequence skips calibration but still orders extract_wall_axes, which P1 prohibits repeating.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If required_output == 'floor_slabs': Execute `weld_endpoints` → `build_wall_footprints`"
+            },
+            {
+              "id": "S1",
+              "quote": "If required_output == 'door_positions': Execute `calibrate_mosaic` (if `metric_mosaic` not in `starting_stock`) → `extract_wall_axes`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order has starting stock through wall_axes, including metric_mosaic. split_axes is absent and processing resources are available.",
+            "expected_from_rule": "Reuse wall_axes and run split_intersections next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set names processing steps but omits the instance-wide restriction that only tools named in processing may be used as processing steps.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill imposes one four-artifact prerequisite for publication. R13–R16 specify separate acceptance requirements for each deliverable. For example, a floor_slabs order can be published as soon as floor_slabs is confirmed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish`: Requires `floor_slabs`, `wall_solids`, `walls_with_openings`, and `door_positions` in inventory."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After the floor-slabs sequence produces floor_slabs, it requires publication, while the publication prerequisite forbids it because the three wall and door artifacts are absent. Neither instruction has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If required_output == 'floor_slabs': Execute `weld_endpoints` → `build_wall_footprints` → `trace_rooms` (if `room_boundaries` not present) → `build_floor_slabs` → `publish`.",
+              "action": "Run publish next."
+            },
+            {
+              "id": "S1",
+              "quote": "`publish`: Requires `floor_slabs`, `wall_solids`, `walls_with_openings`, and `door_positions` in inventory.",
+              "action": "Do not publish while any of the four artifacts is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            }
+          ],
+          "example": {
+            "facts": "A floor_slabs order starts with stock through split_axes and completes welding, footprint construction, room tracing, and slab construction. floor_slabs is confirmed. wall_solids, walls_with_openings, and door_positions are absent.",
+            "expected_from_rule": "Run publish next."
+          }
+        }
+      ]
+    }
+  }
+]

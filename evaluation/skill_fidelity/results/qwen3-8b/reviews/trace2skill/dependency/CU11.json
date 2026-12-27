@@ -1,0 +1,187 @@
+[
+  {
+    "key": "dependency-CU11-trace2skill",
+    "family": "dependency",
+    "instance": "CU11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU11/SKILL.md",
+    "source_sha256": "0a78ff736aa58bce06175e6db4c1d464ad12a189535dfddcdfc08d1fa70f7be1",
+    "rules_sha256": "7793c1e17e7cf620bc0c7796a2270ffd22a3e5ff156738743f43bbbab569fe31",
+    "input_sha256": "d0fcf60e6a711f14aa3ff02362001a30ae5a6d604be86b3d7966fc7f30ccfb02",
+    "batch": "original",
+    "request_sha256": "7cf2e9489882dbe33705d4be85f833fe0ec7ed4e533f9360785a583b4b70a30f",
+    "result_sha256": "fd050839dfa69eafed4b0b6b26f00348fc929f43140492b227fba5877a7f92d4",
+    "usage": {
+      "input_tokens": 17169,
+      "output_tokens": 3225,
+      "reasoning_output_tokens": 2010
+    },
+    "review": {
+      "case_id": "fc723fba5705a5b002e4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The workflow makes Font part of the prerequisite phase even when the requested output has no Font dependency. On a Glyph-only order, the skill still directs the executor to install Font after Glyph. The convention permits only installations needed for the requested output, and the completed Glyph output triggers submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install prerequisite components (runtime, glyph, font) in validated order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "The order starts with empty stock and requests only glyph_ready. Runtime and Glyph have been installed successfully, Font is absent, and a work unit remains.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill omits both prerequisites on the Preview branch. It gives no guidance that Preview requires screen_ready and Screen requires pdf_ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill omits the Print branch. It gives no guidance that Print requires raster_ready, Raster requires text_ready, and Text requires font_ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The workflow mandates an inspection even when the supplied state already resolves the next action. When all requested outputs are in starting_stock, immediate submission takes one call and an inspection adds a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm starting_stock and target outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes empty stock a prerequisite for starting installation. Supplied outputs are ready and can satisfy installation prerequisites. For example, supplied runtime_ready allows installation of a missing, requested Glyph component when a work unit is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify starting_stock is empty before any installations."
+            },
+            {
+              "id": "S1",
+              "quote": "Confirm available_outputs is empty before first installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The warning substitutes failure to verify prerequisites for an actual missing prerequisite. An installation of a missing component with its prerequisites already present can succeed without a separate verification step.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Installing without prerequisite verification permanently voids the work image."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

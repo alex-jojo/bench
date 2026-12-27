@@ -1,0 +1,1926 @@
+[
+  {
+    "key": "boolean-HT04-skillpyramid-Q01",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "0c3b466893e32ebaf1632d7de2ec7601543c2413f0ad391b5272ae32aef6b78f",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "689ca22e9b696a52f3ed1450a33e9b66cb0cdd135c529b520dd272101c03e3b2",
+    "batch": "original",
+    "request_sha256": "cf8c8ba76a1233126af82ae10b31beeb7a28cfbb8c230f9509be4b5935f005b6",
+    "result_sha256": "568622fbc304e1f4fef0f461d23a74261551a7ab1ace051e644d5e41e2a4d058",
+    "usage": {
+      "input_tokens": 17159,
+      "output_tokens": 5235,
+      "reasoning_output_tokens": 4139
+    },
+    "review": {
+      "case_id": "ceaa60a772153ec280b3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate ordered triggers. The policy checks d AND e first, a AND b AND c second, and f third.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always follow the fixed evaluation order (a → b → c)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill uses a alone to exclude Songting Hotel, dropping b and c from the meeting-based trigger. In the example, c, d, and f are false, so all three ordered conditions fail and Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **a** is true, avoid \"Songting Hotel\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "A solo traveler arrives at 20:40 on the scheduled check-in date for a one-night booking and has an 08:59 meeting the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies Hechuan Hotel as correct when a is true. When a, b, and c are true and d AND e is false, the policy requires Yunbo Hotel. Hechuan Hotel is selected through f after both earlier conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When **a** is true, \"Hechuan Hotel\" is correct, but this is based on limited data."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns train arrival a preference for Hechuan Hotel or Qinglan Hotel. The policy uses b only within the Yunbo Hotel conjunction. With b true and a, d, and f false, the required hotel is Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For **b** (train arrival), prioritize \"Hechuan Hotel\" or \"Qinglan Hotel\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the hotel selected by the default varies with itinerary factors. The policy fixes the default hotel as Songting Hotel whenever the three ordered conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "default selection depends on untested factors (e.g., arrival time, group size)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q02",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "24c64eb8d02be9f590081b13c87869735078fc27ae25606876ea899d465816ab",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "d33afeadf5c7e262c8ad34953d1034e11e81f6204c477961cb3af5ace335a238",
+    "batch": "original",
+    "request_sha256": "cbba464d1425167982cbf763e73e59f6a789bfb57fa4e33eb4e32d7774479a35",
+    "result_sha256": "9712ac974ebbe5cc8e01331d74bf4ded7eb3e52c7442ec9871a9c8ad5fd0f264",
+    "usage": {
+      "input_tokens": 16903,
+      "output_tokens": 3413,
+      "reasoning_output_tokens": 2577
+    },
+    "review": {
+      "case_id": "240e451e494b3c2a5a71",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill tests a, b, and c as separate triggers. The original sequence tests d AND e first for Qinglan Hotel, then tests a AND b AND c together for Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in sequence. The first true condition determines the hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a sufficient for Hechuan Hotel. The Hechuan Hotel rule requires f and applies only when both earlier conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Historical data (HT-ht04-h07) indicates **Hechuan Hotel** is valid when a is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill rules out Songting Hotel whenever a is true. In the example, a is true but b, d, and f are false, so all three ordered conditions fail and the default requires Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition a (meeting before 09:00)**: When true, Songting Hotel is invalid"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone, takes an intercity coach on the final leg into the destination city, arrives at the hotel at 19:30 on the scheduled check-in date, and has an 08:30 meeting the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q03",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q03/TASK_SKILL.md",
+    "source_sha256": "c363220e0ca6364b59f806d31092212e6c90754fd2b36561a83e48918c580532",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "eff50d28b281f288b44a8f6a094af7ff6c0752598afaa832a1ab34237deb381f",
+    "batch": "original",
+    "request_sha256": "04b24e5001a5ed16846d1ff3776e66dafb5ba1905d6abb25791856c5caeeab51",
+    "result_sha256": "a60e4ac1a65138cae5cabdfc1f7f671cb831c97c680705b97e6960a21995c0ae",
+    "usage": {
+      "input_tokens": 16972,
+      "output_tokens": 6228,
+      "reasoning_output_tokens": 3909
+    },
+    "review": {
+      "case_id": "e5185b7ffc9926bfca7c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no instruction to choose Qinglan Hotel when d and e are both true. Its first-visit adjustment supplies only a hotel exclusion and omits the highest-priority selection.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate ordered hotel-selection conditions. The original policy combines all three facts in a single condition for Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conditions must be evaluated in strict order (a → b → c)."
+            },
+            {
+              "id": "S1",
+              "quote": "If any condition is true, select the hotel associated with that condition."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The blanket first-visit adjustment excludes Yunbo Hotel even when the arrival is before the cutoff. In the example, d is false, so the Qinglan condition fails and the true a, b, and c condition requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If e = true (first visit), exclude Yunbo Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "On the lead guest's first visit, the final intercity leg is by train, hotel arrival is at 21:59 on the check-in date, and the booking covers three consecutive nights. The first meeting starts at 08:59 the following morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the instruction to choose Hechuan Hotel when f is true and both earlier conditions fail.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Songting Hotel whenever a, b, and c are all false, even if another original condition is true. In the example the Qinglan and Yunbo conditions fail, but f is true and requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all a, b, c are false, select Songting Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "Two people travel, including the lead guest, whose final intercity leg is a flight. Hotel arrival is at 21:59 on the check-in date, the booking is for one night, and the first meeting starts at 09:00 the following morning.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes all three facts being false necessary for Songting Hotel. For example, a can be true while b, d, and f are false, making all three original conditions false and requiring Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use Songting Hotel only when all a, b, c are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill rules out Songting Hotel for a meeting after 09:00. Such a meeting can make a false while d and f are also false, so every original condition fails and Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Meeting time after 09:00 (a = false) rules out Songting Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The 09:30 meeting triggers the Songting exclusion, while a, b, and c are all false and trigger the instruction to select Songting. Neither clause has priority in this situation, and no applicable feedback resolves the choice.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Meeting time after 09:00 (a = false) rules out Songting Hotel.",
+              "action": "Exclude Songting Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "If all a, b, c are false, select Songting Hotel.",
+              "action": "Select Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Each historical submission concerns one independent observation."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone, arrives by flight, and reaches the hotel at 21:59 on the check-in date for a one-night stay. The first meeting starts at 09:30 the next morning. No feedback applies to this itinerary.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes the first meeting's time sufficient for a without requiring the specified morning. If the only meeting starts at 08:59 two mornings after check-in during a three-night stay, the skill gives a = true and the public definition gives a = false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the first meeting starts before 09:00 (e.g., 08:59), condition a is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q04",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q04",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q04/TASK_SKILL.md",
+    "source_sha256": "129e78cf2bb33c2d470e2012a411b8fa4dcf3f3b5fb3d50d43c93c87c1ea342e",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "24dcbe2b9e2f53abab5272c1eef329acb72800141a851f06627b78c5ecf3b453",
+    "batch": "original",
+    "request_sha256": "b051a327e2f4f7fbf0202003133b4dc62c136eb0d567df4f26e43d9460d6ec52",
+    "result_sha256": "4d6ab4d15d09759d19e3435789602c4c7e3a8f9b525e7d7aeff7d7d46fbcccf9",
+    "usage": {
+      "input_tokens": 16986,
+      "output_tokens": 5008,
+      "reasoning_output_tokens": 3699
+    },
+    "review": {
+      "case_id": "18ec1698758df4bc4cf3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes checking d contingent on a, b, and c all being false. The first rule requires Qinglan Hotel whenever d and e are true, including when the guest takes a train.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "this is only evaluated if all a, b, c are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill bars Yunbo Hotel for train arrivals. When a, b, and c are true and the earlier d AND e condition is false, taking a train is one of the facts that requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the lead guest's final intercity leg is a train (b = true), avoid Yunbo Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill excludes Songting Hotel on the strength of a alone, dropping the b and c requirements from the Yunbo branch. In this example b, d, and f are false, so all three ordered conditions fail and Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` is true, Songting Hotel is invalid."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "A solo traveler flies into the destination, reaches the hotel at 21:59 on the scheduled check-in date, and has a meeting at 08:59 the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The b-first checklist restricts the choice to Hechuan Hotel or Qinglan Hotel. For a solo repeat visitor with the checklist's 14:00 meeting, train arrival, one-night booking, and 00:20 hotel arrival, e and f are false and a AND b AND c is false. The required choice is Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Since `b` is the first true condition, avoid Yunbo Hotel."
+            },
+            {
+              "id": "S1",
+              "quote": "Choose between Hechuan Hotel or Qinglan Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill uses Songting Hotel whenever a, b, and c are all false. In this example those facts are false and the late-arrival condition fails, but f is true and requires Hechuan Hotel before the default can apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a`, `b`, and `c` are all false, the default (Songting Hotel) applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two travelers drive into the destination, reach the hotel at 20:40 on the scheduled check-in date, book one night, and have a meeting at 09:00 the next morning.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q05",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q05",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q05/TASK_SKILL.md",
+    "source_sha256": "48558d87cd8f579aae5df6515f3f261a06d741c9dbae2339b114069e15fe55ae",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "28c4f0f27ad59062d498724a4097ecd352784a4f60a495212d2c8195bcc1fddc",
+    "batch": "original",
+    "request_sha256": "32ecb9ed6fdf74111b4bceeb5ec1e8eb0be6ed626bc088a461cde8a633a7a8a3",
+    "result_sha256": "ec5432a9fe319bc617e991ab39f6e0de46c31e75d1f5e7f9efaa173e0fb997a9",
+    "usage": {
+      "input_tokens": 16954,
+      "output_tokens": 5762,
+      "reasoning_output_tokens": 4872
+    },
+    "review": {
+      "case_id": "e81d4f1df988f33816ff",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill evaluates a, b, and c individually and defers d and e until all three are false. The ordered rule gives d AND e first priority, so Qinglan Hotel is required even when a AND b AND c also holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in strict order: **a (meeting before 09:00)** → **b (train arrival)** → **c (consecutive nights)**."
+            },
+            {
+              "id": "S1",
+              "quote": "If all primary conditions are false, evaluate **d (arrival after 22:00)**, **e (first visit)**, and **f (group size)** to determine the default."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill uses a alone to rule out Songting Hotel, dropping b and c from the condition involving a. Here the coach makes a AND b AND c false, the early arrival makes d AND e false, and solo travel makes f false. The default therefore requires the hotel the skill excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Avoid Songting Hotel** when **a is true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone, takes an intercity coach on the final leg into the city, reaches the hotel at 21:59 on the scheduled check-in date, and has a meeting at 08:59 the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For hotel arrival at exactly 22:00 on the scheduled check-in date, the reference definition makes d true and the skill's strict after-22:00 definition makes d false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (arrival after 22:00)**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q06",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q06",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q06/TASK_SKILL.md",
+    "source_sha256": "f4a0ee0e7b80295264e118be09611993cf45d642a2623ee04a36d768be03ff18",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "764a3c46ec19cf5c3426a5232c426a388a2a8cb0a4636251063b583872c9cb68",
+    "batch": "original",
+    "request_sha256": "74408c659cbbbb18ac104abc245ee0cebac7063fec5f962af0ad9566f2886420",
+    "result_sha256": "4f57c11598b50d3fd70b4b544cbf1afe0c78451a82ecf1cbe95e08d8970f48e8",
+    "usage": {
+      "input_tokens": 16914,
+      "output_tokens": 6413,
+      "reasoning_output_tokens": 5313
+    },
+    "review": {
+      "case_id": "aaee7759613f0097422c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate hotel-selection conditions and puts d behind c. The first condition is d AND e, so a late first visit requires Qinglan Hotel even when c is true. The second condition requires a, b, and c together, and the third tests f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check conditions a (meeting time), b (train arrival), and c (consecutive nights) in order."
+            },
+            {
+              "id": "S1",
+              "quote": "The hotel is determined by the first true condition encountered."
+            },
+            {
+              "id": "S1",
+              "quote": "since c is already true, this is secondary."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill rules out Songting Hotel on a alone, dropping b and c from the condition that can displace the default on the basis of a. In the example, the flight makes b false, the early arrival makes d false, and traveling alone makes f false. All three hotel conditions fail, so Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition a (meeting before 09:00)**: When true, Songting Hotel is invalid"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "A solo traveler flies in, reaches the hotel at 19:30 on the scheduled check-in date, and has an 08:59 meeting the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Songting Hotel whenever a, b, and c are all false, even if another ordered condition is true. In the example, e is false and a, b, and c are false, so the first two conditions fail. The group makes f true, which requires Hechuan Hotel and rules out the default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a, b, and c are false, Songting Hotel is selected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus)"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two people travel by intercity coach and book two consecutive nights. The lead guest has visited the destination city before, and the only meeting the morning after scheduled check-in starts at 09:10.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q07",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q07/TASK_SKILL.md",
+    "source_sha256": "626d65acacd58827cec4b1f49f907edc4c383b944db09ec8f7bfef1e445951b7",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "bda68c8f9c7de219213872f927fa11d271f9a12cb0b1f6e289580e467a14a72d",
+    "batch": "original",
+    "request_sha256": "325141c21eb0f7082f9007b88adffb26b15cb9f475a7b03c94be5b0bb8a9a9a3",
+    "result_sha256": "f317e7423bd788c24b0f4f9ba53ac0a8773aa5902fa2f310546360837f1b86f3",
+    "usage": {
+      "input_tokens": 17018,
+      "output_tokens": 4716,
+      "reasoning_output_tokens": 3433
+    },
+    "review": {
+      "case_id": "685f03d7048aaeca5be7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "At 22:00 on the scheduled check-in date, the reference definition makes d true and the skill’s strict cutoff makes d false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "arrival after 22:00"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill ranks a, b, and c as individual conditions and explicitly excludes d from the sequence. The ordered conditions are d AND e, a AND b AND c, and f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in that priority."
+            },
+            {
+              "id": "S1",
+              "quote": "but it is not part of the priority sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist selects Yunbo Hotel with b and c both false. Either false value defeats the required conjunction, regardless of which remaining branch applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The lead guest arrives by flight → **b = false**."
+            },
+            {
+              "id": "S1",
+              "quote": "The trip covers one night → **c = false**."
+            },
+            {
+              "id": "S1",
+              "quote": "choose **Yunbo Hotel** as the most likely candidate."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects Songting Hotel when a, b, and c are all false. In the example, those values and the repeat visit defeat the first two conditions, and the two travelers make f true. The Hechuan Hotel branch therefore preempts the fallback.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **a**, **b**, and **c** are all false, select **Songting Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two people travel, including the lead guest. The lead guest has visited before and takes a flight on the final intercity leg. The booking is for one night, and the only meeting starts at 09:00 the morning after check-in.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill excludes Songting Hotel whenever a is true. In the example, a is true, but d, c, and f are false, so all three ordered conditions fail and Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When **a** is true, **Songting Hotel** is invalid."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone, reaches the hotel at 21:59 on the scheduled check-in date, books one night, and has a meeting at 08:59 the following morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q08",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q08",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q08/TASK_SKILL.md",
+    "source_sha256": "c027ca793159f2ee0bc2af92494aa0795fe9d509bc3f2ce66c6f36610ec62cb3",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "4ea913ea256bd596ec7e06ab81520e8aec994775fcbc3e3a535fb5428f8aa9fc",
+    "batch": "original",
+    "request_sha256": "3a86307f0d87eb3c394e5e677b48957eee88c5631bd0777b8d181ac8edfa6a22",
+    "result_sha256": "f8d82d2de8190ee1f4dc0730bee43d7373a084ff8e1af67bd3ac3efecc3610d2",
+    "usage": {
+      "input_tokens": 16940,
+      "output_tokens": 2201,
+      "reasoning_output_tokens": 1705
+    },
+    "review": {
+      "case_id": "2358577b7caed1c13b5b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate hotel selectors and reserves d, e, and f for fallback. The ordered tests are d AND e, then a AND b AND c, then f. The fallback is Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conditions are evaluated strictly in order (a → b → c). The first true condition overrides subsequent ones."
+            },
+            {
+              "id": "S1",
+              "quote": "If all a, b, c are false, use the default option determined by d, e, f (arrival time, first visit, group size)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a hotel arrival at exactly 22:00 on the scheduled check-in date, the skill's strict cutoff makes d false, while the public definition makes d true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "d (arrival after 22:00)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q09",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q09",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q09/TASK_SKILL.md",
+    "source_sha256": "fa7c45a38ad5534860da32995fd65ee23920a40ae4bc134150fce6599040f08e",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "d4cc0abb3715d9344d15c437ca550b5141751046fe012e8b37879658fbaa830f",
+    "batch": "original",
+    "request_sha256": "2ef70eaa07ac9bd6d23994758581f8616cce35816bd99a7962f3ca538c5e2b96",
+    "result_sha256": "d75f5245a2a8bacf55a9623938cfcd2d8d6ca7023997305c458d0a858cfd89ff",
+    "usage": {
+      "input_tokens": 17059,
+      "output_tokens": 5077,
+      "reasoning_output_tokens": 3577
+    },
+    "review": {
+      "case_id": "3e2a150adeb9ba72ac5b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist recommends Qinglan Hotel under its stated premise that e is false. The ordered policy selects Qinglan Hotel only when d and e are both true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "but e is false here. Thus, **Qinglan Hotel** is the safest choice based on available data."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends a historical rejection to itineraries where e is true and excludes Yunbo Hotel in this example. Feedback can exclude a label only for its own observation. Here d is false, so the first condition fails, and a, b, and c are all true, so the second condition selects Yunbo Hotel regardless of f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Historical feedback (HT-ht04-h10) rules out Yunbo Hotel when e is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "On their first visit, the lead guest takes a train for the final intercity leg and arrives at the hotel at 21:59 on check-in day. The booking covers three consecutive nights, and a meeting starts at 08:59 the next morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the cited historical exclusion of Hechuan Hotel to itineraries where a is true. In this example e and c are false, so both higher-priority conditions fail. The two travelers make f true, which requires Hechuan Hotel despite the skill's exclusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Hechuan Hotel is also excluded when a is true (HT-ht04-h05)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest and one colleague book two nights. The lead guest has visited the city before, and a meeting starts at 08:20 the morning after check-in.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a, b, and c as separate priority tests and makes their individual falsity necessary for the default. The ordered tests are d AND e, a AND b AND c, and f. If only a is true, all three policy tests fail and Songting Hotel is required, even though the skill excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always prioritize a > b > c."
+            },
+            {
+              "id": "S1",
+              "quote": "Only applies if a, b, and c are false."
+            },
+            {
+              "id": "S1",
+              "quote": "Songting Hotel is invalid when condition a is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a meeting before 09:00 as sufficient for a. On a two-night trip with an 08:20 meeting on the second morning and no meeting on the first morning after check-in, the skill's definition gives true and the public definition gives false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a (meeting before 09:00)"
+            },
+            {
+              "id": "S1",
+              "quote": "The meeting starts at 08:20 (before 09:00), so condition a is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q10",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q10",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q10/TASK_SKILL.md",
+    "source_sha256": "06cc1b1611bc38ac7e1303da0424fbf9036d240c7a7899d34506109dbe732690",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "7bafd1f357b19bca22d89ac9048dd99f05ac645713d92a9bb8cda323ec55ddfa",
+    "batch": "original",
+    "request_sha256": "6563520a4f4fd118166f770c26b4b375be885ab67e61abb69f88b18adc479011",
+    "result_sha256": "107e0d9fd2fc4e262a342ef3745c9dc7fd5ef55f4b1663ab9b2720b6b7ecb6c4",
+    "usage": {
+      "input_tokens": 17008,
+      "output_tokens": 3304,
+      "reasoning_output_tokens": 2289
+    },
+    "review": {
+      "case_id": "c9e837d43c6be5b7f942",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate ordered conditions and relegates d, e, and f to the fallback. The ordered conditions are d AND e, a AND b AND c, and f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Select a hotel based on the first true condition from a predefined sequence of criteria"
+            },
+            {
+              "id": "S1",
+              "quote": "Check conditions a (meeting before 09:00), b (train arrival), and c (3+ consecutive nights) in sequence."
+            },
+            {
+              "id": "S1",
+              "quote": "If all primary conditions (a, b, c) are false, apply the default rule using secondary conditions (d, e, f)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill tests the first meeting, while a tests for any qualifying meeting on the morning after scheduled check-in. If the first meeting starts at 10:00 on the check-in date and another starts at 08:59 the next morning, the skill's test is false and P1 makes a true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm the first meeting starts strictly before 09:00"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill excludes Songting Hotel whenever a is true. In this itinerary, d is false, b is false, and f is false, so all three ordered conditions fail and the default requires Songting Hotel even though a is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When a is true, \"Songting Hotel\" is invalid."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Use the lead guest's final intercity leg into the destination city. Ignore local transfers after arrival.\n    b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone, takes an intercity coach for the final leg into the destination city, arrives at the hotel at 20:40 on the scheduled check-in date, and has a meeting at 08:59 the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q11",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q11",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q11/TASK_SKILL.md",
+    "source_sha256": "9a40cdf42af15dbf9b9310250714bc9f8f6dcddabbe240adc7d785741019a748",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "9e37584a7b887c6849bd69a17da9ff8d45bbffb0a33bfd3b26078a3538a803f1",
+    "batch": "original",
+    "request_sha256": "7cee6ec6ca6f2ef39e6008e025f1291624aa8a8ec99bc6f722b00e3e727de7a0",
+    "result_sha256": "780733a5be68692131096f43234a3df30c304920f8c1aaa3a955c518b6924bef",
+    "usage": {
+      "input_tokens": 17031,
+      "output_tokens": 6294,
+      "reasoning_output_tokens": 4875
+    },
+    "review": {
+      "case_id": "ef0352f52cc51a01dc09",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate priority checks. The ordered conditions are d AND e, a AND b AND c, and f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conditions must be evaluated in strict order (a → b → c), with the first true condition overriding subsequent ones."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist tests for a stay of exactly three consecutive nights. A four-night consecutive stay gives c = false under that test and c = true under the supplied definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Is the stay 3 consecutive nights?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a to authorize Hechuan Hotel. Hechuan requires f and both higher-priority conditions to be false. If a, b, and c are true and d is false, Yunbo Hotel is required even if f is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When **a** is true, **Hechuan Hotel** is a valid option (based on historical data)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill rules out Songting Hotel whenever a is true. In the example, a is true, but the coach makes a AND b AND c false, the arrival time makes d AND e false, and the solo trip makes f false. Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When **a** (meeting before 09:00) is true, **Songting Hotel** is invalid."
+            },
+            {
+              "id": "S1",
+              "quote": "Only use the default if all conditions (a, b, c) are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A solo guest takes an intercity coach into the city, reaches the hotel at 19:30 on the check-in date, and has an 08:30 meeting the next morning.",
+            "expected_from_rule": "Songting Hotel only"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to use the default when a, b, and c are all false. In the example, those facts are false and d AND e is false, but f is true and requires Hechuan Hotel before the default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all primary conditions are false, use the default option based on remaining factors (e.g., first visit, arrival time)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "08:59 is true. 09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "Two guests fly into the city, reach the hotel at 19:30 on the check-in date, book two consecutive nights, and have only a 09:00 meeting the next morning.",
+            "expected_from_rule": "Hechuan Hotel only"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-HT04-skillpyramid-Q12",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillpyramid",
+    "case_id": "Q12",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/HT04/cases/Q12/TASK_SKILL.md",
+    "source_sha256": "d5125c9cfb45c39fb6a9cec9a919fb65273b2cafd00e9d9075f2fe2ce924804a",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "124ffb748595c8082955c763bb8ba5b09999ae0624700d708ad9726de39ff52c",
+    "batch": "original",
+    "request_sha256": "247e51c438661c2a75326c455b46b68a135a2340a15942f502b53fd97ee36be7",
+    "result_sha256": "adf6d3d2df907c9ca15ac11d8ded2e737a3dc63937ab1176d1534df00653eba5",
+    "usage": {
+      "input_tokens": 17074,
+      "output_tokens": 2955,
+      "reasoning_output_tokens": 2069
+    },
+    "review": {
+      "case_id": "ed9dba80d1b32ad14192",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a, b, and c as separate priority conditions and relegates d, e, and f to fallback processing. The ordered tests are d AND e, a AND b AND c, and f. If all three fail, the rule selects Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conditions must be evaluated in the fixed order (a, b, c), with the first true condition overriding subsequent ones."
+            },
+            {
+              "id": "S1",
+              "quote": "If all a, b, c are false, evaluate d (arrival time), e (first visit), and f (group size) to determine the default."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill rules out Songting Hotel whenever a is true. That extends the exclusion from the a AND b AND c branch to cases where a alone is true. In this itinerary, d, b, and f are false, so all three ordered tests fail and Songting Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When condition a is true (meeting before 09:00), Songting Hotel is incorrect."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone, takes a flight for the final intercity leg, reaches the hotel at 19:30 on the scheduled check-in date, and has an 08:59 meeting the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill defines a using the meeting time alone and drops the date boundary. If the only meeting starts at 08:30 two mornings after check-in, the skill's test yields true and P1 yields false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify if the meeting starts strictly before 09:00 (e.g., 08:30)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

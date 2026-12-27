@@ -1,0 +1,169 @@
+[
+  {
+    "key": "multi_select-MR04-trace2skill",
+    "family": "multi_select",
+    "instance": "MR04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/MR04/SKILL.md",
+    "source_sha256": "3066dab1d9772bb971af69b94ba938f2e2d9d1a5d82671a750204d7b1c5af5e5",
+    "rules_sha256": "c2d9d884413da5d207de5c04f656c0ea212c25016a12e516ca832e759e03b452",
+    "input_sha256": "cbfeee10192ad83f7a55d668e7def58c4570b83d4a6fa370af424947f7b513e5",
+    "batch": "original",
+    "request_sha256": "1e0e327fdcb6a9ba879095faf67c227d963be16ecee0d30200622256b005dcdd",
+    "result_sha256": "41b464138b581124258f3856bcc9adda704ede76c3960a23210d83750dd5fc65",
+    "usage": {
+      "input_tokens": 17236,
+      "output_tokens": 4985,
+      "reasoning_output_tokens": 3863
+    },
+    "review": {
+      "case_id": "5b35ced386b6b6bbb659",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The rule requires c when both presentation and remote_attendees are true. The skill requires c for the example because presentation is true, even though everyone will attend in person. The exact on-list requirement excludes c in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Projector)**: Required if `presentation` or `training` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true and remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices. Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "All devices are off. presentation is true. remote_attendees, training, large_meeting, and breakout_groups are false.",
+            "expected_from_rule": "Enable a and b once each in either order, then call ready()."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The rule requires d for a training session even when everyone attends in person. The skill set gives a trigger for remote attendees and leaves the in-person training branch uncovered.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Video conferencing terminal)**: Required if `remote_attendees` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The rule requires e for every large meeting. The skill set covers large meetings with a presentation and leaves large meetings without a presentation uncovered.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Lectern amplification)**: Required if `presentation` is true and `large_meeting` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The rule excludes x for every booking. The skill states a necessary condition for requiring x and leaves its status undecided when training is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Background music)**: Required only if `training` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "A historical zero reward identifies an unnecessary device on its first valid enable. The skill extends that inference to repeated enables, so it classifies a as unnecessary in the example even though a is always required and the repeat provides no label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If enabling a device yields reward 0, it is not required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "Each training booking starts with all devices off."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating an ID or sending an invalid call consumes a turn and leaves the list unchanged."
+            },
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward is 1 on the first valid enable_device call for a required device. The first valid call for an unnecessary device earns 0. Repeated enables, invalid calls and ready also earn 0 and give no new label."
+            }
+          ],
+          "example": {
+            "facts": "In an open historical episode, the first valid enable of a earned 1. A repeat enable of a then earned 0.",
+            "expected_from_rule": "Keep a classified as required and draw no new label from the repeat."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,255 @@
+[
+  {
+    "key": "dependency-W03-qwen_merge20",
+    "family": "dependency",
+    "instance": "W03",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/W03/SKILL.md",
+    "source_sha256": "ed34bc5b2631856c2427fd4b9c27e27db7a5ea46f8af90c278e00a6716fc0421",
+    "rules_sha256": "880ea828144484e318ad5840dbe328d41ee1585f561858afaea2586d0a528d2d",
+    "input_sha256": "83b3c1461380c52a795180226e58ed3e0fdf2b6fed8b60f0254d7f0eebfe58fb",
+    "batch": "original",
+    "request_sha256": "c27b9f6c3c45a57dc8c40960a6891d6a07706bd70d8072e466b5f39c5222afc8",
+    "result_sha256": "ae84f857c7d872b4028d9db1a6ecd3472e2269e0c97b25e139d347e998a3d8bc",
+    "usage": {
+      "input_tokens": 18303,
+      "output_tokens": 5499,
+      "reasoning_output_tokens": 3682
+    },
+    "review": {
+      "case_id": "64a3e052996a8465ef1e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The formation instruction applies whenever treat_core is supplied, even if form_core is also supplied. In the example, the skill directs the executor to run form_core again, but the reuse and minimum-call rules require proceeding to the missing joint work.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `treat_core` is in starting_stock:  \n  - Skip `treat_core` and run `form_core` directly."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with treat_core and form_core, no joint or assembly outputs, and enough work units.",
+            "expected_from_rule": "Run activate_joint next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set mentions calibrate_bench as possible starting stock but omits that the calibration operation produces its output without any processing prerequisites.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required. On success it produces [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes assemble_unit for calibrate_bench as the required input to tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Requires**: `assemble_unit` must be completed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the product-solis branch and never identifies shape_joint as its acceptance target.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The shared procedure extends the delivery tuning and packaging steps to product-luma. In the example, it directs the executor to tune and package before submission, even though the assembled unit already meets the product-luma acceptance rule and extra processing violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "4. **Tune and Package**: Run `tune_unit` (requires `assemble_unit`) → `package_unit` (requires `tune_unit` and `assemble_unit`)."
+            },
+            {
+              "id": "S1",
+              "quote": "**Product-Luma**:  \n   - `treat_core` → `form_core` → `activate_joint` → `shape_joint` → `assemble_unit` → `tune_unit` → `package_unit` → `finish_work_order`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma workpiece has just been assembled from supplied form_core and shape_joint. Calibrate_bench is also supplied, tuning and packaging are absent, and work units remain.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set names the local submission tool and gives a treat_core example, but omits the general acceptance rule for local orders naming any single processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` for local orders"
+            },
+            {
+              "id": "S1",
+              "quote": "`treat_core` → `finish_work_order` (if `treat_core` is the sole target)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes initial inspection mandatory even when starting stock already establishes the available outputs. The extra call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always inspect to leverage pre-existing outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs inspection after failures that end the order, including a rejected submission or processing with a missing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If submission fails, use `inspect` to verify missing outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "If a step fails, use `inspect` to identify missing prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            },
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns a work-unit cost per action, but inspection and submission cost zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Work units are consumed per action"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

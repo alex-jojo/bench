@@ -1,0 +1,227 @@
+[
+  {
+    "key": "state_prediction-TK08-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK08",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/TK08/SKILL.md",
+    "source_sha256": "d5ce4f5e40476cf1d428a9fe944fc4ad5bcd65881ba88f8ff32e0e351c556130",
+    "rules_sha256": "cb752b85414e7c16d060e3eadb3147a5d5faefb450cf01b2154fa97dcf300353",
+    "input_sha256": "ccdd26f7711117c02a41a6008862c4a9c01854015cab509adecadadfd6f5ef17",
+    "batch": "original",
+    "request_sha256": "42774a75a04702f186e5497705880ee636ef4195064ee8973fc0d5c1470ea95d",
+    "result_sha256": "efdfb1126ec7304d2a4622b20bb16d0c748874e513f30a354288d3dba1341f3d",
+    "usage": {
+      "input_tokens": 17287,
+      "output_tokens": 4249,
+      "reasoning_output_tokens": 2803
+    },
+    "review": {
+      "case_id": "847d6718d7f1d32ac7a9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prohibits changes to tanks outside the selected valve’s pair. The instance permits those changes. For example, V3 EQUAL must increase A, while the skill gives that branch a zero vector.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "only modify tanks connected to the active valve"
+            },
+            {
+              "id": "S1",
+              "quote": "V3    | EQUAL          | [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            },
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 HIGH, the skill decrements A. The original row leaves A unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V1 (A/B): HIGH → [A-1, B+1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "HIGH adds [0, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 EQUAL, the skill leaves both assigned tanks unchanged. The original row adds 1 to A and subtracts 1 from B before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL → [A0, B0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [1, -1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 LOW, the skill increments A. The original row leaves A unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW → [A+1, B-1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 HIGH, the main table reverses both assigned-tank changes. The original row increments B and decrements C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V2    | HIGH           | [0, -1, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "HIGH adds [-1, 1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions govern the same V2 opening with B greater than C. The main rules require decreasing B and increasing C, while the linked reference requires increasing B and decreasing C. The skill gives no priority that resolves the conflict.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V2 (B/C): HIGH → [B-1, C+1]",
+              "action": "Decrease B to 1 and increase C to 2."
+            },
+            {
+              "id": "S1",
+              "quote": "When B > C (HIGH), V2 must increase B and decrease C.",
+              "action": "Increase B to 3 and decrease C to 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "Use HIGH when the left level exceeds the right"
+            }
+          ],
+          "example": {
+            "facts": "The before state in [A, B, C, D] order is [0, 2, 1, 0], and the specified action is to open V2 once.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 EQUAL, the skill leaves B unchanged. The original row subtracts 1 from B before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL → [B0, C0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [-1, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 LOW, the skill increments B and decrements C. The original row decrements B and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW → [B+1, C-1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 HIGH, the skill decrements C and increments D. The original row leaves C unchanged and decrements D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V3 (C/D): HIGH → [C-1, D+1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "HIGH adds [-1, 0, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 LOW, the skill increments C and decrements D. The original row decrements C and increments D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW → [C+1, D-1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 0, -1, 1]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

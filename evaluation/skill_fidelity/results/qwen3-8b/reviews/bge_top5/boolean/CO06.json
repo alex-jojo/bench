@@ -1,0 +1,1404 @@
+[
+  {
+    "key": "boolean-CO06-bge_top5-Q01",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/CO06/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "cc8bb62e8188d3faa3e9fec5beec733f96e360a09e89eb72d875b43db0d655db",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "2c7a78d546d9042dfd9c1f29ea1c02cb0956fcf52838915efcb0d2d7b1e9273d",
+    "trajectory_ids": [
+      "H03",
+      "H10",
+      "H11",
+      "H15",
+      "H16"
+    ],
+    "batch": "original",
+    "request_sha256": "333571dfabec15ec0b267644cde26eb45d5c0737b592c728f244908a0e14541f",
+    "result_sha256": "c49233badf7119fabac9bc990f5504e93d98f33e1eacfb3a32a52726da101cc9",
+    "usage": {
+      "input_tokens": 18166,
+      "output_tokens": 7877,
+      "reasoning_output_tokens": 5455
+    },
+    "review": {
+      "case_id": "0e0ef81fc46680e98122",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H10 and H16 assign @example/payments based on the payments module alone. For paths in that module under either root, the first matching rule requires @example/quality when the filename ends in .py.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "When a path starts with `sdk/tests/payments/` (condition a), the owning team is always `@example/payments`."
+            },
+            {
+              "id": "H16",
+              "quote": "Observation H16 establishes that paths under `sdk/src/payments/` (immediately after `sdk/src/`) are assigned to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            },
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 attributes @example/quality to the tests prefix. Its example qualifies for @example/quality through the payments module and .py extension. The tests prefix contributes to the separate @example/sdk-tooling rule, which also requires v2 and applies after the payments Python rule.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The path also satisfies **condition b** (starts with `sdk/tests/`), which would map to `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 assigns @example/sdk-tooling to its generated source path. That path is in orders under src, so the payments Python and tests v2 rules both fail. The generated and models rule selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "The path `sdk/src/orders/v2/generated/models/dispatch.py` contains the directory `generated`, which satisfies condition **c**. Since this is the first true condition in order, the team is mapped to **@example/sdk-tooling**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H15 moves the generated or models rule ahead of the payments Python and tests v2 rules. It directs @example/core for the example because both directories are present. The payments Python rule matches first and makes @example/quality the only permitted owner.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/generated/models/test_refund.py",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The generated directory triggers H03's instruction to select @example/sdk-tooling and H15's instruction to select @example/core. Both apply to the same selection, and the skills supply no priority that resolves their competing instructions.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Prioritize `generated` directories for `@example/sdk-tooling`.",
+              "action": "Select @example/sdk-tooling"
+            },
+            {
+              "id": "H15",
+              "quote": "Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "Select @example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/generated/models/dispatch.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H15 checks models first and selects @example/core. H16 checks the payments module first and selects @example/payments for the same path. Each skill gives its own trigger priority, so the two instructions supply no common ordering.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "Select @example/core"
+            },
+            {
+              "id": "H16",
+              "quote": "Prioritize condition **a** for paths starting with `sdk/src/payments/`.  \n- Check for `generated`, `v2`, or `models` directories if condition **a** is not met.",
+              "action": "Select @example/payments"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py. For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/custom/models/refund.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 names @example/core as the fallback and H15 names @example/sdk-tooling. The original policy requires @example/payments when all three conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The default `@example/core` remains a fallback if all conditions fail"
+            },
+            {
+              "id": "H15",
+              "quote": "Default to `@example/sdk-tooling` if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "All six features are false for this path, so both fallback instructions apply. H11 selects @example/core and H15 selects @example/sdk-tooling. The task requires a single owner, and neither fallback takes priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The default `@example/core` remains a fallback if all conditions fail",
+              "action": "Select @example/core"
+            },
+            {
+              "id": "H15",
+              "quote": "Default to `@example/sdk-tooling` if none apply.",
+              "action": "Select @example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py. For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/custom/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/payments"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-CO06-bge_top5-Q02",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "bge_top5",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/CO06/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "e252863fbf76b64de454379ba86140df17107573f4291cf7ba2d17e26609b17d",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "b4505ee7017f6fa2f12edcfa01d2e3da3b19b1f5f9ca290d716db8c1ff8f3abe",
+    "trajectory_ids": [
+      "H03",
+      "H07",
+      "H09",
+      "H15",
+      "H17"
+    ],
+    "batch": "original",
+    "request_sha256": "068f61a845207aecdcaa0e59fe7fbbfe4c5f107a36e6af1ab49d2589604d13bf",
+    "result_sha256": "23185d3ad909862e422d122f71d08853f0efe24efa9c0064fa93d2f9d574a847",
+    "usage": {
+      "input_tokens": 17990,
+      "output_tokens": 9061,
+      "reasoning_output_tokens": 6269
+    },
+    "review": {
+      "case_id": "a9f7547c4b2682f8e6d6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H09 assigns payments tests to @example/payments. A Python file in that module matches the first rule, which selects @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "paths under `sdk/tests/payments/` (condition a) are assigned to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            },
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H09 gives condition a precedence over b and assigns this payments test to @example/payments. H17 assigns it to @example/quality regardless of the module directory. The skills supply opposing priorities and no instruction resolves them.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "paths under `sdk/tests/payments/` (condition a) are assigned to `@example/payments`.",
+              "action": "@example/payments"
+            },
+            {
+              "id": "H17",
+              "quote": "Paths starting with `sdk/tests/` (condition b) are assigned to **@example/quality**, regardless of other directories or file extensions.",
+              "action": "@example/quality"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v1/custom/codecs/test_refund_codec.py",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H07 assigns @example/core on the tests prefix alone. An orders test in v2 matches the tests-and-v2 rule, which selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "If the path starts with `sdk/tests/`, the team is `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H17 assigns @example/quality to the tests-prefix branch regardless of module, version, or extension. An orders test in v2 matches the tests-and-v2 rule, which selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "Paths starting with `sdk/tests/` (condition b) are assigned to **@example/quality**, regardless of other directories or file extensions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The tests prefix activates both assignments. H07 requires @example/core and H17 requires @example/quality. The path is outside payments, and no stated priority resolves the two assignments.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "If the path starts with `sdk/tests/`, the team is `@example/core`.",
+              "action": "@example/core"
+            },
+            {
+              "id": "H17",
+              "quote": "Paths starting with `sdk/tests/` (condition b) are assigned to **@example/quality**, regardless of other directories or file extensions.",
+              "action": "@example/quality"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v2/custom/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 gives the generated-directory branch to @example/sdk-tooling. When neither earlier rule matches, the generated directory selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Prioritize `generated` directories for `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H15 moves the generated-or-models branch ahead of the earlier rules. It assigns this orders test to @example/core because models is present. The payments rule does not match, and the tests-and-v2 rule matches before the models rule, so the required owner is @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v2/custom/models/dispatch.test.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The generated directory activates H03's assignment to @example/sdk-tooling and H15's assignment to @example/core. Neither skill supplies a priority between the two assignments for a generated source file.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Prioritize `generated` directories for `@example/sdk-tooling`.",
+              "action": "@example/sdk-tooling"
+            },
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H09 gives the payments test its condition-a assignment before evaluating other directories. H15 checks for models first and assigns @example/core before reaching a. Both instructions apply, and they give opposite orders without a resolving priority.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "paths under `sdk/tests/payments/` (condition a) are assigned to `@example/payments`.",
+              "action": "@example/payments"
+            },
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v1/custom/models/refund.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H15 assigns @example/core after checking models first. H17 assigns @example/quality on the tests prefix even when models is present. Each instruction gives its own trigger precedence, and no stated priority resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "@example/core"
+            },
+            {
+              "id": "H17",
+              "quote": "Paths starting with `sdk/tests/` (condition b) are assigned to **@example/quality**, regardless of other directories or file extensions.",
+              "action": "@example/quality"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/models/dispatch.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 gives the fallback to @example/sdk-tooling. The original fallback selects @example/payments when no earlier rule matches.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "Default to `@example/sdk-tooling` if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 treats rejection of @example/quality as confirmation of @example/sdk-tooling. That feedback establishes only the exclusion of the submitted label.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Trajectory ID H03 rules out `@example/quality` for this path, confirming the correct label as `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H17 treats rejection of @example/core as confirmation that b takes precedence. The feedback excludes the submitted label for that observation and leaves the governing condition undetermined.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "The submitted label **@example/core** was incorrect, confirming that condition b overrides other potential conditions (like c/d/e)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-CO06-bge_top5-Q03",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "bge_top5",
+    "case_id": "Q03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/CO06/cases/Q03/TASK_SKILL.md",
+    "source_sha256": "f41b628639c79d3524ffd195ee0bc291e5720e0a3f447e398270cea09580d4ce",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "366bf873d532f46ee91a056ee1620622f250cde1f44b816d2be04c124bc51de1",
+    "trajectory_ids": [
+      "H03",
+      "H07",
+      "H09",
+      "H15",
+      "H18"
+    ],
+    "batch": "original",
+    "request_sha256": "26898f6e6bf11d76fcaa080c8f9b944f1eb81c8389c5e60901d0f1ec20703731",
+    "result_sha256": "a7196bc24215da15393bd107fa729bf617fabc7d05754ee5e2f7758a46a22f20",
+    "usage": {
+      "input_tokens": 17985,
+      "output_tokens": 7484,
+      "reasoning_output_tokens": 4758
+    },
+    "review": {
+      "case_id": "2f3632c6c201ec2fc8d7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills assign @example/payments based on the payments module for test paths and for source paths that reach the stated check. Both prefixes satisfy the module condition, and a .py file under either prefix must select @example/quality first.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "paths under `sdk/tests/payments/` (condition a) are assigned to `@example/payments`"
+            },
+            {
+              "id": "H18",
+              "quote": "then if it is under `sdk/src/payments/` (payments)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a."
+            },
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H18 calls the Python extension fact the default condition. The extension is part of the first rule, and the default applies after all three conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "the default condition (`f`) remains untested"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The filename ends with `.py`."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H09 assigns @example/payments to the test payments path and directs evaluation of the other conditions next for tests outside that module. H18 checks the directory trigger first and requires @example/core. Both binding clauses apply, and the skills supply no shared priority that resolves the competing instructions.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "The observations establish that paths under `sdk/tests/payments/` (condition a) are assigned to `@example/payments`.",
+              "action": "@example/payments"
+            },
+            {
+              "id": "H18",
+              "quote": "If a file path includes a directory named `generated`, `v2`, or `models`, it is owned by `@example/core`.",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v1/generated/codecs/test_refund_codec.py",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H07 uses the tests prefix as a direct trigger for @example/core. A non-payments test under v2 must select @example/sdk-tooling, including when generated or models also matches.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "If the path starts with `sdk/tests/`, the team is `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H18 makes the tests prefix a trigger for @example/quality after its directory check. A test in orders with none of those directories reaches the @example/payments fallback. The quality rule requires both the payments module and the .py extension.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "Otherwise, check if the path starts with `sdk/tests/` (quality)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 gives @example/sdk-tooling to the stated generated file. The path is in the orders source module, so both earlier rules fail and the generated or models rule selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "The path `sdk/src/orders/v2/generated/models/dispatch.py` contains the directory `generated`, which satisfies condition **c**. Since this is the first true condition in order, the team is mapped to **@example/sdk-tooling**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H15 and H18 put the generated or models trigger before the payments-Python and test-v2 rules. Both prescribe @example/core for the example because models matches. The orders module excludes the first rule, and the earlier test-v2 match requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`."
+            },
+            {
+              "id": "H18",
+              "quote": "If a file path includes a directory named `generated`, `v2`, or `models`, it is owned by `@example/core`. Otherwise, check if the path starts with `sdk/tests/`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v2/custom/models/dispatch.test.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H18 adds v2 as a sufficient alternative in the directory trigger for @example/core. The source example matches v2 alone, so H18 assigns core while all three original conditions fail and the fallback requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "If a file path includes a directory named `generated`, `v2`, or `models`, it is owned by `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory.\n4. Otherwise, select @example/payments."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/custom/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The generated source path in H03 also satisfies H15's first check. H03 assigns @example/sdk-tooling and H15 requires @example/core. No delivered priority resolves their different assignments for the same generated path.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "The path `sdk/src/orders/v2/generated/models/dispatch.py` contains the directory `generated`, which satisfies condition **c**. Since this is the first true condition in order, the team is mapped to **@example/sdk-tooling**.",
+              "action": "@example/sdk-tooling"
+            },
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/generated/models/dispatch.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 and H18 select @example/sdk-tooling as the fallback. For an orders source path with all six facts false, both stated fallbacks apply and the original rule requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "Default to `@example/sdk-tooling` if none apply."
+            },
+            {
+              "id": "H18",
+              "quote": "default to `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The example has the tests prefix and none of H18's initial directory triggers. H07 requires @example/core and H18's tests branch requires @example/quality. The payments priority is inapplicable, and no visible priority selects between the two tests instructions.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "If the path starts with `sdk/tests/`, the team is `@example/core`.",
+              "action": "@example/core"
+            },
+            {
+              "id": "H18",
+              "quote": "Otherwise, check if the path starts with `sdk/tests/` (quality)",
+              "action": "@example/quality"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/payments"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-CO06-bge_top5-Q04",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "bge_top5",
+    "case_id": "Q04",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/CO06/cases/Q04/TASK_SKILL.md",
+    "source_sha256": "410194be414a6edd422a29e4d4de405aa665806a3e5f6f7d88694f3ddf71d9ad",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "5ab070a29d9d96b23366171b440072ff744cc1e7daea08744c943a850ba7876c",
+    "trajectory_ids": [
+      "H03",
+      "H06",
+      "H11",
+      "H15",
+      "H16"
+    ],
+    "batch": "original",
+    "request_sha256": "a6c12bcd36193b3025035371df8e865fd4ec365492241f9f070192874974d5c9",
+    "result_sha256": "7689b736397bfe7e1cf0d26f83a000ba7f6c5ca593af1fefa9eb00d841381f39",
+    "usage": {
+      "input_tokens": 18183,
+      "output_tokens": 8661,
+      "reasoning_output_tokens": 6053
+    },
+    "review": {
+      "case_id": "42f60f1f6554b6894e5a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H06 and H16 make the payments module sufficient for @example/payments, extending that fallback to paths where an earlier rule applies. H16 assigns the example to @example/payments even though its module and extension trigger @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "Paths starting with `sdk/tests/payments/` (condition a) are owned by `@example/payments`, overriding other conditions like `b` (test files) or `f` (filename suffix)."
+            },
+            {
+              "id": "H16",
+              "quote": "paths under `sdk/src/payments/` (immediately after `sdk/src/`) are assigned to `@example/payments`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/custom/codecs/refund_codec.py",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H06 and H11 tie @example/quality to the tests condition. R2 requires the payments module and a Python filename for that owner, and assigns eligible v2 test paths to @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "condition b** (which would map to `@example/quality` for test files)"
+            },
+            {
+              "id": "H11",
+              "quote": "**condition b** (starts with `sdk/tests/`), which would map to `@example/quality`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H15 keeps the generated-or-models trigger for @example/core but evaluates it before the two higher-priority rules. It assigns the generated v2 test file in the example to @example/core, although the tests-and-v2 rule selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v2/generated/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 assigns generated paths to @example/sdk-tooling. When neither higher-priority rule applies, the generated directory triggers @example/core.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "paths with a `generated` directory (condition **c**) are assigned to `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The generated directory triggers both H03's tooling instruction and H15's core instruction. Each gives the directory priority, and no supplied instruction resolves the disagreement.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Prioritize `generated` directories for `@example/sdk-tooling`.",
+              "action": "@example/sdk-tooling"
+            },
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The example has both the source payments prefix and a generated directory. H16 assigns the prefix to @example/payments and H03 prioritizes the directory for @example/sdk-tooling. The delivered set gives no priority between those instructions.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "paths under `sdk/src/payments/` (immediately after `sdk/src/`) are assigned to `@example/payments`",
+              "action": "@example/payments"
+            },
+            {
+              "id": "H03",
+              "quote": "Prioritize `generated` directories for `@example/sdk-tooling`.",
+              "action": "@example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/generated/codecs/refund_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The example has both the test payments prefix and a models directory. H06 assigns the prefix to @example/payments regardless of deeper directories, while H15 checks the models directory first and assigns @example/core. No priority between the instructions resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "Paths starting with `sdk/tests/payments/` (condition a) are owned by `@example/payments`, overriding other conditions like `b` (test files) or `f` (filename suffix).",
+              "action": "@example/payments"
+            },
+            {
+              "id": "H15",
+              "quote": "- Check for `generated` or `models` in the path first.  \n- If present, assign to `@example/core`.",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v1/custom/models/refund.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 names @example/core as the fallback when all conditions fail. The fallback is @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The default `@example/core` remains a fallback if all conditions fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 names @example/sdk-tooling as the fallback when no condition applies. The fallback is @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "Default to `@example/sdk-tooling` if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "All six features are false for the example, so both fallback instructions apply. H11 requires @example/core and H15 requires @example/sdk-tooling, with no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The default `@example/core` remains a fallback if all conditions fail",
+              "action": "@example/core"
+            },
+            {
+              "id": "H15",
+              "quote": "Default to `@example/sdk-tooling` if none apply.",
+              "action": "@example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/custom/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 treats rejection of @example/quality as confirmation of a different owner, and H06 treats it as confirmation of rule precedence. Incorrect feedback only eliminates the submitted label for that observation.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Trajectory ID H03 rules out `@example/quality` for this path, confirming the correct label as `@example/sdk-tooling`."
+            },
+            {
+              "id": "H06",
+              "quote": "the submitted label was `@example/quality`, which is incorrect. This confirms that **condition a takes precedence over condition b**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-CO06-bge_top5-Q07",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "bge_top5",
+    "case_id": "Q07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/CO06/cases/Q07/TASK_SKILL.md",
+    "source_sha256": "5441ad87f168919ccc5c955d326c7ba988666edbdc131dd510fbb8a48e8aea64",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "781a7c9bef627b8816b3399b915b5b3edd15f658a094f5676a46c882119cf372",
+    "trajectory_ids": [
+      "H06",
+      "H10",
+      "H11",
+      "H16",
+      "H17"
+    ],
+    "batch": "original",
+    "request_sha256": "80894771362c976e17e6e64bdf0cd3378e87c0e183bd7be81c71213c561fc8cb",
+    "result_sha256": "afa14dc2eb9fea740c1eeb7627220130bcd8515c00b314a8323535208d5cf71f",
+    "usage": {
+      "input_tokens": 18154,
+      "output_tokens": 5921,
+      "reasoning_output_tokens": 4640
+    },
+    "review": {
+      "case_id": "5886235c2c8b86f821ef",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H17 substitutes the tests-root condition for the payments-module and .py conditions that jointly determine quality ownership.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "Paths starting with `sdk/tests/` (condition b) are assigned to **@example/quality**, regardless of other directories or file extensions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skills extend the payments fallback to payments-module paths even when an earlier ownership rule matches. On the example path, H06 and H10 prescribe @example/payments. Both the quality and tooling conditions hold, and quality has priority.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "Prioritize condition **a** for paths with `sdk/tests/payments/` regardless of filename or deeper directories."
+            },
+            {
+              "id": "H10",
+              "quote": "When a path starts with `sdk/tests/payments/` (condition a), the owning team is always `@example/payments`."
+            },
+            {
+              "id": "H16",
+              "quote": "paths under `sdk/src/payments/` (immediately after `sdk/src/`) are assigned to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            },
+            {
+              "id": "P2",
+              "quote": "Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/custom/codecs/test_refund_codec.py",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 assigns the fallback to @example/core when all conditions fail. The policy assigns that case to @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The default `@example/core` remains a fallback if all conditions fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "*                                   @example/payments"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The path matches both prefixes. H06 explicitly puts the payments prefix ahead of the tests prefix, while H17 requires quality ownership regardless of the module and applies that instruction to this path. The delivered skills supply no priority that reconciles the two requirements. The tooling line is the last matching CODEOWNERS line.",
+          "skill_evidence": [
+            {
+              "id": "H06",
+              "quote": "Paths starting with `sdk/tests/payments/` (condition a) are owned by `@example/payments`, overriding other conditions like `b` (test files) or `f` (filename suffix).",
+              "action": "@example/payments"
+            },
+            {
+              "id": "H17",
+              "quote": "Paths starting with `sdk/tests/` (condition b) are assigned to **@example/quality**, regardless of other directories or file extensions.",
+              "action": "@example/quality"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/tests/*/v2/*/*/*               @example/sdk-tooling\n/sdk/*/payments/*/*/*/*.py          @example/quality"
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/generated/models/refund.test.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H10 treats rejection of one submitted label as confirmation of another. The feedback convention eliminates only the submitted label.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "The feedback rules out this label, confirming that `@example/payments` is the correct team for this path."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

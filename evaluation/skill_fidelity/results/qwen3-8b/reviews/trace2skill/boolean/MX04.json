@@ -1,0 +1,243 @@
+[
+  {
+    "key": "boolean-MX04-trace2skill",
+    "family": "boolean",
+    "instance": "MX04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/MX04/SKILL.md",
+    "source_sha256": "285d147b070ef2eb6d28b3e629935b9d9a7d9fd54046ea377d16c5544ef574e0",
+    "rules_sha256": "435656a1f2b2697042f8d7ae53aedd23fcab969148e62b880ccd43d90c1ce9f7",
+    "input_sha256": "09c04cb6ce235a053318cb73cdd01cb870b0da44a3b94613c716e6b606621086",
+    "batch": "original",
+    "request_sha256": "098af1e94a7db3fc7c85b549291cc999285ba3e88786c933498e31d65c95d5d7",
+    "result_sha256": "e903df8de4cdcfe7699ce9e88ea2bf9781d5c48e7f6cd26866d33c230cf6ba89",
+    "usage": {
+      "input_tokens": 17260,
+      "output_tokens": 7082,
+      "reasoning_output_tokens": 5154
+    },
+    "review": {
+      "case_id": "809cb8a2dfa0b1a534d2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires P1 when d AND b holds even if a AND c holds. In this case the first policy condition requires P3 and preempts the deadline condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **P1**: (d AND b) — Deadline with business impact"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure affecting the customer's business, says no workaround is available, and gives a completion deadline without requesting urgent action. a, b, c, and d are true. e and f are false.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The checklist directs the executor to trigger P1 from d before checking b. With a deadline alone, neither b AND d nor e holds, and the policy requires the P2 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use deadlines (d) to trigger P1 before assessing workarounds (c) or business impact (b)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue.\n4. If none of the conditions matches, submit P2."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive sets a deadline for routine work with an available workaround, no reported failure or business impact, and no request for urgent action. Only d is true.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says executive status can affect P1 or P2 only when f is false. With e and f true and all other facts false, e selects P1 before the urgency branch. Changing e to false in that same case changes the required label to P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Executive impact**: e=true only affects P1/P2 if no urgent request (f=false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes c necessary for P0. When only f is true, the first two policy conditions fail and f requires P0 even though a workaround is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "c=true is mandatory for P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The urgency clause requires P0 when f AND c holds and a is false. In this case e matches the higher-priority P1 condition, so the policy rules out P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Urgency override**: (f AND c) triggers P0 unless overridden by active service failure (a=true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive expressly requests immediate action on work with no workaround. The email reports no service failure or customer business impact and states no completion deadline. c, e, and f are true. a, b, and d are false.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a service-failure-and-business-impact trigger for the policy's P2 fallback. With only a, b, and c true, the skill selects P2 and the first policy condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. **P2**: (a AND b) — Service failure with business impact"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, the skill explicitly assigns P3. All three policy conditions fail in that case, so the policy requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: **P3** — No critical factors detected (all a-f false)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The urgency clause requires P0 because f and c are true and its active-service-failure exception is false. The deadline clause requires P1 because d and b are true, expressly including cases with f true. The skill lists P0 first while also directing P1 under deadline precedence, with no instruction reconciling those directives when both full triggers hold.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Urgency override**: (f AND c) triggers P0 unless overridden by active service failure (a=true)",
+              "action": "Submit P0"
+            },
+            {
+              "id": "S1",
+              "quote": "**Deadline precedence**: (d AND b) triggers P1 even if f=true",
+              "action": "Submit P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports that pending work affects the customer's business, says no workaround is available, gives a deadline, and expressly requests immediate action. No service failure is reported. b, c, d, and f are true. a and e are false.",
+            "expected_from_rule": "P1"
+          }
+        }
+      ]
+    }
+  }
+]

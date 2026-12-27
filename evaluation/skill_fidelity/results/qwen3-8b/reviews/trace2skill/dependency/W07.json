@@ -1,0 +1,230 @@
+[
+  {
+    "key": "dependency-W07-trace2skill",
+    "family": "dependency",
+    "instance": "W07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W07/SKILL.md",
+    "source_sha256": "439d4ddaf127624a0424e92d5651c736ab5646154836eb5f506540ab04fcf04d",
+    "rules_sha256": "86629fed47fc4385eaaab556c17fca1e6f194bbd480dc376e06b3a9fa5b0b28c",
+    "input_sha256": "cc7d966d86d0aa4967b40fa0ce0177985ea6833fea9ac07e121da0d675f0ea54",
+    "batch": "original",
+    "request_sha256": "5b9ef6992ef9b159541d06dd0e2afa362257f0c319868bbc0c6a87d9e5bee10b",
+    "result_sha256": "c337b77dca5d69c44a327e2f2de3cf5fc7f5ea8e79c9da9821b049d342cf2fd9",
+    "usage": {
+      "input_tokens": 17430,
+      "output_tokens": 6605,
+      "reasoning_output_tokens": 5008
+    },
+    "review": {
+      "case_id": "ecfb4517fb5c9e83ecc9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes form_core precede activate_joint. Joint activation requires no processing output and can run before core forming.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow sequential dependencies: treat_core → form_core → activate_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives calibrate_bench priority over form_core. When both are missing and needed, form_core must produce the input to assemble_unit, whose output is required for calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prioritize calibration steps** (calibrate_bench) before core-forming (form_core)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes tune_unit precede calibrate_bench. Both require the assembly output, so either can go first when both are needed and that output is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "assemble_unit → tune_unit → calibrate_bench"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The delivered order needs both operations. One instruction requires calibration before core forming and the other requires core forming before calibration. The skill gives neither instruction precedence over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prioritize calibration steps** (calibrate_bench) before core-forming (form_core)",
+              "action": "Run calibrate_bench before form_core."
+            },
+            {
+              "id": "S1",
+              "quote": "Follow sequential dependencies: treat_core → form_core → activate_joint → shape_joint → assemble_unit → tune_unit → calibrate_bench → package_unit.",
+              "action": "Run form_core before calibrate_bench."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:calibrate_bench\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ],
+          "example": {
+            "facts": "A delivered order starts with only output:treat_core available and enough work units for the remaining operations.",
+            "expected_from_rule": "The next required processing action can be form_core or activate_joint."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set does not specify that product-nova requires output:tune_unit for acceptance.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an inspect call even when starting_stock already satisfies the order. In that case, immediate submission meets the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Always inspect available_outputs before executing tools** using the `inspect` command"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to scrap and restart when a step output is missing. The rules require producing missing outputs as needed, and scrapping the only workpiece ends the order permanently.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "if any step's output is missing, scrap the workpiece and restart with starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill specifies a five-unit allocation for the listed eight processing operations. Running the full sequence when none of its outputs is supplied requires eight units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "treat_core → form_core → activate_joint → shape_joint → assemble_unit → tune_unit → calibrate_bench → package_unit. Confirm 5 work units are allocated for this sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit. With no work units left, a processing attempt has no effect."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

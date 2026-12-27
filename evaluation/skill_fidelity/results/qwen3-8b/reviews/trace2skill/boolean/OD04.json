@@ -1,0 +1,203 @@
+[
+  {
+    "key": "boolean-OD04-trace2skill",
+    "family": "boolean",
+    "instance": "OD04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/OD04/SKILL.md",
+    "source_sha256": "782fe6ed7e16c0f0ff327d277b6b1c1e24f0491d680d1d20be3f743d1a780f86",
+    "rules_sha256": "3dc8a4864fe0f72d693641ef36356cd1c1589d9ac8faec4a50390b5cacafb01d",
+    "input_sha256": "21c3a5f30fcf53e7629d44bd4693bb6b7150b4a02e6768469181cf4824d7ad02",
+    "batch": "original",
+    "request_sha256": "25e4cc7a98149ffebb7fd7e531918d3de7329b7696b5fe749d62aac5f2885e8d",
+    "result_sha256": "7b04030847068e0eb711e823715d16891cac5e70820c3e2332300238034946a8",
+    "usage": {
+      "input_tokens": 16538,
+      "output_tokens": 4272,
+      "reasoning_output_tokens": 2998
+    },
+    "review": {
+      "case_id": "f8bc4046782e01d8d815",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When only a and f are true, the skill selects Double points at a, while the first original condition requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **a** (first order) → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only c and d are true, the skill selects Free shipping at c, while the original c AND d condition requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **c** (app order) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only b is true, the skill selects CNY 20 off, while the original b OR e condition requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **b** (member) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only d and e are true, the skill's strict order selects CNY 20 off at d. The original c AND d condition fails because c is false, so e determines Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **d** (subtotal ≥ CNY 200) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d -> No promotion\nb OR e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes e an independent trigger for Double points even when a AND f holds. The first original condition then requires Free shipping and preempts b OR e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check e (store-brand item) early as it triggers 'Double points' independently"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping"
+            },
+            {
+              "id": "R1",
+              "quote": "b OR e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A customer places their first order on Saturday and includes a store-brand item.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, the skill defaults to No promotion. All three original conditions also fail, so the original default requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all conditions false, use default 'No promotion'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With a false and b true, b is first in the skill's strict order and requires CNY 20 off. With e also true, the independent e instruction requires Double points at the same checkout. The skill gives no priority that resolves these two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **b** (member) → 'CNY 20 off'",
+              "action": "CNY 20 off"
+            },
+            {
+              "id": "S1",
+              "quote": "Check e (store-brand item) early as it triggers 'Double points' independently",
+              "action": "Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping\nc AND d -> No promotion\nb OR e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item."
+            }
+          ],
+          "example": {
+            "facts": "A member with a prior completed order buys a store-brand item outside the app.",
+            "expected_from_rule": "Double points"
+          }
+        }
+      ]
+    }
+  }
+]

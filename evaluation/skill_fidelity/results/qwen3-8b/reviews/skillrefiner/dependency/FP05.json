@@ -1,0 +1,171 @@
+[
+  {
+    "key": "dependency-FP05-skillrefiner",
+    "family": "dependency",
+    "instance": "FP05",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/FP05/SKILL.md",
+    "source_sha256": "28998f3da690afeffc9895f92dc00db9020ec7d75624b40364f8d948ec00eb1a",
+    "rules_sha256": "66434aace9ba3cb3b6370b0bf7240e679255fd7f0731797bed908ab38251999c",
+    "input_sha256": "f189afe4efd21b25bd5e0356171b0a4fff3327c15aa3d5847b543b6b10e623fb",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "4eaf70af65d8dd6bccc07d3352febd360730f51fffa3409a1e9d445dc0ffe87e",
+    "result_sha256": "3416b162fc90f64906e315b7474723d7412284b15de36c15481b126fdd376dff",
+    "usage": {
+      "input_tokens": 17580,
+      "output_tokens": 5177,
+      "reasoning_output_tokens": 4010
+    },
+    "review": {
+      "case_id": "74aa2d0b2a0b94712541",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "`extrude_walls` and `resolve_door_positions` have independent inputs and may run in either order once those inputs are available. The skill requires extrusion before door resolution.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Perform `extrude_walls` → `resolve_door_positions` → `cut_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "`cut_openings` accepts `door_positions` from starting stock once `wall_solids` is present. The skill incorrectly makes skipping `cut_openings` a condition for reusing those positions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`door_positions` from starting_stock can bypass `resolve_door_positions` only if `cut_openings` is skipped"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both sheet calibration tools require `source_sheets`. The skill set gives their ordering before `stitch_sheets` but omits their shared input prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `calibrate_east_sheet` and `calibrate_west_sheet` before `stitch_sheets`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exhaustive instance rules exclude `calibrate_mosaic` from processing. The skill treats it as an available processing step.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_mosaic` is optional unless alignment issues arise"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the `complete_model` publication gate to all three standalone deliverables. It requires withholding `publish` in the example even though the sole required artifact is already available and immediate submission minimizes calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only invoke `publish` when both `floor_slabs` (from `build_floor_slabs`) and `walls_with_openings` (from `cut_openings`) are present in inventory. Reject if either is missing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "A `door_positions` work order starts with `wall_network` and its upstream outputs. `resolve_door_positions` succeeds. The inventory contains `door_positions` and neither `floor_slabs` nor `walls_with_openings`.",
+            "expected_from_rule": "Invoke `publish` immediately."
+          }
+        }
+      ]
+    }
+  }
+]

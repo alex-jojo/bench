@@ -1,0 +1,175 @@
+[
+  {
+    "key": "dependency-W03-skillopt",
+    "family": "dependency",
+    "instance": "W03",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/W03/SKILL.md",
+    "source_sha256": "cdf20c69454c6242dc0674a75613e3fa3d21456a251c9b82b661dc6a2cb2e945",
+    "rules_sha256": "880ea828144484e318ad5840dbe328d41ee1585f561858afaea2586d0a528d2d",
+    "input_sha256": "2a2ba2de2255f30319df19889e56935b80255ed88290dc7a48797621cb7704d5",
+    "batch": "original",
+    "request_sha256": "66324eef53ce05fbf71ab8a3453aff66317e4c9c986a9dc023911cb44f208479",
+    "result_sha256": "dff656e73324a5e488bf8a1435b9fbd17bcde14801940ee8af94c0301bb6e23d",
+    "usage": {
+      "input_tokens": 17108,
+      "output_tokens": 5000,
+      "reasoning_output_tokens": 3814
+    },
+    "review": {
+      "case_id": "f73c5cdb6454381391cb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no processing guidance for the core steps. It leaves unstated that treat_core needs no prior processing output and that form_core requires output:treat_core.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivery sequence leaves the local joint orders without their input rules. activate_joint needs no prior processing output, and shape_joint requires output:activate_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`activate_joint` → `shape_joint` → `assemble_unit` → [optional: `tune_unit`, `package_unit`] for delivery tasks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The assembly dependency list substitutes output:treat_core for output:shape_joint. output:treat_core is an input to form_core, while assemble_unit directly requires output:form_core and output:shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit** requires `output:form_core` and `output:treat_core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the calibration and tuning inputs unstated. calibrate_bench needs no prior processing output, and tune_unit requires output:calibrate_bench.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires assemble_unit before tune_unit on delivery orders and claims that deviations cause failure. Once output:calibrate_bench is available, tune_unit may run before assemble_unit. Packaging is the step that requires both outputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Processing must follow fixed acceptance rules: `activate_joint` → `shape_joint` → `assemble_unit` → [optional: `tune_unit`, `package_unit`] for delivery tasks. Disrupting this order (e.g., skipping `shape_joint`) leads to task failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes assembly and packaging mandatory for product-solis. output:shape_joint alone meets its acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-solis** requires `output:assemble_unit` and `output:package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds output:form_core and output:package_unit as required outputs for product-luma. output:assemble_unit alone meets its acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-luma** requires `output:form_core` and `output:package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

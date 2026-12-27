@@ -1,0 +1,197 @@
+[
+  {
+    "key": "dependency-R03-qwen_merge20",
+    "family": "dependency",
+    "instance": "R03",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/R03/SKILL.md",
+    "source_sha256": "d4e9978fc19d55c7fcbb85f0ca2ff668808e18283af5d21fea80494c11d221fc",
+    "rules_sha256": "ccc807a25b7018f10b4b3608672750e31a63709301a506dbd57d8563419c104e",
+    "input_sha256": "25da7b712ea5eb86e0c2bf98f545a25055a72555839668ce566d5dfa7177cbc6",
+    "batch": "original",
+    "request_sha256": "6e47f959a56fae5da445283b0a12e09029c805df09011e564745cafab4c6bd34",
+    "result_sha256": "95086941c755d95586bdc0a5d255c45496be5d3ab80591ebb5368c049e00ac8f",
+    "usage": {
+      "input_tokens": 17510,
+      "output_tokens": 6596,
+      "reasoning_output_tokens": 5164
+    },
+    "review": {
+      "case_id": "327052a3bd02657c6788",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires load_dictionary whenever dictionary_attached is missing, extending dictionary preparation to an exposed store expansion. The requested store_expanded output can be produced and published in two calls, so loading the dictionary violates the fewest-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `dictionary_attached` is missing, execute `load_dictionary` first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output. An exposed group can be expanded independently of dictionary preparation."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch."
+            }
+          ],
+          "example": {
+            "facts": "The base worksheet has an exposed store group. Neither store_expanded nor dictionary_attached is present. The work order requests store_expanded, and one processing work unit is available.",
+            "expected_from_rule": "Apply expand_store, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to apply expand_period directly for a period_expanded deliverable even when account_expanded is absent. R5 requires account_expanded, which can be produced in this state only after expand_store supplies the input for expand_account.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`period_expanded`**: Directly apply `expand_period`."
+            },
+            {
+              "id": "S1",
+              "quote": "The sequence of `expand_account` and `expand_period` may vary without affecting outcomes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An expansion opens only the outermost remaining group."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has attached the dictionary to the base worksheet. The store group is exposed, no group has been expanded, and the work order requests period_expanded. Three processing work units are available.",
+            "expected_from_rule": "Apply expand_store, then expand_account, then expand_period, then publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill permits skipping map_lines for a mapped_rows deliverable when source_rows is present. After expand_period produces source_rows and before any mapping, source_rows is an input to the required map_lines operation. Publication still requires mapped_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `source_rows` is available, `map_lines` can be skipped for `mapped_rows`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]. On success it produces [\"mapped_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says aggregate fails when source_rows is absent. Successful mapping removes source_rows and leaves mapped_rows, which satisfies the complete input requirement for aggregate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `source_rows` is missing, `map_lines` or `aggregate` will fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates an initial inspect call even when starting_stock already lists the requested output. Publishing immediately completes that order in one call, while inspecting first violates the fewest-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm available outputs, required deliverable, and resource limits."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

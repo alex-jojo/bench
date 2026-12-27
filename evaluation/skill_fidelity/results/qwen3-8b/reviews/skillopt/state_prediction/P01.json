@@ -1,0 +1,153 @@
+[
+  {
+    "key": "state_prediction-P01-skillopt",
+    "family": "state_prediction",
+    "instance": "P01",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/P01/SKILL.md",
+    "source_sha256": "2922aaa40553aa259c03ce9dc7c54582e60686cf7472e274aea6c5a3aa58f917",
+    "rules_sha256": "86f9dded55e3c857542945eda8e9bf2f6008902f0be4f37404c134323bbd0a44",
+    "input_sha256": "3827efdc277b9129834c03b12538f5f1f45d847ad50718d1cb723328544c10df",
+    "batch": "original",
+    "request_sha256": "65ef1f15db07863cf7a1b3697c45367372330173c6d1bf4f3c15d027ae81c421",
+    "result_sha256": "2a3d34b1c915a610bdb8c2b9f2e37ef68cfdc785aa6df172cf83a7a62980696e",
+    "usage": {
+      "input_tokens": 17332,
+      "output_tokens": 4320,
+      "reasoning_output_tokens": 3121
+    },
+    "review": {
+      "case_id": "f6ae149295f02098914c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the lookup order but omits the table entries for g2 and g3. The supplied conventions do not give those entries, so the full skill set leaves the final values of legal neighbors unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Neighbor updates use (clicked, neighbor) = 00, 01, 10, 11 lookup table"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[0, 1, 1, 0]"
+            },
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[0, 1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The g2 instructions extend the lookup beyond the in-bounds right neighbor. With E at 1, the skill applies the lookup to D, F, and H, which would flip all three under the g2 table. The rule permits only F to change among those cells.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply neighbor_table_00_01_10_11 for (clicked=1, neighbor=original value) to D/F/H (for E), C/E/H (for F), E/H (for G)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click E while E is 1. E can reach 1 from 0 by a click, and the other cells can have either value.",
+            "expected_from_rule": "Flip E and F. Keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For B and D, the g3 instructions extend the lookup beyond the in-bounds left neighbor. With D at 1, the skill applies the lookup to B, E, and G, which would flip all three under the g3 table. D is on the left edge, so clipping leaves no neighbor to update.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply neighbor_table_00_01_10_11 for (clicked=1, neighbor=original value) to A/C/E (for B), A/D (for C), B/E/G (for D)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values. Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click D while D is 1. D can reach 1 from 0 by a click, and the other cells can have either value.",
+            "expected_from_rule": "Flip D. Keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For C, the skill substitutes A and D for the required left neighbor B. When C starts at 1, the g3 rule requires B to flip, but the skill's update list leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply neighbor_table_00_01_10_11 for (clicked=1, neighbor=original value) to A/C/E (for B), A/D (for C), B/E/G (for D)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"C\":\"g3\""
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

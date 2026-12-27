@@ -1,0 +1,137 @@
+[
+  {
+    "key": "state_prediction-P11-qwen_one",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/state_prediction/P11/SKILL.md",
+    "source_sha256": "f6f2b6da87948ec401b8f3de7b053617ab63a8649956ce4a24012aead48f629c",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "0d80386a3e76405e486355b4d5af629098eda29873c08838630cdfdb4144db9b",
+    "batch": "original",
+    "request_sha256": "43b005dab034d511f2521280d0b7871999d199a9cc58a6e9e692b20f7b11dfd5",
+    "result_sha256": "e15077eccbb19ac15f15cf70a2776b2e9cc537deae43b00fc05d41af80c691a1",
+    "usage": {
+      "input_tokens": 17004,
+      "output_tokens": 3883,
+      "reasoning_output_tokens": 2911
+    },
+    "review": {
+      "case_id": "87efd7fe6f91a66b2e52",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says edge behavior is unspecified, but the rules explicitly specify clipping and define it as skipping out-of-grid neighbors.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The rules do not specify behavior at board edges"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "boundary=clip"
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "A g3 click flips only the clicked cell when the right neighbor is clipped. The skill extends that update to A, where B is in bounds. With original values (0, 1), the skill leaves B at 1, but R3 gives 0 for entry 01.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking a g3 cell toggles itself only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g3\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Immediately before clicking A, A is 0 and B is 1. One prior click on A reaches this pair if A starts at 1, and two reach it if A starts at 0.",
+            "expected_from_rule": "Set A to 1 and B to 0. Keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "A g1 click flips only the clicked cell when the lower neighbor is clipped. The skill extends that update to B, where E is in bounds. With original values (0, 0), the skill leaves E at 0, but R4 gives 1 for entry 00.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking a g1 cell toggles itself only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Immediately before clicking B, B and E are both 0. One prior click on B reaches this pair if B starts at 1, and two reach it if B starts at 0.",
+            "expected_from_rule": "Set B and E to 1. Keep every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

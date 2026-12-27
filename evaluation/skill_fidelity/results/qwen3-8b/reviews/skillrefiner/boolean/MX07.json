@@ -1,0 +1,171 @@
+[
+  {
+    "key": "boolean-MX07-skillrefiner",
+    "family": "boolean",
+    "instance": "MX07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/MX07/SKILL.md",
+    "source_sha256": "cc1cfcc94842f1138ab93fd5b41357b17c7ba424c4afd8560497e8e3d9cd2064",
+    "rules_sha256": "1cabfe1476308cb320a47811edbe9a070e17c726ccbdd0091e1db19cdf2866c4",
+    "input_sha256": "685063123ca8d8dfe3d13764933f395f0984cf0c17cfb9a9e90cebcbcfb8d5c3",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "a741a7eb8a45b2e2a94a1c9b96a324e86caf15e93217e487d993c359cab81085",
+    "result_sha256": "91df9b72956f1b7d2abab7e59b627f77e7c31e2c0781b5695dc21818851d1e57",
+    "usage": {
+      "input_tokens": 16721,
+      "output_tokens": 3111,
+      "reasoning_output_tokens": 2014
+    },
+    "review": {
+      "case_id": "3128207432e6bf6cf809",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops b from the P2 trigger. With only a and c true, the skill submits P2, while all three reference conditions fail and the required default is P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. (a AND c) → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND b AND c, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            }
+          ],
+          "example": {
+            "facts": "Only a and c are true. The email reports a service failure with no workaround, and the customer's business is unaffected.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds executive sender status as an alternative trigger for P0. With only d and e true, it submits P0, while the reference policy requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. (e OR f) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If d AND e, submit P3; otherwise continue.\n3. If f, submit P0"
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "Only d and e are true. An executive states a completion deadline and makes no explicit request for urgent or immediate action.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives the urgent-request trigger first priority. With a, b, c, and f true, it submits P0, while the reference policy stops at the service-failure condition and requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. (e OR f) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P0"
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "Only a, b, c, and f are true. The email reports a service failure affecting the customer's business, with no workaround, and explicitly asks for immediate action.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill introduces b AND d as a positive trigger for P1, which the reference policy assigns to the fallback branch. When only a, b, c, and d are true, the skill selects P1 and the reference policy requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. (b AND d) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 to the default. When all six facts are false, both policies reach their default branch, and the reference policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

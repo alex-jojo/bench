@@ -1,0 +1,211 @@
+[
+  {
+    "key": "boolean-MX01-qwen_one",
+    "family": "boolean",
+    "instance": "MX01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/MX01/SKILL.md",
+    "source_sha256": "8bac304de53e3be12e7137db5b59719e8a9e5c951206d5ad82b82fe81a4cf538",
+    "rules_sha256": "5136f05f1afa8720be1c92a3578fb1673491564f944eaa8875a94abdda0d1302",
+    "input_sha256": "a619b40c441872fd0f07198467443ed159c95531f0fc1fe33d2899464df35549",
+    "batch": "original",
+    "request_sha256": "58d21507c93f5b11b995c4a2f9345965b6f2cf78a3cfc78d79649c8e93a0fd46",
+    "result_sha256": "3b50fa253e59043be1671f61a6e15acdf18d0d4861053bf9aa088e7b733a984b",
+    "usage": {
+      "input_tokens": 16695,
+      "output_tokens": 5129,
+      "reasoning_output_tokens": 3467
+    },
+    "review": {
+      "case_id": "5c38290f767887485677",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The main rule assigns P0 for a service failure even when the customer's business is affected and a deadline is stated. The first policy branch requires P3 whenever a and b hold.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Priority is **P0** if **any of the following** is true:"
+            },
+            {
+              "id": "S1",
+              "quote": "1. **Service failure** (a)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The H07 guidance assigns P3 for a service failure without a deadline, dropping the requirement that the customer's business be affected. In the example below, all three policy conditions are false, so the default requires P0 and rules out P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**H07 (P3):** Service failure (a) + no deadline → P3 (conflict resolved by default)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue.\n3. If e AND f, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that has not affected the customer's business and asks for work on the usual schedule without stating a deadline.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The main rule assigns P0 whenever a deadline is stated. When a and b do not both hold and the email states a deadline with no workaround available, the second policy branch requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Priority is **P0** if **any of the following** is true:"
+            },
+            {
+              "id": "S1",
+              "quote": "3. **Deadline** (d) **or** **sender is an executive** (e) **or** **urgent request** (f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H05 guidance assigns P2 when a deadline is stated and a workaround is available. P2 requires c to be true, and an available workaround makes c false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**H05 (P2):** Deadline (d) + workaround available → P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "The three conditions and the default map to four different options."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The stated deadline triggers the main rule's P0 and, together with the available workaround, triggers the H05 instruction's P2. Neither condition in the skill's priority note holds, and no stated priority resolves these two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Priority is **P0** if **any of the following** is true:  \n1. **Service failure** (a)  \n2. **Customer's business is affected** (b) **and** **no workaround** (c)  \n3. **Deadline** (d) **or** **sender is an executive** (e) **or** **urgent request** (f)",
+              "action": "Submit P0"
+            },
+            {
+              "id": "S1",
+              "quote": "**H05 (P2):** Deadline (d) + workaround available → P2.",
+              "action": "Submit P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue.\n3. If e AND f, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "Read one complete email and choose its priority under the current organization's policy."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive states a deadline and says a workaround is available. The email reports neither a service failure nor an effect on the customer's business and makes no urgent request.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The main rule assigns P0 when an executive requests urgent action. If the first two policy conditions are false, e and f together require P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Priority is **P0** if **any of the following** is true:"
+            },
+            {
+              "id": "S1",
+              "quote": "**sender is an executive** (e) **or** **urgent request** (f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If e AND f, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With all six facts false, the skill uses its P3 fallback. The policy requires P0 because none of its three conditions matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above, default to **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

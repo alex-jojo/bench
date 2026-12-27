@@ -1,0 +1,201 @@
+[
+  {
+    "key": "multi_select-MR03-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR03",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/MR03/SKILL.md",
+    "source_sha256": "32ff9ee82691d769d72807c222dbceba9f71e7014662df984f8940bfcd6d3a7a",
+    "rules_sha256": "45453efb1b813356a7dad1a38289857c50beaa63f255ea01903f70c06de1b7ef",
+    "input_sha256": "2764b6933a288b6b5fd3e73d7c3ff33acb3543ddaa72728ad962810eb6b09f20",
+    "batch": "original",
+    "request_sha256": "069cec012b14668614ab3e57e279531475c660ced4a6a70bb75357140b124bc1",
+    "result_sha256": "d8ec5889bb8f383cbee3fa39416c91afeab3cd6ef941f86c0ec91a514dab8319",
+    "usage": {
+      "input_tokens": 17103,
+      "output_tokens": 2729,
+      "reasoning_output_tokens": 1468
+    },
+    "review": {
+      "case_id": "0de14cdfa43030324773",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Device a is always required. The skill set gives no guidance for a when large_meeting, remote_attendees, presentation, and training are all false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if large_meeting is true or remote_attendees is true or presentation is true or training is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The instruction to keep b OFF in every booking contradicts the rule that b is always required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b** — ON if training is true or remote_attendees is true or presentation is true. Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Training triggers the conditional ON instruction for b while the unconditional OFF instruction also applies. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b** — ON if training is true or remote_attendees is true or presentation is true.",
+              "action": "Enable b."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave b off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a booking, all devices are off. Training is true and the other four attributes are false.",
+            "expected_from_rule": "Enable b before confirming readiness."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Training alone requires d. The skill set gives no guidance for d when training is true, remote_attendees is false, and either presentation or breakout_groups is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if remote_attendees is true. ON if training is true and presentation is true and breakout_groups is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional OFF instruction for e extends the OFF decision from small meetings to large meetings. In the example, the conditional ON clause does not apply, so the skill directs the executor to leave e off even though large_meeting requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** — ON if large_meeting is true and (presentation is true or breakout_groups is true). Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a booking, all devices are off. Large_meeting is true and the other four attributes are false.",
+            "expected_from_rule": "Enable e before confirming readiness."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A large meeting with a presentation triggers the conditional ON instruction for e while the unconditional OFF instruction also applies. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** — ON if large_meeting is true and (presentation is true or breakout_groups is true).",
+              "action": "Enable e."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave e off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a booking, all devices are off. Large_meeting and presentation are true and the other three attributes are false.",
+            "expected_from_rule": "Enable e before confirming readiness."
+          }
+        }
+      ]
+    }
+  }
+]

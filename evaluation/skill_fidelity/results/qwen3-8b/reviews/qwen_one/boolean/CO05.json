@@ -1,0 +1,137 @@
+[
+  {
+    "key": "boolean-CO05-qwen_one",
+    "family": "boolean",
+    "instance": "CO05",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/CO05/SKILL.md",
+    "source_sha256": "9c5a1fbfeb5077653ddbe6455b6296869976619429ceb2392991b2d9edccb4a0",
+    "rules_sha256": "df352ee7f17d6b90e0e3965a3a37ca8b8337d78db34fda7d6f975bd9e0695e97",
+    "input_sha256": "914d4643ed68e7d097d74eacf06567d1f025fd5c3f4f21810a16eb15104b60d0",
+    "batch": "original",
+    "request_sha256": "fe9bf17c88a5d9d6480938b6a5adad80a309868347244efc9dcddbcc846f69aa",
+    "result_sha256": "0044f57addedf0c3b2654af26ad7a7890883b4227aca4231ca680bb8e1cfbdb6",
+    "usage": {
+      "input_tokens": 17075,
+      "output_tokens": 3592,
+      "reasoning_output_tokens": 2385
+    },
+    "review": {
+      "case_id": "9951be712bed1dd4beb1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "A .py file under sdk/tests/ in v2 must go to @example/payments. Outside the payments module, the skill's tests rule instead selects @example/sdk-tooling because v2 is present.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/`, assign to `@example/core` unless it contains `generated`, `v2`, or `models` (Condition c/d/e), in which case assign to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "A source file outside the payments module that has both generated and models must go to @example/quality. The skill's directory-marker rule assigns it to @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition c/d/e (generated/v2/models)**: If any of these directories exist, assign to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in both the `generated` and `models` directories, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes payments-module membership sufficient for @example/sdk-tooling by putting it first. The example also matches the tests/v2/.py rule, which has first priority and requires @example/payments. The skill's priority also bypasses the generated-and-models rule when that rule is the first match.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "prioritize the following conditions in order"
+            },
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/payments.\n2. If the file is in both the `generated` and `models` directories, select @example/quality.\n3. If the file is in the `payments` module, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/generated/models/test_refund.py",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a directory marker as an independent trigger for @example/sdk-tooling. An orders source file with generated as its only marker matches none of the three specific CODEOWNERS patterns, so it belongs to @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition c/d/e (generated/v2/models)**: If any of these directories exist, assign to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "*                                   @example/core\n/sdk/*/payments/*/*/*/*             @example/sdk-tooling\n/sdk/*/*/*/generated/models/*       @example/quality\n/sdk/tests/*/v2/*/*/*.py            @example/payments"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/quality based on the .py suffix when its earlier conditions are false. An orders source file with no directory markers matches only the CODEOWNERS default and belongs to @example/core even if it ends in .py.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition f (filename ends with .py)**: If true, assign to `@example/quality`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "*                                   @example/core\n/sdk/*/payments/*/*/*/*             @example/sdk-tooling\n/sdk/*/*/*/generated/models/*       @example/quality\n/sdk/tests/*/v2/*/*/*.py            @example/payments"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

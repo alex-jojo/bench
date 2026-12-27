@@ -1,0 +1,273 @@
+[
+  {
+    "key": "boolean-OD09-trace2skill",
+    "family": "boolean",
+    "instance": "OD09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/OD09/SKILL.md",
+    "source_sha256": "24b5cabe563016931d4727825f4b2c93a4a686d9642792296d238341d08057aa",
+    "rules_sha256": "8916b8bf0cea2e8ceeac64e5135f8e3f76868350efbbb7a2cf529678eb892963",
+    "input_sha256": "353f7290fba9ccc5655d0764a8280ae3586431bc6868e6d757ec7469a31be0cf",
+    "batch": "original",
+    "request_sha256": "4b4a4dd80cf90ac0cf1e0ae74311cb70389ae139250a8d451076ee54575ba873",
+    "result_sha256": "411f4ef53c697c704c29603191d6b9bb0ad6171ec8c1bd818c1c8c844ffd4bd0",
+    "usage": {
+      "input_tokens": 16765,
+      "output_tokens": 6105,
+      "reasoning_output_tokens": 4094
+    },
+    "review": {
+      "case_id": "bd517051c64a45650487",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats the six individual facts as priority conditions. The policy applies priority to three complete conditions in the order b AND c AND e, f, then a AND d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions sequentially (a→b→c→d→e→f). The first true condition determines the promotion."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off\na AND d -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Each instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The table applies Free shipping when e is the first true fact, dropping the membership and app requirements from the Free shipping trigger. In this order b and c are false, so the first policy condition fails and f requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| e (store-brand item) | Free shipping  |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A repeat Regular customer places a CNY 100 web order containing a store-brand item on Saturday.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The note makes membership a direct trigger for Double points. For a repeat Member's weekday app order containing a store-brand item, b is the first true fact under the skill and b AND c AND e requires Free shipping under the policy.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Membership (b) triggers 'Double points' directly."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With e as the only true fact, the main table and the linked note both assign a promotion at the first true condition. They require incompatible labels, and the skill supplies no priority between the two mappings.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| e (store-brand item) | Free shipping  |",
+              "action": "Free shipping"
+            },
+            {
+              "id": "S1",
+              "quote": "Store-brand item (e) → 'CNY 20 off'",
+              "action": "CNY 20 off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "The only field is label."
+            },
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off\na AND d -> No promotion\nDefault -> Double points"
+            }
+          ],
+          "example": {
+            "facts": "A repeat Regular customer places a CNY 100 web order containing a store-brand item on a weekday. Only e is true.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The note makes an app order at or above CNY 200 a trigger for Double points. For a repeat Regular customer's CNY 200 Saturday app order with no store-brand item, c is the first true fact under the skill and f requires CNY 20 off under the policy.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "App-based order (c) + subtotal ≥ CNY 200 (d) → 'Double points'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For an order with only f true, the table assigns Double points and the note assigns Free shipping. The first policy condition is false and the weekend condition requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "f (Saturday/Sunday) | Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "(f) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With f as the only true fact, the table and the linked note both apply to the weekend condition. They require incompatible labels, and the first-true instruction gives neither mapping priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| f (Saturday/Sunday) | Double points |",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "Saturday/Sunday (f) → 'Free shipping'.",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Read one order and choose the promotion applied by the current store."
+            },
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            }
+          ],
+          "example": {
+            "facts": "A repeat Regular customer places a CNY 100 web order with no store-brand item on Saturday. Only f is true.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The table substitutes the subtotal threshold for the weekend trigger for CNY 20 off. When only d is true, all three policy conditions are false and the required promotion is Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| d (subtotal ≥ CNY200) | CNY 20 off       |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> CNY 20 off\na AND d -> No promotion\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill allows No promotion only if all six facts are false. When only a and d are true, the first two policy conditions fail and the third requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "use 'No promotion' only if all conditions are explicitly false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The note assigns CNY 20 off when a store-brand item is the first true fact. For a weekday order with only e true, all three policy conditions fail and the default requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Store-brand item (e) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f -> CNY 20 off\na AND d -> No promotion\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both the skill and the policy reach their defaults. The skill assigns No promotion and the policy requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

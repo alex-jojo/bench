@@ -1,0 +1,152 @@
+[
+  {
+    "key": "state_prediction-P04-qwen_one",
+    "family": "state_prediction",
+    "instance": "P04",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/state_prediction/P04/SKILL.md",
+    "source_sha256": "36f5d324fca8264881c38e225bdca133586ba4eceeb64b4c6dd09e3014a98e0a",
+    "rules_sha256": "f21edc9d9b683883cda652973ae23a94e1125bd772f46bc202ccc28419e39116",
+    "input_sha256": "4c15bf642bb403f60794d93642aed76fa5c7dd9f910720602d7e327bfcbdd471",
+    "batch": "original",
+    "request_sha256": "4fb80162683482ffc7acbc1536d89e9ed4581892d944afa1393e46660321d16e",
+    "result_sha256": "f4a425e3951340fe6ce5f487c20c9f7cb2f4eea0512a1aee6c8a85c57725740f",
+    "usage": {
+      "input_tokens": 17450,
+      "output_tokens": 3048,
+      "reasoning_output_tokens": 2006
+    },
+    "review": {
+      "case_id": "e200ade0a11fd76110ad",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives fixed glyph updates and omits the required lookup when a rule table is supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 rule says a click on 0 flips only the clicked cell. The first two entries of the neighbor table require an in-bounds right neighbor to flip for either original neighbor value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the clicked cell was **0**, only itself is flipped."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "in the order (clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 rule says a click on 0 flips only the clicked cell. The first two entries of the neighbor table require an in-bounds left neighbor to flip for either original neighbor value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the clicked cell was **0**, only itself is flipped."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "in the order (clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R4",
+              "quote": "stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g3 click on 1, the skill extends the neighbor flip from west to east as well. At E, that instruction flips F even though F is outside the left stencil and must retain its value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the clicked cell was **1**, it also **flips the cell to the left (west)** and **right (east)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g3\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click E when its value is 1. This value is reachable by clicking E once from 0. D and F are both in bounds.",
+            "expected_from_rule": "Flip E and D simultaneously. Keep F and all other cells unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H09 example asserts that clicking C flips D. D is outside C's left stencil and must retain its original value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking **C** (g3, 0) → C flips from 0 → 1, and **B** (left) and **D** (down) flip from 0 → 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=left"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

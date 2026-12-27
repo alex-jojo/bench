@@ -1,0 +1,175 @@
+[
+  {
+    "key": "state_prediction-R08-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R08",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/state_prediction/R08/SKILL.md",
+    "source_sha256": "afd2270cdb3096c6ed7333a5bc6e07e3f73908200bf85caa380d66453b184f2d",
+    "rules_sha256": "b8b0bef7d20bdebf98328adca4f02a959aaef7f5b0928fa51a656dd7f9e4b4d1",
+    "input_sha256": "c5173b5d7395e8425ed0527d46141b6fe601f9f38e4aed4d7f03164eca38f43e",
+    "batch": "original",
+    "request_sha256": "ac46f9f39e7cbd9ec0056a359940cdb162065e7f60e467c8e836d19f0fdb3a83",
+    "result_sha256": "08275b742687489582c587f1b6fbe90adcec779fa40a4112084f7080dc9f35c7",
+    "usage": {
+      "input_tokens": 16592,
+      "output_tokens": 5399,
+      "reasoning_output_tokens": 4335
+    },
+    "review": {
+      "case_id": "1a243363c9f8dc5a6d8c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "K1 always inspects AB, so the toggle instruction applies when AB is direct and removes AB. The original rule removes BD and retains AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When inspection_pair_AB, toggle_AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "K1 is assigned AB and the AB track is present, so both instructions apply. They require different edits at the same single-edit decision. The skill acknowledges ambiguity and supplies no priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When inspection_pair_AB, toggle_AB",
+              "action": "Remove AB"
+            },
+            {
+              "id": "S1",
+              "quote": "When AB_present, remove_BD",
+              "action": "Remove BD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AB and BD. K1 is pressed.",
+            "expected_from_rule": "Remove BD and retain AB."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K2’s +DE edit from disconnected CD to every K2 press. With CD direct and DE absent, the skill requires adding DE. The original rule requires adding AC and retaining every other track as it was.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the before state contains the track DE, no change"
+            },
+            {
+              "id": "S1",
+              "quote": "When the before state does not contain the track DE, add the track DE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only CD. K2 is pressed.",
+            "expected_from_rule": "Add AC and retain CD."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K3’s two clauses produce the effect of removing BE on every press because removing an absent track leaves the map unchanged. The original rule limits that edit to direct BE. With BE disconnected and AD present, the skill leaves AD in place, while the original rule requires removing it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE exists in before state, remove BE"
+            },
+            {
+              "id": "S1",
+              "quote": "When BE does not exist in before state, no change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+CD, disconnected=-AD."
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AD. K3 is pressed.",
+            "expected_from_rule": "Remove AD, leaving an empty track map."
+          }
+        }
+      ]
+    }
+  }
+]

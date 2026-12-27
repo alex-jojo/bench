@@ -1,0 +1,228 @@
+[
+  {
+    "key": "dependency-W01-trace2skill",
+    "family": "dependency",
+    "instance": "W01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W01/SKILL.md",
+    "source_sha256": "9def7b7937d3fceb3797fab91f2d18651a0dd634a9148aa02b65dd6affb16c3e",
+    "rules_sha256": "25baa23d91819a5a37cceefab1af4c44d6b167020fc2b83eac925a9de50bb0c6",
+    "input_sha256": "63a82ae0956a85346d2a0b85bfd3fa8b07b5ffa42d52185b0a8ac3f7758849ac",
+    "batch": "original",
+    "request_sha256": "ec781a47529f288600efb351ba7fc358c35061004bf7dd0c15c442189dffd803",
+    "result_sha256": "b20f773e695ee5aa4870f17db8fcbaf33e4bc8472d4a1cfb535cae5fd4fba397",
+    "usage": {
+      "input_tokens": 17516,
+      "output_tokens": 6038,
+      "reasoning_output_tokens": 4588
+    },
+    "review": {
+      "case_id": "55710280565f49060bfc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the joint dependency. activate_joint can run without a processing output, and shape_joint requires the output of activate_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` → `activate_joint` (if `output:shape_joint` exists)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The prescribed sequence places form_core before shape_joint. The rules allow shape_joint first whenever its activated joint input is available, including on orders that also need form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow validated sequences: treat_core → form_core → shape_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts processing to outputs named directly in the acceptance rule. For product-luma, a missing shaped joint must be produced for assembly even though the acceptance rule names only output:assemble_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute only tools that produce outputs required by the target acceptance rule."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes calibration a prerequisite for assembly by requiring all operations earlier in its sequence. Assembly can run as soon as the formed core and shaped joint are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "calibrate_bench → assemble_unit"
+            },
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires all prior operations to complete"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires activation before calibration in product orders. When both operations are needed, calibration may run first because it has no processing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` must follow `activate_joint` in product orders"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill refers to target acceptance rules without giving the instance-wide mapping for product-luma, product-nova, and delivered.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes exact equality a prerequisite for submission. A product-luma workpiece with output:assemble_unit in stock already meets the acceptance rule even if it also has output:calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Final submission requires matching `available_outputs` exactly to the target's acceptance rule."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds calls when stock or processing results already establish the available outputs. A local order whose target output is in starting_stock can be submitted in one call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` after every operation to track progress"
+            },
+            {
+              "id": "S1",
+              "quote": "Never submit without first confirming all target outputs are present via `inspect`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

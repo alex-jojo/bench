@@ -1,0 +1,173 @@
+[
+  {
+    "key": "multi_select-MR12-trace2skill",
+    "family": "multi_select",
+    "instance": "MR12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/MR12/SKILL.md",
+    "source_sha256": "66ab48c1091f4146737dc37acd90d42e1c91a0a0f508e9fdb944b66a56c9b802",
+    "rules_sha256": "397277edbf371c39f444c71e6ef391cc6a514d0000693a9d131d5bd22e65fa8c",
+    "input_sha256": "b595dae3e1e8cf111481e6ec733e2b1341156fca2861ac25043c8bfe3404d517",
+    "batch": "original",
+    "request_sha256": "575116f71e0c48c0650c900fbf07f43a5cdc61c52a8fcd47dcb34d6b12e31acf",
+    "result_sha256": "71973f3ada051506cfa123b2aafd9e673a60c263222871c84f3ae5e23431c041",
+    "usage": {
+      "input_tokens": 17288,
+      "output_tokens": 4166,
+      "reasoning_output_tokens": 3185
+    },
+    "review": {
+      "case_id": "eb85b3f5eadb90304534",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires b for every booking. The skill gives an enable instruction for all-in-person bookings and leaves bookings with remote attendees without guidance to enable b.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`remote_attendees = false` → enable **b**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires c only when a presentation is planned. The skill also requires enabling c when remote attendees are present and no presentation is planned.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`presentation = true` or `remote_attendees = true` → enable **c**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "The booking has remote_attendees=true and presentation=false.",
+            "expected_from_rule": "Leave c off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires e when the meeting is large and there are no breakout groups. The skill substitutes training as the trigger and therefore requires e for a small training session with no breakout groups, where R1 leaves e off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`training = true` → enable **e**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires f when the booking has breakout groups and no presentation. The skill drops the presentation restriction and requires enabling f when both breakout groups and a presentation are planned.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`breakout_groups = true` → enable **f**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true and presentation=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "The booking has breakout_groups=true and presentation=true.",
+            "expected_from_rule": "Leave f off."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires x to stay off for every booking. The skill states only a necessary condition for requiring x and leaves its status unresolved if the request explicitly asks for it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required only if explicitly stated in the request"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires y to stay off for every booking. The skill omits y from its device guidance and supplies only a fallback for cases of doubt.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If in doubt, omit devices not explicitly tied to the meeting attributes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate each candidate separately."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

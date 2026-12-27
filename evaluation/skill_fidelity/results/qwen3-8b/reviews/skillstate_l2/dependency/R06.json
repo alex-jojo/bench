@@ -1,0 +1,224 @@
+[
+  {
+    "key": "dependency-R06-skillstate_l2",
+    "family": "dependency",
+    "instance": "R06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/dependency/R06/SKILL.md",
+    "source_sha256": "32675a79de9a2266129218c991f405aa4d7d9f04fd714555c3d5ff5931350ef2",
+    "rules_sha256": "d1974358055731b20921a2c321d045b69570a95b3028160c34c301540bbf2a1c",
+    "input_sha256": "fae6619fd3f27852c2e66d3377b8528a1095baea7b00bdc8fa0288ce8e172583",
+    "batch": "original",
+    "request_sha256": "35ab58fbff5e91d41b7d99a67902266e67a9d77a723e2f32e07840eedcc60c38",
+    "result_sha256": "a1a04d610336833359f4253bb50e913b30ce74167ef6ed1ca5b60e6fec210d1b",
+    "usage": {
+      "input_tokens": 17455,
+      "output_tokens": 6158,
+      "reasoning_output_tokens": 4484
+    },
+    "review": {
+      "case_id": "87293879701b111da5be",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both index_accounts branches are limited to orders requesting account_index. The skill leaves out how to build a missing account_index for an order requesting mapped_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "and required_output is 'account_index'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The sole expand_account branch excludes orders requesting account_expanded, leaving the successful expansion of an exposed account group unspecified for those orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "and required_output is not 'account_expanded'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The expand_period success branch covers orders requesting period_expanded and leaves out orders that need period_expanded as an intermediate output before expand_store.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "and required_output is 'period_expanded'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts that expand_period adds period_expanded whenever it is absent and requested. In the example, account_expanded is also absent, so attempting expand_period would void the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'period_expanded' and required_output is 'period_expanded', add 'period_expanded' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An expansion opens only the outermost remaining group."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "A fresh order requests period_expanded. The base worksheet has an exposed account group, no supplied processing outputs, and enough calls and work units.",
+            "expected_from_rule": "Call expand_account, then expand_period, then publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both map_lines branches are limited to orders requesting mapped_rows. The skill leaves out mapping when mapped_rows must be produced as an intermediate output for aggregate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "and required_output == 'mapped_rows'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "On success it produces [\"mapped_rows\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts that map_lines succeeds when source_rows is present and mapped_rows is requested. Expansion alone can reach that state with both account_index and dictionary_attached absent, so attempting map_lines would void the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'source_rows' and required_output == 'mapped_rows', processing_completed with added 'mapped_rows' and removed 'source_rows'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]. On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "An order requesting mapped_rows starts with the base worksheet and no supplied processing outputs. It completes expand_account, expand_period, and expand_store in that order. Source rows are now present, dictionary_attached and account_index are absent, and enough calls and work units remain.",
+            "expected_from_rule": "Call load_dictionary, then index_accounts, then map_lines, then publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the aggregate prerequisite. The conventions explain the replacement effect, but leave unstated that mapped_rows is the required input for a legal aggregate call.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

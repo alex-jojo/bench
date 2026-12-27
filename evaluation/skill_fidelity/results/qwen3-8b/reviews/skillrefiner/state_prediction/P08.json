@@ -1,0 +1,256 @@
+[
+  {
+    "key": "state_prediction-P08-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P08",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/P08/SKILL.md",
+    "source_sha256": "bcd0a348689331f9541fcbf52c43022455064e292d51dbd00260dd00deed3984",
+    "rules_sha256": "83e046483f5b02612ccf2c1c1945e199ae68e5a665ad0751a7a2105971bc9702",
+    "input_sha256": "e2d15c19f561605f0905034846157325f588b5b4514bc5143a089fab22d61a26",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "7cc11a3d8901b81bf42559b9a482cbe6e2fc12f11575547d384c22eb262a3e7e",
+    "result_sha256": "cff9f7e3f30ee4507bb785644d1914c61c85dcff93cc972277559ff00abd0bcc",
+    "usage": {
+      "input_tokens": 16769,
+      "output_tokens": 5949,
+      "reasoning_output_tokens": 4163
+    },
+    "review": {
+      "case_id": "86a53a394ba6c9dbad96",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the instruction to consult the clicked glyph's entry when the task provides a rule table.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill flips the cell below a g2 click whenever that cell exists. The g2 self stencil affects only the clicked cell.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Always toggle self** and the cell **below** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g3 click on 0, the skill flips the in-bounds right neighbor from 0 to 1 when the rule requires its final value to be 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g3 (Clicks on 0)\n- **Toggle self** and the cell **right** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g3 click on 1, the skill leaves an in-bounds right neighbor at 1 when the rule requires clearing it to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g3 (Clicks on 1)\n- **Only toggle self**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on 0, the skill flips an in-bounds lower neighbor from 1 to 0 when the rule requires its final value to be 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g1 (Clicks on 0)\n- **Toggle self** and the cell **below** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists E as a cell with no lower neighbor. H is directly below E, so clipping does not apply to that neighbor.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If no cell below (e.g., E, H), only toggle self."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on 1, the skill selects and flips the upper neighbor. The rule selects the lower neighbor and sets its value to 1 whenever it is in bounds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g1 (Clicks on 1)\n- **Toggle self** and the cell **above** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to a click on E when E is 1. The general instruction flips B, the cell above E, while the worked instruction flips D as the affected neighbor. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### g1 (Clicks on 1)\n- **Toggle self** and the cell **above** (if within bounds).",
+              "action": "Flip E and B."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicking E (1) toggles E and D.",
+              "action": "Flip E and D."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g1\""
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "The supplied action clicks E while E is 1. If E starts at 0, a preceding click on E brings it to 1. B is directly above E and D is directly to its left.",
+            "expected_from_rule": "Set E to 0 and H to 1. Keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists D and G as cells with no upper neighbor. A is directly above D, and D is directly above G.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If no cell above (e.g., D, G), only toggle self."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes g1 and g3 edge behavior as unresolved. Both rules specify clipping, which skips any out-of-grid neighbor.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Unresolved edge cases**: g1/g3 behavior at grid edges"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip"
+            },
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip"
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The edge note identifies I as an example for g3, but the layout assigns I to g1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(e.g., I for g3)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"I\":\"g1\""
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

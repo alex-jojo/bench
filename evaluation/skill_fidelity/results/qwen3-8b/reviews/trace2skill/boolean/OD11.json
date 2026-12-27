@@ -1,0 +1,335 @@
+[
+  {
+    "key": "boolean-OD11-trace2skill",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/OD11/SKILL.md",
+    "source_sha256": "89dd0eadbfb0aaf1edcca489b15100318d43f7164f7cfbcbb101ff1d64ec6bba",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "7b15498775fcde55655615d26fc19992f9852e4d05a5ed290e8111b438130dca",
+    "batch": "original",
+    "request_sha256": "ceb7ab9a0568fa52300a06808ff2cabb300d161b4c7285038229284e13af9310",
+    "result_sha256": "13fcc87989c10fd62e3f8b7fcdee3a3e8ed08ea8da89def5b7b61db3993268a3",
+    "usage": {
+      "input_tokens": 16888,
+      "output_tokens": 6800,
+      "reasoning_output_tokens": 4142
+    },
+    "review": {
+      "case_id": "39107813b22b75c99529",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The evaluation protocol immediately chooses No promotion when f is true, including when c and e are also true and the first original condition requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Saturday/Sunday Check (Fact f)**: Always evaluate first. If true, apply 'No promotion' immediately."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The mapping makes f alone sufficient for Free shipping. The example meets f but lacks e, so the first original condition fails and a selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Free shipping\n- Applies: f (Saturday/Sunday)\n- Exclusive: No other condition can override"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A customer places a first order on Saturday with no store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The checkout procedure drops c and f from the Free shipping requirement for its e branch. With only e true, the procedure reaches e and chooses Free shipping, while all three original conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in this strict sequence: f → a → b → c → d → e. 3. Select the first true condition's mapped promotion (f=No promotion, a=Double points, b=Double points, c=CNY 20 off, d=Free shipping, e=Free shipping)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning regular customer orders outside the app on a weekday, with a CNY 100 merchandise subtotal and a store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The store checklist places the first-order and membership checks ahead of the weekend check. On a Saturday app order containing a store-brand item from a first-time member, this gives the a-and-b mapping priority even though the original Free shipping condition comes first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in exact sequence: **a → b → c → d → e → f**"
+            },
+            {
+              "id": "S1",
+              "quote": "**Double points**: [a (first order) AND b (member)]"
+            },
+            {
+              "id": "S1",
+              "quote": "**Free shipping**: [f (Saturday/Sunday)]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both weekend instructions apply to the Saturday order. One requires No promotion immediately and the other gives Free shipping exclusive priority. The skill gives neither instruction precedence over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Saturday/Sunday Check (Fact f)**: Always evaluate first. If true, apply 'No promotion' immediately.",
+              "action": "No promotion"
+            },
+            {
+              "id": "S1",
+              "quote": "### Free shipping\n- Applies: f (Saturday/Sunday)\n- Exclusive: No other condition can override",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "The order is placed on Saturday.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The checkout procedure stops at f and requires No promotion. The store checklist reaches the a-and-b Double points mapping before f and requires Double points. Both procedures apply to the same order and neither has stated precedence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in this strict sequence: f → a → b → c → d → e. 3. Select the first true condition's mapped promotion (f=No promotion, a=Double points, b=Double points, c=CNY 20 off, d=Free shipping, e=Free shipping).",
+              "action": "No promotion"
+            },
+            {
+              "id": "S1",
+              "quote": "1. Evaluate conditions in exact sequence: **a → b → c → d → e → f** (as per task definition)\n2. Select first true condition's mapped promotion\n3. Use default only if all conditions are false\n\n### Promotion Mapping\n- **Double points**: [a (first order) AND b (member)]",
+              "action": "Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A member places their first order on Saturday.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With only e true, the checkout procedure requires Free shipping and the condition mapping requires CNY 20 off. The mapping's restriction on overriding d does not apply because d is false, and neither instruction has stated precedence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Select the first true condition's mapped promotion (f=No promotion, a=Double points, b=Double points, c=CNY 20 off, d=Free shipping, e=Free shipping).",
+              "action": "Free shipping"
+            },
+            {
+              "id": "S1",
+              "quote": "### CNY 20 off\n- Triggers: e (store-brand item)\n- Overrides: Only if evaluated before d (subtotal)",
+              "action": "CNY 20 off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning regular customer orders outside the app on a weekday, with a CNY 100 merchandise subtotal and a store-brand item.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checkout procedure maps a and b to Double points. With f false and either a or b true, it selects Double points where the original second condition requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a=Double points, b=Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure makes the app channel a trigger for CNY 20 off. An order with only c true reaches this skill branch, while the original subtotal condition fails and the rule selects Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**App Channel (Fact c)**: App orders qualify for 'CNY 20 off'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> CNY 20 off\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping makes a store-brand item a trigger for CNY 20 off. When only e is true, there is no subtotal condition to override and the mapping prescribes a discount the original rule does not permit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### CNY 20 off\n- Triggers: e (store-brand item)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> CNY 20 off\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill maps the subtotal condition to Free shipping. When d is true and both earlier original conditions fail, the required promotion is CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Subtotal (Fact d)**: ≥CNY 200 triggers 'Free shipping'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both sets of conditions reach their defaults. The skill selects No promotion and the original rule selects Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all conditions false, use default 'No promotion'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping requires both a and b for Double points, excluding orders where all six facts are false. Those orders qualify for Double points under the original default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Double points\n- Requires: a (first order) AND b (member)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The verification step requires Saturday for f. A Sunday order fails that check, giving f=false under the stated Saturday-only test and f=true under the public definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate order_day is 'Saturday' for fact f"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

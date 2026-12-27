@@ -1,0 +1,157 @@
+[
+  {
+    "key": "boolean-HT10-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT10",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/HT10/SKILL.md",
+    "source_sha256": "cb28c457967c0f7554c079c50cc122f219530612a06127e9d52a88c2059fb420",
+    "rules_sha256": "b0b1131055931ca611f593c62960b9cc892ade32c68b1ea01c7c325194deaf7e",
+    "input_sha256": "d09c0e33d0c3c6be313ed83cc65428585cfac80320a87d2063451d76bf332ba6",
+    "batch": "original",
+    "request_sha256": "15bfa7be5c94bc8e7b597a162640eba502519d0a60c2f008f5df60dc38cd4f0a",
+    "result_sha256": "20f1abfe3c05f920f4e0ab7954450c40a58f7ce541e8f5939fb94076f5e4d33d",
+    "usage": {
+      "input_tokens": 16762,
+      "output_tokens": 3922,
+      "reasoning_output_tokens": 2813
+    },
+    "review": {
+      "case_id": "b270221ded94c352c2d7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first original condition requires Yunbo Hotel when b is true and either e or f is true. The skill makes Yunbo Hotel a fallback that requires b to be false, excluding it whenever the original condition requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default** (if a, b, c are false) → **Yunbo Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND (e OR f) -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects Hechuan Hotel whenever a is true. The original rule also requires c and applies only after the Yunbo condition fails. In the example, a is true, but the coach arrival, two-night stay, and arrival before 22:00 make all three original conditions false, so Qinglan Hotel is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Condition a (meeting before 09:00)** → **Hechuan Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND (e OR f) -> Yunbo Hotel\na AND c -> Hechuan Hotel\nd -> Songting Hotel\nDefault -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest's final intercity leg is by coach. The guest reaches the hotel at 19:30 on the scheduled check-in date, books two consecutive nights, and has an 08:59 meeting the next morning.",
+            "expected_from_rule": "Qinglan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After the first two original conditions fail, the hotel arrival cutoff d determines whether Songting Hotel is required. The skill substitutes train travel b, which can exclude Songting Hotel for a late arrival by car.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **Condition b (arrival by train)** → **Songting Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original rule requires Qinglan Hotel whenever all three original conditions fail. The skill assigns Qinglan Hotel to its third condition and requires c, excluding short stays that qualify for the original default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. **Condition c (3+ consecutive nights)** → **Qinglan Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims its policy satisfies the six-fact requirement by counting the default. The contract requires each fact to occur exactly once in the three conditions, and the delivered conditions omit d, e, and f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The policy adheres to the requirement of using each of the six facts (a, b, c, d, e, f) exactly once across the three conditions and default."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

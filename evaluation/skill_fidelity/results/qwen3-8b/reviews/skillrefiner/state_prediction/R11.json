@@ -1,0 +1,167 @@
+[
+  {
+    "key": "state_prediction-R11-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/R11/SKILL.md",
+    "source_sha256": "66bbc34970c2104f225900f55f0505a34dfc3770773525989d223de4633b8797",
+    "rules_sha256": "a3d054b8b1dd66c5c036e8db735d90914e62d05a6a482d40bc142e361bea4da8",
+    "input_sha256": "3be6e36e500d51553e74f2ce46974d79f6b5632e6af0442b416112613e162487",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "7f8256ed74a380947ecc68a727d2ba8516d4f5a477bd068bf7a2873ef9bfd9d5",
+    "result_sha256": "000e04496a1967ec78cf32d72a30fc476e010d5ffe0205e52e2be48cbe2c3e54",
+    "usage": {
+      "input_tokens": 16642,
+      "output_tokens": 4252,
+      "reasoning_output_tokens": 3198
+    },
+    "review": {
+      "case_id": "5171349950d45e458c16",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill tells K1 to add AB whenever AB is absent. K1 must add BE when AB is indirect and remove CD when AB is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 toggles AB**: If AB exists (direct), remove it; if absent (disconnected/indirect), add it."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AB, indirect=+BE, disconnected=-CD."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct CD, the skill tells K2 to remove CD. The required edit removes AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 toggles CD**: If CD exists (direct), remove it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AD"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K2's add-CD edit from indirect CD to every case where CD is absent. With no tracks, CD is disconnected, so the skill adds CD where the rule requires adding DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 toggles CD**: If CD exists (direct), remove it; if absent (disconnected/indirect), add it."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+CD, disconnected=+DE."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "- disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "The initial map has no tracks, and the button pressed is K2.",
+            "expected_from_rule": "Add DE. The resulting map contains only DE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct BE, the skill tells K3 to remove BE. The required edit adds AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 toggles BE**: If BE exists (direct), remove it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exception permits K3's target to vary when BE is indirect, naming AE as a possible target. The rule fixes both the operation and target at removal of CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the direct track is absent but indirect connectivity exists:"
+            },
+            {
+              "id": "S1",
+              "quote": "**K3 may target tracks connected to B or E** (e.g., CE, AE) based on contextual state."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC, indirect=-CE"
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For disconnected BE, the core rule adds BE, while the required edit adds AE. The H01 note also claims that K3 removes an absent BE, although the prescribed edit in each absent-BE branch targets a different track.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 toggles BE**: If BE exists (direct), remove it; if absent (disconnected/indirect), add it."
+            },
+            {
+              "id": "S1",
+              "quote": "**R11/H01**: K3 toggles BE directly when present, removes it when absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=-CE, disconnected=+AE."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

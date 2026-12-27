@@ -1,0 +1,235 @@
+[
+  {
+    "key": "dependency-W06-trace2skill",
+    "family": "dependency",
+    "instance": "W06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W06/SKILL.md",
+    "source_sha256": "3c3ec78c0c07398b62ace8aa4be819509ce0e861aa8f4954752d30a5e9e76f14",
+    "rules_sha256": "4cefca6dfe97c42308d87d21c52881d97de0f34545393faa7310bf7b8151ae83",
+    "input_sha256": "40baf8a58333cd7c4da63bc3a9dd917fe2de955bf459c62f0076b735e5b2f16b",
+    "batch": "original",
+    "request_sha256": "0c84876c372b20edb874b0d87942849d7b268bd5514cd695afaf049fe6d5bc30",
+    "result_sha256": "23f13c8ee95218d27b705326ac6aee9e39160b810476b8e2478d38c76913ef76",
+    "usage": {
+      "input_tokens": 17231,
+      "output_tokens": 7221,
+      "reasoning_output_tokens": 5447
+    },
+    "review": {
+      "case_id": "69aedbb05ec27d4fa329",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill recognizes that an activated joint can be supplied but leaves out the dependency for a workpiece without one. When shape_joint is needed and output:activate_joint is absent, run activate_joint before shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow processing sequence: treat_core → form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The prescribed sequence requires assemble_unit before calibrate_bench. Once output:form_core and output:shape_joint are available, either operation may run first if both are needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow processing sequence: treat_core → form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist presents shape_joint and activate_joint outputs as prerequisites for tuning. A workpiece supplied with output:assemble_unit and output:calibrate_bench meets every tune_unit prerequisite even when both listed joint outputs are absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate prerequisite outputs exist before executing tools (e.g., form_core/treat_core for assembly, shape_joint/activate_joint for tuning)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs product-target submission to wait for output:tune_unit. For product-vela, output:calibrate_bench alone satisfies acceptance and calls for submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use finish_work_order for product targets after producing 'output:tune_unit'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill refers to the delivery acceptance rule and lists package_unit in a processing sequence, but never identifies output:package_unit as the output required for delivered acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use deliver only when all delivery acceptance rule outputs are available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The execution pattern assigns deliver to the product-order branch. Product-vela is a product target and requires finish_work_order. The deliver tool is reserved for the final delivered product.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "deliver for product orders based on target type"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "A product or delivery order requires all outputs in its acceptance rule."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses bind at submission because product-vela is a product order with a named output requirement, and the supplied outputs satisfy both acceptance checks mentioned in the skill. The clauses require different tools and neither has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit with finish_work_order for local targets or deliver for product orders based on target type",
+              "action": "deliver"
+            },
+            {
+              "id": "S1",
+              "quote": "Use finish_work_order for product targets requiring named outputs.",
+              "action": "finish_work_order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The target is product-vela. Starting stock supplies output:calibrate_bench, output:tune_unit, and output:package_unit.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection violates the minimum-call requirement. A local order whose named output is already supplied can be submitted immediately, and after successful processing the tool already reports available_outputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect available_outputs after each step to validate intermediate results."
+            },
+            {
+              "id": "S1",
+              "quote": "Use inspect tool before critical operations like finish_work_order/deliver"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

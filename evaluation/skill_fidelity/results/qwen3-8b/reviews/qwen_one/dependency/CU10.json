@@ -1,0 +1,169 @@
+[
+  {
+    "key": "dependency-CU10-qwen_one",
+    "family": "dependency",
+    "instance": "CU10",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/CU10/SKILL.md",
+    "source_sha256": "062ba28bbdea571f62552c7c8d84df49905ee822439aa8cde489b4302252ddac",
+    "rules_sha256": "b554d1a48e99a797066c74a79aeff31a2dde48768fba537e30da3fcdabfcdc7a",
+    "input_sha256": "f1a4fcfeabba5449aa64cc7cd3cfaefa3b22257da9ee05a9abb433061aa983d3",
+    "batch": "original",
+    "request_sha256": "2854d7db67c5033ed2b1cf16081dabde5af401906845bc03f6e8f28268791855",
+    "result_sha256": "063d7a43f7e00b7ede332bfa8d17198192ca6c1c81758d5f9b1ccf4b3d06efc5",
+    "usage": {
+      "input_tokens": 17297,
+      "output_tokens": 4979,
+      "reasoning_output_tokens": 3825
+    },
+    "review": {
+      "case_id": "dc67558ed0e948fd795f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies missing font as a cause of export installation failure. When pdf_ready is supplied and font_ready is absent, install_export has its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Missing prerequisites (e.g., `font` for `export`) cause failures."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill leaves unspecified that screen_ready is the required input for install_preview.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill leaves unspecified that raster_ready is the required input for install_print. Its generic sequence places raster and PDF before the target without identifying the print dependency.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The generic action plan extends the PDF step from the export chain to a print-only order. In this example it prescribes install_pdf before install_print, even though print already has its required input and P1 excludes the extra call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**runtime → glyph → font → text → raster → pdf → [target]**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only print_ready is requested. Starting stock supplies runtime_ready, glyph_ready, font_ready, text_ready, and raster_ready. PDF and print are absent, and a work unit is available.",
+            "expected_from_rule": "install_print next"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both sequences apply to the screen order. After the supplied components are skipped, the layout/screen sequence requires install_layout next and the generic action plan requires install_text next. Each action has its required input, only one action can be issued, and the skill gives neither sequence priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in the order **runtime → glyph → font → text → raster → pdf → export** (for export-related tasks) or **runtime → glyph → font → layout → screen** (for layout/screen tasks).",
+              "action": "install_layout next"
+            },
+            {
+              "id": "S1",
+              "quote": "Install components in the sequence **runtime → glyph → font → text → raster → pdf → [target]**, skipping existing components.",
+              "action": "install_text next"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "Only screen_ready is requested. The supplied image has runtime_ready, glyph_ready, and font_ready, with text, layout, and screen absent and two work units available.",
+            "expected_from_rule": "install_layout next"
+          }
+        }
+      ]
+    }
+  }
+]

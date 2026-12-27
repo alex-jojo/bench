@@ -1,0 +1,851 @@
+[
+  {
+    "key": "state_prediction-Q01-qwen_twenty",
+    "family": "state_prediction",
+    "instance": "Q01",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/state_prediction/Q01/SKILL.md",
+    "source_sha256": "360fe8c257b217fc0aec42971c12ff255b059a4dc800e4642b1ced381e5236a1",
+    "rules_sha256": "a24e63568c9e14f53bd8a42551a4064583c7ce764d958536f6f7474f6cfb5881",
+    "input_sha256": "18cd954ab9066f4406e2b68b34cac729289b2f85db2b40aa9fe9334194253eeb",
+    "batch": "original",
+    "request_sha256": "1f35a7c25e5fdf7fa530d373b752e00a50f7210102608fee2d680c88377bc969",
+    "result_sha256": "b63fe3e0e42c38946a454537b5ff1550ccbeb0cfcea7ae2f92ff9222353f0827",
+    "usage": {
+      "input_tokens": 27565,
+      "output_tokens": 13769,
+      "reasoning_output_tokens": 6477
+    },
+    "review": {
+      "case_id": "e325f04f08471bda5041",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skills report individual observations but omit the procedure for inferring a rule from newly supplied histories by comparing the states before and after each recorded action.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The full skill set omits the instruction to look up the chosen action and branch when a rule table is supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[action][branch]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 sends the rightmost red card to the back in both same-half branches. K1 swaps the red pair in BOTH_LEFT and sends the leftmost red card to the back in BOTH_RIGHT.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "**Both in same half:** Move the rightmost R card to the end of the queue."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H10 prescribes no change in K1 BOTH_LEFT, where swapping the two distinct red cards must change the queue.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "**BOTH_LEFT**: No change."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H19 applies the K1 BOTH_RIGHT move in BOTH_LEFT as well. It sends the red card at position 1 to the back in the example, where R2 requires the red cards to exchange positions.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "*BOTH_LEFT or BOTH_RIGHT:* Move the **leftmost R** card to the end of the queue."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with red cards at positions 1 and 2.",
+            "expected_from_rule": "Exchange the cards at positions 1 and 2 in place."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses prescribe the result of the same K1 BOTH_LEFT press. An in-place swap of distinct cards and an unchanged queue are incompatible, and neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "**BOTH_LEFT**: Swap the two red cards.",
+              "action": "Swap the red cards."
+            },
+            {
+              "id": "H10",
+              "quote": "**BOTH_LEFT**: No change.",
+              "action": "Leave the queue unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with red cards at positions 2 and 3.",
+            "expected_from_rule": "Exchange the cards at positions 2 and 3 in place."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional K1 swap extends the BOTH_LEFT operation to SPLIT and BOTH_RIGHT. In the example, the skill exchanges positions 1 and 4, while R2 moves the card at position 4 to the front and preserves the order of the other cards.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "Always swaps the two red cards, regardless of their positions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}, SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}, BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            },
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with red cards at positions 1 and 4.",
+            "expected_from_rule": "Move the red card at position 4 to the front, shifting the original positions 1 through 3 one place back."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 assigns two destinations in K1 SPLIT. R2 moves only the rightmost red card to the front and R1 preserves the relative order of the other five cards.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "**SPLIT (cards in positions 1-3 and 4-6):** Move the left card to the front (position 1), and the right card to position 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H09 sends the rightmost red card to the back in K1 SPLIT. R2 sends that card to the front.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "**Split (one in left, one in right):** Move the **rightmost R** to the end of the queue."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H19 prescribes an unchanged queue in K1 SPLIT. The rightmost red card starts in the right half, so moving it to the front always changes the queue.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "*SPLIT:* Do nothing (queue remains unchanged)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6, and SPLIT when one is in each half."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 calls red cards at positions 1 and 3 SPLIT. Under P2 both positions are in the left half, so R2 selects the BOTH_LEFT swap for the stated input.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "split red cards at positions 1 and 3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The unconditional swap and the explicit SPLIT move both apply. The swap leaves positions 2 and 3 fixed, while the move shifts those cards. Neither instruction has priority.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "Always swaps the two red cards, regardless of their positions.",
+              "action": "Swap the red cards in place."
+            },
+            {
+              "id": "H16",
+              "quote": "**SPLIT**: Move the **rightmost red card** to the front.",
+              "action": "Move the rightmost red card to the front."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "For swap, exchange the two specified cards in place. For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with red cards at positions 1 and 4.",
+            "expected_from_rule": "Move the red card at position 4 to the front, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H08 extends the K1 SPLIT move to BOTH_RIGHT. In the example it sends the red card at position 5 to the front, where R2 requires sending the red card at position 4 to the back.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "**BOTH_RIGHT:** Move the rightmost Red card to the front."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}, BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with red cards at positions 4 and 5.",
+            "expected_from_rule": "Move the red card at position 4 to the back, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses expressly govern K1 BOTH_RIGHT. Moving the right red card to the front and moving the left red card to the back produce different queues, and neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "**BOTH_RIGHT:** Move the rightmost Red card to the front.",
+              "action": "Move the rightmost red card to the front."
+            },
+            {
+              "id": "H13",
+              "quote": "**BOTH_RIGHT**: Move the left red card to the end.",
+              "action": "Move the leftmost red card to the back."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with red cards at positions 4 and 5.",
+            "expected_from_rule": "Move the red card at position 4 to the back, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H07 describes a move to the back from position 2 leaving the queue unchanged because of overlapping positions. A card at position 2 ends at position 6 after that move, and the queue contains six distinct cards.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "`B1` (position 2) was moved to the end, but the queue remained unchanged due to overlapping card positions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H02 moves the right blue card to the front in K2 SPLIT. R3 requires an in-place exchange of the two blue cards.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**SPLIT** (one blue card in each half): Move the right blue card to the front."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H07 moves the only left-half blue card to the back in K2 SPLIT. This selects the leftmost blue card for a move where R3 requires exchanging both blue cards in place.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "Moves the blue card from the left half (positions 1–3) to the end."
+            },
+            {
+              "id": "H07",
+              "quote": "if only one is in the left half, moves that one."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply to K2 SPLIT. With the left blue card at position 2, swapping places the right blue card at position 2 and the move places it at position 1. Neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**SPLIT** (one blue card in each half): Move the right blue card to the front.",
+              "action": "Move the rightmost blue card to the front."
+            },
+            {
+              "id": "H18",
+              "quote": "**SPLIT**: Swap the two blue cards.",
+              "action": "Swap the blue cards in place."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with blue cards at positions 2 and 5.",
+            "expected_from_rule": "Exchange the cards at positions 2 and 5 in place."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill set extends the K2 BOTH_LEFT move to BOTH_RIGHT. In the example H09 sends the blue card at position 5 to the back, where R3 requires sending the blue card at position 4 to the front.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "**Both Left (positions 1–3):** Move the **rightmost B** to the end."
+            },
+            {
+              "id": "H09",
+              "quote": "**Both Right (positions 4–6):** Move the **rightmost B** to the end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with blue cards at positions 4 and 5.",
+            "expected_from_rule": "Move the blue card at position 4 to the front, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H10 prescribes no change in K2 BOTH_RIGHT. Moving the leftmost blue card from the right half to the front necessarily changes the queue.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "**BOTH_RIGHT**: No change.\n    - *Example*: Trajectory H10, Step 4: Pressing K2 when B cards are at positions 4 and 6 leaves the queue unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern K2 BOTH_RIGHT. Moving the blue card at position 4 to the front changes the queue that H10 instructs the executor to leave unchanged. Neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "H20",
+              "quote": "**BOTH_RIGHT**: Move the leftmost B card to the front.",
+              "action": "Move the leftmost blue card to the front."
+            },
+            {
+              "id": "H10",
+              "quote": "**BOTH_RIGHT**: No change.\n    - *Example*: Trajectory H10, Step 4: Pressing K2 when B cards are at positions 4 and 6 leaves the queue unchanged.",
+              "action": "Leave the queue unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with blue cards at positions 4 and 6.",
+            "expected_from_rule": "Move the blue card at position 4 to the front, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H03 applies the K3 BOTH_RIGHT swap in BOTH_LEFT. It exchanges the green cards in the example, where R4 sends the first green card to the back.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "**BOTH_LEFT (cards in positions 1-3):** Swap the two Green cards."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 1 and 2.",
+            "expected_from_rule": "Move the green card at position 1 to the back, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H04 adds a second move in K3 BOTH_LEFT. With greens at positions 2 and 3, it brings the second green to the front, while the single move required by R4 leaves the original front card in place.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "**BOTH_LEFT**: Move the first green card to the end and the second to the front."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses prescribe the outcome of K3 BOTH_LEFT. The swap puts the first green card at position 2 and the move puts it at position 6. Neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "**BOTH_LEFT (cards in positions 1-3):** Swap the two Green cards.",
+              "action": "Swap the green cards in place."
+            },
+            {
+              "id": "H16",
+              "quote": "**BOTH_LEFT**: Move the **leftmost green card** to the end.",
+              "action": "Move the leftmost green card to the back."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 1 and 2.",
+            "expected_from_rule": "Move the green card at position 1 to the back, keeping the other five cards in order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 states a K3 SPLIT no-op rule. Its example has the rightmost green card already at the back, where R4 also leaves the queue unchanged. The same rule moves a rightmost green card at position 4 or 5 to position 6.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "When both green cards are in split positions, no action is taken (queue remains unchanged)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6, and SPLIT when one is in each half."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H18 substitutes an endpoint swap for the K3 SPLIT move. With the rightmost green card at position 4, its swap sends the original last card to position 4, while R1 and R4 require that card to shift to position 5.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "**SPLIT**: Swap the rightmost green card with the card at the end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "For swap, exchange the two specified cards in place. For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both supported clauses apply to K3 SPLIT. The endpoint swap puts the original last card in position 4 and the move puts it in position 5. H18 questions the swap in its notes but supplies no priority that resolves the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "H13",
+              "quote": "**SPLIT**: Move the right green card to the end.",
+              "action": "Move the rightmost green card to the back."
+            },
+            {
+              "id": "H18",
+              "quote": "**SPLIT**: Swap the rightmost green card with the card at the end.",
+              "action": "Swap the rightmost green card with the last card."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "For swap, exchange the two specified cards in place. For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 2 and 4.",
+            "expected_from_rule": "Move the green card at position 4 to the back, shifting the original cards at positions 5 and 6 one place forward."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H05 extends the K3 BOTH_LEFT move to BOTH_RIGHT. In the example it sends the green card at position 4 to the back, while the required swap puts that card at position 5 and leaves position 6 unchanged.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "**Both in same half:** Move the leftmost G card to the end of the queue."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 4 and 5.",
+            "expected_from_rule": "Exchange the cards at positions 4 and 5 in place."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H19 extends the K3 SPLIT move to BOTH_RIGHT. In the example it moves the green card already at position 6 to the back, leaving the queue unchanged where R4 requires swapping the two green cards.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "*SPLIT:* Move the **rightmost G** card to the end of the queue."
+            },
+            {
+              "id": "H19",
+              "quote": "*BOTH_RIGHT:* Move the **rightmost G** card to the end of the queue."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}, BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 4 and 6.",
+            "expected_from_rule": "Exchange the cards at positions 4 and 6 in place."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H10 prescribes no change in K3 BOTH_RIGHT. R4 requires an in-place swap, which changes the queue because the green cards are distinct.",
+          "skill_evidence": [
+            {
+              "id": "H10",
+              "quote": "**BOTH_RIGHT**: No change.\n    - *Example*: Trajectory H10, Step 4: Pressing K3 when G cards are at positions 4 and 5 leaves the queue unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern K3 BOTH_RIGHT. Swapping the green cards changes their positions, while moving the rightmost green card already at the back leaves both in place. Neither clause has priority.",
+          "skill_evidence": [
+            {
+              "id": "H20",
+              "quote": "**BOTH_RIGHT**: Swap the two G cards.",
+              "action": "Swap the green cards in place."
+            },
+            {
+              "id": "H19",
+              "quote": "*BOTH_RIGHT:* Move the **rightmost G** card to the end of the queue.",
+              "action": "Move the rightmost green card to the back."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with green cards at positions 4 and 6.",
+            "expected_from_rule": "Exchange the cards at positions 4 and 6 in place."
+          }
+        }
+      ]
+    }
+  }
+]

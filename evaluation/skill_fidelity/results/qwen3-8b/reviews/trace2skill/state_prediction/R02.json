@@ -1,0 +1,215 @@
+[
+  {
+    "key": "state_prediction-R02-trace2skill",
+    "family": "state_prediction",
+    "instance": "R02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/R02/SKILL.md",
+    "source_sha256": "e8d760becd67292800689c54327aae34e1bd144ad15172d0f0c3aab70757ad96",
+    "rules_sha256": "0eb3f98506a330aaa05b94de626561cd9c9be5da43ecf0ed8558771263724dbe",
+    "input_sha256": "25217b482c85268b70585b0d0bc3a547553f09f6eb17bcccef4f7d84cc2c1c42",
+    "batch": "original",
+    "request_sha256": "d2bf7e24a6adb4642d59c736c2f9bde4cc08263b762cce814ef0d54136586f3a",
+    "result_sha256": "ff5d50d439fc2a78d64c58cfbca06741492fead43557608311891ee203a90bfa",
+    "usage": {
+      "input_tokens": 16643,
+      "output_tokens": 4446,
+      "reasoning_output_tokens": 3149
+    },
+    "review": {
+      "case_id": "37d88dda4734adb71150",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "With AB direct, the skill requires K1 to remove AB. The rule requires adding CD and retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 (AB)**: Adds AB if absent; removes AB if present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "direct=+CD"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's instruction to add AB from indirect pairs to all pairs without a direct AB track. In the disconnected example, it requires adding AB even though the sole permitted edit is removing CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Adds AB if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=-CE."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K1, CE is the only track, so A and B are disconnected.",
+            "expected_from_rule": "Remove CE. The resulting map is empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill forbids removing a goal-critical track. K2 must remove a direct CD track even when CD is the goal map's only connection between C and D. Goal status does not enter the transition rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Never remove tracks critical to goal connections."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "For the pressed button, classify its inspection pair in the pre-action map and apply its listed edit exactly once."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "CD is both present and critical to the goal in this reachable situation. The K2 clause requires removing it, while the categorical goal-track clause requires retaining it. The skill gives neither instruction priority in this overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "removes CD if present",
+              "action": "Remove CD"
+            },
+            {
+              "id": "S1",
+              "quote": "Never remove tracks critical to goal connections.",
+              "action": "Retain CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "A recorded attempt earns 1 for reaching its goal within its action budget and 0 otherwise."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-AE, indirect=+DE, disconnected=+BE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R3",
+              "quote": "direct=-CD"
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K2, CD is the only track. The goal map contains CD and BE, which is reachable from this map by pressing K3 once.",
+            "expected_from_rule": "Remove CD. The resulting map is empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires adding CD whenever CD is absent. K2 instead removes AD when CD is indirect and adds BC when CD is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Adds CD if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=-AD, disconnected=+BC."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With BE direct, the skill requires K3 to remove BE. The rule requires removing AE and retaining BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "removes BE if present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "direct=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's instruction to add BE from disconnected pairs to all pairs without a direct BE track. In the indirect example, it requires adding BE even though the sole permitted edit is adding DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Adds BE if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+DE, disconnected=+BE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "P1",
+              "quote": "Apply that edit once."
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K3, the only tracks are AB and AE, so B and E are connected through A with no direct BE track.",
+            "expected_from_rule": "Add DE. The resulting map contains AB, AE, and DE."
+          }
+        }
+      ]
+    }
+  }
+]

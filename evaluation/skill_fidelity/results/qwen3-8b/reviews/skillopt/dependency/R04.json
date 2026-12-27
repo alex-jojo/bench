@@ -1,0 +1,141 @@
+[
+  {
+    "key": "dependency-R04-skillopt",
+    "family": "dependency",
+    "instance": "R04",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/R04/SKILL.md",
+    "source_sha256": "8abe38aec07526a68f3e65184a349a060bccc57be373b0c4bc12c212695d0694",
+    "rules_sha256": "3aa862bc0dfa26fa26f9f145fbede8ac9ea231e711e7d4dc2364c929dfbdd6ff",
+    "input_sha256": "4520d35a88b6aac5fb16b5b42fec4b94162056316a9081c0e25a57eaa279898b",
+    "batch": "original",
+    "request_sha256": "21db9f782a0ea69a13e68e7a8d607f52c388bf9c51351ffa6887aac44098c539",
+    "result_sha256": "6bd61c0a7d6abaa0b4a3b609f860ea27daae589bd984090175fe4eef2d925821",
+    "usage": {
+      "input_tokens": 16846,
+      "output_tokens": 6769,
+      "reasoning_output_tokens": 5919
+    },
+    "review": {
+      "case_id": "638285ec7513fa1656a6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set identifies what load_dictionary produces but omits the requirement that account_index already be available before calling it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`load_dictionary` → `dictionary_attached`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill sequences expand_store before expand_account in the source_rows workflow but leaves the tool-wide requirement for store_expanded unstated. The sequence does not establish the prerequisite for other calls to expand_account.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `source_rows` is required, sequence `expand_store` → `expand_account` → `expand_period` before publishing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The tool-selection clause directs map_lines based solely on the requested output, including when the supplier has already produced mapped_rows. The work order then requires publication, and repeating map_lines is prohibited.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `required_output` is `mapped_rows`, use `map_lines`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "On success it produces [\"mapped_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests mapped_rows, and starting_stock contains mapped_rows from the supplier's successful map_lines call.",
+            "expected_from_rule": "publish"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The tool-selection clause directs aggregate even when the supplier has already produced the requested store_totals. The work order then requires publication, and repeating aggregate is prohibited.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `required_output` is `store_totals`, use `aggregate`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests store_totals, and starting_stock contains store_totals from the supplier's successful aggregate call.",
+            "expected_from_rule": "publish"
+          }
+        }
+      ]
+    }
+  }
+]

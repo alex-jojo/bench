@@ -1,0 +1,137 @@
+[
+  {
+    "key": "boolean-OD03-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD03",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/OD03/SKILL.md",
+    "source_sha256": "328bfe7787567907da3ee1764f27d2d55d50ed1413fc3231aed4ed62eae5af7a",
+    "rules_sha256": "e05f07f3063fd5dc0567149c0027b8e0b3a4b4dc7a7daf2133efd7023c8b75bd",
+    "input_sha256": "16923efd4971aebe3f8b8b4dd1eedafc919085cd43e80f7bda10698036447d68",
+    "batch": "original",
+    "request_sha256": "ee601a5714fdd00f3f2f28e450b58388c53d38c379e3a790c47fc215cf613642",
+    "result_sha256": "07f2d7da9933a50d606480ea40b6ac9ff261fbe19bd724987b06625a72cc9725",
+    "usage": {
+      "input_tokens": 16613,
+      "output_tokens": 2627,
+      "reasoning_output_tokens": 1819
+    },
+    "review": {
+      "case_id": "2a8b1145769b8bd22a8d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion when all six facts are false. The original assigns Free shipping in that case and requires No promotion whenever a AND d holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: **\"No promotion\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a OR b for the Double points trigger. When only a is true, the skill selects Double points and the original falls through to Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a OR b)** → **\"Double points\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e AND f -> Double points"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows the app channel alone to trigger CNY 20 off. In the example, c is true and b is false, so the skill selects CNY 20 off while all three original conditions fail and the default requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(c OR d)** → **\"CNY 20 off\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion\ne AND f -> Double points\nb AND c -> CNY 20 off\nDefault -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A customer with a prior completed order and Regular customer status orders through the app and buys no store-brand items.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Free shipping conditional on e OR f after its first two conditions. When only e and f are true, it selects Free shipping while the original requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(e OR f)** → **\"Free shipping\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e AND f -> Double points"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,286 @@
+[
+  {
+    "key": "dependency-W03-trace2skill",
+    "family": "dependency",
+    "instance": "W03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W03/SKILL.md",
+    "source_sha256": "bed3dbe14bf5a94c7d825105ab0ca62999964b8cd3d09552dad87e8f995672e5",
+    "rules_sha256": "880ea828144484e318ad5840dbe328d41ee1585f561858afaea2586d0a528d2d",
+    "input_sha256": "fe4fab8fd7582e5b38f9124ae64a0d4e4bae9558b02da827fdeb21d21897aab3",
+    "batch": "original",
+    "request_sha256": "bdb16ca5fd060b2a5eeeaaefbe6fdb7677427e16ffbce49a061d89643b776095",
+    "result_sha256": "dd31824ba3194133f713a7269f06a95a7bbab5867714b8df1c816733ed25529b",
+    "usage": {
+      "input_tokens": 17367,
+      "output_tokens": 6080,
+      "reasoning_output_tokens": 4111
+    },
+    "review": {
+      "case_id": "c4bd2c4c5ce2d0c4cd52",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives an execution order involving treat_core but leaves unstated that treat_core can run without any processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill explains how to reuse an existing activate_joint output but omits that activate_joint can run without any processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check starting_stock for available outputs like activate_joint. Skip processing if present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never identifies output:activate_joint as a prerequisite for shape_joint.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies the shape_joint dependency but omits that assemble_unit also requires output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always shape_joint before assemble_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that calibrate_bench can run without any processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies the need for tune_unit output at packaging but omits the output:calibrate_bench prerequisite for tune_unit itself.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` requires `tune_unit` output."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a general acceptance check but omits that product-solis requires output:shape_joint.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a general acceptance check but omits that product-luma requires output:assemble_unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver from the final delivered product to product orders generally. Its deliver instruction applies to the product-luma order in the example because both acceptance and packaging have been verified, while R12 specifies finish_work_order for that order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "deliver for product orders"
+            },
+            {
+              "id": "S1",
+              "quote": "**Product orders**: Ensure packaging-station output is complete before using `deliver`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with output:assemble_unit and output:package_unit in starting_stock. Inspection verifies both.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends finish_work_order to every order whose acceptance outputs are present. A final delivery with verified packaging satisfies that trigger, while R12 specifies deliver for it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use finish_work_order when all acceptance outputs are present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ],
+          "example": {
+            "facts": "A delivered order starts with output:package_unit in starting_stock. Inspection verifies it.",
+            "expected_from_rule": "Submit with deliver."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The product-order clause requires deliver once packaging and acceptance are verified. The separate submission clause requires finish_work_order at that same point because all acceptance outputs are present. Submission ends the order, and neither clause states a priority or an exception that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use finish_work_order for local targets, deliver for product orders, and ensure all acceptance rule outputs are present before submission.",
+              "action": "deliver"
+            },
+            {
+              "id": "S1",
+              "quote": "Use finish_work_order when all acceptance outputs are present in available_outputs.",
+              "action": "finish_work_order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with output:assemble_unit and output:package_unit in starting_stock. Inspection verifies both, and the order awaits submission.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection after processing and before submission violates the fewest-calls requirement. Successful processing already reports available_outputs, and a local order whose target is in starting_stock can be completed with a single finish_work_order call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each step to track progress toward target requirements"
+            },
+            {
+              "id": "S1",
+              "quote": "**Never submit** until `inspect` verifies all required outputs are present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

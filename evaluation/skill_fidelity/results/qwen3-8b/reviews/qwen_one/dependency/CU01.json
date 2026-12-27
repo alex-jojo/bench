@@ -1,0 +1,167 @@
+[
+  {
+    "key": "dependency-CU01-qwen_one",
+    "family": "dependency",
+    "instance": "CU01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/CU01/SKILL.md",
+    "source_sha256": "10f30e0ea53a8dd6962c732665515fda84dbacbf989331d5b3f32dee3f8294ab",
+    "rules_sha256": "61ed48a350709d1123083ca68d04fe59b2a75276bc706bf05b031e34c3518f26",
+    "input_sha256": "4279a2f22c268c2af6fc5d624e6fc349d0b9808e4646e81cd325018af96f1955",
+    "batch": "original",
+    "request_sha256": "a0347bd665fcb02aedea33e0eb3c9a60ab58ef30fe258283b93f58d23a3204e7",
+    "result_sha256": "f891705b3e3be8446a5d3a25cbad6b78841044fee9dbb3b8d08ddebe20556429",
+    "usage": {
+      "input_tokens": 17457,
+      "output_tokens": 5658,
+      "reasoning_output_tokens": 4574
+    },
+    "review": {
+      "case_id": "71a7fc60ba1589689787",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The export recipe requires install_runtime whenever runtime is absent, even when supplied pdf_ready already satisfies export's sole prerequisite. The convention permits installing only components needed for the requested output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For a task requiring `export_ready`, install:"
+            },
+            {
+              "id": "S1",
+              "quote": "`install_runtime` (if not present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only export_ready is requested. Starting stock supplies pdf_ready, which is the only ready output. One work unit is available.",
+            "expected_from_rule": "Call install_export, then submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes raster_ready necessary for preview. R6 gives screen_ready as the sole prerequisite for install_preview.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`preview` requires `screen` and `raster`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions possible intermediate steps for print but never states that install_print requires raster_ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions reordering install_raster but gives no guidance that glyph_ready must be present before installing raster.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the export sequence to screen work orders. In this case it prescribes install_layout and install_pdf before install_screen, although text_ready already satisfies screen's sole prerequisite and neither extra installation is needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in the sequence: `runtime → glyph → font → text → layout → pdf → [target component]`."
+            },
+            {
+              "id": "S1",
+              "quote": "For tasks requiring `export`, `font`, `glyph`, `layout`, `pdf`, `text`, or `screen` as the final output."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only screen_ready is requested. Starting stock supplies runtime_ready, glyph_ready, font_ready, and text_ready. Layout, PDF, and screen are absent, and work units are available.",
+            "expected_from_rule": "Call install_screen, then submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes prerequisite readiness a separate submission condition. If the only requested output is export_ready and starting stock already supplies it, R12 requires submission even when pdf_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit the installation only after the target component and all prerequisites are installed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

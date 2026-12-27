@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-CO03-skillrefiner",
+    "family": "boolean",
+    "instance": "CO03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/CO03/SKILL.md",
+    "source_sha256": "efe3b65bc0f9d3f27bc62eccc86171ea7d0c70487b81b2fa5db438912588e914",
+    "rules_sha256": "60313a72ec6f87878a5dc1f79bf67b48221185926af13f612a846b1ac31f9c21",
+    "input_sha256": "536b1118ebd499236fd7591004d20c5c0dbc2492e266eee15c1924b2ace2a882",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "37b031887b2e656d50b01bf8275468de9a5f7a55723f8fe6d90ae0aca51dacb5",
+    "result_sha256": "09d6f791c7135d0d0ee2fb2b74a457d75334dfbf91cc45e69be9fb668ec0aa2b",
+    "usage": {
+      "input_tokens": 16920,
+      "output_tokens": 3509,
+      "reasoning_output_tokens": 2439
+    },
+    "review": {
+      "case_id": "91ac7eff81b35427c3a1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For a Python file in sdk/src/payments/v2 with no generated directory, the skill selects @example/payments. The first reference rule requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition a (directory after `sdk/src/` or `sdk/tests/` is `payments`)**: If true, map to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects @example/quality for a test file in the orders module under models. The first applicable reference rule requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition b (path starts with `sdk/tests/`)**: If true, map to `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `models` directory, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a generated source file in the orders module, the skill selects @example/sdk-tooling. The generated rule requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition c (any directory component is `generated`)**: If true, map to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six path facts are false, both procedures reach their default. The skill selects @example/core, while the reference default requires @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, map to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Conditions a and c both apply to this source path, and condition b is false. Each applicable clause claims precedence over the other and requires a different team. The generated pattern is the last matching CODEOWNERS line.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition c (any directory component is `generated`)**: If true, map to `@example/sdk-tooling`. This overrides condition a but is secondary to condition b.",
+              "action": "@example/sdk-tooling"
+            },
+            {
+              "id": "S1",
+              "quote": "**Condition a (directory after `sdk/src/` or `sdk/tests/` is `payments`)**: If true, map to `@example/payments`. This overrides condition c but is secondary to condition b.",
+              "action": "@example/payments"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            },
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/*/*/generated/*/*            @example/payments"
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/generated/models/refund.py",
+            "expected_from_rule": "@example/payments"
+          }
+        }
+      ]
+    }
+  }
+]

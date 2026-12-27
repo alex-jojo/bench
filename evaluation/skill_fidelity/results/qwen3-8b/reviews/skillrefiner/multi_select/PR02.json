@@ -1,0 +1,151 @@
+[
+  {
+    "key": "multi_select-PR02-skillrefiner",
+    "family": "multi_select",
+    "instance": "PR02",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/PR02/SKILL.md",
+    "source_sha256": "78b0baf79ad405ee257b41be52e8060fc03748ffa7295d768384a4d58d5dcc28",
+    "rules_sha256": "6fa6913c75f9653bf12af8c6f83e42746e8938a402f4758bc788405274755e53",
+    "input_sha256": "5208ff10e29be5a552b84037290e4ddcb03b463ed93d53fd514eb13e6585326c",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "b6221ed4c412118b39e9bf0534cdbeb9030c8c98a4306d58ec91929bbd243085",
+    "result_sha256": "ec5412cea62a371a9cac5be6f45b745e852f6a4facfb563aa3dd9c43f167ce21",
+    "usage": {
+      "input_tokens": 18058,
+      "output_tokens": 3146,
+      "reasoning_output_tokens": 2279
+    },
+    "review": {
+      "case_id": "01a5ec77353632233447",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "B is always required. The skill set gives sufficient triggers for premium suppliers and suppliers with no data access, leaving B uncovered for standard suppliers with anonymous or personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required if**: (supplier_tier = 'premium') OR (data_access = 'none')"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C for direct settlement even when payments are settled domestically. R1 requires overseas settlement for C to apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required if**: settlement_channel = 'direct'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform"
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and the channel is direct.",
+            "expected_from_rule": "Treat C as inapplicable."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for platform settlement even when payments are settled domestically. R1 requires overseas settlement for D to apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required if**: settlement_channel = 'platform'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and the channel is platform.",
+            "expected_from_rule": "Treat D as inapplicable."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "E applies whenever data access is personal. The skill set covers personal data access for premium suppliers and leaves E uncovered for standard suppliers with personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required if**: (data_access = 'personal' AND supplier_tier = 'premium')"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires F for onsite service even when the supplier is standard. R1 requires premium tier for F to apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required if**: onsite_service = 'true'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier is standard and provides onsite service.",
+            "expected_from_rule": "Treat F as inapplicable."
+          }
+        }
+      ]
+    }
+  }
+]

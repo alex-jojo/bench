@@ -1,0 +1,157 @@
+[
+  {
+    "key": "boolean-OD11-qwen_merge20",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/OD11/SKILL.md",
+    "source_sha256": "748d29599270bddb60ce6326d65992d5a0c9d85ae87271193bfd2e93b37e3ed2",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "0fa6117a38f924594d08f7f6390d9cb4498349c2bebf55302814d2b15a7d766c",
+    "batch": "original",
+    "request_sha256": "8f824ab15bb1b8dd9a4d33d52d16c8e1f1e53828099d4782cf44e06b71f93da4",
+    "result_sha256": "e3d7d616b5b1afadd0517b28422d69a69018ede05cd140d74caac5fd2f34f9b7",
+    "usage": {
+      "input_tokens": 16547,
+      "output_tokens": 3508,
+      "reasoning_output_tokens": 2369
+    },
+    "review": {
+      "case_id": "c9275247a8ec7d87fe20",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "Once its first two conditions fail, S1 awards Free shipping when either e or f holds. R1 requires all three of c, e, and f. On the example order, S1 awards Free shipping because it is Saturday, while R1 reaches the Double points default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(e OR f)** → \"Free shipping\""
+            },
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in the order **a AND b → d → e OR f**. Use the first true condition."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer with a prior completed order places a CNY 100 merchandise order outside the app on Saturday. The order has no store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 awards Double points when a and b both hold. After the Free shipping condition is ruled out, R1 requires No promotion when either a or b holds, including when both hold.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a AND b)** → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 checks d before its shipping condition and awards CNY 20 off on the example order. R1 gives the shipping condition priority, so Free shipping is the sole permitted action even though d also holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(d)** → \"CNY 20 off\""
+            },
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in the order **a AND b → d → e OR f**. Use the first true condition."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "\"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer places a Saturday app order that includes a store-brand item and has a CNY 200 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 selects No promotion when all its conditions are false. When all six facts are false, both policies reach their defaults and R1 requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all are false, default to **\"No promotion\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 defines f as a Saturday order. For a Sunday order, P1 makes f true and S1's Saturday-only definition makes it false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(e OR f)** → \"Free shipping\" (store-brand item or Saturday order)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

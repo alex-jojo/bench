@@ -1,0 +1,189 @@
+[
+  {
+    "key": "state_prediction-R05-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R05",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/R05/SKILL.md",
+    "source_sha256": "c8e1d0683a70c31a6d240c60875753570ad14ddc6f9885566529a3df3995b435",
+    "rules_sha256": "9c127ed8c53abb19bee55ee4bd943cd2b05a172fb154bfc520c4c2d0137eb7bb",
+    "input_sha256": "96525b70e1c51ae8e770879b35299863e6255fd65f43b568cab96cc1c17f8ec0",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "39b1d6cd1cc5c2cbfc5bc39a220e3ceaf33a1dd6013dee2a47015cfdd6c10877",
+    "result_sha256": "46b60417c77963ce672cc077e25744fd42be3ad7d9323510a46f0a28af44c5f3",
+    "usage": {
+      "input_tokens": 16715,
+      "output_tokens": 3611,
+      "reasoning_output_tokens": 2508
+    },
+    "review": {
+      "case_id": "dc0d7e2c0bfe5d0142d2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts every edit to the inspection pair. The listed edit determines the target, which can be a different track. For example, K1 inspects AB and adds DE when AB is direct.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The button press **only modifies the inspection pair track** (AB, CD, or BE) as per the above rules."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The inspection pair selects the relationship. The edit can target any track on the map."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 with direct AB, the skill requires removing AB. The rule requires adding DE and retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If AB is **direct**, remove AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's add-AB instruction from disconnected AB to indirect AB. In the example, A and B are connected through C, so K1 must remove AC and leave AB absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If AB is **indirect** or **disconnected**, add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=-AC, disconnected=+AB"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains only AC and BC. Press K1.",
+            "expected_from_rule": "Remove AC. The resulting map contains only BC."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill supplies no edit for K2 when CD is indirect. That branch requires adding BC.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+BC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K2 with disconnected CD, the skill requires adding CD. The rule requires removing AE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If CD is **disconnected**, add CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "disconnected=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 with direct BE, the skill requires removing BE. The rule requires removing BD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If BE is **direct**, remove BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BD"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill supplies no edit for K3 when BE is indirect. That branch requires adding BE.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+BE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 with disconnected BE, the skill requires adding BE. The rule requires adding CE in that branch and assigns the BE addition to the mutually exclusive indirect branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If BE is **disconnected**, add BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+CE"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

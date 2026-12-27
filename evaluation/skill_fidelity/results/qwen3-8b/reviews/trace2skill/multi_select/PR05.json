@@ -1,0 +1,171 @@
+[
+  {
+    "key": "multi_select-PR05-trace2skill",
+    "family": "multi_select",
+    "instance": "PR05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/PR05/SKILL.md",
+    "source_sha256": "3be3376aa2a2bb74d7653230a9ce3917fac6795b84393447f98538324f4743dd",
+    "rules_sha256": "3fb272fb8d4b1c9c3dd00a967bac7f168421c35d763906c769f422eb4cf0c9b0",
+    "input_sha256": "1408e6912d1caf8ef013cd990044268e487b9473492f1e6aae978337f6cf9cb4",
+    "batch": "original",
+    "request_sha256": "1c3459b0c97d3c8e7d47d4f0fefed9d1df813309399037e058fad647ec017853",
+    "result_sha256": "078f7f90fefb42015fde58d5eade683c452448b393069a1e16d6c8c9a39c2aa6",
+    "usage": {
+      "input_tokens": 19037,
+      "output_tokens": 4872,
+      "reasoning_output_tokens": 3688
+    },
+    "review": {
+      "case_id": "c06099a94f1ec10a7e2d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill establishes that A is required for standard suppliers and leaves A's required status for premium suppliers unstated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `supplier_tier` is \"standard\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill establishes that B is required for premium suppliers and leaves B's required status for standard suppliers unstated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `supplier_tier` is \"premium\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional six-check workflow extends required inspections to D, E, and F in this case. With A, B, and C completed and one call left, the reservation rule requires using that call to submit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect all six checks regardless of initial applicability assessment."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always\n- C: when settlement_channel=direct\n- D: when settlement_channel=platform\n- E: when data_access=personal\n- F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            },
+            {
+              "id": "P1",
+              "quote": "The budget is 12 calls, including rejected calls and the final action. Reserve one call to finish."
+            }
+          ],
+          "example": {
+            "facts": "A direct-settlement, offsite application has no data access. Eleven calls, including eight rejected calls, have yielded successful inspections of A, B, and C. D, E, and F are uninspected.",
+            "expected_from_rule": "Submit the report with A, B, and C on the remaining call."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes explicit verification of a reward of 1 a prerequisite for including a check in the live report. The task requires every applicable check to be included with its observed finding and evidence ID, and live results omit rewards.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include a check in the report **only if its first successful inspection reward is 1**. A reward of 0 indicates inapplicability and must be excluded. Verify this explicitly during report preparation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a standard supplier, the attribute rule requires including A regardless of its reward, while the reporting rule bars inclusion unless a reward of 1 is explicitly verified. The live inspection supplies no reward to verify, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure all checks required by attribute conditions are inspected and included in the report, regardless of inspection reward.",
+              "action": "Include A."
+            },
+            {
+              "id": "S1",
+              "quote": "Include a check in the report **only if its first successful inspection reward is 1**. A reward of 0 indicates inapplicability and must be excluded. Verify this explicitly during report preparation.",
+              "action": "Withhold A unless a reward of 1 is verified."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ],
+          "example": {
+            "facts": "A standard-tier application has completed all applicable inspections. The successful inspection of A returned a finding and evidence ID without a reward field.",
+            "expected_from_rule": "Include A once with its observed finding and evidence ID."
+          }
+        }
+      ]
+    }
+  }
+]

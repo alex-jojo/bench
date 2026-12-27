@@ -1,0 +1,155 @@
+[
+  {
+    "key": "dependency-R02-qwen_one",
+    "family": "dependency",
+    "instance": "R02",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/R02/SKILL.md",
+    "source_sha256": "d90d4323748b9ed6df44ceed9d2123d7da3b0f8a42e379196488a0579d1a25b6",
+    "rules_sha256": "431674398f66678c71a007ffed27091b450b495fd96e81debf62b717bc0b29fe",
+    "input_sha256": "843cf13ee85aa5f4a04c18dcde5f78172206698a1a72f3a85721dc2bc1376988",
+    "batch": "original",
+    "request_sha256": "63d28b2e102d5bf8de2db00029f8d963b658450513fae057379f64228d35441e",
+    "result_sha256": "d2f03a04b87839cdb8710cf6010c43a6e948e5b0a6263361dc3c03b70a1971d9",
+    "usage": {
+      "input_tokens": 19690,
+      "output_tokens": 2700,
+      "reasoning_output_tokens": 1797
+    },
+    "review": {
+      "case_id": "a7d560d47f13d67a2e38",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill specifies dictionary attachment before mapping but omits that dictionary_attached is already required when index_accounts is applied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `load_dictionary` before `map_lines` if `dictionary_attached` is a prerequisite."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires indexing after relevant group expansions. On a mapping order starting with base_worksheet, loading the dictionary makes indexing legal before any expansion, with the same total calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `index_accounts` after expanding relevant groups"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names the index and dictionary steps before mapping but omits the required source_rows input and its production by expand_account.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply `map_lines` after `index_accounts` and `load_dictionary`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that mapping replaces source_rows with mapped_rows.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that aggregation replaces mapped_rows with store_totals.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory. When starting_stock already contains the requested output, publishing immediately completes the order in one call, and inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Begin with `inspect` to identify available outputs and prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,196 @@
+[
+  {
+    "key": "dependency-FP05-trace2skill",
+    "family": "dependency",
+    "instance": "FP05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/FP05/SKILL.md",
+    "source_sha256": "26f399718dcc5603745651fbe9b620c0272e6ea804f98cfc9187d189c40c157e",
+    "rules_sha256": "66434aace9ba3cb3b6370b0bf7240e679255fd7f0731797bed908ab38251999c",
+    "input_sha256": "0deaa7533b2bd685e5315aceb182f2ec2218266c6fe058a6ffb9879cb43ffbdd",
+    "batch": "floor_plan_replacement",
+    "request_sha256": "ce69528e82031f2e09c24b474e268267ab84705ac8a44e175e3cb617173fb8c8",
+    "result_sha256": "e65f2d7aa8b56bad453dd1689661926a4016fe1311acaa8974a2df38faf20f26",
+    "usage": {
+      "input_tokens": 17623,
+      "output_tokens": 5501,
+      "reasoning_output_tokens": 4044
+    },
+    "review": {
+      "case_id": "5f32615623934dee6d76",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions wall_solids at publication but leaves out the need to obtain them before cut_openings. It also omits extrude_walls, which produces wall_solids from wall_footprints when the solids are missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "After wall network, run `resolve_door_positions` before `cut_openings`."
+            },
+            {
+              "id": "S1",
+              "quote": "Before using `publish`, inspect inventory to confirm all required artifacts (floor_slabs, wall_solids, door_positions) are present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits wall_footprints as a prerequisite for trace_rooms and leaves out build_wall_footprints, which produces them from wall_network when they are missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mandatory sequence fixes the order of independent operations. With source_sheets available and both metrics missing, east calibration may run first. Room tracing may also run before opening cuts once wall_footprints are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always complete: `calibrate_west_sheet` → `calibrate_east_sheet`"
+            },
+            {
+              "id": "S1",
+              "quote": "`cut_openings` → `trace_rooms`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires east_metric in starting inventory. With source_sheets available and east_metric missing, calibrate_east_sheet can produce it before stitching.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `east_metric` and `source_sheets` are in starting inventory."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes floor_slabs, walls_with_openings, and room_boundaries prerequisites for every publication. Each individual deliverable requires only its named artifact, and complete_model requires floor_slabs and walls_with_openings.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `publish` only when `floor_slabs`, `walls_with_openings`, and `room_boundaries` are confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional sequence extends room tracing and slab building to a door_positions order whose requested artifact is already confirmed. P1 excludes both calls because neither is needed for that deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always complete: `calibrate_west_sheet` → `calibrate_east_sheet` → `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `resolve_door_positions` → `cut_openings` → `trace_rooms` → `build_floor_slabs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with wall_network and the intermediate outputs used to build it. resolve_door_positions succeeds and confirms door_positions before any room tracing or slab building.",
+            "expected_from_rule": "Publish door_positions."
+          }
+        }
+      ]
+    }
+  }
+]

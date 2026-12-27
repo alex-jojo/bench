@@ -1,0 +1,212 @@
+[
+  {
+    "key": "dependency-R11-skillrefiner",
+    "family": "dependency",
+    "instance": "R11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/R11/SKILL.md",
+    "source_sha256": "49ce56435d5d43b0b346fd2d03e41488b8498c8644a17525cd18a28151ec3e7f",
+    "rules_sha256": "b83a94d04382d0d698de4f14aeaddfa896b8aed934b6b044c58654b3eb54585e",
+    "input_sha256": "7ee15517d84449b1a7bddf5211c436afbc088c9e65ae61797a2f75c9adfc543e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "7734bc568e8ab8385b544e81b7f5e842d478276e98a96605827144c6891d466b",
+    "result_sha256": "9305280a6df7bccfe6de66397d361108911ab27381a57b8a462fd8b0672ea19f",
+    "usage": {
+      "input_tokens": 17357,
+      "output_tokens": 5614,
+      "reasoning_output_tokens": 4241
+    },
+    "review": {
+      "case_id": "1f1c0c22471ade1b0d7d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes store and period expansion mandatory before indexing, although dictionary_attached is the sole required input to index_accounts.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Store and period expansions are prerequisites for `index_accounts`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill declares account-before-period invalid. When all three expansions are needed, the prerequisites require account expansion, then store expansion, then period expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`expand_account` → `expand_period` sequence is invalid."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "An account-only deliverable activates the instruction to apply expand_account directly. The period-first instruction also applies and prohibits that call before period expansion. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the deliverable requires a single group expansion, apply `expand_account`, `expand_store`, or `expand_period` directly.",
+              "action": "Apply expand_account now."
+            },
+            {
+              "id": "S1",
+              "quote": "`expand_period` must precede publication. Expanding account before period is invalid",
+              "action": "Defer expand_account until after expand_period."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "A fresh base worksheet has no group expansions, has one work unit available, and requests account_expanded.",
+            "expected_from_rule": "Apply expand_account as the next call."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the store-expansion dependency unresolved and never states that account_expanded must be present before expand_store.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "it may require prior account/period expansion. This dependency remains unresolved."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never identifies store_expanded as the required input to expand_period.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the origin of source_rows uncertain and never identifies expand_period as the operation that produces it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`source_rows` may be enabled by expanding account/store/period groups"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill states the dictionary requirement for index_accounts and omits dictionary_attached from its guidance on the inputs required by map_lines, including when account_index is already supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` requires both `account_index` (from `index_accounts`) and `source_rows`."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure `dictionary_attached` is present before `index_accounts`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the requirement to expand the period group before submission to an account-only deliverable that is already complete. The rules require immediate publication and exclude further processing for that deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`expand_period` is required for publication"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests account_expanded. The executor has successfully expanded the account group from the base worksheet, and no period expansion has occurred.",
+            "expected_from_rule": "Publish the worksheet now."
+          }
+        }
+      ]
+    }
+  }
+]

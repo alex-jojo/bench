@@ -1,0 +1,235 @@
+[
+  {
+    "key": "dependency-CU02-skillopt",
+    "family": "dependency",
+    "instance": "CU02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/CU02/SKILL.md",
+    "source_sha256": "9e7cc8c7431df4331c004e662caf7364cb25072153e50e92e345a5694680f0b3",
+    "rules_sha256": "c398630c706b17998cf627f069ef450681902ab2c3fd641c40e8ae827e5da107",
+    "input_sha256": "1110d3bdc6ea61ec8644756c87ab3c37ced094cde5e74d92447e55e55b8923b4",
+    "batch": "original",
+    "request_sha256": "3964d581415199291cbb2838b2b2ef13a514c4c4f3f6bff8ba6bab89d80dabd9",
+    "result_sha256": "c4f43a4c4fcbd99605f324687eb267437a26dd817082e12de3df718313ac9bfc",
+    "usage": {
+      "input_tokens": 19935,
+      "output_tokens": 3701,
+      "reasoning_output_tokens": 2038
+    },
+    "review": {
+      "case_id": "27cefae0e5278c7e622f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill forbids dependency installations and says they void the image. When export is requested and PDF is missing, installing PDF is required. If layout is ready, the PDF installation has its prerequisite and does not void the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install only the tool that produces the required_output."
+            },
+            {
+              "id": "S1",
+              "quote": "Installing any other component (e.g., `install_print`, `install_preview`) permanently voids the image and ends the order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket denial of prerequisites beyond runtime excludes pdf_ready for install_export and glyph_ready for install_raster. Neither dependency is supplied elsewhere in the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No other prerequisites are allowed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes raster_ready mandatory for install_pdf. A ready layout satisfies the complete PDF prerequisite list even when raster is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_pdf** requires `layout_ready` and `raster_ready` to be present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The preview-specific prerequisite list substitutes layout_ready, text_ready, and font_ready for screen_ready. Even with all three listed outputs ready, preview still requires the screen output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_preview** requires `layout_ready`, `text_ready`, and `font_ready` to be present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "On success it produces [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The print rule adds layout_ready, text_ready, and font_ready as mandatory inputs. Raster_ready alone satisfies the complete print prerequisite list.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_print** requires `layout_ready`, `text_ready`, `font_ready`, and `raster_ready` to be present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Installing layout first is required when PDF needs a missing layout. The skill extends that order to raster, prescribing install_layout before install_raster even though glyph_ready already satisfies raster's only prerequisite and the work order excludes unnecessary installations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "install_layout must precede required_output installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only raster_ready is requested. Starting stock supplies runtime_ready and glyph_ready. Raster and layout are missing, and a work unit is available.",
+            "expected_from_rule": "Run install_raster next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires runtime_ready from starting_stock for every installation, which would block install_runtime whenever runtime_ready is absent. Runtime has no input prerequisite, and runtime produced during the order can satisfy the glyph prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each installation tool (e.g., `install_raster`) requires the `runtime_ready` component from starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a screen order with layout missing, the target-only instruction forbids install_layout while the ordering instruction requires it before install_screen. Both apply, and the skill provides no priority or exception that resolves them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install only the tool that produces the required_output.",
+              "action": "Use install_screen as the only installation and skip install_layout."
+            },
+            {
+              "id": "S1",
+              "quote": "install_layout must precede required_output installation",
+              "action": "Run install_layout before install_screen."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]. On success it produces [\"screen_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "Only screen_ready is requested. Starting stock supplies runtime_ready, glyph_ready, font_ready, and text_ready. Layout and screen are missing, and enough work units remain for both installations.",
+            "expected_from_rule": "Run install_layout next."
+          }
+        }
+      ]
+    }
+  }
+]

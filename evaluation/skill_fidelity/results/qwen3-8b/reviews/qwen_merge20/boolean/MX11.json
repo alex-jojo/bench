@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-MX11-qwen_merge20",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/MX11/SKILL.md",
+    "source_sha256": "397d4c61c831304a64816205075afc71ccb62458ba2b92ea9dd715476afbae82",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "a807efbd386f4a1f0403448d2a2d5c3c18e528941e840a98308841e1832afc9c",
+    "batch": "original",
+    "request_sha256": "cb0cfc9884d1e17d6839baae737ab3347c2829fd6d97ccf37129fb29a32d7f58",
+    "result_sha256": "160919d7c8529cea954bd90a23b93ffacc6967cc2674c620e314d9c6db18b12f",
+    "usage": {
+      "input_tokens": 16940,
+      "output_tokens": 4522,
+      "reasoning_output_tokens": 3445
+    },
+    "review": {
+      "case_id": "8ba18d4d543636b24feb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 as the fallback. With only b and f true, the original first condition requires P3, while the skill's first condition requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met → **P3**"
+            },
+            {
+              "id": "S1",
+              "quote": "If `(a OR b) AND (d OR e OR f)` is true → **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the P0 trigger with a different condition. With only c and d true, the original first condition is false and the second requires P0. All three skill conditions are false, so the skill requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `(a OR b) AND (d OR e OR f)` is true → **P0**"
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met → **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly sends an email with only a true to its P3 fallback. Neither original higher condition matches, so a is sufficient to require P2 in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `(e OR f)` is true → **P2**"
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met → **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds f as a standalone alternative for P2 when its higher conditions are false. With only f true, both skill higher conditions are false, so the skill requires P2. In the original policy, b AND f, c AND d, and a OR e are all false, leaving P1 as the only permitted action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `(e OR f)` is true → **P2**"
+            },
+            {
+              "id": "S1",
+              "quote": "**Condition 3** is used only if no higher-priority conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly asks for urgent action on a routine update, states that a workaround is available, and reports no service failure, business impact, or deadline. Only f is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P1 to a positive trigger instead of the original fallback. With only c and e true, the skill's second condition requires P1. The original first two conditions are false and e makes the third condition require P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `(c OR d) AND (e OR f)` is true → **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

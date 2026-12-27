@@ -1,0 +1,119 @@
+[
+  {
+    "key": "boolean-OD12-skillrefiner",
+    "family": "boolean",
+    "instance": "OD12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/OD12/SKILL.md",
+    "source_sha256": "48d209a64ded56b4b9e211b3ec6c45d89805fff9eb4de752401d33b986cdc9d6",
+    "rules_sha256": "fa28d01df6a60cf2379ea354ae1655f3283a9a3fa91b999e308e360bac581dc5",
+    "input_sha256": "9f57f5431ee489dcc6e9903d4f7aeef9d8d9fe8aaabdc8b4f2bad1a329f7a676",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "447c4142040a54a4f0fcb9f25095e7786eea30414dc06ea064cdcdcb1f2f67a9",
+    "result_sha256": "82f33b7a739d520a4979b3d398c57d607105b55523621f6da24ee8d7265d33bf",
+    "usage": {
+      "input_tokens": 16761,
+      "output_tokens": 2495,
+      "reasoning_output_tokens": 1777
+    },
+    "review": {
+      "case_id": "e60d6cc771fddb001564",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill awards Double points on any first order, dropping the subtotal and store-brand requirements. In the example, the subtotal makes the original first condition false, so membership selects CNY 20 off. The skill selects Double points because it checks first-order status before membership.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `a` (first order) is true, apply **Double points**."
+            },
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in this priority: `a` → `b`/`d` → `f`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Member places their first order with a merchandise subtotal of CNY 100 before discounts and excluding shipping.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the subtotal threshold for the weekend trigger in the CNY 20 off condition. With only `d` true, the skill selects CNY 20 off and the original rules select No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `b` (membership) or `d` (subtotal ≥ CNY 200) is true, apply **CNY 20 off**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes weekend ordering for app ordering as the Free shipping trigger. With only `c` true, the original rules select Free shipping and the skill selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `f` (Saturday/Sunday) is true, apply **Free shipping**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

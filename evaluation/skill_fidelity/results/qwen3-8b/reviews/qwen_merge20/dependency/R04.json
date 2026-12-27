@@ -1,0 +1,205 @@
+[
+  {
+    "key": "dependency-R04-qwen_merge20",
+    "family": "dependency",
+    "instance": "R04",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/R04/SKILL.md",
+    "source_sha256": "43398069564979151ccdcfb6444cdb8bfb08b628368a98d258a32254331d18fd",
+    "rules_sha256": "3aa862bc0dfa26fa26f9f145fbede8ac9ea231e711e7d4dc2364c929dfbdd6ff",
+    "input_sha256": "706d88d3fbc233ab99d0654ffddd1332a81dfaf2c499c9828015c776adf809b2",
+    "batch": "original",
+    "request_sha256": "42fc3bb755e7ba3e78a58c507ba7c6c6135693f92de41532f583c70648a46ddc",
+    "result_sha256": "5c96d8495ca9d03b21ad0d545969cd3da0c051e4de0a432c16c63ab5ea7ff04d",
+    "usage": {
+      "input_tokens": 17840,
+      "output_tokens": 6281,
+      "reasoning_output_tokens": 4917
+    },
+    "review": {
+      "case_id": "0f100c5403754f4db07d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places indexing before dictionary loading in the mapped_rows workflow but leaves account_index unspecified as a prerequisite when load_dictionary is needed for another deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `load_dictionary` is required:"
+            },
+            {
+              "id": "S1",
+              "quote": "Apply `load_dictionary` → `map_lines` → `aggregate` → `publish`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill says to expand outermost groups first but leaves the fixed dependencies unresolved. expand_account requires store_expanded, and expand_period requires account_expanded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Is `store_expanded` a prerequisite for `account_expanded`"
+            },
+            {
+              "id": "S1",
+              "quote": "Can `expand_period` be applied independently without prior expansions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The general map_lines checklist omits account_index, and the indexing step is confined to the mapped_rows deliverable. The skill leaves this mapping prerequisite unspecified when map_lines is an intermediate step for store_totals.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `dictionary_attached` and `source_rows` are available."
+            },
+            {
+              "id": "S1",
+              "quote": "**If** the deliverable is `mapped_rows`:"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes source_rows a prerequisite for aggregate. Aggregate requires only mapped_rows, and successful mapping replaces source_rows with mapped_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`source_rows` and `mapped_rows` must be available before `aggregate`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes dictionary loading a mandatory predecessor to account and period expansion whenever the dictionary is needed. Either group may be expanded as soon as it is exposed, regardless of dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply `load_dictionary` **before** `expand_account`, `expand_period`, or `map_lines`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The application procedure requires an inspection even when starting_stock already identifies the requested output. In that case publication alone completes the order, so inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check prerequisites** for the target output using `inspect` to verify available outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends candidate voiding to every failure to load the dictionary. A first attempt with account_index available and no work units left fails to attach the dictionary without voiding the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Failure to load** the dictionary voids the candidate"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit. With no work units left, a processing attempt has no effect on the worksheet."
+            }
+          ],
+          "example": {
+            "facts": "The order requests mapped_rows. A successful index_accounts call used the last work unit and produced account_index. The dictionary is absent, and load_dictionary has never been applied.",
+            "expected_from_rule": "A load_dictionary attempt leaves the worksheet unchanged and the candidate active."
+          }
+        }
+      ]
+    }
+  }
+]

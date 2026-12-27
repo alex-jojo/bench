@@ -1,0 +1,189 @@
+[
+  {
+    "key": "multi_select-OL04-trace2skill",
+    "family": "multi_select",
+    "instance": "OL04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/multi_select/OL04/SKILL.md",
+    "source_sha256": "a702e0dd84e1dab8caf87e1eecc6acb7c64909d3e2ebf6124caeb7dbae8bfdea",
+    "rules_sha256": "9ca3a3a3363d73a5ab47dfc4957d2f86e4cf7385a847ece506de501c804b3c40",
+    "input_sha256": "9d181a12a8d42241d7630450c3f3e6f009ad34fffe01f5f3047031569455d2f6",
+    "batch": "original",
+    "request_sha256": "3a5e7636766fc5fba20b22b609d871ea4b67eae38e1a67240161e48be8b46045",
+    "result_sha256": "bad569dac4ed7771625de42e1823b33d65bde228e247f21d4c462da6a94087ef",
+    "usage": {
+      "input_tokens": 17513,
+      "output_tokens": 2566,
+      "reasoning_output_tokens": 1529
+    },
+    "review": {
+      "case_id": "9e1782421ec50970fa6f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a valid sufficient trigger for adding a but leaves its unconditional requirement unstated when cross_city_move and support_requested are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add 'a' if cross_city_move or support_requested is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every profile, including the example where cohort_training is false and the complete policy excludes b.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add 'b' always."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when cohort_training=true and cross_city_move=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cohort_training=false and cross_city_move=true.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires c when cohort_training is true. The policy requires c only when cohort_training and cross_city_move are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add 'c' if cohort_training = true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false and cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes d unconditional, so it requires d in the example even though neither of the policy's two triggers holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add 'd' always."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when normally_remote=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "normally_remote=false and company_equipment=true.",
+            "expected_from_rule": "Omit d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the support_requested trigger for e and adds cross_city_move as an alternative. A request for support triggers e under the skill and excludes it under the policy.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add 'e' if support_requested = true **or** cross_city_move = true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires f when normally_remote is true. The policy requires f only when normally_remote and cohort_training are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add 'f' if normally_remote = true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cohort_training=false and normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prohibits x even though the policy requires it when cohort_training is false or normally_remote is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Referral award)** and **y (Anniversary benefit)**: Never add for onboarding tasks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when cohort_training=false or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prohibits y even though the policy requires it when cohort_training is true or cross_city_move is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Never add 'x' or 'y'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when cohort_training=true or cross_city_move=true"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

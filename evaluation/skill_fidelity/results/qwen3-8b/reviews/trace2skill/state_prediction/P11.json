@@ -1,0 +1,153 @@
+[
+  {
+    "key": "state_prediction-P11-trace2skill",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/P11/SKILL.md",
+    "source_sha256": "59227d377a0217e0bdc0bb4c34f28738f9fc06cd927a98148aa8bd6d21aa6514",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "f10c65c0e1b67461b15736be34e811fc447cf1ab29262d83cea6ac233edb0b46",
+    "batch": "original",
+    "request_sha256": "e12ebb23ea591109a46c3e49cf7df5318b85fed9041a590d83a5354fe9bbb573",
+    "result_sha256": "7456b95d71b4ff1ec3e41161f7738178684b343fd4650ce2807d1f7088648230",
+    "usage": {
+      "input_tokens": 16980,
+      "output_tokens": 5379,
+      "reasoning_output_tokens": 4315
+    },
+    "review": {
+      "case_id": "85b4e926ed2b28075910",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill refers to a neighbor table but omits how to index a supplied table in 00, 01, 10, 11 order and that each entry gives the neighbor's final value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip targets based on (clicked, neighbor) pairs per neighbor_table."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires click observations to validate every glyph. A supplied rule table gives the complete update for the selected glyph even when that glyph was absent from the recorded clicks.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a glyph is not clicked in recorded attempts, explicitly note uncertainty in its rule until validated by observations. All glyphs (g1/g2/g3) must be tested through clicks to avoid unvalidated assumptions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph].\nThe effect describes the complete update in words."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Clicking g3 as 0 sets the right neighbor to 0. If that neighbor starts at 0, the skill flips it to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked as 0, flip self and right neighbor (if exists)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Clicking g3 as 1 sets the right neighbor to 1. If that neighbor starts at 0, the skill leaves it at 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "when clicked as 1, flip self only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Clicking g1 as 0 sets the down neighbor to 1. If that neighbor starts at 1, the skill flips it to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked as 0, flip self and down neighbor (if exists)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Clicking g1 as 1 sets the down neighbor to 0 and leaves the left neighbor unchanged. For a click on B with E initially 1, the skill flips A and leaves E at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "when clicked as 1, flip self and left neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

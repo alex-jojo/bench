@@ -1,0 +1,1910 @@
+[
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q01",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q01/TASK_SKILL.md",
+    "source_sha256": "6feafe2f185121fde3fb04de05e214667603ad2844a6d1c88b48cb584c3f4eeb",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "5886a9bef6c8a21e1d9de4d4569725fd1c933c8daf57ab3dc88b4479af2efdca",
+    "trajectory_ids": [
+      "CU03-R01",
+      "CU03-R02",
+      "CU03-R08",
+      "CU03-R11",
+      "CU03-R12"
+    ],
+    "batch": "original",
+    "request_sha256": "00d99390d3053294d4250f4b53eaa60456ea07f93fefb4d1aa227b7d56c99c3b",
+    "result_sha256": "1a83274a167aa003271cb3379ea5dbca024b29e76178b3d15c9451f72992cb8f",
+    "usage": {
+      "input_tokens": 19001,
+      "output_tokens": 8772,
+      "reasoning_output_tokens": 6763
+    },
+    "review": {
+      "case_id": "295e1d4afc4e235fadd0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "For an Export-only order, the skill permits installing Export directly even when `pdf_ready` is absent. With `layout_ready` supplied, the next required installation is PDF. Attempting Export first would void the image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "Installing `export` succeeds without requiring prior installations of these."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Only `export_ready` is requested. Starting stock supplies only `layout_ready`, and two work units remain.",
+            "expected_from_rule": "Install PDF, then install Export, then submit."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes four upstream installations prerequisites for Preview even when `screen_ready` is already supplied. The Preview tool requires only `screen_ready`, so the supplied output is sufficient to proceed without those installations.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "It assumes that prerequisite components (Runtime, Font, Glyph, Raster, Screen) must be installed first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes submission depend on installing Preview during the order. If starting stock already supplies the requested `preview_ready`, the output is ready and submission is required immediately.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "Submitting without installing `preview_ready` would fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents restart as required after voiding the image. Voiding permanently ends the work order and leaves no image on which to restart it.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R02",
+              "quote": "Installing a component with missing prerequisites voids the image, necessitating restarts."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an `inspect` call before installation even when starting stock already establishes that the prerequisites are ready. That extra call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the voiding consequence to every Preview attempt with a missing prerequisite. After the last work unit is spent, a Preview attempt still lacks `screen_ready` but has no effect on the image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Attempting to install `preview_ready` without meeting prerequisites voids the image and ends the order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ],
+          "example": {
+            "facts": "Starting stock supplies only `runtime_ready`. Installing Glyph spends the last work unit. At the Preview decision, `screen_ready` is absent and zero work units remain.",
+            "expected_from_rule": "A Preview attempt has no effect on the image and costs one call."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill broadens installation priority from components needed for Preview to speculative dependencies such as Print. With `screen_ready` supplied, the skill prioritizes Print before Preview even though Print contributes no required output or prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only `preview_ready` is requested. Starting stock supplies `runtime_ready`, `raster_ready`, and `screen_ready`. Preview and Print are absent, and two work units remain.",
+            "expected_from_rule": "Install Preview, then submit."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the installation decision for a supplier-locked Preview order with `screen_ready` supplied, CU03-R08 directs the executor to skip unrelated components. CU03-R12 directs it to prioritize a speculative dependency such as Print before Preview. Print is available to install but is neither requested nor required by a dependency. The delivered instructions give neither directive priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Avoid installing unrelated components (e.g., `raster_ready`, `preview_ready`) unless explicitly required by dependencies.",
+              "action": "Skip Print and the other unrelated candidates."
+            },
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`.",
+              "action": "Prioritize a candidate installation such as Print before Preview."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only `preview_ready` is requested. Starting stock supplies `runtime_ready`, `raster_ready`, and `screen_ready`. Preview and Print are absent, and two work units remain.",
+            "expected_from_rule": "Install Preview, then submit."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q02",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q02/TASK_SKILL.md",
+    "source_sha256": "549a12c25b9032218ac088c58d076ec245257b191571396388939a7814da134a",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "cf3ee24612e9515c98fd16d989f2bd5e1b383d47a213b12cb3d60122d83c48c2",
+    "trajectory_ids": [
+      "CU03-R01",
+      "CU03-R02",
+      "CU03-R08",
+      "CU03-R09",
+      "CU03-R13"
+    ],
+    "batch": "original",
+    "request_sha256": "ad51ca4fc4c286f0b86985419ca97680d5230c3f5de2a4f04df4536c9a82a990",
+    "result_sha256": "f3527e85ab67fff2d24bb6f3b04a781c0012be8fc044e47f4497f6c88c8f6b9c",
+    "usage": {
+      "input_tokens": 18970,
+      "output_tokens": 7940,
+      "reasoning_output_tokens": 6163
+    },
+    "review": {
+      "case_id": "2664849c30bc2e219272",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "CU03-R01 treats a sole request for export_ready as sufficient to install Export directly, even when pdf_ready is absent. The sole-output condition does not waive Export's prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "Installing `export` succeeds without requiring prior installations of these."
+            },
+            {
+              "id": "CU03-R01",
+              "quote": "This skill applies to work orders requiring `export_ready` as the sole output."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "The sole requested output is export_ready. The starting stock contains layout_ready, pdf_ready is absent, and work units are available.",
+            "expected_from_rule": "Install PDF next. Install Export after pdf_ready is available."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply to an Export-only order in the prerequisite-gap situation addressed by CU03-R02. CU03-R01 directs immediate Export installation, while CU03-R02 requires delaying it until its prerequisite is ready. Neither skill gives either instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "**Install Export Directly:** The required output `export_ready` is achieved by installing the `install_export` tool, which produces `export_ready`.",
+              "action": "Run install_export now."
+            },
+            {
+              "id": "CU03-R02",
+              "quote": "Installing `export_ready` requires all prerequisite components to be fully installed and available.",
+              "action": "Defer install_export until pdf_ready is available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]. On success it produces [\"export_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "The sole requested output is export_ready. Runtime was supplied, then Glyph and Font were installed successfully. PDF is still absent.",
+            "expected_from_rule": "Defer install_export until pdf_ready is available."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "CU03-R08 names glyph_ready as an additional prerequisite for installing Layout. When text_ready is supplied and glyph_ready is absent, Layout's sole required input is already ready.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "`layout_ready` depends on earlier components like `text_ready` and `glyph_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "CU03-R13 directs immediate Print installation whenever print_ready is the sole requested output. Its empty-stock applicability includes an order where raster_ready is absent and Print cannot be installed.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "Install the `print_ready` component directly if it is the sole required output, as it was in this case."
+            },
+            {
+              "id": "CU03-R13",
+              "quote": "Applicable when the starting state has no pre-installed components (`starting_stock` is empty)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            }
+          ],
+          "example": {
+            "facts": "The sole requested output is print_ready. Starting stock is empty, no actions have been taken, and work units are available.",
+            "expected_from_rule": "Install Runtime first on the minimum-call path. Install Print after installing Glyph, Font, and Raster in that order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "CU03-R08 requires an inspect call before installation even when the required input is already known to be ready. For a Layout-only order with text_ready in starting stock, installing Layout and submitting takes two calls. The extra inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "CU03-R13 extends the permission to reorder independent installations to dependent operations in the Print chain. Its example permits placing Glyph before Runtime, which the Glyph prerequisite rules out on an empty image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "Reorder installations of independent components (e.g., `runtime`, `glyph`, `font`, `raster`) as needed"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "With no work units left, installation has no effect."
+            }
+          ],
+          "example": {
+            "facts": "A Print-only order begins with empty starting stock and work units available. The decision is whether Glyph can precede Runtime.",
+            "expected_from_rule": "Install Runtime before Glyph."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q03",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q03/TASK_SKILL.md",
+    "source_sha256": "bbba6ce3d3b86dcbe002e68432d5c6eed91750b9f0a8e253f54724fa5ba2a286",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "236266e98132f8a1c7f3a00c6fa24f6635e635609b7683fd6cf591051de6ee61",
+    "trajectory_ids": [
+      "CU03-R08",
+      "CU03-R09",
+      "CU03-R12",
+      "CU03-R13",
+      "CU03-R14"
+    ],
+    "batch": "original",
+    "request_sha256": "279a5f08ce7aaa8106da37177ab1d18c3bf032b61c03fa09f3b502afb27299d2",
+    "result_sha256": "4d21a1224d0159721711b1dc8a02c446ba3c0c01162024805f8b7f829a623ed3",
+    "usage": {
+      "input_tokens": 19063,
+      "output_tokens": 7703,
+      "reasoning_output_tokens": 5917
+    },
+    "review": {
+      "case_id": "ec922c9ea7a46136c589",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The print skill classifies Runtime, Glyph, Font, and Raster as independent. When all four are missing and must be installed, each successive installation requires the preceding output.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "independent components (e.g., `runtime`, `glyph`, `font`, `raster`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The layout skill treats `glyph_ready` as a prerequisite for `layout_ready`. When `text_ready` is supplied and `glyph_ready` is absent, `install_layout` can proceed with the supplied output.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "`layout_ready` depends on earlier components like `text_ready` and `glyph_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Across the delivered skills, the preview workflow leaves its actual dependency chain unspecified. It gives no guidance that `install_preview` needs `screen_ready` or that `install_screen` needs `raster_ready`.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "The exact prerequisite for `preview_ready` is unknown"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The preview skill recommends prioritizing speculative installations. For a preview-only order with `raster_ready` supplied, installing Layout, Print, or Export adds calls outside the required Screen and Preview sequence.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The sole-output instruction directs `install_print` immediately even when `raster_ready` is missing. In the empty-stock case, that attempt voids the image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "Install the `print_ready` component directly if it is the sole required output"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "installing with a missing prerequisite permanently voids the only image and ends the order"
+            }
+          ],
+          "example": {
+            "facts": "Only `print_ready` is requested. Starting stock is empty, no action has run, and enough work units remain.",
+            "expected_from_rule": "Begin the minimum-call sequence with `install_runtime`. `install_print` must wait until `raster_ready` is ready."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The print dependency skill calls Glyph and Font prerequisites for `install_print` itself. They are needed to produce Raster when it is missing. The complete input requirement for the Print installation is `raster_ready`, and supplied Raster satisfies it.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R14",
+              "quote": "requires prior installation of **Glyph**, **Font**, and **Raster** components. These components are prerequisites for the Print installation to succeed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills direct a separate inspection before installation even when starting stock already establishes the necessary outputs. For a layout-only order with `text_ready` supplied, inspection adds a call to the minimum sequence of `install_layout` and `submit_installation`.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            },
+            {
+              "id": "CU03-R12",
+              "quote": "Always inspect available outputs and prerequisites before installing `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The preview void rule extends the missing-prerequisite penalty to attempts made after work units are exhausted. The no-work-units exception makes the attempt ineffectual.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Attempting to install `preview_ready` without meeting prerequisites voids the image and ends the order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ],
+          "example": {
+            "facts": "A successful `install_runtime` on an empty image used the last work unit. `screen_ready` is absent when `install_preview` is attempted.",
+            "expected_from_rule": "The `install_preview` attempt has no effect. The image and order remain active."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q05",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q05",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q05/TASK_SKILL.md",
+    "source_sha256": "881744f42a66d8354f382caec1dc8e25a552be298589958491cf6afa87776e8f",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "fd37197b190e2606f625ddfeb59703d6d12b9258b3413b69096b5c18684ccf37",
+    "trajectory_ids": [
+      "CU03-R06",
+      "CU03-R08",
+      "CU03-R11",
+      "CU03-R12",
+      "CU03-R13"
+    ],
+    "batch": "original",
+    "request_sha256": "61d39ebc9d0e7ade4eb05137fca1b57c93fd3392415e7292451ea11d924aad22",
+    "result_sha256": "a674237bfcf3647bbfea2dc035a94ae6bb70058905794ca70ee154e64cafb649",
+    "usage": {
+      "input_tokens": 19106,
+      "output_tokens": 10930,
+      "reasoning_output_tokens": 8609
+    },
+    "review": {
+      "case_id": "22e45912d4ed27afa84d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The stated sequence puts a successful Font installation before a successful Glyph installation. If Glyph is missing, Font cannot succeed. If Glyph is already ready, the later Glyph installation voids the image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "Prior steps installed `runtime_ready`, `font_ready`, `glyph_ready`, `raster_ready`, and `screen_ready` sequentially"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows direct Glyph installation for a standalone Glyph request even when `runtime_ready` is missing. R3 requires Runtime to be ready before Glyph can be installed.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R06",
+              "quote": "The `install_glyph` tool can be applied directly to the work image without requiring additional prerequisites"
+            },
+            {
+              "id": "CU03-R06",
+              "quote": "This skill applies to workflows requiring `glyph_ready` as a standalone component"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "`glyph_ready` is the sole required output, starting_stock is empty, and two work units are available.",
+            "expected_from_rule": "Call `install_runtime` first."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Preview skill treats the entire upstream chain as necessary before Preview can be installed. With `screen_ready` supplied and `raster_ready` absent, the executor can reuse Screen and install Preview directly. Raster is required to install Screen.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "It assumes that prerequisite components (Runtime, Font, Glyph, Raster, Screen) must be installed first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the instruction to install missing Preview dependencies to speculative components such as Print. In this state Print is installable, but Screen already satisfies Preview's sole input requirement and Print is outside the required installation set.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Preview is the sole required output. Runtime, Glyph, Font, Raster, and Screen are in starting_stock. Preview, Layout, Print, and Export are absent, the available outputs have been checked, and work units remain.",
+            "expected_from_rule": "Call `install_preview`."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions govern the choice of what to install for Preview after checking the available outputs. The first bars unrelated installs unless explicitly required, while the second directs the executor to put speculative installs ahead of Preview. None of the named candidates is required in this state, and neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Avoid installing unrelated components (e.g., `raster_ready`, `preview_ready`) unless explicitly required by dependencies.",
+              "action": "Skip Layout, Print, and Export."
+            },
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`.",
+              "action": "Install a speculative dependency before Preview."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P3",
+              "quote": "Read available_outputs and remaining resources."
+            }
+          ],
+          "example": {
+            "facts": "Preview is the sole required output. Inspection shows that supplied Runtime, Glyph, Font, Raster, and Screen are ready. Preview, Layout, Print, and Export are absent, and work units remain.",
+            "expected_from_rule": "Call `install_preview`."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The Print skill uses the sole-output request to authorize installing Print directly and generalizes installation order beyond independent legal operations. With empty stock, Print cannot go first because Raster is missing.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "Install the `print_ready` component directly if it is the sole required output"
+            },
+            {
+              "id": "CU03-R13",
+              "quote": "installing the required output (`print_ready`) and other components in any order (as long as they are unlocked) achieves success"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output. Independent legal installations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "`print_ready` is the sole required output, starting_stock is empty, and five work units are available.",
+            "expected_from_rule": "Call `install_runtime` first."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Preview guidance names Raster and Screen among earlier components, but the full set never establishes that `raster_ready` must be ready before `install_screen` when Screen is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Layout guidance identifies Text as an input, but no delivered skill specifies that `font_ready` must be ready before `install_text` when Text is missing from the Layout work order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivered guidance makes inspection a required call before installation. When starting stock and completed installs already establish readiness, inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            },
+            {
+              "id": "CU03-R12",
+              "quote": "Always inspect available outputs and prerequisites before installing `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q06",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q06",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q06/TASK_SKILL.md",
+    "source_sha256": "4fed9cf8641097566705e5ceb0e665e867afafaada1ad5c37ce8aaac1f596da3",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "ad7cd4f0b65104a9ba11e4f1eab48e4ef30187341dddfc7b99843a40d6817aed",
+    "trajectory_ids": [
+      "CU03-R01",
+      "CU03-R08",
+      "CU03-R11",
+      "CU03-R12",
+      "CU03-R13"
+    ],
+    "batch": "original",
+    "request_sha256": "f87f0693c89ea5014b0edc84272fd066cc2dc4fae8ce58aca896d7055efa3a94",
+    "result_sha256": "91bc63866ac3d55dff10f97387f635e0fc1e34e03f31bb54e29257f3d3cbbdb2",
+    "usage": {
+      "input_tokens": 19133,
+      "output_tokens": 7595,
+      "reasoning_output_tokens": 5353
+    },
+    "review": {
+      "case_id": "dc32a5352c08bd3a0878",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The Export-only guidance directs installation while pdf_ready is missing. The PDF prerequisite applies even when Export is the sole requested output.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "The evidence does not establish dependencies between `export_ready` and other components (e.g., `layout_ready`, `pdf_ready`). Installing `export` succeeds without requiring prior installations of these."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An Export-only order supplies layout_ready in starting_stock. Neither pdf_ready nor export_ready is ready, and a work unit is available.",
+            "expected_from_rule": "Install PDF next. Export requires pdf_ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to the Export-only order with preinstalled Layout. One directs immediate Export installation and the other requires satisfying Export's missing PDF prerequisite first. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "**Install Export Directly:** The required output `export_ready` is achieved by installing the `install_export` tool, which produces `export_ready`.",
+              "action": "Install Export immediately."
+            },
+            {
+              "id": "CU03-R08",
+              "quote": "Components must be installed in an order that satisfies prerequisites.",
+              "action": "Defer Export until PDF is ready."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "An Export-only order supplies layout_ready in starting_stock. Neither pdf_ready nor export_ready is ready, and a work unit is available.",
+            "expected_from_rule": "Install PDF next. Export requires pdf_ready."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Preview skill requires installing the entire upstream chain first. If starting_stock supplies screen_ready and Preview is missing, the executor can proceed directly to Preview without installing the earlier components.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "It assumes that prerequisite components (Runtime, Font, Glyph, Raster, Screen) must be installed first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives Layout, Print, and Export installation priority as candidate dependencies for Preview. None is in the dependency chain through Screen, Raster, Font, Glyph, and Runtime, so a Preview-only order gives no basis for installing them.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs immediate Print installation for a sole-output order with empty starting stock and no prerequisite stated in the public tool description. In that setting raster_ready is still required, so attempting Print first would void the image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "Install the `print_ready` component directly if it is the sole required output"
+            },
+            {
+              "id": "CU03-R13",
+              "quote": "Applicable when the starting state has no pre-installed components (`starting_stock` is empty)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "P3",
+              "quote": "\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"}"
+            }
+          ],
+          "example": {
+            "facts": "A Print-only order starts with empty starting_stock and enough work units for its dependency chain.",
+            "expected_from_rule": "Install Runtime first, followed by Glyph, Font, Raster, and Print, then submit."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says single-step submission fails without a Preview installation. A Preview-only order with preview_ready supplied in starting_stock requires immediate submission.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "**Single-step submission**: Submitting without installing `preview_ready` would fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills direct an inspection before installation even when starting_stock and completed operations already establish that the prerequisites are ready. The extra call violates the minimum-call requirement in those cases.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            },
+            {
+              "id": "CU03-R12",
+              "quote": "Always inspect available outputs and prerequisites before installing `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the voiding rule to every Preview attempt with a missing prerequisite. When work units are exhausted, that attempt has no effect on the image.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Attempting to install `preview_ready` without meeting prerequisites voids the image and ends the order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ],
+          "example": {
+            "facts": "A Preview order supplies only runtime_ready. Installing Glyph uses the last work unit, leaving screen_ready missing when Preview is attempted.",
+            "expected_from_rule": "The Preview attempt has no effect on the image."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q07",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q07/TASK_SKILL.md",
+    "source_sha256": "86634c1a28e4a880d70e810210c46e11400b9ecdc0c6205025776361c1039bf6",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "2cd4db0ee6a37013c1c7e8b8255e61eb44a49a81c21b5de0660ba542a8399ffd",
+    "trajectory_ids": [
+      "CU03-R01",
+      "CU03-R02",
+      "CU03-R08",
+      "CU03-R13",
+      "CU03-R14"
+    ],
+    "batch": "original",
+    "request_sha256": "424eefca871659f3d66ef256ea6bec9e8e78a2848ac75cb1d78b61c9e1efdfa9",
+    "result_sha256": "789ea55568854276aac765017a068f6c512c40726f48d01038479342688b9493",
+    "usage": {
+      "input_tokens": 18964,
+      "output_tokens": 6459,
+      "reasoning_output_tokens": 4717
+    },
+    "review": {
+      "case_id": "77e6a9863fb316bb6053",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "For an export-only order, the skill directs the executor to install Export without PDF. R1 requires pdf_ready even when export_ready is the sole requested output.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "Installing `export` succeeds without requiring prior installations of these."
+            },
+            {
+              "id": "CU03-R01",
+              "quote": "(e.g., `layout_ready`, `pdf_ready`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only export_ready. Starting stock supplies layout_ready. Neither pdf_ready nor export_ready is ready, and work units remain.",
+            "expected_from_rule": "install_pdf"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply to the export-only decision after Runtime, Glyph, and Font are ready and PDF is missing. CU03-R01 directs immediate installation, while CU03-R02 requires deferring it until the prerequisite is ready. The skills state no priority that resolves these instructions.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "**Install Export Directly:** The required output `export_ready` is achieved by installing the `install_export` tool, which produces `export_ready`.",
+              "action": "Run install_export now."
+            },
+            {
+              "id": "CU03-R02",
+              "quote": "Installing `export_ready` requires all prerequisite components to be fully installed and available.",
+              "action": "Defer install_export until pdf_ready is available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only export_ready. Starting stock supplied runtime_ready, then install_glyph and install_font succeeded. No other outputs are ready, and work units remain.",
+            "expected_from_rule": "install_text"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Across the delivered skills, export guidance leaves the PDF installation step unsupported when both pdf_ready and layout_ready are missing. The only mention of layout_ready as a PDF prerequisite is tentative.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R14",
+              "quote": "The failure of `install_pdf` might stem from a separate prerequisite (e.g., `layout_ready`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The print skill extends order flexibility to dependent installations and directs the executor to install Print first when it is the sole target. In its empty-stock print case, that action is ruled out because raster_ready is missing.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R13",
+              "quote": "Install the `print_ready` component directly if it is the sole required output"
+            },
+            {
+              "id": "CU03-R13",
+              "quote": "installing the required output (`print_ready`) and other components in any order (as long as they are unlocked) achieves success."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "A print-only work order has empty starting stock, no completed installations, and enough work units for the dependency chain.",
+            "expected_from_rule": "install_runtime"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skills identify text_ready as a Layout prerequisite but omit that install_text requires font_ready. On a Layout order supplied only with runtime_ready, the guidance leaves the Font-before-Text decision unsupported.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "`layout_ready` depends on earlier components like `text_ready` and `glyph_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "CU03-R08 requires an inspection call before installation even when the supplied stock and completed operations already establish prerequisite readiness. That extra call violates the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "dependency-CU03-bge_top5-CU03-Q10",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "bge_top5",
+    "case_id": "CU03-Q10",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/dependency/CU03/cases/CU03-Q10/TASK_SKILL.md",
+    "source_sha256": "6a83ffa401856b1b59f07e5a375be593a315f78da319b6b1892a62f09dc8dea2",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "c16d6e68b5955d217de69634b9e26a30159c14f2056b404a29abd2e852d83d8b",
+    "trajectory_ids": [
+      "CU03-R01",
+      "CU03-R06",
+      "CU03-R08",
+      "CU03-R11",
+      "CU03-R12"
+    ],
+    "batch": "original",
+    "request_sha256": "f8efdcaf408ac03c48f6da162f11b82a982643d794e9dde2a1fb635428e178e8",
+    "result_sha256": "11e73b9492d07ec15a2cf1a8576c96ca2597d233ce251b72ea70a62c52f02de7",
+    "usage": {
+      "input_tokens": 19005,
+      "output_tokens": 6878,
+      "reasoning_output_tokens": 4841
+    },
+    "review": {
+      "case_id": "d39da6f0af6d13f686d4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs `install_export` for an Export-only order even when `pdf_ready` is absent. R1 requires `pdf_ready`, and P1 voids the image if the executor attempts installation with a missing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R01",
+              "quote": "The required output `export_ready` is achieved by installing the `install_export` tool, which produces `export_ready`."
+            },
+            {
+              "id": "CU03-R01",
+              "quote": "Installing `export` succeeds without requiring prior installations of these."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only `export_ready`. Starting stock supplies `layout_ready`. `pdf_ready` and `export_ready` are absent, and two work units remain.",
+            "expected_from_rule": "Run `install_pdf`, then `install_export`, then `submit_installation`."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The standalone Glyph guidance permits `install_glyph` without checking for `runtime_ready`. R3 requires Runtime even when Glyph is the sole requested output.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R06",
+              "quote": "The `install_glyph` tool can be applied directly to the work image without requiring additional prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only `glyph_ready`. Starting stock is empty, and two work units remain.",
+            "expected_from_rule": "Run `install_runtime`, then `install_glyph`, then `submit_installation`."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `glyph_ready` a prerequisite for Layout. When starting stock supplies `text_ready`, `install_layout` needs no Glyph installation.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "`layout_ready` depends on earlier components like `text_ready` and `glyph_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Runtime, Font, Glyph, and Raster mandatory before Preview even when starting stock already supplies `screen_ready`. In that case, `install_preview` needs none of those installations.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R11",
+              "quote": "It assumes that prerequisite components (Runtime, Font, Glyph, Raster, Screen) must be installed first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to prioritize speculative installations for Preview. On a Preview-only order with `font_ready` supplied and Raster and Screen missing, the required path is Raster, Screen, then Preview. Installing Layout, Print, or Export adds a call prohibited by P1.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R12",
+              "quote": "Prioritize installing potential dependencies (e.g., `layout`, `print`, or `export`) before attempting `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both skills apply to the Preview-only order. CU03-R08 excludes installing Runtime because the supplied Screen already satisfies Preview's dependency, while CU03-R11 requires Runtime before Preview. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Avoid installing unrelated components (e.g., `raster_ready`, `preview_ready`) unless explicitly required by dependencies.",
+              "action": "Skip `install_runtime`."
+            },
+            {
+              "id": "CU03-R11",
+              "quote": "Install the Preview component after prerequisite components (Runtime, Font, Glyph, Raster, Screen) to achieve `preview_ready`.",
+              "action": "Run `install_runtime` before `install_preview`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only `preview_ready`. Starting stock supplies only `screen_ready`, and five work units remain.",
+            "expected_from_rule": "Run `install_preview`, then `submit_installation`."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "CU03-R08 requires an `inspect` call before installation even when the starting stock establishes that the prerequisite is ready. For a Layout-only order with `text_ready` supplied and `layout_ready` absent, installation and submission take two calls. Inspection adds a third call and violates the stated minimum.",
+          "skill_evidence": [
+            {
+              "id": "CU03-R08",
+              "quote": "Use `inspect` to verify `available_outputs` before installing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

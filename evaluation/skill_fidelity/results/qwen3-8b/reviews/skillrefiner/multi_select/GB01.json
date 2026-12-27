@@ -1,0 +1,155 @@
+[
+  {
+    "key": "multi_select-GB01-skillrefiner",
+    "family": "multi_select",
+    "instance": "GB01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/GB01/SKILL.md",
+    "source_sha256": "8e95410b97a4f583ff525f11a091885ccf7d137bd7d61e0b79e9f1eb69ee8a55",
+    "rules_sha256": "78a1632828a0ec4040b1fb85991bc4e612b569c5ec3deb8d71c4c63fb59d54c7",
+    "input_sha256": "d25c3a9d1572c7dca47718171eb77842ddc553172954c0454f6b63d74ccd1f0b",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "0ebcd65b737a1ab6292e15a140f8ec7665c01125496b65cfbdaae1a8c31885bb",
+    "result_sha256": "9b1459d09a41a556ed4ad396e75c2fc9192911570f7f0ebf4f12a01bd948fc8f",
+    "usage": {
+      "input_tokens": 17617,
+      "output_tokens": 2848,
+      "reasoning_output_tokens": 1995
+    },
+    "review": {
+      "case_id": "42b89f0c0489f283fe83",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both a and b are always required. When member, first_order, and courier are all false, the skill gives no instruction to include either item. It also leaves b unaddressed when member and first_order are false and courier is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "they are required when `member` or `first_order` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly says a is unnecessary when courier alone is true, but a is required for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "'a' is not required under `courier=true` alone"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill states that birthday is necessary for c to be required. It never states that every birthday order requires c.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "is required **only when** `birthday` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives first_order as a prerequisite for d, omits the membership prerequisite, and never requires d when both prerequisites hold.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "is required **only when** `first_order` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill states that gift_wrap is necessary for e to be required. It never states that every gift-wrapped order requires e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "is required **only when** `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes gift_wrap alone sufficient to require f. For a gift-wrapped pickup order, the skill therefore requires packing f, which the courier-only rule excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "is required **when** `courier` is true **or** `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "gift_wrap=true, courier=false, member=false, first_order=false, birthday=false.",
+            "expected_from_rule": "Pack a, b, and e in any order, leave f out, and seal."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,137 @@
+[
+  {
+    "key": "multi_select-MR07-skillrefiner",
+    "family": "multi_select",
+    "instance": "MR07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/MR07/SKILL.md",
+    "source_sha256": "1a1d0330bee86a0456866ecceebc68deb1fb9adc15443cc99581a24ff5685236",
+    "rules_sha256": "e396ed435b93412191d8b3d9513cd6bf3e726aa5f0e565674ad54aec9d8c63f6",
+    "input_sha256": "d352b5f5b92f059fd0eef10202e5d04b4a2750ffb613c75f6613a44310f35652",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "2d24aea878c5456554c4f12a11287051e4523ca6f6facb6f6da34536c3b8f127",
+    "result_sha256": "5ba33f405fddc6fbccb142ad1c6e60548abbebc74bf946258595433069260f8a",
+    "usage": {
+      "input_tokens": 17698,
+      "output_tokens": 3048,
+      "reasoning_output_tokens": 2286
+    },
+    "review": {
+      "case_id": "4fdc6a4cc4b3a2b544b7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill covers enabling b when large_meeting is true. The full skill set omits the requirement to enable b when large_meeting is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "b (Door occupancy sign) if large_meeting is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill covers enabling e when training is true. Its observation about a large-meeting trace supplies no instruction to enable e when large_meeting is true and training is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Also enabled when large_meeting is true (MR07/R17) but not explicitly tied to this attribute."
+            },
+            {
+              "id": "S1",
+              "quote": "e (Lectern amplification) if training is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when training=true or large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds training as a trigger for enabling f. In a training session without breakout groups, that clause requires enabling f even though the complete policy excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Device f (whiteboard) is required for breakout_groups and training"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "At device selection, training=true and breakout_groups=false.",
+            "expected_from_rule": "Leave f off."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The training requirement and the exclusion for bookings without breakout groups both apply to the same booking. The skill gives neither priority, and its caveat about historical testing supplies no exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Device f (whiteboard) is required for breakout_groups and training",
+              "action": "Enable f."
+            },
+            {
+              "id": "S1",
+              "quote": "Excluded when breakout_groups is false",
+              "action": "Leave f off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At device selection, training=true and breakout_groups=false.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

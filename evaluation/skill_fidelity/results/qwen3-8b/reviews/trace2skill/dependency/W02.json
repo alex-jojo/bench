@@ -1,0 +1,291 @@
+[
+  {
+    "key": "dependency-W02-trace2skill",
+    "family": "dependency",
+    "instance": "W02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W02/SKILL.md",
+    "source_sha256": "35ebaa90b0b95376947b13d3e626e319200c37026e3285cec46bfc0ae914f570",
+    "rules_sha256": "810251237a0dac61c7c75c5db3b0fc2fe9ff12f82a2eed67328a7b65248e55b7",
+    "input_sha256": "c9d45efcdc6712321a1352a05c2ba011f12525b0eeaae6c6fbf3ae99ffe51dcc",
+    "batch": "original",
+    "request_sha256": "48924f9c60930720dee1c0f324877747fb07ccd71db8a2c6c89f698855eb50de",
+    "result_sha256": "38f3c1560b5923b4919bbb4ace2d3e02e9b5cd69b5f2831b417ad9e14d1bddbc",
+    "usage": {
+      "input_tokens": 17423,
+      "output_tokens": 6391,
+      "reasoning_output_tokens": 4260
+    },
+    "review": {
+      "case_id": "9ec301da72d63fef8ce8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The strict sequence reverses the joint dependency. Activation has no processing prerequisite and must supply its output before shaping can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow strict processing order: treat_core → form_core; shape_joint → activate_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill links core treatment to core forming but leaves out the requirement to have the formed core available before assembly.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow strict processing order: treat_core → form_core; shape_joint → activate_joint → calibrate_bench → assemble_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\",\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes joint processing precede bench calibration. Calibration has no processing prerequisites and may run before the joint operations when both are needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow strict processing order: treat_core → form_core; shape_joint → activate_joint → calibrate_bench → assemble_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists assembly and tuning among the outputs to complete but leaves out the requirement to have the assembled unit available before tuning.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Complete all seven outputs (treat_core, form_core, shape_joint, activate_joint, calibrate_bench, assemble_unit, tune_unit) before submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the packaging operation and its dependency on the tuned unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The all-seven requirement extends tuning to product-luma. In this case the skill requires tune_unit before submission, while assembly already meets the target and the rules permit only processing needed for that target.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Complete all seven outputs (treat_core, form_core, shape_joint, activate_joint, calibrate_bench, assemble_unit, tune_unit) before submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with the six listed outputs through output:assemble_unit. Only output:tune_unit is absent from the skill's list.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver to product orders such as product-nova. With the acceptance output already available, the rule requires finish_work_order and reserves deliver for the final delivered product.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` for local targets or `deliver` for product orders."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A product-nova order starts with all seven outputs listed in the skill, including output:tune_unit.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a general submission rule but leaves out output:package_unit as the acceptance requirement for delivered.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The local target is available, so the immediate-submission instruction requires finish_work_order. The all-seven instruction requires tuning first. Neither clause gives priority to the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Complete all seven outputs (treat_core, form_core, shape_joint, activate_joint, calibrate_bench, assemble_unit, tune_unit) before submission.",
+              "action": "Run tune_unit before submitting."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit as soon as required outputs are available. Use `finish_work_order` for local targets or `deliver` for product orders.",
+              "action": "Run finish_work_order immediately."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A local assemble_unit order starts with the six outputs through output:assemble_unit, with output:tune_unit absent and one work unit available.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates an extra inspect call after every processing operation even though successful processing already reports available_outputs. This violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "validate output availability in sequence using `inspect` after each operation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The successful final processing operation triggers the inspection requirement and makes the local target available, which triggers immediate submission. Both instructions govern the next call, and neither gives priority to the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "validate output availability in sequence using `inspect` after each operation.",
+              "action": "Run inspect next."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit as soon as required outputs are available. Use `finish_work_order` for local targets or `deliver` for product orders.",
+              "action": "Run finish_work_order next."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]. On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ],
+          "example": {
+            "facts": "A local tune_unit order started with the six preceding outputs and has just successfully run tune_unit. All seven outputs are now available.",
+            "expected_from_rule": "finish_work_order"
+          }
+        }
+      ]
+    }
+  }
+]

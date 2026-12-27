@@ -1,0 +1,207 @@
+[
+  {
+    "key": "boolean-CO07-qwen_merge20",
+    "family": "boolean",
+    "instance": "CO07",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/CO07/SKILL.md",
+    "source_sha256": "5290e5e60b89833f51dedd526deb0ef1e16a459c93aabb41c583657312e4eb68",
+    "rules_sha256": "9439a66c34c38210f7711808b08d48d1c950dd1712b137030923a881fe12bb34",
+    "input_sha256": "774c935f79f1c7b98ab081f47cf4bb77f0e345c870796a26a6045bd9e381e840",
+    "batch": "original",
+    "request_sha256": "aa69ccd8a962b969070ab7235f612c188a23cf5149030f452870b1c99de5e8bb",
+    "result_sha256": "08ddec6e63aa40aae5b3259b3028236c15975ea7b7bccf104563d892ed6843c7",
+    "usage": {
+      "input_tokens": 17600,
+      "output_tokens": 7362,
+      "reasoning_output_tokens": 5739
+    },
+    "review": {
+      "case_id": "35527fe9aa12ea7c84c1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/quality based on the test prefix when models is absent. That instruction selects the wrong owner for qualifying v2 Python tests and preempts the payments-module and generated rules on other test paths.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/`, assign to `@example/quality`."
+            },
+            {
+              "id": "S1",
+              "quote": "`models` > `sdk/tests/` > `payments` > `generated` > `v2`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is in the `payments` module, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists @example/sdk-tooling as a possible owner for generated files under sdk/src/payments/. The tooling rule requires the test prefix, so the payments-module rule determines @example/core for these files.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`generated` in `sdk/src/payments/` may map to `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling.\n2. If the file is in the `payments` module, select @example/core."
+            },
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/payments when its payments-module rule is reached. A source file in that module with no models directory reaches this skill rule, while the original payments-module rule requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/*/payments/*/*/*/*             @example/core"
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The models-first instruction extends @example/payments into the payments module. It prescribes @example/payments for the example, where v1 prevents the tooling rule from matching and the payments-module rule takes precedence over models.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains a directory named `models` at any depth, assign to `@example/payments`."
+            },
+            {
+              "id": "S1",
+              "quote": "`models` > `sdk/tests/` > `payments` > `generated` > `v2`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling.\n2. If the file is in the `payments` module, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "   - The file is in the `models` directory."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v1/custom/models/test_refund.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds a standalone version-directory rule that assigns @example/payments to a source v2 file in orders with neither generated nor models. The original uses v2 in the test-Python rule, so this source path takes the @example/quality default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains a directory named `v2` at any depth, assign to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory.\n4. Otherwise, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses address the same overlap between sdk/tests/ and models. The first gives the test-prefix assignment priority and the second gives the models assignment priority. The skill supplies no rule for choosing between these opposite instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Overrides `models` in `sdk/tests/` (H03)",
+              "action": "@example/quality"
+            },
+            {
+              "id": "S1",
+              "quote": "`models` in `sdk/tests/` (H03) overrides `sdk/tests/`",
+              "action": "@example/payments"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            },
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/*/*/*/models/*               @example/payments"
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/models/test_dispatch.py",
+            "expected_from_rule": "@example/payments"
+          }
+        }
+      ]
+    }
+  }
+]

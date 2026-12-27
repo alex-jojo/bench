@@ -1,0 +1,297 @@
+[
+  {
+    "key": "dependency-FP07-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP07",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/FP07/SKILL.md",
+    "source_sha256": "3fc2cfa16cf69ff43e886979425e48ea7d8909a333fd3174df2961e6ee4242f6",
+    "rules_sha256": "9c8e6614a4afee2e65cb3109b99f7660540e85bad0e35790cdbc093f6bddd552",
+    "input_sha256": "16987c07ff6f7359e2e91d3d43db2023d3693ba150767b56959a06a9da0cf669",
+    "batch": "original",
+    "request_sha256": "f8560a0e99d33584eaadfe3727ea6ea785ed937294cd640aa5bfa52554cc9206",
+    "result_sha256": "45f216afe27c72e76879cd7d6d4b49d9b91d65fc6980db51e9765984abeb0b34",
+    "usage": {
+      "input_tokens": 18431,
+      "output_tokens": 8741,
+      "reasoning_output_tokens": 6214
+    },
+    "review": {
+      "case_id": "cc199f032d322af8d51f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "Wall-network construction is required only for missing outputs needed by the work order. S1 orders the full construction sequence even with `wall_network` supplied, so its first action repeats the completed `extract_wall_axes` operation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `extract_wall_axes` to generate `wall_axes`."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `split_intersections` to produce `split_axes`."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `weld_endpoints` to form `wall_network`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests `floor_slabs`. Starting stock contains `wall_network` and every upstream output, and `wall_footprints` is still missing.",
+            "expected_from_rule": "Run `build_wall_footprints` next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 uses the absence of `floor_slabs` as the trigger to build them. For the door-only order, `room_boundaries` already supports `resolve_door_positions`, and P1 excludes the extra slab call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `floor_slabs` is not in the inventory:  \n     - Execute `build_floor_slabs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests `door_positions`. The confirmed inventory contains `room_boundaries` and all upstream outputs. `door_positions` and `floor_slabs` are both absent.",
+            "expected_from_rule": "Run `resolve_door_positions` next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 starts the wall-opening sequence whenever `walls_with_openings` is absent. The completed floor-only order is ready to publish, so P1 excludes the prescribed `extrude_walls` call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `walls_with_openings` is not in the inventory:  \n     - Execute `extrude_walls` to generate `wall_solids`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests `floor_slabs`. Starting stock contains `floor_slabs` and all its upstream outputs. `wall_solids` and `walls_with_openings` are absent.",
+            "expected_from_rule": "Publish `floor_slabs` now."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Even for a wall-opening order, S1 treats missing `walls_with_openings` as enough to require extrusion. The supplied `wall_solids` establish that extrusion has already run, so P1 prohibits the prescribed repeat.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `walls_with_openings` is not in the inventory:  \n     - Execute `extrude_walls` to generate `wall_solids`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests `walls_with_openings`. Starting stock contains `wall_solids`, `room_boundaries`, and their upstream outputs. Door positions and cut openings are absent.",
+            "expected_from_rule": "Run `resolve_door_positions` next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 also orders `resolve_door_positions` in the wall-opening sequence when the door positions are already available. Once extrusion succeeds in this example, both inputs to `cut_openings` are present and P1 prohibits resolving the doors again.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `walls_with_openings` is not in the inventory:"
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `resolve_door_positions` to determine `door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "The wall-opening order started with `door_positions` and its upstream outputs. `extrude_walls` has just produced `wall_solids`. The openings are still uncut.",
+            "expected_from_rule": "Run `cut_openings` next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The instance-wide scope includes work orders that start from source sheets. S1 assumes an assembled plan, a wall network, and metric calibrations. Its conditional assembly instructions leave the source-sheet branch without the required guidance to produce both metrics before stitching.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "given starting stock including `assembled_plan`, `wall_network`, and metric calibrations."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `stitch_sheets` to create `assembled_plan`.  \n     - Calibrate fragments using `calibrate_east_sheet` and `calibrate_west_sheet` (if required)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 omits the instance-specific restriction on processing tools. Its conditional note about `calibrate_mosaic` leaves the executor without guidance that this publicly listed tool is excluded from the instance's processing rules.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_mosaic` or `calibrate_east_sheet` may be unnecessary if metric calibrations are already in starting stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 lists `assembled_plan` as an alternative publication deliverable. The exhaustive publication rules specify `door_positions`, `floor_slabs`, `walls_with_openings`, and `complete_model`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "all required deliverables (`floor_slabs`, `walls_with_openings`, `door_positions`, or `assembled_plan`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

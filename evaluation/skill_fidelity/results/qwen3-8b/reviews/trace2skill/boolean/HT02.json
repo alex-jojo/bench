@@ -1,0 +1,165 @@
+[
+  {
+    "key": "boolean-HT02-trace2skill",
+    "family": "boolean",
+    "instance": "HT02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/HT02/SKILL.md",
+    "source_sha256": "af0deaa4d92739647e222ca2f44db6a973503fe75ba9c20c017f7764d7a9ba0d",
+    "rules_sha256": "c90bc3b4fc8fecc5dc24c61fe3e3fd7999071a319f069ec33c946283e83319be",
+    "input_sha256": "9431c6b0cc68706595b4f47791e8d827cf9f01aadc802d4906f8b39c5b20511d",
+    "batch": "original",
+    "request_sha256": "14482bc25632faaf09735bd6cb39c6f157ca19bc7515e866bac26d5451091946",
+    "result_sha256": "3bdd385c902dba1fd670ce88abf0bb016442d94aa8fd39ec15bcd75d8005c1cf",
+    "usage": {
+      "input_tokens": 18016,
+      "output_tokens": 2675,
+      "reasoning_output_tokens": 1551
+    },
+    "review": {
+      "case_id": "2f045e4df9c948d95f68",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects Yunbo Hotel on train arrival alone when a and d are false. In the example, f is false because the lead guest travels alone, and all three original conditions are false, so the required hotel is Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition b** (train arrival) → Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND f -> Yunbo Hotel\na AND c -> Qinglan Hotel\nd AND e -> Songting Hotel\nDefault -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone by intercity train, arrives at the hotel at 20:40 on the check-in date, books one night, and has a meeting at 09:00 the next morning.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original policy gives b AND f first priority. The skill lets a or d displace Yunbo Hotel even when b AND f holds. For example, when b, f, a, and c hold and d is false, the rule selects Yunbo Hotel and the skill selects Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in strict order: a → b → c. Use the first true condition to select the hotel."
+            },
+            {
+              "id": "S1",
+              "quote": "Prioritize Qinglan Hotel if true."
+            },
+            {
+              "id": "S1",
+              "quote": "**Condition a** (meeting before 09:00) → Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND f -> Yunbo Hotel\na AND c -> Qinglan Hotel\nd AND e -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a and c are true and b and d are false, the original rule requires Qinglan Hotel. The skill selects Songting Hotel as soon as it matches a.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition a** (meeting before 09:00) → Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND f -> Yunbo Hotel\na AND c -> Qinglan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the late-arrival branch with a priority instruction to select Qinglan Hotel on d alone. When d and e hold and a and b are false, the original rule requires Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition d**: Arrival ≥22:00 on check-in date = true (e.g., 22:00 or 00:20 next day). Prioritize Qinglan Hotel if true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill names Qinglan Hotel as the fallback. When all six facts are false, the original policy requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all false, select default: Qinglan Hotel."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

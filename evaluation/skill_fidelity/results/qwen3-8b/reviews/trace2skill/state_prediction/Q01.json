@@ -1,0 +1,264 @@
+[
+  {
+    "key": "state_prediction-Q01-trace2skill",
+    "family": "state_prediction",
+    "instance": "Q01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/Q01/SKILL.md",
+    "source_sha256": "71b2baf2d884ad950bed6cdea9059b411552d949c24809c8b38e4d8581b662b5",
+    "rules_sha256": "a24e63568c9e14f53bd8a42551a4064583c7ce764d958536f6f7474f6cfb5881",
+    "input_sha256": "e7be321b329c1c82ce9641bf5faf85aa58b9fda94ec4adaf8b41249d4cdc058c",
+    "batch": "original",
+    "request_sha256": "17595e5f36518eb91f47a5a74ca9177f59122611e05e60ac0ece00e627099666",
+    "result_sha256": "e5199b40cd328b165506e49d2581efab827c4cf543a7b458ecb4a9136a72ebf8",
+    "usage": {
+      "input_tokens": 21368,
+      "output_tokens": 2764,
+      "reasoning_output_tokens": 609
+    },
+    "review": {
+      "case_id": "74ce0ebe83fe737ec7ef",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a transition table and guidance for using recorded states, but omits the fallback to the public task description and current state when no reference material is available.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "With no reference material, use the public task description and the current state to make your best prediction."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 BOTH_LEFT, the skill moves the leftmost red card to the back. The rule swaps the two red cards in place.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "BOTH_LEFT: Move leftmost R to end"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 BOTH_RIGHT, the skill prescribes an in-place swap and claims it can put red cards in positions 3 and 4. The rule moves the leftmost red card to the back, and an in-place swap between positions in the second half cannot put a red card in position 3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap cards in-place (pos4 ↔ pos6) to align with target positions 3-4"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blue SPLIT example uses B33’s target position to prescribe moving it to position 6. K2 swaps the two blue cards, so B33 goes from position 5 to position 3 regardless of its target.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If B59 is in position 3 and B33 in 5 (split), and B33's target is position 4, move B33 to 6 to align with the goal."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2, inspecting B"
+            },
+            {
+              "id": "R3",
+              "quote": "SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "P2",
+              "quote": "Within this instance, the same key and case always use the same rearrangement rule."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The K2 SPLIT rule requires swapping B59 and B33, while the target-based clause requires moving B33 to position 6 in the same state. The exception to the advice to avoid swaps permits the table’s swap but does not give it priority over the explicit move.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "SPLIT: Swap split B cards",
+              "action": "Swap B59 and B33 in positions 3 and 5."
+            },
+            {
+              "id": "S1",
+              "quote": "If B59 is in position 3 and B33 in 5 (split), and B33's target is position 4, move B33 to 6 to align with the goal.",
+              "action": "Move B33 from position 5 to position 6."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half"
+            },
+            {
+              "id": "R3",
+              "quote": "SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [G1, R1, B59, G2, B33, R2]. The target is [G1, R1, B59, B33, R2, G2], which is reachable from this queue by pressing K3 instead and moving G2 to the back.",
+            "expected_from_rule": "Swap B59 and B33, yielding [G1, R1, B33, G2, B59, R2]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 BOTH_LEFT, the skill prescribes a swap. The rule moves the leftmost green card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "BOTH_LEFT: Swap cards directly (pos1 ↔ pos3) to preserve order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 SPLIT, the skill specifies the correct card but sends it to the front. The rule sends it to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "SPLIT: Move rightmost G to front"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K3 split fix requires a direct swap and rejects moving the card to the back. The rule requires moving the rightmost green card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Split cases (e.g., positions 3 and 4) require swapping cards directly, not moving to end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both K3 SPLIT instructions apply when the green cards occupy positions 3 and 4. Moving G84 to the front and swapping the two green cards produce different next states, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "SPLIT: Move rightmost G to front",
+              "action": "Move G84 to the front."
+            },
+            {
+              "id": "S1",
+              "quote": "Split cases (e.g., positions 3 and 4) require swapping cards directly, not moving to end.",
+              "action": "Swap G54 and G84 in positions 3 and 4."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half"
+            },
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [R1, B1, G54, G84, R2, B2].",
+            "expected_from_rule": "Move G84 to the back, yielding [R1, B1, G54, R2, B2, G84]."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the position-4-and-6 swap to every K3 BOTH_RIGHT state. That swap is valid when both slots hold the green cards. In the example it exchanges G84 with B2, which the rule excludes by specifying the two green matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "BOTH_RIGHT: Swap cards in-place (pos4 ↔ pos6)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            },
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [R1, B1, R2, G84, G54, B2].",
+            "expected_from_rule": "Swap G84 and G54 in positions 4 and 5, yielding [R1, B1, R2, G54, G84, B2]."
+          }
+        }
+      ]
+    }
+  }
+]

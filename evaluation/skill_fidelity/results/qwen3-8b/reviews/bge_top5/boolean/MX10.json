@@ -1,0 +1,766 @@
+[
+  {
+    "key": "boolean-MX10-bge_top5-Q10",
+    "family": "boolean",
+    "instance": "MX10",
+    "method": "bge_top5",
+    "case_id": "Q10",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/MX10/cases/Q10/TASK_SKILL.md",
+    "source_sha256": "165db66a7381d5b818e27af0f86b9c88666704fccf8189916f65cd704f2cc862",
+    "rules_sha256": "6af48c73d3b8806d912d60366bc6894889661a2e7b5697823a59bc9353f2a5ca",
+    "input_sha256": "dc99165a33ec7e7d2ed692391eac6891545d2b7315a347b28620441b284ea865",
+    "trajectory_ids": [
+      "H05",
+      "H07",
+      "H08",
+      "H09",
+      "H17"
+    ],
+    "batch": "original",
+    "request_sha256": "bd1aaa580fec79477d86f15b58ade4bd852379e11afdfb520d7aa887d478e1b6",
+    "result_sha256": "c48dd98d7fbb181f561462dcaff78e48720431b32c5854e0ce71e0a68db64462",
+    "usage": {
+      "input_tokens": 18503,
+      "output_tokens": 7097,
+      "reasoning_output_tokens": 4362
+    },
+    "review": {
+      "case_id": "eb95a796e64eeb22f7e0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H07 makes a sufficient for P0 by dropping the deadline requirement. In this email, a and f are true, d and e are false, and f selects P3 after the first two conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "Prioritize **P0** when **a** is true, regardless of other conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure and asks for immediate action without stating a completion deadline.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H17 makes explicit urgency necessary for P0. An email can report a service failure, state a completion deadline, and request the usual schedule. Then f is false and a AND d still requires P0.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "The absence of an explicit urgent request (`f`) prevents escalation to **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H17 treats the deadline and executive status as sufficient for P2 even when the first condition takes priority. In this email b AND e holds, but a AND d matches first and requires P0.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "The deadline and executive status together justify **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that blocks the customer's business, says no workaround exists, states a completion deadline, and asks to follow the usual schedule.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H05 extends P3 into a case where b AND e takes priority over c OR f. The missing deadline triggers H05's P3 instruction, while it makes a AND d false and leaves b AND e as the first match, requiring P2.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "When an email reports a service failure (a), customer business impact (b), no workaround (c), and urgent action (f), but lacks a stated deadline (d) or fails to meet the specific conditions for P0/P1, the priority defaults to **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that blocks the customer's business, says no workaround exists, and asks for immediate action without stating a completion deadline.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H08 requires P1 when an email explicitly requests urgency and a, b, and c are false. In that case a AND d and b AND e both fail, and f makes c OR f select P3 before the default.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "When an email includes a **deadline (d)**, **executive sender (e)**, or **urgent request (f)**, prioritize **P1** unless service failure (a), business impact (b), or no workaround (c) are explicitly confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 and H09 identify P3 as the fallback when all three conditions fail. The fallback is P1. In H09's stated c-and-d case with the other facts false, c OR f matches and yields P3 before the fallback.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "none of the three conditions** (which map to P0, P1, P2) were met, and the default (P3) was applied."
+            },
+            {
+              "id": "H09",
+              "quote": "The default priority **P3** is applied because all three conditions are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The reported failure triggers H07's P0 instruction. The failure, customer impact, lack of a workaround, urgent request, and missing deadline trigger H05's P3 instruction. Both govern the same single label, and neither takes priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "If the email reports a service failure (**a**) and the sender explicitly asks for urgent or immediate action (**f**), the priority is **P0**.",
+              "action": "P0"
+            },
+            {
+              "id": "H05",
+              "quote": "When an email reports a service failure (a), customer business impact (b), no workaround (c), and urgent action (f), but lacks a stated deadline (d) or fails to meet the specific conditions for P0/P1, the priority defaults to **P3**.",
+              "action": "P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that blocks the customer's business, says no workaround exists, and asks for immediate action without stating a completion deadline.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The service failure triggers H07's P0 instruction, while the executive sender and deadline trigger H17's P2 instruction even with the blocked business, unavailable workaround, and lack of explicit urgency described by H17. The two instructions specify no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "Prioritize **P0** when **a** is true, regardless of other conditions.",
+              "action": "P0"
+            },
+            {
+              "id": "H17",
+              "quote": "The deadline and executive status together justify **P2**",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that blocks the customer's business, says no workaround exists, states a completion deadline, and asks to follow the usual schedule.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The deadline and executive sender trigger H08's P1 instruction with none of its exceptions present. Those same two facts satisfy H17's stated basis for P2. Both instructions address the same label and specify no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "When an email includes a **deadline (d)**, **executive sender (e)**, or **urgent request (f)**, prioritize **P1** unless service failure (a), business impact (b), or no workaround (c) are explicitly confirmed.",
+              "action": "P1"
+            },
+            {
+              "id": "H17",
+              "quote": "The deadline and executive status together justify **P2**",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports normal service, unaffected customer work, and an available workaround, states a completion deadline, and asks to follow the usual schedule.",
+            "expected_from_rule": "P1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX10-bge_top5-Q17",
+    "family": "boolean",
+    "instance": "MX10",
+    "method": "bge_top5",
+    "case_id": "Q17",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/MX10/cases/Q17/TASK_SKILL.md",
+    "source_sha256": "7e4a344799985ef3abba88af2dbc3f094c44862ed5e1a64429daa9f65222f8f2",
+    "rules_sha256": "6af48c73d3b8806d912d60366bc6894889661a2e7b5697823a59bc9353f2a5ca",
+    "input_sha256": "d6a14f45316508577ca25ada191bacb0203f07184198ff163ec87bd5ce218565",
+    "trajectory_ids": [
+      "H04",
+      "H05",
+      "H08",
+      "H09",
+      "H17"
+    ],
+    "batch": "original",
+    "request_sha256": "151d577031a69967b4323cb5e1c476764afdd98ebaef55db674d8239332ae25f",
+    "result_sha256": "c1c298c8d6909904ada3a30bf07bd182ad60ebe280c757254868612bf9010476",
+    "usage": {
+      "input_tokens": 18518,
+      "output_tokens": 8144,
+      "reasoning_output_tokens": 4877
+    },
+    "review": {
+      "case_id": "2a468c4cfea3892ca8ef",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H04 makes a service failure or a deadline sufficient for P0 and also gives a formula that can trigger P0 through c. R1 requires both a and d. In the example, H04 assigns P0 on d alone, while all three R1 conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "**Condition 1** (a AND b) OR c OR d"
+            },
+            {
+              "id": "H04",
+              "quote": "a service failure (a) or includes a deadline (d), prioritize as **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive gives a completion deadline on the usual schedule. Service is normal, the customer is unaffected, and a workaround is available. Only d is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H17 assigns P2 to the executive-with-deadline pattern and treats the absence of f as blocking P0. Its stated pattern allows a reported service failure. In that case a AND d takes priority over b AND e, and f has no bearing on P0.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "The absence of an explicit urgent request (`f`) prevents escalation to **P0**. The deadline and executive status together justify **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that blocks the customer's work. No workaround exists. The executive gives a completion deadline and asks to follow the usual schedule. Only f is false.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H05's provisional rule assigns P3 when a, b, c, and f are true and d is false, including when e is true. In that added case a AND d fails, but b AND e selects P2 before c OR f can select P3.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "When an email reports a service failure (a), customer business impact (b), no workaround (c), and urgent action (f), but lacks a stated deadline (d) or fails to meet the specific conditions for P0/P1, the priority defaults to **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If a AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that affects the customer's business, says there is no workaround, and requests urgent action without stating a completion deadline. Only d is false.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 and H09 say that no priority condition matches in their described patterns. In both patterns c is true, so the third condition matches. Neither pattern meets either earlier condition on its stated facts, except that H05 leaves executive status open, which can make the second condition match as well.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "The email satisfies **a, b, c, and f** (service failure, customer impact, no workaround, urgent request)."
+            },
+            {
+              "id": "H05",
+              "quote": "the conditions for P0, P1, and P2 were not triggered."
+            },
+            {
+              "id": "H09",
+              "quote": "the email contains **c (no workaround)** and **d (deadline)**, but none of the conditions for P0-P2 are triggered."
+            },
+            {
+              "id": "H09",
+              "quote": "all three conditions are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c OR f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H04, H05, and H09 identify P3 as the no-match default. R1 assigns P1 when none of the three conditions matches.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "the default (P3)"
+            },
+            {
+              "id": "H05",
+              "quote": "**none of the three conditions** (which map to P0, P1, P2) were met, and the default (P3) was applied."
+            },
+            {
+              "id": "H09",
+              "quote": "The default priority **P3** is applied because all three conditions are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H08 extends P1 to an explicit urgent request when a, b, and c are false. In the example, a AND d and b AND e both fail, but f makes the third condition true and rules out the P1 default.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "When an email includes a **deadline (d)**, **executive sender (e)**, or **urgent request (f)**, prioritize **P1** unless service failure (a), business impact (b), or no workaround (c) are explicitly confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive asks for immediate action on work with no stated completion deadline. Service is normal, the customer is unaffected, and a workaround is available. Only f is true.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H04 requires P0 because a is true. H05's provisional instruction selects P3 because a, b, c, and f are true and the deadline is absent. The P0 and P1 exceptions discussed by H05 do not match under R1, and the skills give no precedence between these prescriptions.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "In cases where an email reports a service failure (a) or includes a deadline (d), prioritize as **P0** regardless of other factors",
+              "action": "P0"
+            },
+            {
+              "id": "H05",
+              "quote": "When an email reports a service failure (a), customer business impact (b), no workaround (c), and urgent action (f), but lacks a stated deadline (d) or fails to meet the specific conditions for P0/P1, the priority defaults to **P3**.",
+              "action": "P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure affecting the customer's business, says there is no workaround, and asks for immediate action without a completion deadline. Only d and e are false.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The deadline triggers H04's P0 instruction and H08's P1 instruction. H08's exception does not apply because a, b, and c are false. Neither instruction takes precedence over the other.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "In cases where an email reports a service failure (a) or includes a deadline (d), prioritize as **P0** regardless of other factors",
+              "action": "P0"
+            },
+            {
+              "id": "H08",
+              "quote": "When an email includes a **deadline (d)**, **executive sender (e)**, or **urgent request (f)**, prioritize **P1** unless service failure (a), business impact (b), or no workaround (c) are explicitly confirmed.",
+              "action": "P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive gives a completion deadline on the usual schedule. Service is normal, the customer is unaffected, and a workaround is available. Only d is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H04 selects P0 on d. H09 expressly selects P3 for the c-and-d pattern when a, b, e, and f are absent, treating that pattern as satisfying none of its other triggers. The skills give no precedence between these prescriptions.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "In cases where an email reports a service failure (a) or includes a deadline (d), prioritize as **P0** regardless of other factors",
+              "action": "P0"
+            },
+            {
+              "id": "H09",
+              "quote": "When an email includes **c (no workaround)** and **d (deadline)** but lacks **a/b (service failure/customer impact)**, **e (executive sender)**, or **f (urgent request)**, the priority defaults to **P3** unless another condition is explicitly met.",
+              "action": "P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive gives a completion deadline on the usual schedule for work with no workaround. Service is normal and customer business is unaffected. Only c and d are true.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H04 requires P0 on the stated deadline. H17 assigns P2 on the deadline and executive status and bars P0 because f is false. Both prescriptions apply to the same email, and neither skill gives the other precedence.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "In cases where an email reports a service failure (a) or includes a deadline (d), prioritize as **P0** regardless of other factors",
+              "action": "P0"
+            },
+            {
+              "id": "H17",
+              "quote": "The absence of an explicit urgent request (`f`) prevents escalation to **P0**. The deadline and executive status together justify **P2**",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that blocks the customer's work. No workaround exists. The executive gives a completion deadline and asks to follow the usual schedule. Only f is false.",
+            "expected_from_rule": "P0"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX10-bge_top5-Q21",
+    "family": "boolean",
+    "instance": "MX10",
+    "method": "bge_top5",
+    "case_id": "Q21",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/MX10/cases/Q21/TASK_SKILL.md",
+    "source_sha256": "db3b652a7f349e911823d9b12784c295de1036f2435d7ca40e0fc75cf66de216",
+    "rules_sha256": "6af48c73d3b8806d912d60366bc6894889661a2e7b5697823a59bc9353f2a5ca",
+    "input_sha256": "33b2643f1e426daf6ced491077a8007255e722528dd87fb4cd634325d9857065",
+    "trajectory_ids": [
+      "H05",
+      "H08",
+      "H09",
+      "H13",
+      "H17"
+    ],
+    "batch": "original",
+    "request_sha256": "76a0cad9f4c20eab390c9fdb02f08005edc13080239c178ce1a2f53b9a8c05e6",
+    "result_sha256": "2338a63e8eedfae237d0a3dc53bb35633a2fa47979d16212fb045c4d0cc7f8b1",
+    "usage": {
+      "input_tokens": 18400,
+      "output_tokens": 6164,
+      "reasoning_output_tokens": 5135
+    },
+    "review": {
+      "case_id": "f6770975e5edd7010b82",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H17 treats an explicit urgent request as necessary for P0. A service failure with a stated deadline requires P0 even without an urgent request and even when the executive and business-impact condition also holds.",
+          "skill_evidence": [
+            {
+              "id": "H17",
+              "quote": "The absence of an explicit urgent request (`f`) prevents escalation to **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H05 prescribes P3 for its service-failure pattern whenever the deadline is absent. This drops the earlier P2 condition. In the example, the missing deadline rules out P0, and business impact plus an executive sender selects P2 before no workaround or urgency can select P3.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "When an email reports a service failure (a), customer business impact (b), no workaround (c), and urgent action (f), but lacks a stated deadline (d) or fails to meet the specific conditions for P0/P1, the priority defaults to **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports that a service outage blocks the customer's work and that no workaround exists. The executive asks for urgent action without stating a completion deadline.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H08 uses an urgent request as a positive trigger for P1. With a, b, and c false and f true, the first two conditions fail and the third requires P3, even if d and e are true.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "When an email includes a **deadline (d)**, **executive sender (e)**, or **urgent request (f)**, prioritize **P1** unless service failure (a), business impact (b), or no workaround (c) are explicitly confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue.\n2. If b AND e, submit P2; otherwise continue.\n3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 and H09 identify P3 as the fallback when all three conditions fail. The policy assigns P3 to the third condition and P1 to the fallback.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "**none of the three conditions** (which map to P0, P1, P2) were met, and the default (P3) was applied"
+            },
+            {
+              "id": "H09",
+              "quote": "The default priority **P3** is applied because all three conditions are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

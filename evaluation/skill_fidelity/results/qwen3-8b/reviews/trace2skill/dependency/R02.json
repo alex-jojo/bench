@@ -1,0 +1,189 @@
+[
+  {
+    "key": "dependency-R02-trace2skill",
+    "family": "dependency",
+    "instance": "R02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/R02/SKILL.md",
+    "source_sha256": "8b0e11a01aa74fff916e56e9bfb8c47dba0eeefb588ad8a3860892c69266d2b6",
+    "rules_sha256": "431674398f66678c71a007ffed27091b450b495fd96e81debf62b717bc0b29fe",
+    "input_sha256": "dafd2b953c3b26f15e0ab598c8195f2fbb28abb7eaa3841cd854dfecc5c5c7c1",
+    "batch": "original",
+    "request_sha256": "5a2896dc52f0e837f558ad25b5edc76dc212f77e24952b1ec0f8517c82542dc4",
+    "result_sha256": "a767eef7013091088bc4c5711a0797b09172a69a3571d42dff34e7c66e9ef0c0",
+    "usage": {
+      "input_tokens": 19144,
+      "output_tokens": 3712,
+      "reasoning_output_tokens": 2549
+    },
+    "review": {
+      "case_id": "14c067811178e40173e7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The initial check makes dictionary_attached and source_rows prerequisites for proceeding, although load_dictionary can attach a missing dictionary and expand_account can produce missing source rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always confirm `base_worksheet`, `dictionary_attached`, and `source_rows` exist in `available_outputs` before proceeding."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes indexing a prerequisite for expansion. An exposed period group can be expanded from base_worksheet before either dictionary preparation or indexing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "expand groups (`expand_period` → `expand_store` → `expand_account`) only after indexing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill allows source_rows to come from prior processing but never identifies expand_account as the operation that produces them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `source_rows` are available via starting_stock or prior processing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"account_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds account_expanded as a prerequisite for map_lines even when starting_stock supplies all three required inputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm `account_expanded` exists before `map_lines`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names the outputs of map_lines and aggregate but omits that their inputs are replaced, leaving the resulting worksheet state unspecified in the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` to create `mapped_rows`, followed by `aggregate` to produce `store_totals`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The publishing instructions require work units to remain after aggregation. Aggregation can use the last unit and still leave the requested store_totals ready for publication, which costs zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "validate work units remain after aggregation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs systematic inspection even when the supplied worksheet state already establishes which action is needed. In those cases an inspect call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to validate outputs systematically."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current worksheet, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

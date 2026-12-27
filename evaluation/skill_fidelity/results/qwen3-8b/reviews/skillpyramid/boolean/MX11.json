@@ -1,0 +1,2212 @@
+[
+  {
+    "key": "boolean-MX11-skillpyramid-Q02",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "3c556385089d737f4cb242f531452023ac289cdf55aadbe9e00e4e1241633e79",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "ee95bfd099766c73ec7c2f2b989344b9b462c98cde8bdeec6f2c2885f32641fc",
+    "batch": "continuation",
+    "request_sha256": "0e863056100cb78eb0cf8a937ea508c6fc47ebea3409191a0da15a3d634a731f",
+    "result_sha256": "6acd9d47d955e87716221ef2c5039d15502cc7f0db202c65ff436c7fee7fbec7",
+    "usage": {
+      "input_tokens": 16846,
+      "output_tokens": 5871,
+      "reasoning_output_tokens": 4222
+    },
+    "review": {
+      "case_id": "a0b18020bf530d4e122b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds f as an alternative trigger for P2. When b and f hold and all other facts are false, the skill requires P2, but the first policy condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Executive Sender (e) or Urgent Request (f)**: If either is true, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports that the customer's business is affected and asks for immediate action. No service failure, lack of a workaround, or deadline is stated.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a AND b for c AND d as the trigger for P0. With only a and b true, both higher-priority policy conditions fail and a requires P2, while the skill requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Service Failure (a) and Customer Impact (b)**: If both are true, assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill retains e as a trigger for P2 but removes the precedence of c AND d. When e, c, and d are true and the other facts are false, the skill reaches e first and requires P2, while the policy requires P0 before testing e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate the email content against the following conditions in order:"
+            },
+            {
+              "id": "S1",
+              "quote": "2. **Executive Sender (e) or Urgent Request (f)**: If either is true, assign **P2**.\n3. **Deadline (d)**: If true, assign **P1**.\n4. **No Workaround (c)**: If true, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive states a deadline and says no workaround is available. The email reports no service failure or customer impact and includes no urgent request.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes d a trigger for P1. With only a and d true, the skill reaches the deadline branch and selects P1, while the policy reaches a OR e and requires P2 before the fallback.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Deadline (d)**: If true, assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes c a standalone trigger for P2 when its earlier conditions fail. With only c true, the policy requires P1 because d is false and neither of the other policy conditions matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**No Workaround (c)**: If true, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With only a true, none of the numbered strategy conditions matches, so the strategy requires defaulting to P3. The caution forbids that action because a is true. Neither clause is given priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to **P3** if none of the above conditions are met.",
+              "action": "Default to P3"
+            },
+            {
+              "id": "S1",
+              "quote": "**Default to P3** only if none of the conditions (a, b, c, d, e, f) are met.",
+              "action": "Do not default to P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure and confirms that the customer's business is unaffected and a workaround is available. The email states no deadline and makes no urgent request.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill specifies P3 as the fallback. With all six facts false, both sets of conditions reach their fallback, and the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to **P3** if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q03",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q03",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q03/TASK_SKILL.md",
+    "source_sha256": "a923e4f777e18ea406a532afdb00d9989c6d4f357519c7a2cb15c4f1138d8d0c",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "6b72f1e34880fa2e2286fb80c659eeb8ce2e0110eadeafa898669d1a83b2971a",
+    "batch": "continuation",
+    "request_sha256": "d4ce004c7e74c40d125207f0288990406cfcc89039af95bddaa0d87dc23c487d",
+    "result_sha256": "866e59e19c52345d23fb5a3c7f8d08e9dc051298877172d1543b7861a706168d",
+    "usage": {
+      "input_tokens": 16777,
+      "output_tokens": 6182,
+      "reasoning_output_tokens": 4727
+    },
+    "review": {
+      "case_id": "0172ec17b2275dd1726a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns P0 when a and b are true even when the first original condition, b and f, requires P3 and takes precedence over the P0 condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check if service failure (a) and customer impact (b) are both true. If yes, assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An email reports a service failure affecting the customer's business, states that no workaround is available, gives a completion deadline, and explicitly asks for immediate action.",
+            "expected_from_rule": "Submit P3."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a and b necessary for P0. With c and d true and b false, the first condition fails and the original policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Service failure (a) and customer impact (b) must both be true** for P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only a and d are true, the skill reaches its deadline step and assigns P1. The first two original conditions fail and a requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If neither a and b nor e or f are true, check for a stated deadline (d). If true, assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends its P2 trigger to an explicit urgent request even when there is no reported service failure and the sender is not an executive. It assigns P2 in this example, where all three original conditions fail and the default requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If not, check if sender is an executive (e) or explicitly requests urgent action (f). If either is true, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly asks for immediate action on internal work. The email reports no service failure, customer business impact, or completion deadline.",
+            "expected_from_rule": "Submit P1."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both sets of conditions fail. The skill defaults to P3 and the original policy defaults to P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, default to **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The skill's combined tests all fail in this example, so its fallback requires P3. The caution prohibits that same fallback because a is true. The skill gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, default to **P3**.",
+              "action": "Submit P3."
+            },
+            {
+              "id": "S1",
+              "quote": "**Default to P3** only if no conditions (a, b, d, e, f) are met.",
+              "action": "Do not submit P3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that has no customer business impact. The email states no deadline and makes no urgent request.",
+            "expected_from_rule": "Submit P2."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q07",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q07",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q07/TASK_SKILL.md",
+    "source_sha256": "0b832d9400c541f44f8f6606e8a91d75f504e9f0ecc2d16797a853a9b9d5a2b0",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "cd588290ba7f9f62b9ddbff8d0bb82bde4e673c4de69c9dee3608d9a75e0013a",
+    "batch": "continuation",
+    "request_sha256": "3ef5baba0f692d3cc0e1c5b1b6e1d0dc7ecdcff8c0cee14e5f39048f9a03d27e",
+    "result_sha256": "a26aec1a833db07b6aab1aa2a6c46313dd69bad8a3efae0e06cbf019bbfbd2cb",
+    "usage": {
+      "input_tokens": 16737,
+      "output_tokens": 4239,
+      "reasoning_output_tokens": 3351
+    },
+    "review": {
+      "case_id": "e28beebf397ae07c03d7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes P3 its fallback. The policy requires P3 on the first match, b AND f. Whenever that match holds, the skill's urgent-request condition or an earlier condition prevents it from reaching P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to P3 only when all conditions fail."
+            },
+            {
+              "id": "S1",
+              "quote": "Use deadline (d), executive sender (e), or urgent request (f) for P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the P0 trigger c AND d with service failure a. When only a is true, the first two policy conditions fail and a OR e requires P2, while the skill requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize service failures (a) as P0 regardless of other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill keeps executive sender e as a P2 trigger and adds deadline d and urgent request f as alternatives. In the example, both earlier skill conditions fail and d and f trigger P2. All three policy conditions fail, so P1 is the only allowed label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If neither a nor (b AND c), check for deadline (d), executive sender (e), or urgent request (f). If any are true, assign P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive asks for immediate action on routine work to be completed by Friday. The email reports no service failure or customer business impact, and a workaround is available. Only d and f are true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires P1 when a is false and b AND c is true. With only b, c, and e true, the first two policy conditions fail and the executive sender triggers P2, so the policy never reaches its P1 fallback.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If no service failure, check if customer impact (b) and no workaround (c) are both true. If yes, assign P1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q08",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q08",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q08/TASK_SKILL.md",
+    "source_sha256": "05abb80650701801c1c98b285899de6df80656684768d90624cc6596fc963ae0",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "cbbbb4ad217a610c0bfcb8b7828f161f7f16087d7ac87f322a36dad976d73bbe",
+    "batch": "continuation",
+    "request_sha256": "ed1f4f7acd584669bf8f85afc4e7c63c9d4bf5de6377d673fa261d0cc6d23dd6",
+    "result_sha256": "6717aaaa84fc1b57ab61ee36263834e6b3b3f97227bfe0d719d28a7bedb5deb4",
+    "usage": {
+      "input_tokens": 17002,
+      "output_tokens": 5186,
+      "reasoning_output_tokens": 3202
+    },
+    "review": {
+      "case_id": "a0fe4cc0d4742c7425db",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the first-priority branch requiring P3 when customer impact and an explicit request for urgent action coincide, including when a later policy condition also matches.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes c alone trigger P0. In the example, d is false and every policy condition fails, so the required default is P1 and the skill's P0 is excluded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No workaround (c) triggers P0 regardless of other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive requests a routine change with no available workaround. The email reports no service failure or business impact and states no deadline or urgency.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The imminent-deadline instruction requires P0 even when a workaround is available. In the example, the near deadline satisfies d, but c is false and every policy condition fails, so the required action is P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a deadline is imminent, prioritize P0 even if d is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            },
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive asks for a routine change on the usual schedule, due in an hour. A workaround is available, and there is no service failure or business impact.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The deadline instruction requires P1 even when there is no workaround and the first policy condition is false. In that case c AND d requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **deadline (d)** exists, assign **P1** regardless of other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist assigns P0 for a service failure. When the first two policy conditions are false, a service failure requires P2, including when it also affects the customer's business.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Identify service failure (a)**: Check if the email reports a service failure.  \n   - *If true*: Assign **P0** and skip remaining checks."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the P2 instruction to f alone. In the example, b is false, so the urgent request does not trigger P3. The other two conditions also fail, leaving P1 as the only permitted action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **executive sender (e)** or **urgent request (f)** is detected, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive explicitly asks for immediate action on a request with an available workaround. The email reports no service failure or business impact and gives no deadline.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The caution asserts unconditional precedence for service failure or customer impact. The policy lets c AND d take priority over a, and customer impact without f does not block the executive-sender condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Service failure (a) or customer impact (b) always take precedence over deadlines (d) or urgency (e/f)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives P3 as the fallback, while the policy requires P1 when all three conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to **P3** if none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The deadline clause requires P1 and the workaround caution requires P0 for the same email. Each applies regardless of other factors. The checklist orders its own checks but supplies no tie-breaker between these two unconditional directives.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **deadline (d)** exists, assign **P1** regardless of other factors.",
+              "action": "P1"
+            },
+            {
+              "id": "S1",
+              "quote": "No workaround (c) triggers P0 regardless of other factors.",
+              "action": "P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive requests a routine change on the usual schedule with a deadline next month and no available workaround. The email reports no service failure or business impact.",
+            "expected_from_rule": "P0"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q09",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q09",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q09/TASK_SKILL.md",
+    "source_sha256": "5811c7af64307f5702d98229eb44d3fa76203b953ce9d1310ddc2a5a3f91979d",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "ef0cb270d7b50040b256b0509e15b9b71a650ee463bf35f89bf3219fe6a80af4",
+    "batch": "continuation",
+    "request_sha256": "0aea5ed86f3529c337ba1d05b7e2038b487cc80f146620bb150a12bf91253d54",
+    "result_sha256": "e58ee6b90e10f08466891e06a85d37d87dcd7824c1863f176d62cb93fbc38758",
+    "usage": {
+      "input_tokens": 16756,
+      "output_tokens": 5978,
+      "reasoning_output_tokens": 5012
+    },
+    "review": {
+      "case_id": "7d09cceb436cf4179b67",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the first-priority rule that requires P3 whenever b AND f holds, including when a later condition also matches.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a AND b for the P0 trigger. The policy requires c AND d to select P0 after the first condition fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Service Failure + Customer Impact (a AND b)** → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a is the only true fact, the skill explicitly routes the email to its default P3. The first two original conditions fail and a alone requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Service Failure + Customer Impact (a AND b)** → P0\n2. **Deadline (d) or Executive Sender (e) or Urgent Request (f)** → P1/P2\n3. **Default** → P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends P2 eligibility to an urgent request alone. With only f true, that trigger selects P2 in the skill, while all three original conditions fail and the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Deadline (d) or Executive Sender (e) or Urgent Request (f)** → P1/P2"
+            },
+            {
+              "id": "S1",
+              "quote": "Executive senders (e) and urgent requests (f) elevate priority to P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive asks for urgent handling of a routine request and says a workaround is available. The email reports no service failure, customer business impact, or completion deadline. Only f is true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 as the fallback. When all six facts are false, neither set of preceding conditions matches, and the original fallback requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default** → P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q13",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q13",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q13/TASK_SKILL.md",
+    "source_sha256": "acc20fac46e075e122c5cad86ebdd2286968d710bb89ee35d1327ed4e8ab8813",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "2d26bba25bb485807d8a4ee382c2555df284b58ab641f5ee708c3c7e83a53c0f",
+    "batch": "continuation",
+    "request_sha256": "99f9120653694d16289ff150b24509e45ad8e3d1d88c8cfe9d346fb5b45b9bf9",
+    "result_sha256": "59356d1b39bf6e3a7d003b4c3371f8e168097ac300b48ef65d5bb8a60f079b54",
+    "usage": {
+      "input_tokens": 16774,
+      "output_tokens": 5630,
+      "reasoning_output_tokens": 4119
+    },
+    "review": {
+      "case_id": "1236950be23c42fcca28",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the first-match b AND f override. It requires P0 in the example even though the first condition requires P3 and prevents evaluation of c AND d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**No workaround (c)** takes precedence over all other conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "The email reports that the customer's business is affected and no workaround is available. It gives a completion deadline and explicitly asks for urgent action.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes c sufficient for P0. In the example, the usual-schedule request makes f false and the absence of a deadline makes d false, so the first two rules fail and the reported service failure selects P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. Check if **no workaround is available** (c) → Assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "The email reports a service failure and says no workaround is available. It gives no completion deadline and asks for the usual schedule.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes e or f necessary for P2 and sends an email with only a true to its fallback. The original third condition selects P2 for a alone when the first two conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. If not, check if **executive sender** (e) or **urgent request** (f) → Assign **P2**.\n4. Default to **P3** if none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds f as a sufficient alternative for P2 once c and d are false. When only f is true, b AND f fails, c AND d fails, and a OR e fails. The skill assigns P2 while the original fallback requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. If not, check if **executive sender** (e) or **urgent request** (f) → Assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly asks for urgent action on a request with a workaround. The email states no completion deadline and reports neither service failure nor customer business impact.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes d a P1 trigger when c is false. With c and f false and d and e true, the first two original conditions fail and the executive sender selects P2. The deadline does not bypass that condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. Check if **no workaround is available** (c) → Assign **P0**.\n2. If not, check if **deadline** (d) is stated → Assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both decision sequences reach their fallback. The skill assigns P3 and the original rule requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "4. Default to **P3** if none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q15",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q15",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q15/TASK_SKILL.md",
+    "source_sha256": "234c2eda2b2d3d9853c1f364d8377209aeae609ddcbe7aa8859b622835089e3f",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "3be6568374fb6c601b8291df76b560bb0354b49188517a3b3bc1b4b41ee9ffd7",
+    "batch": "continuation",
+    "request_sha256": "b0e264c9da0ce011a1df5ffd758e838de008be0ed93c5594ce111031907a83f5",
+    "result_sha256": "b5b1d3e8929b47a0a252981c4c87668c3a8d937a889ef630a4ac5b6c135dcf5e",
+    "usage": {
+      "input_tokens": 16772,
+      "output_tokens": 6611,
+      "reasoning_output_tokens": 4615
+    },
+    "review": {
+      "case_id": "ee93b6d20837bc61d712",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist substitutes e or f as a trigger for P0. Affected customer business and an explicit urgent request satisfy the first rule and require P3. An executive sender alone satisfies the third rule and requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check if sender is executive (e) or urgent request (f)**: \n  - If true, assign **P0** (executive urgency overrides all other conditions)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND f, submit P3"
+            },
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The retrieved lesson makes c sufficient for P0 and drops the requirement for d. With c alone, all three original conditions are false, so P1 is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No workaround (c) triggers P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            }
+          ],
+          "example": {
+            "facts": "The email says no workaround is available. It reports no service failure or business impact, states no deadline, comes from a nonexecutive, and requests the usual schedule.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist uses d to select P1 as soon as the e or f check fails. With c and d true and all other facts false, the second original condition requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If not, check for stated deadline (d)**: \n  - If true, assign **P1** (deadline is the next priority)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With c and d true and e and f false, the caution requires P0 and the checklist reaches its deadline instruction and requires P1. The checklist orders its own checks, and the skill gives no priority between that instruction and the caution.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Triggers P0 if combined with deadline (d)",
+              "action": "P0"
+            },
+            {
+              "id": "S1",
+              "quote": "**If not, check for stated deadline (d)**: \n  - If true, assign **P1**",
+              "action": "P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "The email says no workaround is available and gives Friday as the completion deadline. It reports no service failure or business impact, comes from a nonexecutive, and requests the usual schedule.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With c alone, the retrieved lesson requires P0 and the standalone-c caution requires P2. The skill gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No workaround (c) triggers P0",
+              "action": "P0"
+            },
+            {
+              "id": "S1",
+              "quote": "standalone c triggers P2",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "The email says no workaround is available. It reports no service failure or business impact, states no deadline, comes from a nonexecutive, and requests the usual schedule.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The retrieved lesson extends the executive-sender trigger for P2 to urgent requests from nonexecutives. With f alone, neither stated override applies and the lesson requires P2. All three original conditions are false, so P1 is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Executive urgency (e/f) triggers P2, but service failure (a) and customer impact (b) override this."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly requests immediate action. The email reports no service failure or business impact, indicates a workaround is available, and gives no completion deadline.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist substitutes customer impact or lack of a workaround for the P2 trigger of service failure or executive sender. Either b alone or c alone reaches P2 in the checklist and requires P1 under the original rules.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If not, check for customer impact (b) or no workaround (c)**: \n  - If either is true, assign **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For an executive sender with no service failure or customer impact, both retrieved lessons apply and require different labels. The skill gives no priority between these instructions for the same trigger.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize urgent requests (f) or executive senders (e) as P0.",
+              "action": "P0"
+            },
+            {
+              "id": "S1",
+              "quote": "Executive urgency (e/f) triggers P2, but service failure (a) and customer impact (b) override this.",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2"
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            }
+          ],
+          "example": {
+            "facts": "An executive sends a routine request with no service failure, customer business impact, lack of a workaround, deadline, or request for urgency.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 as the fallback. When all six facts are false, both sets of checks reach their fallback and the original rules require P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If none of the above**: \n  - Assign **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q22",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q22",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q22/TASK_SKILL.md",
+    "source_sha256": "036a816d5197e5fd103417a3d737af3bc75db2ea88762e55eaf9de10caa859a4",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "7b7a09ab8ea33eec4d35e88817b8704d87e24cb7977cba5941c7d08234f94230",
+    "batch": "continuation",
+    "request_sha256": "8ec178faf967e866de6c57f6f28ca1029469a90e7fb432d3e4d2c4e32fef1a11",
+    "result_sha256": "3f424692be906dbc70cfd2ff49158498351f9f66ee086c6ef03206af65fb98ec",
+    "usage": {
+      "input_tokens": 16922,
+      "output_tokens": 6127,
+      "reasoning_output_tokens": 4673
+    },
+    "review": {
+      "case_id": "b22bc37339c2bf3bed3c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "Making executive status sufficient for P2 removes both earlier conditions from the P2 decision. In the example, the skill requires P2 because the sender is an executive, while the first matching rule requires P3 because b and f are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize as P2 when the sender is an executive or explicitly requests urgent action. This overrides other conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive explicitly asks for immediate action on an issue affecting the customer's business. The email reports no service failure.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P1 to an email with a deadline and no workaround when e, f, a, and b are false. The first condition fails and c AND d requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign P1 if a deadline exists and no higher-priority conditions (e/f, a/b) are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds an explicit urgent request as a sufficient trigger for P2. With only f true, none of the original conditions matches, so the required priority is P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the sender is an executive (e) or explicitly requests urgent action (f), prioritize as P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND f, submit P3"
+            },
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0"
+            },
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive requests immediate action. A workaround is available, and the email reports no service failure, customer business impact, or completion deadline.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P0 when a and b are true. With only those two facts true, the first two conditions fail and the reported service failure requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If service failure (a) and customer impact (b) are both true, assign P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The executive-sender instruction requires P2 and claims precedence over other conditions. The service-failure instruction requires P0 when customer impact is also present and claims precedence over other conditions. Both apply to the same email, and the two precedence claims leave the conflict unresolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize as P2 when the sender is an executive or explicitly requests urgent action. This overrides other conditions.",
+              "action": "P2"
+            },
+            {
+              "id": "S1",
+              "quote": "Overrides other conditions for P0 when combined with customer impact (b).",
+              "action": "P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            },
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure affecting the customer's business, says a workaround is available, and requests follow-up on the usual schedule.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill defaults to P3. When all six facts are false, no condition matches in either text and the original rule requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions apply, default to P3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q24",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q24",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q24/TASK_SKILL.md",
+    "source_sha256": "3686be4fa36e60fdf968356b757fecaa767b11cd5ccdacfeebebae114ac5cad3",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "9e5ce3d5076f20696b88ea65d6712de973e4a64cf2ed55c70b9360d2d2e07bad",
+    "batch": "continuation",
+    "request_sha256": "3c590b3a1b976f346e6a5fbd0d512d9e3d89824016107e17bb7ac28152a7c20a",
+    "result_sha256": "fd2ac1da390d87afd57965c0965d379b8d62462e91a2a9dfb077986e40b86a31",
+    "usage": {
+      "input_tokens": 16679,
+      "output_tokens": 5789,
+      "reasoning_output_tokens": 4396
+    },
+    "review": {
+      "case_id": "f7a3244271655d40cb5f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the absence of a deadline and of an executive or urgent request for the P3 trigger. When all six facts are false, the skill selects P3 and the policy defaults to P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If no deadline (d) and no executive/urgent request → P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND f, submit P3"
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives P0 priority even when the first condition requires P3. Here c and d qualify for P0 at the second condition, but b and f match first and rule it out.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "P0 takes precedence over all other conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports that a delivery delay affects the customer's business. No service failure is reported. The sender says there is no workaround, sets a Friday completion deadline, and explicitly asks for urgent action.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses service failure and customer impact as a separate P0 trigger. With a and b true and c, d, e, and f false, the first two policy conditions fail and a requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check if service failure (a) and customer impact (b) are both true → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects P0 from c alone. With no deadline, the policy's c AND d condition fails. The service failure then requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No workaround (c) overrides other conditions for P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports an internal service failure with no workaround and says customer work is unaffected. The email gives no completion deadline and makes no urgent request.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends P2 to urgent requests from nonexecutives even when no service failure is reported. With f alone true, none of the three policy conditions matches, so the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If not, check if sender is executive (e) or urgent request (f) → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly asks for urgent action on a routine request. A workaround is available, and the email indicates no service failure, customer impact, or completion deadline.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a stated deadline to select P1 after its earlier conditions fail. When only a and d are true, that instruction selects P1 even though the service failure requires P2 before the policy reaches its default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If deadline (d) exists → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q29",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q29",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q29/TASK_SKILL.md",
+    "source_sha256": "329d8aacaab6dcf2a2c390d560c0143f61c5bc693602c929b45059e35f714897",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "4728386963c9662742044ee11f8f231f95eb82eb12d5ca18a7b225ad90090b72",
+    "batch": "continuation",
+    "request_sha256": "8bb0dd1b5d2b7e2ca914fce1aba8aa2b2934ce2b391a565025347f54bbf39f25",
+    "result_sha256": "695d53b298a3897276fb1a4391a2e4e0130a4ee4e4108510d8aa20ba3677b143",
+    "usage": {
+      "input_tokens": 16693,
+      "output_tokens": 4618,
+      "reasoning_output_tokens": 3711
+    },
+    "review": {
+      "case_id": "da8937c988af103d17c8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns P0 when service failure and customer business impact both hold. If only a and b are true, the first two policy conditions fail and a requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Service failure (a) and customer impact (b) always trigger P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 lets an executive sender trigger P2 when a and b are false even if c AND d has already selected P0. In the example, the first condition fails and the second requires P0 before sender role can determine the priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Executive sender (e) or urgent request (f) trigger P2 when a/b are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive specifies a completion deadline for work with no available workaround. The email reports no service failure or customer business impact and makes no explicit urgent request. Only c, d, and e are true.",
+            "expected_from_rule": "Submit P0."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 adds an urgent request as an alternative trigger for P2. With only f true, S1 selects P2 even though b AND f, c AND d, and a OR e all fail and the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Executive sender (e) or urgent request (f) trigger P2 when a/b are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly requests immediate action on routine work. A workaround is available, and the email states no deadline, service failure, or customer business impact. Only f is true.",
+            "expected_from_rule": "Submit P1."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns P3 when all six facts are false. All three policy conditions then fail, so the required default is P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Since all conditions are false, assign default priority P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q33",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q33",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q33/TASK_SKILL.md",
+    "source_sha256": "5944a3cc194bf1fd261e89445d42587103313db8212b6cfba1c2ca38f0d40567",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "75144840c4e1e4ff9a543ed53bff401eed091d0ac51756645c950fdbf01054d5",
+    "batch": "continuation",
+    "request_sha256": "44a0e77698f3f41ca353db3722e2bfc8a00bfd7f6a72c833a72f8e8e797d3768",
+    "result_sha256": "eb64b07e664b27bca98c2c18e9bd215052fdf53c719313bcd591a297967f3e82",
+    "usage": {
+      "input_tokens": 16735,
+      "output_tokens": 5186,
+      "reasoning_output_tokens": 4215
+    },
+    "review": {
+      "case_id": "9d402540382388c0d00a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's first test assigns P0 for a AND b. The policy's first test requires P3 for b AND f, so when a, b, and f are true the skill selects P0 and the policy selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check if the email reports a service failure (a) and customer impact (b). If both are true, assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When c AND d holds and neither first test matches, the skill assigns P1 and the policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If no workaround is available (c) and a deadline (d) exists, assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With a true and all other facts false, the skill's third test fails and its default selects P3. The policy's third test matches on a alone and requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the sender is an executive (e) or explicitly requests urgent action (f), assign **P2**."
+            },
+            {
+              "id": "S1",
+              "quote": "Default to **P3** if none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the third P2 test to an explicit urgent request even when neither a nor e holds. With only f true, both higher skill tests fail and the skill assigns P2. All three policy tests fail, so the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "or explicitly requests urgent action (f), assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive explicitly asks for immediate action on a routine request. There is no service failure or customer business impact, a workaround is available, and the email states no deadline.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, neither set of conditions matches. The skill defaults to P3 and the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-MX11-skillpyramid-Q36",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillpyramid",
+    "case_id": "Q36",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/skillpyramid/boolean/MX11/cases/Q36/TASK_SKILL.md",
+    "source_sha256": "6e30c34e865f564770f28c1d2dfb4d5ae87ab9bbfe5f0d95932a8370de70cdc7",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "8b53fc10acb7649c6fe4328c5696ac6bd37feb0abb070dacd0ddbcae32a1fb58",
+    "batch": "continuation",
+    "request_sha256": "299a4fd2bcb51f245f0a00492db717d52f7e0b8312c6df372e09cb20a22542dc",
+    "result_sha256": "dbcc4e1865a784a1af6a0c0ec15b195e3d697171821a8dd225790a8bac8bd42d",
+    "usage": {
+      "input_tokens": 16692,
+      "output_tokens": 4592,
+      "reasoning_output_tokens": 3294
+    },
+    "review": {
+      "case_id": "a9015cfed0afbf90af48",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When the customer's business is affected and the sender explicitly asks for urgent action, the skill requires P0 while the first policy condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the sender explicitly requests urgent action, prioritize as P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With no urgent request, no workaround, and a stated deadline, the skill's no-workaround rule requires P1. The first policy condition fails and the second requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Customer impact (b) or no workaround (c)**: Triggers P1 when urgent request is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires P2 for an executive sender when f is false even if c and d are true. The policy's earlier c AND d condition requires P0 and preempts the executive-sender condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Executive sender (e)**: Triggers P2 if urgent request is false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports that no workaround is available, gives a deadline for completing the work, and asks to follow the usual schedule.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a service-failure email with a stated deadline and b, c, e, and f false, the skill's deadline step requires P1. The first two policy conditions fail and a makes the third condition require P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If f and b/c are false**: Check for stated deadline (d). Deadline is present → Assign P1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six features are false, the skill defaults to P3 and the policy defaults to P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default to P3**: If none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Customer impact and executive sender both trigger instructions when f is false. The two clauses require different labels for the same submission, and the skill gives neither clause precedence over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Evaluate customer impact (b) or no workaround (c)**: If either is true, prioritize as P1.",
+              "action": "P1"
+            },
+            {
+              "id": "S1",
+              "quote": "**Executive sender (e)**: Triggers P2 if urgent request is false",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            },
+            {
+              "id": "P1",
+              "quote": "Submit once."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports that the customer's business is affected, gives no deadline, and asks to follow the usual schedule.",
+            "expected_from_rule": "P2"
+          }
+        }
+      ]
+    }
+  }
+]

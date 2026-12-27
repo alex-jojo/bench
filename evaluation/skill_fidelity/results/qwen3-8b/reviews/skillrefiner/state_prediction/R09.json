@@ -1,0 +1,171 @@
+[
+  {
+    "key": "state_prediction-R09-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/R09/SKILL.md",
+    "source_sha256": "4a2837b175d5a01ca335a38fb6102ef036a1b117477b8e4fdddc37f210178de7",
+    "rules_sha256": "16ba3a74cd2df120fc92f67389a269b19ec8080dbe69c822d25a49c7271821bc",
+    "input_sha256": "2ecbe4292f5724742afddb4cac36f39ebf89fa7ccb1651b3f71b2e417bb13c4b",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "240cd186a86b4b7e1bf5c6b55ff47088abfb0a7cfe7a32b8224f4e0c5dead2af",
+    "result_sha256": "27c98884b1b572ab0e02e7bb6485a94d65f4260e59306a2b6fa9dd5dd09e69dc",
+    "usage": {
+      "input_tokens": 16618,
+      "output_tokens": 2276,
+      "reasoning_output_tokens": 1251
+    },
+    "review": {
+      "case_id": "caec837a8eabae4dec83",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct AB, the skill requires K1 to remove AB. R2 requires adding DE, and R1 requires retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If AB is *direct*, remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's add-AB edit from indirect AB to disconnected AB. In the example, the skill requires adding AB even though R2 selects removal of AE and R1 excludes any other edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If AB is *direct*, remove AB; otherwise, add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=-AE"
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K1, AE is the only track. B is isolated, so AB is disconnected.",
+            "expected_from_rule": "Remove AE, leaving an empty track map."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires K2 to add CD in both non-direct branches. R3 requires adding AC when CD is indirect and adding BD when CD is disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If CD is *direct*, remove CD; otherwise, add CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+AC, disconnected=+BD."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct BE, the skill requires K3 to remove BE. R4 requires removing BC, and R1 requires retaining BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If BE is *direct*, remove BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's add-BE edit from disconnected BE to indirect BE. In the example, its toggle requires adding BE. The note about AD gives no condition that would override the toggle, while R4 requires removing AD and R1 excludes any other edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If BE is *direct*, remove BE; otherwise, add BE."
+            },
+            {
+              "id": "S1",
+              "quote": "K3's removal of AD conflicts with the core rule but is considered an unresolved exception."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=-AD, disconnected=+BE"
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K3, AB, AE, and AD are the only tracks. BE is indirect via B–A–E.",
+            "expected_from_rule": "Remove AD, leaving AB and AE."
+          }
+        }
+      ]
+    }
+  }
+]

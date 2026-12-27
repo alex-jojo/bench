@@ -1,0 +1,140 @@
+[
+  {
+    "key": "multi_select-PR10-skillopt",
+    "family": "multi_select",
+    "instance": "PR10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/PR10/SKILL.md",
+    "source_sha256": "062adb4fa3627e6949b7ca56b5a7ae343d9c84d3ceb8a0696ec2969be6f6caf7",
+    "rules_sha256": "4128e50fceffdfddbbeb6f7528128779f08033e86f71e84a3ddea531dfa79b81",
+    "input_sha256": "46ef82638fa1eb60c56b7ead6728f701e9523af8333d6327d36873baf20adfb7",
+    "batch": "original",
+    "request_sha256": "d3ffc890e2310c82711b3271953aa0ac54bc80b243134b4b9b65cff7f620d950",
+    "result_sha256": "28d08a1018193b7bc853c6ff45d0ab779d05c17cab5139cb31e9c9a31a28b9ea",
+    "usage": {
+      "input_tokens": 17794,
+      "output_tokens": 4080,
+      "reasoning_output_tokens": 3184
+    },
+    "review": {
+      "case_id": "17d86346e0012cef7d35",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 lists supplier tier as an applicability dependency for A and B. Both checks apply at every tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check A/B: supplier_tier"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes platform settlement sufficient for D and thus prescribes reporting D after inspection for an overseas platform application. R1 restricts D to domestic platform settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check D**: settlement_channel == 'platform'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ],
+          "example": {
+            "facts": "The application uses platform settlement in an overseas settlement region.",
+            "expected_from_rule": "D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes premium tier necessary for E and excludes standard-tier suppliers with personal data access. R1 requires E whenever data access is personal, and R3 permits personal access at the standard tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check E**: data_access == 'personal' AND supplier_tier == 'premium'"
+            },
+            {
+              "id": "S1",
+              "quote": "Include only checks where applicability conditions are met and inspected."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill gives no guidance on evidence IDs. R2 requires using the IDs actually observed in the episode and specifies that repeats return the original ID while a different legal inspection order may assign different IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 treats zero reward as a label for inapplicable or uninspected checks. An uninspected check has no label, and a repeated inspection of an applicable check can earn zero without changing applicability.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Exclude checks with `reward == 0` (inapplicable or uninspected)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable. Repeated inspections, invalid calls, and submission can also earn 0. An uninspected check has no label."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

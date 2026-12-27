@@ -1,0 +1,141 @@
+[
+  {
+    "key": "dependency-R05-skillopt",
+    "family": "dependency",
+    "instance": "R05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/R05/SKILL.md",
+    "source_sha256": "aaae9c4504e828e025cb817f24643ab022a2c4641953941fc96d049e3cd80934",
+    "rules_sha256": "a39344313ee5b8a3ad412a53acbab3e7d3967b3b2f4207e6141f48e523f4fd07",
+    "input_sha256": "17ad758c1473ef64f0a4275275cb4dd5fbfc0fcb64baf7ca301c83d3fcc0d97f",
+    "batch": "original",
+    "request_sha256": "a5996f415a416af09fae3bfd791ff0b8db3409809b0a51f58f7b361cefa47017",
+    "result_sha256": "79c08d367795ea4e0b785d5f00c5370f856ef0524b06b97febb91e7b90c5dd6d",
+    "usage": {
+      "input_tokens": 16975,
+      "output_tokens": 4499,
+      "reasoning_output_tokens": 3608
+    },
+    "review": {
+      "case_id": "1f7b7024ea4161745aa9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 requires load_dictionary whenever dictionary_attached is missing and account_index is available. Once the worksheet contains the requested account_index, dictionary preparation adds an unnecessary call and the work order requires publication.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **Condition**: If `dictionary_attached` is missing from `available_outputs`.\n- **Action**: Perform `load_dictionary`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is account_index. The worksheet started with base_worksheet alone, index_accounts has succeeded, and dictionary_attached is absent.",
+            "expected_from_rule": "publish"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes indexing mandatory before expand_account. The base worksheet alone satisfies the prerequisites for account expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**index_accounts** must be performed before `expand_period`, `load_dictionary`, or `expand_account`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 requires account_index for expand_period. An expand_account call on the base worksheet can produce account_expanded without indexing, and account_expanded alone satisfies the prerequisites for period expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_period**: Requires `account_index` and `account_expanded` to be available. Cannot execute if either is missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 says expand_store must precede the availability of source_rows. The delivered guidance never states that a successful expand_store produces source_rows, which is needed for map_lines.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_store** must be performed before `source_rows` becomes available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

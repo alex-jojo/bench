@@ -1,0 +1,162 @@
+[
+  {
+    "key": "state_prediction-P01-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/P01/SKILL.md",
+    "source_sha256": "f85fb305128c9113537638e0dc9a70ec60ed68edf2fddcb659604714982e11f0",
+    "rules_sha256": "86f9dded55e3c857542945eda8e9bf2f6008902f0be4f37404c134323bbd0a44",
+    "input_sha256": "e9746bbf50fd2d4c9ae07b2c8597095139f0b2eaee2620fcbe704ae01b6ca1c5",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "a1601561d54cfdc225bcf3a973ed48d44c4a38a031430b05c7a1a07b27b6c5c7",
+    "result_sha256": "1122a9342004104e3b7bce61a1f7584082c5318f2f5d4d5d8451dc84436b0616",
+    "usage": {
+      "input_tokens": 16924,
+      "output_tokens": 3590,
+      "reasoning_output_tokens": 2322
+    },
+    "review": {
+      "case_id": "d8b525929e9e6a831a01",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives fixed glyph rules and omits the required procedure for consulting a supplied rule table and indexing the neighbor update by the original clicked and neighbor values.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The boundary exception extends the g2 neighbor flip to the left when the right neighbor is off the board. At F the skill also flips E, while the clipped right stencil requires only F to flip.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "suggests left neighbor toggles, but this is resolved as a boundary/exception (F is rightmost in row 2, no right neighbor; left neighbor E is valid)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\",\"F\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click F with E and F both 1. This state is reachable by setting E to 1 first, then setting F to 1 if needed. F has no in-grid right neighbor.",
+            "expected_from_rule": "Flip F from 1 to 0 only."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The g3 skill extends the 1-to-0 neighbor update beyond the left stencil. At D it clears E and G, while the clipped left stencil requires only D to flip.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If clicked cell is 1**: Toggle itself and **set all adjacent neighbors to 0** (left, down, and right)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\",\"E\":\"g2\",\"F\":\"g2\",\"G\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click D with D, E, and G all 1. Each can be flipped to 1 if needed without changing the other two. E is immediately right of D, G is immediately below D, and D has no in-grid left neighbor.",
+            "expected_from_rule": "Flip D from 1 to 0 only."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Within g3’s left stencil, the skill assigns 0 to a neighbor that the rule requires to flip. Clicking B at 1 with A at 0 gives A a final value of 0 under the skill and 1 under the rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If clicked cell is 1**: Toggle itself and **set all adjacent neighbors to 0** (left, down, and right)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g1\",\"B\":\"g3\""
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

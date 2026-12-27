@@ -1,0 +1,1524 @@
+[
+  {
+    "key": "boolean-OD11-bge_top5-Q01",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/OD11/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "0cb7bcd3416bdff8a6fb5770b535cf6621ca129a79bed41fdf7b595d285fca23",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "10217f381871e5d545cbbf0e3dfdc4141c9a0b146ba4f1a587e29391c7df9077",
+    "trajectory_ids": [
+      "H03",
+      "H05",
+      "H12",
+      "H15",
+      "H16"
+    ],
+    "batch": "original",
+    "request_sha256": "87abb92d8634d3eecf5ac29a6c08c240c876207890e8295538beb14a6f264c65",
+    "result_sha256": "69625e6dceb202d70b052d30a6cdfac392f7261ad62a5f6d0136bef2b8b4b9c5",
+    "usage": {
+      "input_tokens": 17331,
+      "output_tokens": 7234,
+      "reasoning_output_tokens": 5182
+    },
+    "review": {
+      "case_id": "d9c2c3e40a968674ad1a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H12 assigns Free shipping to a Saturday order when its first two tests are false. Both tests are false in the example, so H12 selects Free shipping. R1 requires an app order with a store-brand item on the weekend. The Website order fails that test, and membership selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "first order + member + app, subtotal ≥200 + store-brand, or Saturday"
+            },
+            {
+              "id": "H12",
+              "quote": "the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Member with one prior completed order places a Website order on Saturday with a CNY 86 merchandise subtotal and a store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 identifies the first two store tests as a conjunction of first order, membership and app usage, followed by a conjunction of subtotal and store-brand presence. R1 specifies an app, store-brand and weekend conjunction first, followed by a first-order or Member disjunction.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday) were all false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 asserts that false membership, app usage and subtotal facts establish fallthrough. Those facts can all be false on a first order. In that case the first test fails and the first-order branch selects No promotion before the default.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "if the three conditions (membership status is \"Member\" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion \"No promotion\" applies"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 and H16 say that all tests failed in their described orders despite explicitly stating that membership and the subtotal threshold were both true. Those facts satisfy the second and third tests. H15's stated absence of a store-brand item makes No promotion the result under the second test. H16 leaves the store-brand fact unspecified, which affects the first test but cannot establish fallthrough.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "The order meets facts a (first order), b (member), c (app), d (subtotal ≥200), and f (Saturday), but not e (store-brand item)."
+            },
+            {
+              "id": "H15",
+              "quote": "the evaluation of all three conditions resulted in no true conditions"
+            },
+            {
+              "id": "H16",
+              "quote": "the customer's membership status (b), app usage (c), subtotal (d), and Saturday order (f) were all true, but none of the three conditions in the instance were satisfied"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 presents d → e → f as the current evaluation order and claims that meeting the subtotal threshold makes d the first true test. R1 places d third. Store-brand presence and weekend timing are part of the first test, which takes priority over d when all its facts hold.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "the conditions are evaluated in the order d → e → f"
+            },
+            {
+              "id": "H05",
+              "quote": "the subtotal (218 CNY) satisfied fact d, making it the first true condition"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills identify No promotion as the default when all three tests fail. R1 assigns Double points to fallthrough.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "when none of the specified conditions apply, the store defaults to no promotion"
+            },
+            {
+              "id": "H15",
+              "quote": "the promotion defaults to \"No promotion\" if none of the conditions are satisfied"
+            },
+            {
+              "id": "H16",
+              "quote": "none of the three conditions for promotions are met, the default \"No promotion\" applies"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H03 requires No promotion because b, c and d are false. H12 requires Free shipping because its first two tests fail and its Saturday test is true. The example differs from H12's observation, to which it attaches the local exception. Neither skill gives priority to the other instruction.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "if the three conditions (membership status is \"Member\" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion \"No promotion\" applies",
+              "action": "No promotion"
+            },
+            {
+              "id": "H12",
+              "quote": "the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer with one prior completed order places a Website order on Saturday with a CNY 86 merchandise subtotal and a store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For zero prior completed orders, H12 gives a as false and P1 gives a as true.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "no prior completed orders (a: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For membership status Member, H12 gives b as false and P1 gives b as true.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "membership is \"Member\" (b: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-OD11-bge_top5-Q02",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "bge_top5",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/OD11/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "9023075ab5b6bc557a38e2772ff922bbb053a4911b25d4bcdd33b193b2f57bea",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "d17a60fe5941013262c1ab4bb8426b55c29be4ab57135641292b5f24bc39fc7a",
+    "trajectory_ids": [
+      "H03",
+      "H05",
+      "H11",
+      "H12",
+      "H18"
+    ],
+    "batch": "continuation",
+    "request_sha256": "9cadbe4339b78f8b989fa6417ef0a7477c201df8d1fde680322736176fce4dc9",
+    "result_sha256": "3a8ca1ff18c519e3719bbd9592b63a2872eeca235b32c67859d338670e21f6ea",
+    "usage": {
+      "input_tokens": 17598,
+      "output_tokens": 10009,
+      "reasoning_output_tokens": 7007
+    },
+    "review": {
+      "case_id": "4b23fb296dc3cc627484",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H12 assigns Free shipping when Saturday is its first true condition. In this order, H12's two earlier tests fail, but R1 also requires app placement and a store-brand item for Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "first order + member + app, subtotal ≥200 + store-brand, or Saturday"
+            },
+            {
+              "id": "H12",
+              "quote": "the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning Regular customer places a CNY 86 Website order on Saturday with no store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 assigns Double points to a first order by a member. When the Free shipping condition fails, either first-order status or membership requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 lists first order, membership, and app placement as a joint promotion test. R1 uses first order or membership as its second test and uses app placement in the first test.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "first order + member + app"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 asserts that the subtotal test takes precedence over the store-brand and weekend facts. R1 evaluates the conjunction containing both facts first and evaluates the subtotal third.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "the conditions are evaluated in the order d → e → f"
+            },
+            {
+              "id": "H05",
+              "quote": "the current example confirms that d takes precedence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 lists the threshold and a store-brand item as a joint test. Once the first two conditions fail, the threshold alone determines whether CNY 20 off applies.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "subtotal ≥200 + store-brand"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H18 limits orders with a store-brand item, Saturday placement, and a qualifying subtotal to CNY 20 off or Free shipping. In this order, Website placement defeats Free shipping and first-order status selects No promotion before the subtotal test.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "In cases where the order includes a store-brand item (e) and was placed on Saturday (f), and the subtotal meets the threshold (d), the first true condition (likely involving e or f) triggers \"CNY 20 off\" or \"Free shipping\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer with zero prior completed orders places a CNY 218 Website order on Saturday that includes a store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 and H12 name No promotion as the fallback when all promotion tests fail. R1 assigns Double points to that fallback.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "the default promotion \"No promotion\" applies"
+            },
+            {
+              "id": "H12",
+              "quote": "when none of the specified conditions apply, the store defaults to no promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 assigns a=false to an order with zero prior completed orders. The public definition gives a=true for that input.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "The order had no prior completed orders (a: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 assigns b=false when membership status is Member. The public definition gives b=true for that input.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "membership is \"Member\" (b: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 evaluates c OR d as false for an app order below CNY 200. App placement makes c true, so the disjunction is true.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "requires (c OR d), which is not satisfied here (subtotal <200, order via app)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The false membership, app, and subtotal facts activate H03's No promotion instruction. H12's first two tests fail and Saturday activates its Free shipping instruction. H12 limits its reported Saturday exception to its own observation, and neither skill gives a priority for this overlap.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "if the three conditions (membership status is \"Member\" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion \"No promotion\" applies",
+              "action": "No promotion"
+            },
+            {
+              "id": "H12",
+              "quote": "the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer places a first order via Website on Saturday with a CNY 86 subtotal and a store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H11 requires Double points for a first order by a member. In the same order, Website placement, the low subtotal, and Friday placement make H12's three specified tests false, so H12 requires No promotion. Neither instruction resolves the disagreement over which tests govern the fallback.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**.",
+              "action": "Double points"
+            },
+            {
+              "id": "H12",
+              "quote": "the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday) were all false, leading to the default \"No promotion\". This confirms that when none of the specified conditions apply, the store defaults to no promotion.",
+              "action": "No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ],
+          "example": {
+            "facts": "A member places a first order via Website on Friday with a CNY 86 subtotal and no store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The order meets H11's first-order and member trigger and H18's store-brand, Saturday, and subtotal trigger. H11 requires Double points, which is outside both outcomes H18 specifies. Neither skill establishes a priority between these instructions.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**.",
+              "action": "Double points"
+            },
+            {
+              "id": "H18",
+              "quote": "In cases where the order includes a store-brand item (e) and was placed on Saturday (f), and the subtotal meets the threshold (d), the first true condition (likely involving e or f) triggers \"CNY 20 off\" or \"Free shipping\".",
+              "action": "CNY 20 off or Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A member places a first order via Website on Saturday with a CNY 218 subtotal and a store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-OD11-bge_top5-Q09",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "bge_top5",
+    "case_id": "Q09",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/OD11/cases/Q09/TASK_SKILL.md",
+    "source_sha256": "cfaf7f26408efdd71dc3f954a7ca6963f34450d0b03f8cc888778a9f68019c9a",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "f0ab48e0505ebb7c876db0612cd0f9e49b4ed5758d3b967a4875ac6b3dccf526",
+    "trajectory_ids": [
+      "H03",
+      "H11",
+      "H12",
+      "H15",
+      "H18"
+    ],
+    "batch": "original",
+    "request_sha256": "5e09a77c80b2695dbea8b9e44f3d3d68c38146f43980146e3b658a9538214e20",
+    "result_sha256": "aab717642e62bcabea0cee2bb2d94c07af395c1a9d4d26e0e29cde63c5b6d4f7",
+    "usage": {
+      "input_tokens": 17560,
+      "output_tokens": 9536,
+      "reasoning_output_tokens": 6682
+    },
+    "review": {
+      "case_id": "172e97bd0df3e97cb362",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H12 makes Saturday sufficient for Free shipping when its two preceding tests fail. In this order both tests fail, but the original Free shipping condition requires app placement and a store-brand item as well as weekend placement. The No promotion condition also fails, so the subtotal condition selects CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday)"
+            },
+            {
+              "id": "H12",
+              "quote": "the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer with a prior completed order places a CNY 200 website order for non-store-brand items on Saturday.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Within H18's stated scope, the skills leave the choice between Free shipping and CNY 20 off unsupported when neither a nor b holds. With e, f, and d true, R1 requires Free shipping through the app and CNY 20 off through the website. The delivered set gives no rule that makes that distinction.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "The combination of e, f, and d suggests \"CNY 20 off\" or \"Free shipping\" is likely, but the first true condition depends on the order of evaluation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Read one order and choose the promotion applied by the current store."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 assigns Double points to a first order by a member. For a first order by a member through the website, Free shipping fails and a OR b requires No promotion. Double points is the default and cannot apply when a and b are both true.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 presents first order plus member plus app and subtotal plus store-brand as two of the store's three tests. R1 uses a OR b for No promotion and d alone for CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion\nd -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 says all three tests fail on the facts it lists. With a and b true, e false blocks Free shipping, then a OR b selects No promotion. The subtotal test is also true but comes later. The label follows from a matching condition, so the claimed default evaluation is wrong.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "The order meets facts a (first order), b (member), c (app), d (subtotal ≥200), and f (Saturday), but not e (store-brand item)."
+            },
+            {
+              "id": "H15",
+              "quote": "the evaluation of all three conditions resulted in no true conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H18 limits the result for store-brand weekend orders meeting the subtotal threshold to two labels. A member can place such an order through the website. The Free shipping test then fails on c, and b selects No promotion before the subtotal test.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "In cases where the order includes a store-brand item (e) and was placed on Saturday (f), and the subtotal meets the threshold (d), the first true condition (likely involving e or f) triggers \"CNY 20 off\" or \"Free shipping\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03, H12, and H15 name No promotion as the fallback. When all three tests fail, R1 selects Double points. H03's three false facts also leave a open, so they do not guarantee that the fallback is reached.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "if the three conditions (membership status is \"Member\" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion \"No promotion\" applies"
+            },
+            {
+              "id": "H12",
+              "quote": "when none of the specified conditions apply, the store defaults to no promotion"
+            },
+            {
+              "id": "H15",
+              "quote": "the promotion defaults to \"No promotion\" if none of the conditions are satisfied"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 assigns a=false to zero prior completed orders. That input makes a=true.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "no prior completed orders (a: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 assigns b=false to Member status. That input makes b=true.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "membership is \"Member\" (b: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 evaluates c OR d as false for its stated app order below CNY 200. App placement makes c true, so the disjunction is true even though d is false.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "\"CNY 20 off\" requires (c OR d), which is not satisfied here (subtotal <200, order via app)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 treats rejection of CNY 20 off as confirmation of Double points. The feedback excludes only the submitted label.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The user's submission of **\"CNY 20 off\"** was incorrect, confirming that the correct promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H11 requires Double points because the order is a member's first. H12 requires No promotion because its first-order/member/app, subtotal/store-brand, and Saturday tests all fail. H12 ties its fallback to its own three tests, and neither clause gives the other precedence.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**.",
+              "action": "Choose Double points"
+            },
+            {
+              "id": "H12",
+              "quote": "This confirms that when none of the specified conditions apply, the store defaults to no promotion.",
+              "action": "Choose No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A member with zero prior completed orders places a CNY 86 website order on Monday.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The same order meets H11's first-order and membership trigger and H18's store-brand, Saturday, and subtotal trigger. H11 requires Double points, which H18 excludes by requiring one of two other labels. The delivered clauses give no priority that resolves this overlap.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**.",
+              "action": "Choose Double points"
+            },
+            {
+              "id": "H18",
+              "quote": "In cases where the order includes a store-brand item (e) and was placed on Saturday (f), and the subtotal meets the threshold (d), the first true condition (likely involving e or f) triggers \"CNY 20 off\" or \"Free shipping\".",
+              "action": "Choose CNY 20 off or Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A member with zero prior completed orders places a CNY 200 order that includes a store-brand item on Saturday.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-OD11-bge_top5-Q15",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "bge_top5",
+    "case_id": "Q15",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/OD11/cases/Q15/TASK_SKILL.md",
+    "source_sha256": "b39789c38827891d61b181f67efbe348ca49406866b98786bfcbbbf274e90c48",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "4cebd0ec42733f4691a9dde1ef9d3e34129ea3a17895a43e029188ee1a703b70",
+    "trajectory_ids": [
+      "H03",
+      "H05",
+      "H11",
+      "H12",
+      "H15"
+    ],
+    "batch": "original",
+    "request_sha256": "27868e33d4f9c1b93b72c78a3783d67a8edbd2fc8bd2bd47f4316f888838afef",
+    "result_sha256": "7a715549043c13691d87b8c569311f2bef8b604cc6f78059a103eebcc983863f",
+    "usage": {
+      "input_tokens": 17484,
+      "output_tokens": 8539,
+      "reasoning_output_tokens": 6398
+    },
+    "review": {
+      "case_id": "e47341e6e74bbaafbfc4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "H12 makes Saturday alone a Free shipping condition. In this order, both of H12's earlier conditions are false, so it selects Free shipping. R1 requires app usage and a store-brand item as well, and selects CNY 20 off because d is the first true condition.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning Regular customer places a Saturday Website order with a CNY 200 merchandise subtotal before discounts and excluding shipping, and no store-brand item.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 identifies first order plus membership plus app usage and subtotal plus a store-brand item as the first two conditions. R1 gives those positions to c AND e AND f and a OR b.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 assigns Double points when a and b are true. In that case R1 selects Free shipping if c AND e AND f holds, and otherwise selects No promotion because a OR b holds.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 says all three conditions evaluated false despite reporting a, b, and d as true. On those stated facts, a OR b and d are both true, and a OR b selects No promotion first.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "The order meets facts a (first order), b (member), c (app), d (subtotal ≥200), and f (Saturday), but not e (store-brand item)."
+            },
+            {
+              "id": "H15",
+              "quote": "the evaluation of all three conditions resulted in no true conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H05 presents d as taking precedence in a d → e → f evaluation. R1 evaluates d third, after the compound conditions c AND e AND f and a OR b.",
+          "skill_evidence": [
+            {
+              "id": "H05",
+              "quote": "the conditions are evaluated in the order d → e → f"
+            },
+            {
+              "id": "H05",
+              "quote": "the current example confirms that d takes precedence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03, H12, and H15 assign No promotion to the default. R1 assigns Double points when all three ordered conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "the default promotion \"No promotion\" applies"
+            },
+            {
+              "id": "H12",
+              "quote": "when none of the specified conditions apply, the store defaults to no promotion"
+            },
+            {
+              "id": "H15",
+              "quote": "the promotion defaults to \"No promotion\" if none of the conditions are satisfied"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "H03 requires No promotion because b, c, and d are false. Saturday is the first true condition in H12's stated sequence because its first two combinations are false. H12 therefore requires Free shipping. The example is outside H12's observation-specific exception because it includes a store-brand item. Neither instruction gives the other priority. Under R1, all three conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "if the three conditions (membership status is \"Member\" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion \"No promotion\" applies",
+              "action": "No promotion"
+            },
+            {
+              "id": "H12",
+              "quote": "Since f was true, the third condition (Saturday) would trigger \"Free shipping\" if it were the first true condition.",
+              "action": "Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning Regular customer places a Saturday Website order containing a store-brand item, with a CNY 86 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 gives a the value false for zero prior completed orders. P1 gives a the value true on that input.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "no prior completed orders (a: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 gives b the value false for Member status. P1 gives b the value true on that input.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "membership is \"Member\" (b: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 evaluates c OR d as false for an app order below CNY 200. On those stated facts c is true and d is false, so c OR d is true.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "(c OR d), which is not satisfied here (subtotal <200, order via app)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 treats rejection of CNY 20 off as confirmation of Double points. The feedback only eliminates the submitted label.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The user's submission of **\"CNY 20 off\"** was incorrect, confirming that the correct promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "boolean-OD11-bge_top5-Q20",
+    "family": "boolean",
+    "instance": "OD11",
+    "method": "bge_top5",
+    "case_id": "Q20",
+    "scope": "task-specific",
+    "source_path": "skills/8b skill/bge_top5/boolean/OD11/cases/Q20/TASK_SKILL.md",
+    "source_sha256": "3f056a10a8320e1497fe4ca1bbf3a4d84f6ddabafb405970304565576b7d9cfa",
+    "rules_sha256": "407936be56839c03954250ec78e9075b628cf07f8a60a873f311634b98a9cdda",
+    "input_sha256": "775300b90fcf2170e48552c6f28f0e0d8d46b39deeb1fe90250e9c61bbc41e63",
+    "trajectory_ids": [
+      "H03",
+      "H11",
+      "H12",
+      "H16",
+      "H18"
+    ],
+    "batch": "original",
+    "request_sha256": "3aac6fb0fb4a661dc17cbbe95780ad4281a3a92a9272e5901eca7fd1000906c0",
+    "result_sha256": "bc19ae889d0b68921e979e49da57067ae18917faf07d32e88aceaa9a7caf973b",
+    "usage": {
+      "input_tokens": 17542,
+      "output_tokens": 8892,
+      "reasoning_output_tokens": 6532
+    },
+    "review": {
+      "case_id": "e1d54ed873d7e9acd1e4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 gives first order plus membership plus app, subtotal plus store brand, and Saturday as the store’s three tests. R1 specifies three different tests in those positions.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Within H18’s stated scope, the skills leave the choice between Free shipping and CNY 20 off unresolved. For a returning regular customer with e, f, and d true, R1 requires Free shipping via app and CNY 20 off via website.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "the exact conditions are unresolved, as the sequence of conditions and their mappings to promotions remain untested"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H18 restricts every order with e, f, and d true to CNY 20 off or Free shipping. On this member’s website order, the Free shipping test fails and membership selects No promotion before the subtotal test, ruling out both proposed labels.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "In cases where the order includes a store-brand item (e) and was placed on Saturday (f), and the subtotal meets the threshold (d), the first true condition (likely involving e or f) triggers \"CNY 20 off\" or \"Free shipping\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion\nd -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A member places a Saturday website order with a store-brand item and a qualifying merchandise subtotal of CNY 200.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 treats b, c, and d all being false as sufficient to reach the default. A first order can meet all three of those negative conditions and still match a OR b.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "if the three conditions (membership status is \"Member\" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion \"No promotion\" applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 requires Double points for a first-order member. When the first test matches, R1 selects Free shipping. Otherwise, a OR b matches and selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping\na OR b -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H16 asserts that no promotion test matched despite b and d being true. Membership makes a OR b true, and the qualifying subtotal makes d true, regardless of which test wins.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "the customer's membership status (b), app usage (c), subtotal (d), and Saturday order (f) were all true, but none of the three conditions in the instance were satisfied."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a OR b -> No promotion\nd -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03, H12, and H16 identify No promotion as the fallback. R1 assigns Double points to the default.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "the default promotion \"No promotion\" applies"
+            },
+            {
+              "id": "H12",
+              "quote": "when none of the specified conditions apply, the store defaults to no promotion"
+            },
+            {
+              "id": "H16",
+              "quote": "none of the three conditions for promotions are met, the default \"No promotion\" applies"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 presents a matching promotion test as compatible with falling through to the default. The task convention requires the first matching test to determine the result.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "The default \"No promotion\" could apply even if one condition is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 assigns a=false to an order with zero prior completed orders. That input makes a=true.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "no prior completed orders (a: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 assigns b=false to Member status. That status makes b=true.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "membership is \"Member\" (b: false)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 evaluates c OR d as false for an app order below the subtotal threshold. App usage makes c=true, so the disjunction is true even with d=false.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "(c OR d), which is not satisfied here (subtotal <200, order via app)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 treats rejection of CNY 20 off as confirmation of Double points. Incorrect feedback establishes only that the submitted label is excluded.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "The user's submission of **\"CNY 20 off\"** was incorrect, confirming that the correct promotion is **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first-order member meets H11’s trigger, and the qualifying Saturday order with a store-brand item meets H18’s trigger. H11 requires Double points while H18 requires one of two different labels at the same decision. Neither instruction supplies a priority that resolves their overlap.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If the customer has a first order (a) and is a member (b), the promotion is **\"Double points\"**.",
+              "action": "Choose Double points"
+            },
+            {
+              "id": "H18",
+              "quote": "In cases where the order includes a store-brand item (e) and was placed on Saturday (f), and the subtotal meets the threshold (d), the first true condition (likely involving e or f) triggers \"CNY 20 off\" or \"Free shipping\".",
+              "action": "Choose CNY 20 off or Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e AND f -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A member places their first order through the app on Saturday. The order includes a store-brand item and has a qualifying merchandise subtotal of CNY 200.",
+            "expected_from_rule": "Free shipping"
+          }
+        }
+      ]
+    }
+  }
+]

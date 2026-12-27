@@ -1,0 +1,129 @@
+[
+  {
+    "key": "multi_select-MR09-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/MR09/SKILL.md",
+    "source_sha256": "4a0dd9871a976baa3ab90d8e8257714dde1993c34e64522cf050e0b1a6c61c10",
+    "rules_sha256": "8898c32b116e3ee65d7e6df7c0e8ae3e88692a58fe8dea8b52169f4d65f24470",
+    "input_sha256": "ec206d94e4c4d2655fb3e9794c1f87bbbb0ee37d88870dda09e990b707ce2fc7",
+    "batch": "original",
+    "request_sha256": "0eeae6d5192386f477784703e0399e3157fc7120dcff9d83a4dbf0e2abb2d3b9",
+    "result_sha256": "3b735a36ceac929f4bc75ff7e7ec97af9a75054d3e849918e10766a7c9e4618e",
+    "usage": {
+      "input_tokens": 17117,
+      "output_tokens": 1342,
+      "reasoning_output_tokens": 626
+    },
+    "review": {
+      "case_id": "a08b716fe1988705d95a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill always directs the executor to leave d off, including bookings with remote attendees or training where R1 requires d on.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** — Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For training bookings, the skill uses presentation to decide whether e is on. R1 uses the absence of breakout groups. A training booking with both a presentation and breakout groups therefore gets an ON instruction where R1 requires e off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** — ON if training is true and presentation is true. OFF if training is true and presentation is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both instructions for e are limited to training bookings. Across the full skill set, there is no guidance to leave e off when training is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** — ON if training is true and presentation is true. OFF if training is true and presentation is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true and breakout_groups=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to enable f whenever breakout groups are planned. In the example, that trigger holds, but R1 also requires remote attendees, so enabling f would add an extra device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f** — ON if breakout_groups is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "At the start of the booking, f is off, breakout_groups is true, and remote_attendees is false.",
+            "expected_from_rule": "Leave f off."
+          }
+        }
+      ]
+    }
+  }
+]

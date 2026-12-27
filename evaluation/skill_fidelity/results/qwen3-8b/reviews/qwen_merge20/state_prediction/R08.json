@@ -1,0 +1,257 @@
+[
+  {
+    "key": "state_prediction-R08-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "R08",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/state_prediction/R08/SKILL.md",
+    "source_sha256": "9a84bf3bb5ac646e429c530f6796382a99fe480706f0fea47fb86b4de9c4c754",
+    "rules_sha256": "b8b0bef7d20bdebf98328adca4f02a959aaef7f5b0928fa51a656dd7f9e4b4d1",
+    "input_sha256": "46195f924194ecb609057d59250e29a960b78401092278852bdf472663746a7a",
+    "batch": "original",
+    "request_sha256": "9e15160495f67fe2a03e277eb6b987883f89e76ccbe6a9b41c3ea03e318bb96e",
+    "result_sha256": "adbd12f8a1c383c6e134999c48747bcb08aeb4b68214587913693f72950d38e0",
+    "usage": {
+      "input_tokens": 16958,
+      "output_tokens": 5457,
+      "reasoning_output_tokens": 3759
+    },
+    "review": {
+      "case_id": "3187c694d9356cae59a3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill’s example classifies A and E as indirect on a map containing AE and CE. The edge AE makes the pair direct.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If stations are connected via other tracks (e.g., A–E via AE and CE), the pre-press relationship is **indirect**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill denies that the stated initial map has any indirect inspection pairs. In that map, AB is indirect through A–E–B, and CD is indirect through C–B–D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "initial map state (AE, BC, BD, BE)"
+            },
+            {
+              "id": "S1",
+              "quote": "the initial map does not include such indirect paths for the inspection pairs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "P2",
+              "quote": "{\"K1\":\"AB\",\"K2\":\"CD\",\"K3\":\"BE\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill removes the inspection track whenever the pair is direct. With direct AB, K1 must remove BD. With direct CD, K2 must add AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply the toggle rule** for the inspection pair"
+            },
+            {
+              "id": "S1",
+              "quote": "If **direct**, remove the track."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For indirect pairs, the skill’s procedure leaves the inspection track and every other track unchanged. The listed edits are K1 adding AB, K2 removing BC, and K3 adding CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect relationships** are not directly modified by the button press."
+            },
+            {
+              "id": "S1",
+              "quote": "ensuring all other tracks remain unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-BC"
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=+CD"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For disconnected pairs, the skill adds AB for K1, CD for K2, and BE for K3. The required edits are to add CE, add DE, and remove AD, respectively.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **disconnected**, add the track."
+            },
+            {
+              "id": "S1",
+              "quote": "The skill assumes the button toggles only the inspection pair's track."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "disconnected=+CE"
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=+DE"
+            },
+            {
+              "id": "R4",
+              "quote": "disconnected=-AD"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On the stated map, K1 inspects indirect AB. The procedure requires leaving AB absent, while the map update requires adding it. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect relationships** are not directly modified by the button press.",
+              "action": "Leave AB absent."
+            },
+            {
+              "id": "S1",
+              "quote": "**After pressing K1 (AB)**: Add AB → Track map becomes AE, BC, BD, BE, AB.",
+              "action": "Add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD, indirect=+AB"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The supplied map contains exactly AE, BC, BD, and BE. Press K1 once. AB is absent and A–E–B connects the pair.",
+            "expected_from_rule": "Add AB. The next map is AB, AE, BC, BD, and BE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The fixed K2 update adds CD on a map where C and D are connected through B. The indirect branch requires removing BC and leaving CD absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add CD → Track map becomes AE, BC, BD, BE, CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On the stated map, K2 inspects indirect CD. The procedure requires leaving CD absent, while the map update requires adding it. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect relationships** are not directly modified by the button press.",
+              "action": "Leave CD absent."
+            },
+            {
+              "id": "S1",
+              "quote": "**After pressing K2 (CD)**: Add CD → Track map becomes AE, BC, BD, BE, CD.",
+              "action": "Add CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The supplied map contains exactly AE, BC, BD, and BE. Press K2 once. CD is absent and C–B–D connects the pair.",
+            "expected_from_rule": "Remove BC. The next map is AE, BD, and BE."
+          }
+        }
+      ]
+    }
+  }
+]

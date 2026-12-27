@@ -1,0 +1,293 @@
+[
+  {
+    "key": "state_prediction-R08-trace2skill",
+    "family": "state_prediction",
+    "instance": "R08",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/R08/SKILL.md",
+    "source_sha256": "dd33000af5a369d03cb69d0bb55162b558bb1334bdb78fb5d22afabb13145f5c",
+    "rules_sha256": "b8b0bef7d20bdebf98328adca4f02a959aaef7f5b0928fa51a656dd7f9e4b4d1",
+    "input_sha256": "ca69fb8465bb82b746bb96c94bdcf2b9054a237ff8bc6ce14fdf7720ddf36307",
+    "batch": "original",
+    "request_sha256": "240e0552e5952b68eb0c9b83e805b94566433ed710952d6d7965bc580d718b43",
+    "result_sha256": "3fd70aa53bb88ad983f13c1484f6f3035604bedb56d89f00b9270123440bf03c",
+    "usage": {
+      "input_tokens": 16671,
+      "output_tokens": 7729,
+      "reasoning_output_tokens": 5893
+    },
+    "review": {
+      "case_id": "b7eb9741317f7c02cc17",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The rollback instruction undoes required edits whenever the target differs from the inspection pair. For example, a direct CD inspection on K2 requires adding AC and keeping that edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "revert action if track change does not match inspection pair's track"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When AB is present, the K1 toggle removes AB. The direct branch removes BD and retains AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Toggles AB track (adds if absent, removes if present)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires adding AB whenever it is absent. That extends the indirect-branch edit to a disconnected pair, where the sole edit is adding CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Toggles AB track (adds if absent"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=+CE."
+            }
+          ],
+          "example": {
+            "facts": "The map is empty before pressing K1.",
+            "expected_from_rule": "Add CE only."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill permits an additional CE toggle within a K1 press. The disconnected branch prescribes adding CE as the sole edit, and every branch allows exactly one listed edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "may also toggle CE track based on state"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD, indirect=+AB, disconnected=+CE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K2 toggle selects CD as the edit target in every relationship. The three branches select AC, BC, or DE and retain CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 (CD)**: Toggles CD track"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both K2 clauses require an edit in this state. The press selects a single edit, and neither clause takes priority at selection. The later rollback instruction acts after the edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Toggles CD track",
+              "action": "Remove CD."
+            },
+            {
+              "id": "S1",
+              "quote": "adds AC *if CD, BD, CE, and DE exist*",
+              "action": "Add AC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected"
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            }
+          ],
+          "example": {
+            "facts": "The map contains exactly CD, BD, CE, and DE before pressing K2.",
+            "expected_from_rule": "Add AC only."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires adding DE when BD and CE are present, including when CD is direct. The direct branch selects only +AC. The original +DE branch requires CD to be disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "adds DE *if BD and CE are present*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            }
+          ],
+          "example": {
+            "facts": "The map contains exactly BD, CD, and CE before pressing K2.",
+            "expected_from_rule": "Add AC only."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K3 toggle adds BE when BE is absent. The indirect branch adds CD and the disconnected branch removes AD. Neither branch adds BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 (BE)**: Toggles BE track"
+            },
+            {
+              "id": "S1",
+              "quote": "adds if absent, removes if present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+CD, disconnected=-AD."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends removal of AD to a direct BE inspection when AD, BD, and CE are present. The direct branch removes only BE and retains AD. The original removal of AD requires BE to be disconnected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "removes AD *when AD is present* and BD/CE are present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+CD, disconnected=-AD."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The map contains exactly AD, BD, BE, and CE before pressing K3.",
+            "expected_from_rule": "Remove BE only."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "BE is present and the AD removal condition also holds, so both K3 clauses require different removals for the same press. The skill gives neither edit priority at selection.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Toggles BE track",
+              "action": "Remove BE."
+            },
+            {
+              "id": "S1",
+              "quote": "removes AD *when AD is present* and BD/CE are present",
+              "action": "Remove AD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected"
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE"
+            }
+          ],
+          "example": {
+            "facts": "The map contains exactly AD, BD, BE, and CE before pressing K3.",
+            "expected_from_rule": "Remove BE only."
+          }
+        }
+      ]
+    }
+  }
+]

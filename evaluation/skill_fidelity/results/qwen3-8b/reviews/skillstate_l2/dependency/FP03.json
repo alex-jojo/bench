@@ -1,0 +1,312 @@
+[
+  {
+    "key": "dependency-FP03-skillstate_l2",
+    "family": "dependency",
+    "instance": "FP03",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/dependency/FP03/SKILL.md",
+    "source_sha256": "ea74bacd02af3405b7e7de5ed74c493cd77ae518a077897cda62f41ae5a54ca1",
+    "rules_sha256": "9ec2945c14955f114df2df2d9687ac120f6fa6241f6a3c448bf6b38ca2dbe803",
+    "input_sha256": "9c40bce6d673270adaa2a80cff65d64c685086d55ee0f312fba47686889962ed",
+    "batch": "original",
+    "request_sha256": "0eb7de28721a7d940e0ee777a80b4bd27876653c4138fbf2b885e1234d7ee971",
+    "result_sha256": "47b36c28f2f8d6802564c63801cf80ac05624a480e88058908c7f4b3c8a2fb8c",
+    "usage": {
+      "input_tokens": 18638,
+      "output_tokens": 8892,
+      "reasoning_output_tokens": 6421
+    },
+    "review": {
+      "case_id": "f9bf9e648ebd053f0c1b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says cut_openings produces walls_with_openings when door_positions is available on a walls_with_openings order. R5 also requires wall_solids, which can still be missing after the door positions are resolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'walls_with_openings' and 'door_positions' in available_outputs, add 'walls_with_openings' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"wall_solids\",\"door_positions\"]"
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "A walls_with_openings order has sufficient resources. After producing wall_network, it built wall_footprints, traced room_boundaries, and resolved door_positions. It has yet to extrude the walls.",
+            "expected_from_rule": "Run extrude_walls next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The cut_openings branch is limited to walls_with_openings orders. The skill set gives no cut_openings guidance for a complete_model order with wall_solids and door_positions ready and walls_with_openings still missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'walls_with_openings'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says build_wall_footprints adds wall_footprints whenever they are absent. That trigger also matches at the start of an order with only source_sheets, when R7 excludes the operation because wall_network is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'wall_footprints', add 'wall_footprints' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "all required input outputs are [\"wall_network\"]"
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ],
+          "example": {
+            "facts": "A walls_with_openings order starts with source_sheets as its only available output and enough calls and work units to finish.",
+            "expected_from_rule": "Run calibrate_east_sheet or calibrate_west_sheet next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says resolve_door_positions produces door_positions on a door_positions order as soon as the listed drawing outputs are available. Those outputs are already available after split_intersections, before room_boundaries, which R8 requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'door_positions' and available_outputs contains ['assembled_plan', 'east_metric', 'west_metric', 'split_axes', 'wall_axes'], add 'door_positions' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "all required input outputs are [\"room_boundaries\"]"
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order has sufficient resources. It calibrated both source sheets, stitched them, extracted wall_axes, and split the intersections. Its inventory ends at split_axes, with wall_network and room_boundaries still missing.",
+            "expected_from_rule": "Run weld_endpoints next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The resolve_door_positions branch covers only door_positions orders. The skill set leaves the operation unguided on walls_with_openings and complete_model orders when room_boundaries are ready and door_positions is still needed for cut_openings.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'door_positions' and available_outputs contains"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "[\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "require all of [\"floor_slabs\",\"walls_with_openings\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The west calibration branch leaves the action unguided when source_sheets are ready, west_metric is needed, and east_metric has yet to be produced. R9 lets west calibration run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'east_metric' and 'source_sheets'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The east calibration branch leaves the action unguided when source_sheets are ready, east_metric is needed, and west_metric has yet to be produced. R10 lets east calibration run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "'source_sheets' in before_outputs and 'west_metric' in before_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The extract_wall_axes branch covers only floor_slabs and door_positions orders. The skill set gives no guidance for extracting the still-needed wall_axes from assembled_plan on walls_with_openings or complete_model orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output is 'floor_slabs' or 'door_positions'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "all required input outputs are [\"wall_axes\"]"
+            },
+            {
+              "id": "R16",
+              "quote": "require all of [\"walls_with_openings\"]"
+            },
+            {
+              "id": "R17",
+              "quote": "[\"floor_slabs\",\"walls_with_openings\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists processing actions but leaves unstated the instance rule that processing is restricted to the tools named in processing. The shared public catalog also lists calibrate_mosaic.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The publication note gives presence of required_output as an example and leaves the full acceptance sets unspecified. In particular, the skill never states that complete_model requires both floor_slabs and walls_with_openings in the confirmed inventory.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Publication success depends on additional prerequisites not captured by this rule (e.g., presence of required_output)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

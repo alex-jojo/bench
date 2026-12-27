@@ -1,0 +1,160 @@
+[
+  {
+    "key": "dependency-R01-qwen_one",
+    "family": "dependency",
+    "instance": "R01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/R01/SKILL.md",
+    "source_sha256": "e6ae1921e888d56e1b91549a71f4afe29a19c94096879bc581108d8d02cf9347",
+    "rules_sha256": "b622bc309d69a3cce26521d60a060544bb1c23012b28d1844602641438e3cfb0",
+    "input_sha256": "945234cbb14560f8c72cf39c1aad7486496cc35d06b10dc249eb41b5c90fa66c",
+    "batch": "original",
+    "request_sha256": "bbe9dc2f7c70a59bc05db763039b6f4b9918591d791ae8d7201ea44678dc28b8",
+    "result_sha256": "2c8234472364ac05292c92d9c4a5becb9b7d90311357af12453c8d74e789c930",
+    "usage": {
+      "input_tokens": 17275,
+      "output_tokens": 4364,
+      "reasoning_output_tokens": 3370
+    },
+    "review": {
+      "case_id": "0793d043e45792126e68",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The store handoff example places indexing before dictionary loading, but the skill never states that `load_dictionary` requires `account_index`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`index_accounts` → 3. `load_dictionary`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies `dictionary_attached` as a prerequisite for store expansion. A worksheet with `period_expanded` can expand the exposed store group before the dictionary is loaded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "failed to expand `store_expanded` after missing prerequisites (e.g., `dictionary_attached`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes period and store expansion as parallel operations. On a worksheet requiring both, `expand_period` must first produce the `period_expanded` input for `expand_store`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Trajectories like `R02` and `R08` expand `period` and `store` in parallel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves out the dependency chain from `store_expanded` through `expand_account` to the `source_rows` required for mapping.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies dictionary loading as preparation for mapping but omits `account_index` as a direct prerequisite for `map_lines`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Load the dictionary (`load_dictionary`) before mapping lines (`map_lines`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection violates the minimum-call requirement. When a worksheet needs `period_expanded` and already has `base_worksheet` and an available work unit, `expand_period` followed by `publish` completes the order in two calls. Inspection adds a third.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` to verify prerequisites before critical operations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

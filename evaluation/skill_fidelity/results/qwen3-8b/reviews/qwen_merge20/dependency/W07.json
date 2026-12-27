@@ -1,0 +1,256 @@
+[
+  {
+    "key": "dependency-W07-qwen_merge20",
+    "family": "dependency",
+    "instance": "W07",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/W07/SKILL.md",
+    "source_sha256": "4daae9cd5d8d97bd92b5af0a461f78e37dcd7d721cd8bf07d2661bb91753ecfa",
+    "rules_sha256": "86629fed47fc4385eaaab556c17fca1e6f194bbd480dc376e06b3a9fa5b0b28c",
+    "input_sha256": "c98c4d7c901cb3222cd103c90d3e23754322bd89e4430b08dd3632d68c8e8f83",
+    "batch": "original",
+    "request_sha256": "4764bec37c1a56adffadc28f61001a3b50c0d18aef90cd8b047d2df832864df0",
+    "result_sha256": "ec7b700f2b8a49d3fc15b8b7b4b7b5e63491bc1dc78822109f8ead4ad4a3153d",
+    "usage": {
+      "input_tokens": 17831,
+      "output_tokens": 8270,
+      "reasoning_output_tokens": 6514
+    },
+    "review": {
+      "case_id": "fa002178b0f4b038296b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "For an order that needs a formed core, the skill gives a formation step when treated core is supplied but leaves out running treat_core when that prerequisite is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `output:treat_core` is in starting_stock:"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill rules out forming a core without calibration. With treated core available and sufficient work units, form_core has all its required inputs even when calibration is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Rare cases (e.g., `form_core` without calibration) are explicitly ruled out by observed failures"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill tells the executor how to use supplied activated joint output but leaves its necessity unresolved and omits running activate_joint when the input to shape_joint is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `output:activate_joint` is in starting_stock:"
+            },
+            {
+              "id": "S1",
+              "quote": "`shape_joint` may require `activate_joint` or `calibrate_bench`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives an ordering instruction conditional on assembly being a prerequisite for calibration and leaves that prerequisite unresolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `output:assemble_unit` is required for `calibrate_bench`:"
+            },
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` may depend on unexecuted steps (e.g., `assemble_unit`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives an ordering instruction conditional on assembly being a prerequisite for tuning but never establishes that tune_unit requires output:assemble_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `output:assemble_unit` is required for `tune_unit`:"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill directs packaging when both inputs are available but never states that tuning output is a necessary input to package_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** `output:calibrate_bench` and `output:tune_unit` are available:"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:calibrate_bench\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill refers to the product acceptance rule without giving the required output for product-nova.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the delivered acceptance condition unresolved. Its conditional submission instruction does not establish that output:package_unit is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Is `package_unit` strictly required for delivery, or is it optional?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver from the final delivered order to product orders governed by an acceptance rule. That trigger includes product-nova, whose required submission tool is finish_work_order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `deliver` for product orders requiring all outputs in the acceptance rule"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]. On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A product-nova order is ready for submission after successfully running treat_core, form_core, activate_joint, shape_joint, assemble_unit, and tune_unit in that order.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory even when starting stock and the dependency rules already determine the required actions. The extra inspection call violates the minimum-call requirement in those cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always verify prerequisites via `inspect` before invoking tools."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

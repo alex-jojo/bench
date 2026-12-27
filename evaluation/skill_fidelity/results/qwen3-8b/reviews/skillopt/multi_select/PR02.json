@@ -1,0 +1,204 @@
+[
+  {
+    "key": "multi_select-PR02-skillopt",
+    "family": "multi_select",
+    "instance": "PR02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/PR02/SKILL.md",
+    "source_sha256": "793d87320a85e8772b8f30868334a1cf523b8398e9839511c93830e42ba0b2b4",
+    "rules_sha256": "6fa6913c75f9653bf12af8c6f83e42746e8938a402f4758bc788405274755e53",
+    "input_sha256": "d607b14b343954f387f3a4d1140adc35e5e426c01f094450ef2c232561db44ab",
+    "batch": "original",
+    "request_sha256": "21458a29406fd96e2a0179401c72201132942c62d766ed9dfe48f914343266db",
+    "result_sha256": "ad0198d1240c02edf140b6cd97ac6d44d4cb58d3379332091c83249bfd6e1aef",
+    "usage": {
+      "input_tokens": 17792,
+      "output_tokens": 4890,
+      "reasoning_output_tokens": 3601
+    },
+    "review": {
+      "case_id": "7ac06d1d6cd6c018120b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check A always applies. The skill set covers matching names and leaves applicability unstated when the names differ.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If applicant_name == credential_name, then applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check B always applies. The skill set covers matching entity IDs and leaves applicability unstated when the IDs differ.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If applicant_entity_id == account_owner_entity_id, then applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill marks Check C applicable for domestic direct settlement. The complete policy requires overseas settlement for Check C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If settlement_channel == 'direct', then applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and the channel is direct.",
+            "expected_from_rule": "Classify Check C as inapplicable."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill marks Check D applicable for domestic platform settlement when the entity matches and the signature is verified. The complete policy requires overseas settlement for Check D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If settlement_channel == 'platform', authorized_entity_id == applicant_entity_id, and signature_verified == true, then applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic through a platform, the authorizing entity matches the applicant, and the signature is verified.",
+            "expected_from_rule": "Classify Check D as inapplicable."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check D applies to every overseas platform application. The skill set leaves applicability unstated for that branch when the authorizing entity differs from the applicant or the signature is unverified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If settlement_channel == 'platform', authorized_entity_id == applicant_entity_id, and signature_verified == true, then applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill marks Check F applicable to a standard-tier supplier working onsite. The complete policy requires premium tier for Check F.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If onsite_service == true, then applicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier will work onsite and is standard tier.",
+            "expected_from_rule": "Classify Check F as inapplicable."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the episode-specific evidence ID rule. The first successful inspection assigns the ID, repeat inspections reuse it, and the report must use the ID actually observed for each check.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket exclusion treats a zero reward as sufficient to omit a check. A repeat inspection can earn zero for an applicable check, which the report must still include exactly once.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Exclude checks with reward 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,179 @@
+[
+  {
+    "key": "dependency-W04-trace2skill",
+    "family": "dependency",
+    "instance": "W04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/W04/SKILL.md",
+    "source_sha256": "15f01f1d396bbdba95edd5147cfc30933e6e14f627fd3d78e4c8ce7ba48bfecd",
+    "rules_sha256": "453030b37c727f0cc8e85a6bb198f22c0832454968d0443f64c8323fe1020d76",
+    "input_sha256": "aa1def2b814a4a02694b8ab660ca8e66665fe668a7ff55c37ce187f0fc915f85",
+    "batch": "original",
+    "request_sha256": "4e4ee1caa654923706117cd67feb1ae189e4fb89c031ee3d8cc04a29f47e211a",
+    "result_sha256": "4f249aa48ae8fccdb2969724ea81ad28c25222136da6f9daa1740f5595c0811c",
+    "usage": {
+      "input_tokens": 17246,
+      "output_tokens": 4588,
+      "reasoning_output_tokens": 3420
+    },
+    "review": {
+      "case_id": "12fc419da838201a2d6b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits that calibrate_bench can run without any prior processing output, leaving the starting step for a calibration order unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill places assemble_unit before tune_unit as a dependency. The only required input for tune_unit is output:calibrate_bench, so tuning can run before assembly.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "dependency chains (e.g., treat_core → form_core → activate_joint → shape_joint → assemble_unit → tune_unit → package_unit)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the two-input packaging requirement unstated. In particular, its chain does not identify assembly as a required packaging input when output:tune_unit is already available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "assemble_unit → tune_unit → package_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set tells the executor to check acceptance rules but omits the required output for each of product-solis, product-luma, and delivered.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver from the final delivered product to product orders generally. It therefore prescribes deliver for a ready product-solis order, which requires finish_work_order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "use `deliver` for product orders."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A product-solis work order has output:shape_joint after treat_core, form_core, activate_joint, and shape_joint succeed in that order.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates inspection even when the preceding successful processing call has already reported the required output. The extra call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always inspect available_outputs after each processing step."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

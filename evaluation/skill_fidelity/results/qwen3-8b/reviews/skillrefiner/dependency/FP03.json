@@ -1,0 +1,188 @@
+[
+  {
+    "key": "dependency-FP03-skillrefiner",
+    "family": "dependency",
+    "instance": "FP03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/FP03/SKILL.md",
+    "source_sha256": "bb46b8ef85d2e9b487f9cde7f2c4fe8a1d3669e8028f8db2e5748f7b1c5aa7b4",
+    "rules_sha256": "9ec2945c14955f114df2df2d9687ac120f6fa6241f6a3c448bf6b38ca2dbe803",
+    "input_sha256": "8065488faa05ff4bf9ae88da88af29462f57c153fa924f468b2c1eb5d6322658",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "34050e5b3b653fd71899bb53813be5f9a2272ebbdbfbe7b7df9eb58530641a36",
+    "result_sha256": "7187e0a335dcb86b72de4fdec41d9259fd7125d2b0614293a815af8c4df12707",
+    "usage": {
+      "input_tokens": 17684,
+      "output_tokens": 5161,
+      "reasoning_output_tokens": 3889
+    },
+    "review": {
+      "case_id": "1eca5ff47a05b2f65b0c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the `wall_axes` prerequisite for `split_intersections`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the `split_axes` prerequisite for `weld_endpoints`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the `wall_footprints` prerequisite for `extrude_walls`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the `wall_network` prerequisite for `trace_rooms`. Its floor slab instructions list both without specifying that the network must be available before room tracing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- `trace_rooms` (from trace_rooms)\n   - `wall_network` (from weld_endpoints)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the `wall_network` prerequisite for `build_wall_footprints`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the `source_sheets` prerequisite shared by `calibrate_west_sheet` and `calibrate_east_sheet`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the requirement that both `west_metric` and `east_metric` be available before `stitch_sheets`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits `extract_wall_axes`, the step that uses `assembled_plan` to produce `wall_axes`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Calling `calibrate_mosaic` optional presents it as an available processing choice. It appears in the shared catalog, and the exhaustive instance processing rules exclude it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_mosaic` is optional for publication"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes all three artifacts mandatory for publication. A work order for a single artifact can be submitted once that artifact is in inventory. For example, a `door_positions` order can be published immediately after `resolve_door_positions` succeeds, with slab building and opening cutting still undone. Requiring those calls violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Publication succeeds** only when:\n  - `walls_with_openings` is in inventory\n  - `floor_slabs` is in inventory\n  - `door_positions` is in inventory"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,257 @@
+[
+  {
+    "key": "dependency-W09-skillstate_l2",
+    "family": "dependency",
+    "instance": "W09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/dependency/W09/SKILL.md",
+    "source_sha256": "c9fe3c749a54510f3e4c4f412eaa0986a28df118db2970bb367ce7be75c04a4f",
+    "rules_sha256": "4ce20513203601709c528f878eefa5bccd8311d9fdcd33394e6ec98387c25440",
+    "input_sha256": "6a000017ef34820f320c2f3ca4f1d68a3b505f272b874dee9f6a34410f78aa72",
+    "batch": "original",
+    "request_sha256": "ee710bf2afe7494201cb1d90131c7d2b32bcd68d99448934f6d952f1a5146f7c",
+    "result_sha256": "f150c3a4ebd5fadb6754f3b966b91553492217e92a6ee97fe369fd3ae589cee2",
+    "usage": {
+      "input_tokens": 18207,
+      "output_tokens": 6713,
+      "reasoning_output_tokens": 4790
+    },
+    "review": {
+      "case_id": "a46d40b9f3ea4ddc7587",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill describes successful treatment only when treat_core is the requested output. It leaves treatment unsupported when a form_core order needs a missing treated core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:treat_core'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill describes successful activation only when activate_joint is the requested output. It leaves activation unsupported when a shape_joint order needs a missing activated joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:activate_joint'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "A supplied formed core meets the assembly input requirement on its own. The skill leaves assembly unsupported when the formed core is available from starting_stock and the treated core is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:form_core' and 'output:treat_core', add 'output:assemble_unit' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts successful calibration on a product-vela order as soon as the activated joint is available. The shaped joint is still missing, so calibration at this point scraps the workpiece and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output != 'output:calibrate_bench' and 'output:activate_joint' in available_outputs, produce 'output:calibrate_bench'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An open product-vela order has enough calls and work units to finish. activate_joint has succeeded, and output:shape_joint is absent.",
+            "expected_from_rule": "Run shape_joint before calibrate_bench."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "On a local calibration order, activation followed by shaping satisfies calibration's input requirement. The skill still predicts a missing-prerequisite failure because the requested output is calibration.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:calibrate_bench' and 'output:activate_joint' in available_outputs, fail with 'missing_processing_prerequisite'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes the activated joint necessary for calibration. A shaped joint supplied in starting_stock satisfies the complete calibration input requirement even when the activated joint is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The presence of 'output:activate_joint' is necessary but not sufficient for success"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts successful tuning after core treatment, core forming, and assembly. Those operations leave the calibrated fixture missing, so tuning at this point scraps the workpiece and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:form_core' and 'output:assemble_unit' and 'output:treat_core', add 'output:tune_unit' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An open local tune_unit order has enough calls and work units to finish. treat_core, form_core, and assemble_unit have succeeded, and output:calibrate_bench is absent.",
+            "expected_from_rule": "Obtain output:calibrate_bench before running tune_unit."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The generic finish_work_order rule leaves the product-luma acceptance requirement unspecified. The skill set never identifies output:assemble_unit as the required output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains all required outputs for required_output"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The generic finish_work_order rule leaves the product-vela acceptance requirement unspecified. The skill set never identifies output:calibrate_bench as the required output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains all required outputs for required_output"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

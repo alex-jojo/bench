@@ -1,0 +1,318 @@
+[
+  {
+    "key": "dependency-W04-skillopt",
+    "family": "dependency",
+    "instance": "W04",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/W04/SKILL.md",
+    "source_sha256": "f2083e59e153b41902223ad17f18715eaade594eda6b442eb7d234ad37d78d17",
+    "rules_sha256": "453030b37c727f0cc8e85a6bb198f22c0832454968d0443f64c8323fe1020d76",
+    "input_sha256": "3f7aaae6863366eb3799a533bb10f2ce142cd8aaba3923a0aa46299216bda813",
+    "batch": "original",
+    "request_sha256": "d69774e1ad1ff54dfbb929d296d2f47a8cc5384639a5588fe5960759ed0306e6",
+    "result_sha256": "43875523a3de6e037e98ed310c6467d2eaba2bf9853bcc0fe3070468f4cd1535",
+    "usage": {
+      "input_tokens": 17433,
+      "output_tokens": 7587,
+      "reasoning_output_tokens": 5129
+    },
+    "review": {
+      "case_id": "3d133ce45d12bfcfccdb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes shape_joint and calibrate_bench mandatory inputs to form_core. R2 specifies treat_core as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**form_core**: Requires `shape_joint` and `calibrate_bench` (outputs) as inputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For this delivery order, the ordered decisions put form_core before shape_joint, while the processing prerequisite puts shape_joint before form_core. Both instructions apply with the two outputs missing, and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If target == 'delivered': `treat_core` → `form_core` → `activate_joint` (requires `calibrate_bench`) → `shape_joint`",
+              "action": "Run form_core before shape_joint."
+            },
+            {
+              "id": "S1",
+              "quote": "`form_core` and `activate_joint` require `shape_joint` and `calibrate_bench` to be completed before execution.",
+              "action": "Complete shape_joint before running form_core."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "On a delivered order, treat_core and calibrate_bench have succeeded. form_core and shape_joint are both missing.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes shape_joint and calibrate_bench mandatory inputs to activate_joint. R3 specifies form_core as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**activate_joint**: Requires `shape_joint` and `calibrate_bench` (outputs) as inputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The product-solis sequence puts activate_joint before shape_joint. The activate_joint dependency requires shape_joint to be available first. Both outputs are missing at this decision, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If target == 'product-solis': `treat_core` → `form_core` → `activate_joint` → `shape_joint`",
+              "action": "Run activate_joint before shape_joint."
+            },
+            {
+              "id": "S1",
+              "quote": "**activate_joint**: Requires `shape_joint` and `calibrate_bench` (outputs) as inputs. Acceptance: both must be available.",
+              "action": "Complete shape_joint before running activate_joint."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ],
+          "example": {
+            "facts": "On a product-solis order, treat_core and form_core have succeeded. activate_joint and shape_joint are both missing.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes form_core and tune_unit mandatory inputs to shape_joint. R4 specifies activate_joint as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**shape_joint**: Requires `form_core` and `tune_unit` (outputs) as inputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The delivery sequence puts shape_joint before tune_unit. The processing dependency requires tune_unit to complete first. Both outputs are missing and needed for the delivery, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` → `assemble_unit` → `tune_unit` → `package_unit` → `deliver`",
+              "action": "Run shape_joint before tune_unit."
+            },
+            {
+              "id": "S1",
+              "quote": "`tune_unit` must complete before `shape_joint` can execute.",
+              "action": "Run tune_unit before shape_joint."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ],
+          "example": {
+            "facts": "A delivered order starts with output:activate_joint and output:calibrate_bench available, shape_joint and tune_unit both missing, and work units available.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes form_core, activate_joint, and calibrate_bench prerequisites for assemble_unit. R5 specifies shape_joint as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit**: Requires `form_core`, `activate_joint`, and `shape_joint` (outputs) as inputs."
+            },
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` must complete before `assemble_unit` can execute."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes all four Group 1 outputs mandatory inputs to tune_unit. R7 specifies calibrate_bench as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**tune_unit**: Requires `assemble_unit`, `form_core`, `activate_joint`, and `shape_joint` (outputs) as inputs (Group 1)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes assemble_unit and package_unit mandatory for product-solis acceptance. R9 requires only shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`product-solis` requires `assemble_unit` and `package_unit` to be present in `available_outputs` before submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The instance-wide skill set gives no acceptance requirement for product-luma. The general instruction to satisfy the target's acceptance rule leaves its required assemble_unit output unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes assemble_unit a separate requirement for delivery acceptance. R11 requires only package_unit at submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If target is `delivered`, `deliver` requires `package_unit` and `assemble_unit`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the activation sequence to any single-output order. Treatment is required on the activation chain when its inputs are missing, but the skill also prescribes treat_core first for a calibration-only order. Calibration has no prerequisites, so P1 excludes that extra call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If target is specific output (e.g., `output:activate_joint`): `treat_core` → `form_core` → `activate_joint` → `finish_work_order`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:calibrate_bench. The output is missing, calibrate_bench has yet to run, and one work unit is available.",
+            "expected_from_rule": "Run calibrate_bench, then finish_work_order."
+          }
+        }
+      ]
+    }
+  }
+]

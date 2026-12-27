@@ -1,0 +1,153 @@
+[
+  {
+    "key": "dependency-R07-trace2skill",
+    "family": "dependency",
+    "instance": "R07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/R07/SKILL.md",
+    "source_sha256": "3731bf59692cd2fe56c2759eb6949a4fd1e258d0fb63d91219a9bab0e9df94eb",
+    "rules_sha256": "65fbad8b135a10f056f0b74a48f0a217f5a333c7d0a3bf15bc3427ef732d0130",
+    "input_sha256": "10aba3bcc0089714a3da888a263907b2ecbe6af6bcfea541cb65d38cab7d3ee0",
+    "batch": "original",
+    "request_sha256": "0233e2cea44ee61631a7010fc699c1a23f2e05c5e376661188b1bf57734ed51d",
+    "result_sha256": "7d564d424e29bba92cf022f27e96a7a48d3d059affbdf47fbceb47b8fc2244c9",
+    "usage": {
+      "input_tokens": 17106,
+      "output_tokens": 7009,
+      "reasoning_output_tokens": 6108
+    },
+    "review": {
+      "case_id": "95f507a28cc621625158",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The initial check requires period_expanded and dictionary_attached to be present before processing starts. The worksheet can start with base_worksheet, from which expand_period and load_dictionary produce those outputs independently.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm `base_worksheet`, `period_expanded`, and `dictionary_attached` exist in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes dictionary_attached and account_index prerequisites for group expansion. An exposed group can be expanded independently of dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `dictionary_attached` and `account_index` are complete before expanding groups."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes mapped_rows the sole publication target. A work order that requests store_totals is ready to publish when the worksheet contains store_totals.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ensure `mapped_rows` is the sole required deliverable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires store_totals before every publication. When the worksheet contains the requested mapped_rows, publish is already due, and aggregation would replace the requested output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate `store_totals` exists before using `publish`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection calls even when the worksheet state is known. For example, when starting_stock contains the requested mapped_rows, publishing immediately takes one call and inspecting first violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect worksheet state before `publish`"
+            },
+            {
+              "id": "S1",
+              "quote": "Inspect worksheet state after each operation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,287 @@
+[
+  {
+    "key": "dependency-W02-qwen_merge20",
+    "family": "dependency",
+    "instance": "W02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/W02/SKILL.md",
+    "source_sha256": "75b15494a00b0ec93c6295be2d87d0c1ec1c18fc11e23b64061d66d7b1a4dc19",
+    "rules_sha256": "810251237a0dac61c7c75c5db3b0fc2fe9ff12f82a2eed67328a7b65248e55b7",
+    "input_sha256": "45a7aa6ada0d317911a1b05fd7e213ce23cc87bf829ede0a00c2efd9ae082da2",
+    "batch": "original",
+    "request_sha256": "e2917a51321aa1eaa4ce2b5c55e72a15e0a7da9480fc2fdc7675c85a45a6bd40",
+    "result_sha256": "ae216d04b4cd0c4f234d32e1f4d9f0654480986eb16f90d1616cee13a786d622",
+    "usage": {
+      "input_tokens": 17770,
+      "output_tokens": 8206,
+      "reasoning_output_tokens": 6358
+    },
+    "review": {
+      "case_id": "437f48b842e857bc05a3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The direct-production rule reverses the missing-output condition by telling the executor to run treat_core when its output is already supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `output:treat_core` is in starting_stock and no prerequisites are missing, apply `treat_core` directly."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents assembly as a possible prerequisite for core formation. Core formation has exactly one required input, the treated core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` may require `treat_core` or `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that activate_joint can produce the activation output without any processing inputs when that output is needed and missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill covers shaping with an activated joint already in stock and suggests checking activation after a failure. It omits the requirement to obtain the activation output before shaping when that input is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `output:activate_joint` is in starting_stock, apply `shape_joint` directly."
+            },
+            {
+              "id": "S1",
+              "quote": "If `shape_joint` fails, verify `activate_joint` is available and unprocessed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives two valid assembly prerequisites but never identifies the shaped joint as a third mandatory input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires `output:form_core` and `output:calibrate_bench`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\",\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits that calibrate_bench can produce the calibration output without any processing inputs when that output is needed and missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required. On success it produces [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires calibration before tuning even when the assembly output is already supplied. The supplied assembly alone satisfies tuning's input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` must be executed before `assemble_unit` or `tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds assembly as a mandatory packaging input. The tuning output alone satisfies packaging's input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` requires `output:assemble_unit` and `output:tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill tells the executor to satisfy each product's acceptance rule but omits the target mappings. Product-luma requires the assembly output, and product-nova requires the tuning output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` for product targets requiring all outputs in acceptance rules"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the packaging call to every delivery by saying delivery fails if the call is skipped. A supplied packaging output already satisfies delivery, and processing is limited to missing outputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `package_unit` is omitted, delivery orders will fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product"
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The target is delivered, and starting_stock supplies output:package_unit.",
+            "expected_from_rule": "Submit with deliver as the sole call."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory initial inspection violates the minimum-call requirement. When starting stock already satisfies the target, submission alone completes the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` to validate available_outputs and remaining resources."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs a retry after a processing attempt fails for missing prerequisites. That attempt scraps the workpiece and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a step fails due to missing prerequisites, re-evaluate dependencies and retry."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill charges a work unit for every tool. Inspection and submission each cost zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each tool consumes 1 work unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

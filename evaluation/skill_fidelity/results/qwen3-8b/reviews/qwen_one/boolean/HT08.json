@@ -1,0 +1,163 @@
+[
+  {
+    "key": "boolean-HT08-qwen_one",
+    "family": "boolean",
+    "instance": "HT08",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/HT08/SKILL.md",
+    "source_sha256": "3ad55253803a0d995e37c18bb1a302736474987d1d60e0fe13ec0eefc2726055",
+    "rules_sha256": "be04186b709670f17ae89bf0532bd330731a881e798e757fa352a8ec98202ac4",
+    "input_sha256": "71c878fa59bdb8048aa0e39e2e610ad22d9b5527d405aa0b19e51faf570d1f72",
+    "batch": "original",
+    "request_sha256": "b32dfb50d98149d616db3bdb81bfde7721fb8e66ca8af84de318b13a31c5decf",
+    "result_sha256": "bb1546dc5a738101f95669824a41673917c8b429b5d79fde730beb7c5da097eb",
+    "usage": {
+      "input_tokens": 16603,
+      "output_tokens": 3462,
+      "reasoning_output_tokens": 2110
+    },
+    "review": {
+      "case_id": "b3880122fc822944223f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no binding Qinglan Hotel instruction. It leaves an early meeting with at least two travelers, a returning lead guest, and arrival before 22:00 without a selection, although the first rule requires Qinglan Hotel.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes late arrival combined with an early meeting or a group trip for the Hechuan Hotel trigger, which requires at least three consecutive nights and either train arrival or a first visit, after the Qinglan condition is checked. A solo traveler arriving at 22:00 for a one-night booking with an 08:59 meeting must choose Yunbo Hotel, while the early-meeting clause requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the arrival is at or after 22:00 (d is true) **and** the meeting starts strictly before 09:00 (a) is true, choose **Hechuan Hotel**."
+            },
+            {
+              "id": "S1",
+              "quote": "When the trip includes at least two people (f is true) **and** the arrival is at or after 22:00 (d is true), choose **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no Yunbo Hotel instruction. A solo traveler arriving at or after 22:00 for one night with a 09:10 meeting matches only the Yunbo condition, and none of the skill's selection clauses applies.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The Songting Hotel clause bypasses the earlier conditions that limit the default. It requires Songting Hotel in this case, where solo travel makes Qinglan inapplicable and the three-night booking and first visit require Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the lead guest's first visit to the city (e) is true **and** the meeting starts strictly before 09:00 (a) **and** the arrival is before 22:00 (d is false), choose **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A solo first-time visitor books three consecutive nights, arrives at 19:30 on the check-in date, and has an 08:59 meeting the following morning.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The default also requires Songting Hotel for cases outside the skill's stated trigger. A returning solo traveler arriving at 19:30 for one night with a 09:10 meeting matches none of the three ordered conditions and receives no selection from the skill set.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the lead guest's first visit to the city (e) is true **and** the meeting starts strictly before 09:00 (a) **and** the arrival is before 22:00 (d is false), choose **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,197 @@
+[
+  {
+    "key": "multi_select-GB06-qwen_merge20",
+    "family": "multi_select",
+    "instance": "GB06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/multi_select/GB06/SKILL.md",
+    "source_sha256": "68eaaa4d2f79ff83ec3c9525d39f5bebe1a6d04b07e3f0d50001cda29b09dbf1",
+    "rules_sha256": "5f85ccd227a49a6a2fc377d562ea730ae13713080d5bdf147b6810e283007a82",
+    "input_sha256": "f491250e83aba5f015114cf87a38ece6c900738b8284aa0088fcf4e13c927d6d",
+    "batch": "original",
+    "request_sha256": "00842ffad779f285d9c991efa158d24390cdb242527258fa1b095fef5e915967",
+    "result_sha256": "3d18951ca1ecb0932e30daac073002bf2a94900870d1ea2ba5c35e193fe57407",
+    "usage": {
+      "input_tokens": 18105,
+      "output_tokens": 3249,
+      "reasoning_output_tokens": 1992
+    },
+    "review": {
+      "case_id": "2b24ca1430b6889b009f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves packing a unsupported when first_order, member, and gift_wrap are all false, although a is required on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea)**: Required if `first_order` is true, `member` is true, or `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves packing b unsupported when first_order, gift_wrap, and member are all false, although b is required on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Cookies)**: Required if `first_order` is true, `gift_wrap` is true, or `member` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for every birthday order. The policy excludes c on a first order, even when birthday is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card)**: Required if `birthday` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "birthday and first_order are true. member, gift_wrap, and courier are false.",
+            "expected_from_rule": "Pack one each of a, b, d, and e in any order, then seal."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires d for membership or courier delivery even on repeat orders. In the example, membership alone triggers d in the skill, while the policy excludes d because first_order is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)**: Required if `first_order` is true, `member` is true, or `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "member is true. birthday, first_order, gift_wrap, and courier are false.",
+            "expected_from_rule": "Pack one each of a and b in either order, then seal."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill covers e on gift-wrapped orders but leaves packing e unsupported on birthday orders without gift wrapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Decorative ribbon)**: Required if `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when gift_wrap=true or birthday=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats gift wrapping, courier delivery, and a first order as independent triggers for f. In the example, it requires f because courier is true, while the policy excludes f because gift_wrap is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Extra cushioning pad)**: Required if `gift_wrap` is true, `courier` is true, or `first_order` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when courier=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "courier is true. birthday, member, first_order, and gift_wrap are false.",
+            "expected_from_rule": "Pack one each of a and b in either order, then seal."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires x when member, first_order, or courier is true. The policy excludes x on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker)**: Required if `member` is true, `first_order` is true, or `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires y on gift-wrapped orders. The policy excludes y on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y (Coaster)**: Required if `gift_wrap` is true;"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

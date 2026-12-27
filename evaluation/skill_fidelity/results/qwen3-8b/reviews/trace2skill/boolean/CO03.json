@@ -1,0 +1,113 @@
+[
+  {
+    "key": "boolean-CO03-trace2skill",
+    "family": "boolean",
+    "instance": "CO03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/CO03/SKILL.md",
+    "source_sha256": "9b306cfc110812ded7e62c31604192d75d3993f4058d4402f6243e3a8b29df53",
+    "rules_sha256": "60313a72ec6f87878a5dc1f79bf67b48221185926af13f612a846b1ac31f9c21",
+    "input_sha256": "ab2e0f4decae2c065963f3ce77f78e38cee2dce334f6b7a67acca49e3bd4d188",
+    "batch": "original",
+    "request_sha256": "0a3c408c06d62f23af4a973ba9e9004fb2f1ef108294769d7f0be18499b170c3",
+    "result_sha256": "9e8aa5a73a8f02cb1f3e71271137a329e7630735681228621833c8c942a815c6",
+    "usage": {
+      "input_tokens": 17397,
+      "output_tokens": 2627,
+      "reasoning_output_tokens": 1888
+    },
+    "review": {
+      "case_id": "1dccea9a8f1ca2cfb60c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first original rule requires @example/sdk-tooling for a Python file in the payments module and v2. The skill's first branch assigns that file to @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to @example/payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "An orders test file in models bypasses the first original rule and must go to @example/core. The skill's tests branch assigns it to @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If path starts with `sdk/tests/` (but condition a failed), assign to @example/quality."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `models` directory, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "A generated file under sdk/src/orders/ bypasses both higher-priority original rules and must go to @example/payments. The skill assigns it to @example/sdk-tooling under a replacement trigger based on generated, v2, or models. That trigger is reached only after the skill has routed every payments path, so it is disjoint from the original tooling trigger.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory is `generated`, `v2`, or `models` at any depth, assign to @example/sdk-tooling."
+            },
+            {
+              "id": "S1",
+              "quote": "**Evaluation Order**: a → b → c/d/e → default"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `generated` directory, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When every skill condition fails, all three original conditions also fail. The original default assigns @example/quality. The skill's default assigns @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all conditions fail, assign to @example/core."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

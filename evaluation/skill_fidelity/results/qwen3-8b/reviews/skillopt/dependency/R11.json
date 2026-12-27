@@ -1,0 +1,156 @@
+[
+  {
+    "key": "dependency-R11-skillopt",
+    "family": "dependency",
+    "instance": "R11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/R11/SKILL.md",
+    "source_sha256": "692ef75d247f437f4e71b2df4090b103a1e0ef728f17971c2fc47595658407f2",
+    "rules_sha256": "b83a94d04382d0d698de4f14aeaddfa896b8aed934b6b044c58654b3eb54585e",
+    "input_sha256": "fd9a878fa7cefb1bee341bac0584f0c4c4b7bf7044fad7316261b5942dc2f2bf",
+    "batch": "original",
+    "request_sha256": "b8ec388976edba613f3311301532e160d355a30f6e67252584157654734dc205",
+    "result_sha256": "9f29675687798763f2f40a8a7637732263c70d96d2d1224f564bcac28f971a13",
+    "usage": {
+      "input_tokens": 17069,
+      "output_tokens": 5738,
+      "reasoning_output_tokens": 4736
+    },
+    "review": {
+      "case_id": "3f20f5ee1a266646d869",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The mandatory processing sequences omit the restriction to missing processing, with a skip exception only for `load_dictionary`. In the example, the account branch requires another `expand_account` call even though the supplier already performed it. P1 prohibits that repeat.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If required_output is `store_expanded`: Perform `expand_store`."
+            },
+            {
+              "id": "S1",
+              "quote": "If required_output is `account_expanded`: Perform `expand_account`."
+            },
+            {
+              "id": "S1",
+              "quote": "If required_output is `mapped_rows`: Sequence is `load_dictionary` → `index_accounts` → `map_lines`."
+            },
+            {
+              "id": "S1",
+              "quote": "If required_output is `store_totals`: Sequence is `index_accounts` → `map_lines` → `aggregate`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "P1",
+              "quote": "Publish when the worksheet meets the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The supplier successfully ran `expand_account` on the base worksheet. The order requests `account_expanded`, which is in `starting_stock`.",
+            "expected_from_rule": "Call `publish`."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill leaves out the `store_expanded` prerequisite for `expand_period` and never identifies `expand_period` as the operation that produces `source_rows`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds two prerequisites to `publish`. An order requesting `dictionary_attached` can be published as soon as `load_dictionary` produces it, before either of those operations has run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`expand_period` and `index_accounts` must complete before publication."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection violates the minimum-call requirement when `starting_stock` already confirms that the requested output is available and the order can be submitted immediately.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `inspect` to determine available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns `inspect` a state change that the tool does not perform. Inspection reads the existing worksheet state.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**inspect** adds `base_worksheet` to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P3",
+              "quote": "Read the worksheet's available outputs, operations performed on this order, and remaining resources."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

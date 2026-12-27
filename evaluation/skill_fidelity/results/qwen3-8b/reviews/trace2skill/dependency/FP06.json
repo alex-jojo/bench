@@ -1,0 +1,286 @@
+[
+  {
+    "key": "dependency-FP06-trace2skill",
+    "family": "dependency",
+    "instance": "FP06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/FP06/SKILL.md",
+    "source_sha256": "d6abea265c5414367a1684df60eb03756711f9f075a44bdef6a51a682b67b52d",
+    "rules_sha256": "e47bbc028ba3480a580e5095d000bfdec45e4ce36e18beba6fb64bec069f8d62",
+    "input_sha256": "81aedadedd784c7d49dda959c6acf98a086bd6783216a0a796d0548b0fdd62ef",
+    "batch": "floor_plan_replacement",
+    "request_sha256": "7637346ca24358e5d316fe73c23e1644be08d3442e9a669420e520348b830efe",
+    "result_sha256": "8c4cdcf08ee00c67ee5bd9d12fc2c0e2d7a5a89eac00009dc3f4ec8e13cec838",
+    "usage": {
+      "input_tokens": 17380,
+      "output_tokens": 7931,
+      "reasoning_output_tokens": 5696
+    },
+    "review": {
+      "case_id": "803d3da80fcdc1864ed2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill starts with a prepared inventory and gives no processing guidance for work orders that need to produce assembled_plan, metric_mosaic, wall_axes, split_axes, or wall_network.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes build_floor_slabs mandatory even when floor_slabs is already available. The work order must reuse the supplied output and proceed directly to submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`build_floor_slabs` is mandatory for floor slabs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "The requested deliverable is floor_slabs, and starting_stock includes floor_slabs.",
+            "expected_from_rule": "Call publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The fixed sequence requires extrude_walls after build_wall_footprints even for a floor_slabs order. Wall solids are needed for cutting openings. Floor slabs require room boundaries, which can be traced directly from wall footprints, so extrude_walls is excluded by the instruction to perform only needed processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Execute sequential processing**: `build_wall_footprints` → `extrude_walls`"
+            },
+            {
+              "id": "S1",
+              "quote": "Never repeat operations or skip steps"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A floor_slabs order starts with the items S1 lists and wall_axes. build_wall_footprints has just succeeded. Wall solids, room boundaries, and floor slabs are absent.",
+            "expected_from_rule": "Call trace_rooms next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The processing sequence lists walls_with_openings as a separate processing step. It is the output of cut_openings and has no callable processing tool in this instance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`cut_openings` → `walls_with_openings` → `trace_rooms`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the resolution step, the mandatory sequence requires resolve_door_positions even though the starting inventory establishes that it already ran. The prohibition on repeating operations forbids that same call. Neither skill instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Execute sequential processing**: `build_wall_footprints` → `extrude_walls` → `resolve_door_positions`",
+              "action": "Call resolve_door_positions next."
+            },
+            {
+              "id": "S1",
+              "quote": "Never repeat operations",
+              "action": "Do not call resolve_door_positions again."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "A complete_model order starts with the items S1 lists, including door_positions, plus wall_axes. build_wall_footprints and extrude_walls have just succeeded.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the floor_slabs publication prerequisite to every deliverable. It bars publishing a ready door_positions order without floor slabs, even though immediate publication completes that order in the fewest calls. The same extra prerequisite also restricts walls_with_openings orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only publish when `floor_slabs` appears in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with the items S1 lists and wall_axes. Door positions are available and floor slabs are absent.",
+            "expected_from_rule": "Call publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For complete_model publication, the skill gives a floor_slabs check and a generic instruction to confirm completeness. It never identifies walls_with_openings as the second artifact required in the confirmed inventory for this deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm inventory completeness before using publish tool"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires exactly seven work units and eight calls. A floor_slabs order with room_boundaries supplied and floor_slabs missing needs one work unit and two calls, one to build the slabs and one to publish.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Use exactly 7 work units** (12 → 5) and 8 calls (14 → 6)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

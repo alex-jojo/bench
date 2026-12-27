@@ -1,0 +1,141 @@
+[
+  {
+    "key": "boolean-OD12-trace2skill",
+    "family": "boolean",
+    "instance": "OD12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/OD12/SKILL.md",
+    "source_sha256": "611699344a4d5bdf4194c3eba41fd78d19ee181437cece6445f366f02069a6c7",
+    "rules_sha256": "fa28d01df6a60cf2379ea354ae1655f3283a9a3fa91b999e308e360bac581dc5",
+    "input_sha256": "268f3a6c68a7da809a977c18ffb09b15866128d9ea3142e4c9062937f3134517",
+    "batch": "original",
+    "request_sha256": "e91c5266667127d3c1ca9215be1dcbd4989535f831535ceb78e93ea5069d578f",
+    "result_sha256": "83644b1cdb2c5883d2d60c425dfed5335c565a0dcdb69a9ca5c3a6ad26a29d60",
+    "usage": {
+      "input_tokens": 16619,
+      "output_tokens": 3383,
+      "reasoning_output_tokens": 2484
+    },
+    "review": {
+      "case_id": "f51df1b48e9254b8787b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a AND b for the Double points trigger a AND d AND e, making membership necessary and dropping the subtotal and store-brand requirements.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(a AND b) → Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill moves Double points behind both other promotions. In this example both versions of the Double points trigger hold, but the skill requires CNY 20 off because it checks that promotion first. The original priority requires Double points and rules out CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. Check if (f AND d) is true → apply 'CNY 20 off'.\n2. If false, check if (e AND c) is true → apply 'Free shipping'.\n3. If false, check if (a AND b) is true → apply 'Double points'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off\nc -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A Member places their first order on Saturday. It includes a store-brand item and has a merchandise subtotal of CNY 200 before discounts and excluding shipping.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires f and d together for CNY 20 off. Once the Double points condition fails, either b or f is sufficient, regardless of d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(f AND d) → CNY 20 off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes e necessary for Free shipping. The original rule requires Free shipping whenever c is true and both earlier conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(e AND c) → Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off\nc -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill defines f as Saturday. For a Sunday order, the original definition makes f true and the skill definition makes it false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`f` (Saturday)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "key": "state_prediction-P07-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/P07/SKILL.md",
+    "source_sha256": "781b5e8afbbe0ccf63202408d04ae52833756f3d92ef4ec87fc2edaf1a8ab2b7",
+    "rules_sha256": "25e15e5bcf2f4970f986049ab1c8b8db8db98cf9066f1ee18ce1e9b7107d3dc4",
+    "input_sha256": "bc546f0497a1711c0c4e163e752b405c8f9f6f585da6246b45bd4582e3774567",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "71633160b59c322babe1111fe75e7ee505db1826568bba4bd9449d29918dfb2b",
+    "result_sha256": "052820b84cc1d424bb4be2b7c980391d7bbd5294f299b3c8e4f5f07633940934",
+    "usage": {
+      "input_tokens": 16782,
+      "output_tokens": 3014,
+      "reasoning_output_tokens": 2243
+    },
+    "review": {
+      "case_id": "adaf39ab751c5288735a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the procedure for a supplied rule table. The executor must read rules[glyph] and use the original clicked and neighbor values to look up the neighbor’s final value.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 rule sets the in-bounds right neighbor to 0 for either clicked value. The skill makes the update a toggle conditional on the clicked cell starting at 1. With original values (clicked, right) = (1, 0), the skill changes the right neighbor to 1 and the rule keeps it at 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the cell was 1, **toggle the right neighbor**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a g3 cell starts at 1 and its in-bounds left neighbor also starts at 1, the skill toggles the neighbor to 0 and the rule keeps it at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the cell was **1**, **toggle the left neighbor** (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a g3 cell starts at 0, the skill directs a toggle on the right. The rule sets the in-bounds left neighbor to 1 and leaves the right neighbor unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the cell was **0**, **toggle the right neighbor** (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

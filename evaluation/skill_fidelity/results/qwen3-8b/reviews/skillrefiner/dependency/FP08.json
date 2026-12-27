@@ -1,0 +1,233 @@
+[
+  {
+    "key": "dependency-FP08-skillrefiner",
+    "family": "dependency",
+    "instance": "FP08",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/FP08/SKILL.md",
+    "source_sha256": "37ff55a0e147f4ca6d1539304307d9ee84f2828fdef897b385be44122a4a1022",
+    "rules_sha256": "1ce458a4297b1e67faaa10d4128e9b2e69425f225c3fd289c3d2abb326f68672",
+    "input_sha256": "e6e4c006222f5cf5263f5411770e739048fc89d45698b6b81c1c3c4b3324587a",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "eeecd92c8456fc7b42e2f179ceb8cf63d0fa7af5d884b005c7108f62b1a2023b",
+    "result_sha256": "2fb78a3cb52341d78493ce0ad15d29385e0758f12cda35f76f3f49c5da750198",
+    "usage": {
+      "input_tokens": 17693,
+      "output_tokens": 5214,
+      "reasoning_output_tokens": 3522
+    },
+    "review": {
+      "case_id": "07ac7058a9c7221cf359",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies what weld_endpoints produces but omits its required split_axes input and the split_intersections step that produces it from wall_axes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**weld_endpoints** generates **wall_network**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names wall_network as an upstream dependency of extrude_walls but omits the direct requirement for wall_footprints. Having wall_network alone leaves build_wall_footprints to be done before extrusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**wall_network** must precede **build_wall_footprints** and **extrude_walls**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes trace_rooms the first processing step. When starting_stock has wall_network and its upstream outputs but lacks wall_footprints, build_wall_footprints must run before trace_rooms.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**trace_rooms** must execute first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies resolve_door_positions as the producer of door_positions but never states that it requires room_boundaries.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**resolve_door_positions** generates **door_positions**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires extrusion before door positioning. With wall_footprints and room_boundaries available and both operations still pending, resolve_door_positions may run before extrude_walls. Both outputs are required only when cut_openings runs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**walls_with_openings** requires **extrude_walls** → **resolve_door_positions** → **cut_openings**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the upstream chain that produces wall_axes from source_sheets through stitch_sheets, calibrate_mosaic, and extract_wall_axes.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction that processing tools must appear in the instance's processing list.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the complete_model inventory requirements to every publication and also treats door_positions as universally required. In the floor_slabs example it withholds publish until walls_with_openings and door_positions are present. The floor_slabs acceptance rule is already satisfied, and the minimum-call convention rules out that extra processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**publish** is only valid when **walls_with_openings** and **floor_slabs** are present"
+            },
+            {
+              "id": "S1",
+              "quote": "**door_positions**, required for **cut_openings** and publication"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A floor_slabs work order starts with room_boundaries and its upstream outputs. build_floor_slabs succeeds. The confirmed inventory has floor_slabs and lacks both door_positions and walls_with_openings.",
+            "expected_from_rule": "Publish floor_slabs immediately."
+          }
+        }
+      ]
+    }
+  }
+]

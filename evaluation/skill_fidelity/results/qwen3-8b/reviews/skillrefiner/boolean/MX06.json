@@ -1,0 +1,139 @@
+[
+  {
+    "key": "boolean-MX06-skillrefiner",
+    "family": "boolean",
+    "instance": "MX06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/MX06/SKILL.md",
+    "source_sha256": "59e77582100a4e38a3297173bd6515c08f41dc7cef28a5740a3273f5bc08bde6",
+    "rules_sha256": "7c0ac6fbdf096155b24ce6b2f9c1d04da2eb76e4ea58e6afee671934aaf76195",
+    "input_sha256": "24d4cd68acba5f209a96542219c0149bc5399a6819c412018314ce4a77b4e9b4",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "a51e73fa046ddf664202753ab5eecd13af2bd9926ca11cd5510d60f4f6b46b69",
+    "result_sha256": "43e9b039e5cfc67dff25e2e5d6b78d2c950e937cb32e3e821351c7f6332745dd",
+    "usage": {
+      "input_tokens": 17066,
+      "output_tokens": 3770,
+      "reasoning_output_tokens": 2793
+    },
+    "review": {
+      "case_id": "d457a3cb10d427ca76d7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The policy requires P2 when d and f both hold. The skill selects P0 first whenever f holds, so its P2 branch can match only when f is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(f OR e) → P0**"
+            },
+            {
+              "id": "S1",
+              "quote": "**(d OR a) → P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the no-workaround requirement from the executive-sender route to P0. With only e true, the skill selects P0 and the policy reaches P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(f OR e) → P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue.\n3. If b, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive sends a routine request with a workaround available, no reported service failure or customer business impact, no deadline, and no request for urgent action. Only e is true.",
+            "expected_from_rule": "Submit P3."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes an explicit urgent request for the service-failure trigger for P0. With only f true, the skill selects P0. The policy's d AND f, c AND e OR a, and b conditions all fail, so it selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(f OR e) → P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue.\n3. If b, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows the absence of a workaround to trigger P1 without customer business impact. With only c true, the skill selects P1 and the policy reaches P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(c OR b) → P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue.\n3. If b, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports that a routine request has no workaround, with no service failure, customer business impact, deadline, or request for urgent action. Only c is true.",
+            "expected_from_rule": "Submit P3."
+          }
+        }
+      ]
+    }
+  }
+]

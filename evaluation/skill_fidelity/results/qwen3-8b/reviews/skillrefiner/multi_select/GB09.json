@@ -1,0 +1,151 @@
+[
+  {
+    "key": "multi_select-GB09-skillrefiner",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/multi_select/GB09/SKILL.md",
+    "source_sha256": "5ec6a7d4fe221ec793e6814fea8d8c98237327dc26293385250a2b2b64fd8a48",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "1886daf7746edeae3faa63e7a5236c16ec4f56399e6050dab0452ff6afc6d767",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "39ed85ac9460996e0865d7822001bff6e4ebd9140a098eb0c0369fd9d6ea69bd",
+    "result_sha256": "fdf478037a42fc318653961f4374fc08ccc255da5e972082c8cfba15fab73a71",
+    "usage": {
+      "input_tokens": 17459,
+      "output_tokens": 2005,
+      "reasoning_output_tokens": 1090
+    },
+    "review": {
+      "case_id": "d7bd0daca171fb009597",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The policy always requires a and b. The skill leaves both items unsupported when member and first_order are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea) and b (Cookies)** are required when `member` is true or `first_order` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for an unwrapped birthday order. The complete policy requires both birthday and gift_wrap, so it excludes c in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card)** is required when `birthday` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At the item inclusion decision, birthday is true and gift_wrap, member, first_order, and courier are false.",
+            "expected_from_rule": "Include a and b only. Omit c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes first_order for member as the trigger for d. A nonmember's first order requires d under the skill, while the complete policy excludes d for nonmembers.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)** is required when `first_order` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires e for a gift-wrapped nonmember order. The complete policy requires both gift_wrap and member, so it excludes e in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Decorative ribbon)** is required when `gift_wrap` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At the item inclusion decision, gift_wrap is true and member, birthday, first_order, and courier are false.",
+            "expected_from_rule": "Include a and b only. Omit e."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The policy excludes x and y on every order. The skill limits its guidance to tested conditions and leaves their exclusion unresolved across the instance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker)** and **y (Coaster)** are not required under any tested conditions (unresolved)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never\n- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

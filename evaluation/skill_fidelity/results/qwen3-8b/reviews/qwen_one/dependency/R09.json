@@ -1,0 +1,178 @@
+[
+  {
+    "key": "dependency-R09-qwen_one",
+    "family": "dependency",
+    "instance": "R09",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/R09/SKILL.md",
+    "source_sha256": "60fab551dceb4aa8b1d78ebe6ea140e6184240bcb3df714ef4cba53913229f51",
+    "rules_sha256": "19380edfe4e7049871fc282614ace5fea8ebeec7efe201c6456a771b37c559dc",
+    "input_sha256": "dc3e66f204dc29286b4aa9f1a5fe4c5ceb3a030accb628d9cbd6c32a61915288",
+    "batch": "original",
+    "request_sha256": "09e8670554293cb87237940fb90728d507fc403a4a1e09142fb007db04274cbd",
+    "result_sha256": "27280ff65201daabdeaa7dde0bdab4341b89c62e35c9047ccd002bc9f65f7174",
+    "usage": {
+      "input_tokens": 17400,
+      "output_tokens": 4444,
+      "reasoning_output_tokens": 3214
+    },
+    "review": {
+      "case_id": "08f8221e12586f0852f5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The account_index recipe requires expand_account before index_accounts. When only base_worksheet is present, index_accounts can run immediately, and account expansion adds processing that the requested output does not require.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For `account_index`, execute:  \n     - `expand_account` (to expose account data).  \n     - `index_accounts` (to build the index)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names load_dictionary as the producer of dictionary_attached but gives no guidance to obtain account_index first when it is missing. The mapping and totals recipes inherit this gap.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names expand_period as the producer of period_expanded but omits the store_expanded prerequisite and the need to run expand_store when that output is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names expand_account as the producer of account_expanded but omits the period_expanded prerequisite and the need to run expand_period when that output is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the source_rows deliverable unresolved. It never identifies expand_account as the operation that produces source_rows alongside account_expanded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For outputs like `source_rows`, the required steps (e.g., `expand_store`, `expand_account`, `index_accounts`) are not explicitly mapped in all cases."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill attributes a void to running expand_period before load_dictionary. After a successful expand_store, expand_period can run with a work unit available and the dictionary still unattached.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Trajectory `R11` fails by attempting `expand_period` before `load_dictionary`, leading to a void."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The instruction to verify prerequisites with inspect adds a call even when starting_stock already establishes them. For a fresh order requesting period_expanded with store_expanded in stock and a work unit available, expand_period followed by publish meets the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify prerequisites (e.g., `dictionary_attached` before `map_lines`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,164 @@
+[
+  {
+    "key": "dependency-CU03-qwen_one",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/CU03/SKILL.md",
+    "source_sha256": "c475c7714d2032cf62c6ec5e098070456f06cc7769583e37a5c0ea784e5dcc38",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "1c204e239a21f8781ecf4b630c229332bad15cc67a114c65a2ab016fe845f887",
+    "batch": "original",
+    "request_sha256": "882453fe85d8994e0e35952509a0c40d037ee6c78b60b17f19d7af59847146c1",
+    "result_sha256": "cfa064491f909c2eb93b919ccc07e0cb60822756bcc7a3e3ad09a62302b98685",
+    "usage": {
+      "input_tokens": 17539,
+      "output_tokens": 3979,
+      "reasoning_output_tokens": 2981
+    },
+    "review": {
+      "case_id": "98671f6669a10fb8905d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The tentative preview example leaves unspecified that install_preview always requires screen_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`preview` may require `raster` and `screen`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names print as needing a dependency check but never states that install_print requires raster_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some components (e.g., `preview`, `print`, `screen`) have non-standard prerequisites (e.g., `raster`, `screen`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The blanket sequence extends install_text to a print-only order once font_ready is ready. Install_raster is the only missing prerequisite installation for print at that point, and the convention bars installing unneeded components.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in the sequence:  \n   `runtime → glyph → font → text → layout → pdf → [target_component]`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "The order requires only print_ready. Starting with no ready outputs, install_runtime, install_glyph, and install_font have succeeded in that order, and enough work units remain to finish.",
+            "expected_from_rule": "install_raster"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves unspecified that install_raster requires font_ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names screen as needing a dependency check but never states that install_screen requires raster_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some components (e.g., `preview`, `print`, `screen`) have non-standard prerequisites (e.g., `raster`, `screen`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs parallel installation for independent components. The executor can issue only one action per turn, with independent legal installations allowed in either order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in parallel if they are not prerequisites for each other"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

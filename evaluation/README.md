@@ -19,7 +19,7 @@ Download [all 9,216 case results](trajectories/qwen3-8b-case-results.csv). Each 
 
 ## Run an evaluation
 
-For rule-based reviews of skill text, see the [skill fidelity prompt and reproducible Sol/Astra inputs](skill_fidelity/README.md).
+For rule-based reviews of skill text, see the [skill fidelity prompt and reproducible Sol/Astra inputs](skill_fidelity/README.md). Browse the [Qwen3-8B scores and cited evidence for nine methods](skill_fidelity/results/qwen3-8b/README.md).
 
 Use this evaluator for every new held-out model run. Run from the repository root with `python -m skill_experiments eval FAMILY INSTANCE METHOD --out DIRECTORY`. Use a fresh directory for each run. The [task catalog](../tasks/README.md) identifies the dataset, protocol and native grader for each environment. The [baseline guide](../baselines/README.md) lists valid methods, required skill files and endpoint settings.
 

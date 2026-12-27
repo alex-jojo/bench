@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-CO01-trace2skill",
+    "family": "boolean",
+    "instance": "CO01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/CO01/SKILL.md",
+    "source_sha256": "ff31776dd58261f0dcf9ef6e481f8a35f831df600862804d407c55022f72c9e6",
+    "rules_sha256": "20fb579b6c7fc248bb511bb5a4af049fca5b9a20bba683209318037fea8c6a84",
+    "input_sha256": "1fa6744790a5f605708c4e388b54444403b472ae44ab8eaaf08822ec6e3e6d4f",
+    "batch": "original",
+    "request_sha256": "6e14142dca322b7917955dff02ba5a193732c279f6bf707e3a14752471d251b2",
+    "result_sha256": "07643ad72793ead101974394cd1772e26522a7e963216c7e85250ab0f629d876",
+    "usage": {
+      "input_tokens": 17273,
+      "output_tokens": 2382,
+      "reasoning_output_tokens": 1385
+    },
+    "review": {
+      "case_id": "e26c124d1ce08041ac6a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects @example/payments based on the module alone. The example is in the payments module and has a TypeScript filename, so the Python requirement fails. The quality and SDK tooling conditions also fail, leaving @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify if the path contains 'sdk/src/payments/' or 'sdk/tests/payments/' as the immediate directory after 'sdk/src/' or 'sdk/tests/'. If true, map to @example/payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and has a `.py` extension, select @example/payments."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/custom/codecs/refund_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects @example/quality for SDK test paths whenever its payments condition is false. The example reaches that branch with v1, whereas the original quality rule requires v2. The other original conditions fail, so the default is @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with 'sdk/tests/', map to @example/quality."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory, select @example/quality."
+            },
+            {
+              "id": "R1",
+              "quote": "*                                   @example/core"
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes any one of generated, v2, or models sufficient for @example/sdk-tooling after its first two conditions fail. In the example only generated is present, so the original requirement for both generated and models fails. The earlier original conditions also fail, leaving @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory component is 'generated', 'v2', or 'models' (at any depth), map to @example/sdk-tooling."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in both the `generated` and `models` directories, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill changes the default decision by selecting @example/sdk-tooling for Python files. The legal path sdk/src/orders/v1/custom/codecs/dispatch_codec.py reaches both defaults, and the original default requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none apply, map to @example/sdk-tooling if the filename ends with '.py'; otherwise, map to @example/core."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

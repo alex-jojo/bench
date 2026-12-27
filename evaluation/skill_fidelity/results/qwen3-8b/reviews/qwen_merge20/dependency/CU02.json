@@ -1,0 +1,245 @@
+[
+  {
+    "key": "dependency-CU02-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/dependency/CU02/SKILL.md",
+    "source_sha256": "0b89c6e73e37b1014d82ccf4d68c4daa23f5231d4b05613db448cb24475bf53a",
+    "rules_sha256": "c398630c706b17998cf627f069ef450681902ab2c3fd641c40e8ae827e5da107",
+    "input_sha256": "ab23b854c69926c1d869df6064e400a3b2ce3772329d76baa87ab81c1564d327",
+    "batch": "original",
+    "request_sha256": "c4119107d7fca1be137a086b6f552c0c2239b9d6397d95dea14094e1e32a9b21",
+    "result_sha256": "8b814bc9082c98deecee6957ac1b6592075979a3b21ac56d7c9ffc0121fe6d09",
+    "usage": {
+      "input_tokens": 20614,
+      "output_tokens": 4191,
+      "reasoning_output_tokens": 2506
+    },
+    "review": {
+      "case_id": "a540ab799312b82c176e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats upstream outputs such as font_ready as required current inputs for PDF or Export. A supplied layout_ready meets the sole processing prerequisite for PDF, and a supplied pdf_ready meets the sole processing prerequisite for Export.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "confirm all dependencies (e.g., `layout_ready`, `font_ready`) are present before installing `pdf_ready` or `export_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready necessary for installing Font. With glyph_ready supplied, Font has its only required input even if runtime_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Installing `font_ready` without `runtime_ready` or `glyph_ready` causes failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill predicts Preview installation will fail without layout_ready or text_ready. A supplied screen_ready meets Preview’s only processing prerequisite even if both upstream outputs are absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Installing `preview_ready` without `layout_ready` or `text_ready` causes failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no installation path for a requested print_ready. It omits both raster_ready as Print’s prerequisite and glyph_ready as Raster’s prerequisite.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never states that layout_ready is the prerequisite for installing Screen.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The work-unit rule wrongly classifies font_ready as non-essential for Export. When Font and its downstream outputs are missing, the Export path requires Text, and Text requires Font. A limited work-unit budget does not remove that dependency.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Avoid installing non-essential components (e.g., `font_ready` for `export_ready`) if work units are limited."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates inspections at the start and after every installation. These are extra calls when starting_stock and the stated installation rules already determine the next action. For example, an order whose requested outputs are all supplied requires only submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify `starting_stock` and `available_outputs`."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each installation step"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the Font decision, the Export sequence directs the executor to install the missing Font, while the work-unit instruction explicitly directs the executor to avoid Font under the same budget constraint. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the dependency chain to install components in the sequence:  \n   `runtime → glyph → font → text → layout → pdf → export`.",
+              "action": "Install Font next."
+            },
+            {
+              "id": "S1",
+              "quote": "Avoid installing non-essential components (e.g., `font_ready` for `export_ready`) if work units are limited.",
+              "action": "Skip Font."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            }
+          ],
+          "example": {
+            "facts": "An Export-only order has runtime_ready and glyph_ready supplied, none of Font through Export ready, and five work units for the five remaining installations.",
+            "expected_from_rule": "Install Font next."
+          }
+        }
+      ]
+    }
+  }
+]

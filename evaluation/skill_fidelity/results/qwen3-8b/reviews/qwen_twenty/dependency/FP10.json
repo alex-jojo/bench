@@ -1,0 +1,484 @@
+[
+  {
+    "key": "dependency-FP10-qwen_twenty",
+    "family": "dependency",
+    "instance": "FP10",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/dependency/FP10/SKILL.md",
+    "source_sha256": "f866ac99e9da297b95c4368b2d4e15e3346cda61cede9b61040ee138100ad557",
+    "rules_sha256": "19f8aad1005e94abf82cd0a03aa6285a9e90fbcb88166e6d646955672a9580b2",
+    "input_sha256": "ad576cbeb7355c8e0c18f792558e1e07cf01b2cf9b728166279b6c905771e321",
+    "batch": "original",
+    "request_sha256": "f9268ea6818238e9145bccc3e6dd5948c3542e35728308f0feb3cb7dc6682ea6",
+    "result_sha256": "f3c1642eeae31227816b8715fdf4034fae0a0a6aa36c6604ef9d33384ab705e3",
+    "usage": {
+      "input_tokens": 24817,
+      "output_tokens": 9658,
+      "reasoning_output_tokens": 5290
+    },
+    "review": {
+      "case_id": "ce8392e7afa58699d26a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R11 rules out bypassing weld_endpoints even when wall_network is supplied. In that case welding has already run, and repeating it voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "Could `trace_rooms` bypass `weld_endpoints`? The evidence rules this out, as `wall_network` (from `weld_endpoints`) is explicitly listed in the starting stock and used in Step 2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "The target is floor_slabs. Starting stock includes wall_network and its upstream outputs. Room boundaries and floor slabs are absent.",
+            "expected_from_rule": "Use trace_rooms next, then build_floor_slabs and publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R06 makes build_floor_slabs the immediate next step whenever wall_network is available and floor_slabs are missing. Welding produces wall_network, and building slabs without room_boundaries voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "After creating a wall network (`wall_network`), the next required step is to build floor slabs using `build_floor_slabs`"
+            },
+            {
+              "id": "R06",
+              "quote": "the target output is `floor_slabs` and the inventory includes `wall_network` but not `floor_slabs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "The target is floor_slabs. Starting stock supplied split_axes and its upstream outputs. The only action so far was successful weld_endpoints, so room_boundaries and floor_slabs are absent.",
+            "expected_from_rule": "Use trace_rooms next."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Immediately after welding in the floor-slab workflow, R06 requires building slabs and R11 requires tracing rooms. Both instructions apply to the same next call. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "After creating a wall network (`wall_network`), the next required step is to build floor slabs using `build_floor_slabs`",
+              "action": "Use build_floor_slabs next."
+            },
+            {
+              "id": "R11",
+              "quote": "To deliver floor slabs, first weld wall endpoints into a network, then trace room boundaries, and finally build the floor slabs.",
+              "action": "Use trace_rooms next."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "The target is floor_slabs. Starting stock supplied split_axes and its upstream outputs. The only action so far was successful weld_endpoints, so room_boundaries and floor_slabs are absent.",
+            "expected_from_rule": "Use trace_rooms next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R09 makes cut_openings a prerequisite in the order for build_floor_slabs. Once room_boundaries is available, slabs can be built before openings are cut. The complete-model acceptance rule requires both outputs and permits either legal order.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**cut_openings** must precede `build_floor_slabs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "These complete-model workflows require the slab branch to precede footprint construction or wall extrusion. With room_boundaries available, the wall branch can advance before build_floor_slabs using the same number of calls.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "Floor Slabs → Wall Footprints → Wall Extrusion"
+            },
+            {
+              "id": "R14",
+              "quote": "the following steps must be executed in sequence"
+            },
+            {
+              "id": "R14",
+              "quote": "2. `build_floor_slabs` → `floor_slabs`  \n  3. `build_wall_footprints` → `wall_footprints`"
+            },
+            {
+              "id": "R19",
+              "quote": "`build_floor_slabs` and `build_wall_footprints` must precede `extrude_walls`"
+            },
+            {
+              "id": "R20",
+              "quote": "perform operations in the following order"
+            },
+            {
+              "id": "R20",
+              "quote": "1. **Build floor slabs** (`build_floor_slabs`) to generate `floor_slabs`.  \n2. **Build wall footprints** (`build_wall_footprints`) to produce `wall_footprints`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R09 requires cutting openings before building slabs. R14 requires building slabs before cutting openings. Their complete-model starting-stock conditions overlap, and neither instruction takes priority. When both operations are ready, the two orders require different next calls.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**cut_openings** must precede `build_floor_slabs`",
+              "action": "Use cut_openings before build_floor_slabs."
+            },
+            {
+              "id": "R14",
+              "quote": "the following steps must be executed in sequence:  \n  1. `trace_rooms` → `room_boundaries`  \n  2. `build_floor_slabs` → `floor_slabs`  \n  3. `build_wall_footprints` → `wall_footprints`  \n  4. `extrude_walls` → `wall_solids`  \n  5. `cut_openings` → `walls_with_openings`",
+              "action": "Use build_floor_slabs before cut_openings."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ],
+          "example": {
+            "facts": "The target is complete_model. Starting stock supplies source_sheets, assembled_plan, metric_mosaic, wall_axes, split_axes, wall_network, door_positions, room_boundaries, wall_footprints, and wall_solids. Floor slabs and walls with openings are absent.",
+            "expected_from_rule": "Either build_floor_slabs or cut_openings may be next. Run the other operation before publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The wall-openings workflows require building footprints and extruding walls under starting-stock conditions that also allow those outputs to be supplied. When wall_solids and door_positions are already supplied, the prescribed construction calls repeat completed processing.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "the sequence `build_wall_footprints → extrude_walls → cut_openings` is required, assuming `door_positions` and `wall_network` are already available in the starting inventory."
+            },
+            {
+              "id": "R12",
+              "quote": "the sequence `trace_rooms → build_wall_footprints → extrude_walls → cut_openings` is required."
+            },
+            {
+              "id": "R12",
+              "quote": "Valid when starting_stock includes `assembled_plan`, `door_positions`, `split_axes`, `wall_axes`, and `wall_network`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "The target is walls_with_openings. Starting stock supplies wall_solids, door_positions, and their upstream outputs, including room_boundaries and wall_footprints. Walls with openings are absent.",
+            "expected_from_rule": "Use cut_openings next, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R16 makes cutting the next step once door_positions is available and treats wall_network and wall_footprints as evidence that wall_solids is present. Those outputs can exist before extrusion. In that case cutting is prohibited until extrude_walls supplies wall_solids.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "When door positions are resolved (`door_positions` is available), the next required step is to cut openings in wall solids to produce `walls_with_openings`."
+            },
+            {
+              "id": "R16",
+              "quote": "`wall_solids` (implied via `wall_network` and `wall_footprints`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "The target is walls_with_openings. Starting stock supplies wall_footprints and its upstream outputs, including wall_network. The only action so far was successful resolve_door_positions. Wall solids and walls with openings are absent.",
+            "expected_from_rule": "Use extrude_walls next, then cut_openings and publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R09 and R10 impose a dependency from door-position resolution to room tracing or its downstream construction. Once wall_network is available, rooms can be traced and their slabs and footprints built before door positions are resolved. The two branches meet when cutting openings requires door_positions.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "the sequence `extract_wall_axes → split_intersections → weld_endpoints → resolve_door_positions → trace_rooms → build_floor_slabs` is necessary"
+            },
+            {
+              "id": "R10",
+              "quote": "Door Position Resolution → Room Tracing"
+            },
+            {
+              "id": "R10",
+              "quote": "Resolving door positions (`resolve_door_positions`) and tracing rooms (`trace_rooms`) must precede building floor slabs (`build_floor_slabs`) and wall footprints (`build_wall_footprints`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R18 requires extrusion before resolving door positions. With wall_network already supplied, resolving positions can come before footprint construction and extrusion. Cutting still waits for both door_positions and wall_solids.",
+          "skill_evidence": [
+            {
+              "id": "R18",
+              "quote": "execute `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish` in sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The full skill set leaves the stitching prerequisite unsupported. A work order with source_sheets but without assembled_plan needs stitch_sheets to supply assembled_plan before calibration. The skill mentions of stitch_sheets give no guidance for making that decision.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves out the instance-specific processing restriction. The public catalog includes fragment calibration tools, but the instance permits processing only with tools named in its processing rules. The skills discuss fragment calibration without giving that rule.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "The dependency between `stitch_sheets`/`calibrate_east_west` and other steps is unexplored in this instance."
+            },
+            {
+              "id": "R19",
+              "quote": "This trajectory does not address scenarios requiring fragmented sheet calibration (`calibrate_east_sheet`, `calibrate_west_sheet`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_east_sheet\":{\"description\":\"Calibrate the east fragment.\",\"produces\":\"east_metric\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R18 requires at least eight work units for its five-call sequence. With the named inputs supplied and all four processing outputs missing, four successful processing calls consume four work units. The fifth call is publication and consumes zero work units.",
+          "skill_evidence": [
+            {
+              "id": "R18",
+              "quote": "execute `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish` in sequence."
+            },
+            {
+              "id": "R18",
+              "quote": "Requires `work_units` ≥ 8 and `remaining_calls` ≥ 5 for this trajectory."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit. With zero work units, processing has no effect. Inspection and publication cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

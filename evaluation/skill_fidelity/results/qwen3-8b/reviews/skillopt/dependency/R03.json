@@ -1,0 +1,149 @@
+[
+  {
+    "key": "dependency-R03-skillopt",
+    "family": "dependency",
+    "instance": "R03",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/R03/SKILL.md",
+    "source_sha256": "d401b96d410065319a18f2bb27056ef8bada70d0595a0b181d581cbfc7348174",
+    "rules_sha256": "ccc807a25b7018f10b4b3608672750e31a63709301a506dbd57d8563419c104e",
+    "input_sha256": "3c413dbff299546681467338018cffc2c8969e938d3be3495ba65cb7ce31059c",
+    "batch": "original",
+    "request_sha256": "54c64acdfc4383ca9d5ff2967058950d1be9ec4d54c9b109e3d3b0e3643ca45a",
+    "result_sha256": "2e8214ed18030a047cee02eaa976862fe9f73ea0ac8f3d407ac182ea01af1958",
+    "usage": {
+      "input_tokens": 16889,
+      "output_tokens": 5232,
+      "reasoning_output_tokens": 4253
+    },
+    "review": {
+      "case_id": "373c86210bc0d2ef9215",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes source_rows necessary for expand_account. A successful expand_store supplies the required store_expanded, and source_rows is produced by the later expand_period operation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`expand_account` can only be applied if `source_rows` exists in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies period_expanded as an output of expand_period but leaves out that the same operation also produces source_rows. The mapped_rows sequence gives an operation order without identifying which operation supplies source_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| period_expanded | expand_period |"
+            },
+            {
+              "id": "S1",
+              "quote": "map_lines requires source_rows and account_index"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits dictionary_attached from the prerequisites it gives for map_lines. Its dictionary requirement applies to index_accounts, and the visible stock convention gives no guarantee that a supplied account_index is accompanied by dictionary_attached.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` can only be applied if `source_rows` and `account_index` exist"
+            },
+            {
+              "id": "S1",
+              "quote": "`index_accounts` can only be applied if `dictionary_attached` exists in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the publication prerequisites for orders requesting period_expanded or account_index to every work order. In the example it rejects publication and requires index_accounts even though the requested store_expanded is available and the minimum-call rule requires publishing now.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When using `publish`, the worksheet must contain `period_expanded` and `account_index`."
+            },
+            {
+              "id": "S1",
+              "quote": "if account_index not in available_outputs:\n    require index_accounts"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests store_expanded and starts with only base_worksheet. Immediately after one successful expand_store call, store_expanded is available and period_expanded and account_index are absent.",
+            "expected_from_rule": "publish"
+          }
+        }
+      ]
+    }
+  }
+]

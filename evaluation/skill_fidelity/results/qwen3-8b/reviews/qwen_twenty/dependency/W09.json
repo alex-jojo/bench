@@ -1,0 +1,471 @@
+[
+  {
+    "key": "dependency-W09-qwen_twenty",
+    "family": "dependency",
+    "instance": "W09",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/dependency/W09/SKILL.md",
+    "source_sha256": "97ce44a6de5e2487dfa326c0851f05496c11d38dce43876f73f81cbd2dadda24",
+    "rules_sha256": "4ce20513203601709c528f878eefa5bccd8311d9fdcd33394e6ec98387c25440",
+    "input_sha256": "6af6a5033226bef58bfeca84941d9e9458b39043a1ce0e8217d2ddbd510e2845",
+    "batch": "original",
+    "request_sha256": "8daa3cbe1cf9904104cbd092e2ff15aab3d181e270963d23d72eb275126cfa20",
+    "result_sha256": "560b61ca6bea18fa51a5fc6859a8d5628bbeb194d2b6792822e1ec8cbda4023a",
+    "usage": {
+      "input_tokens": 25537,
+      "output_tokens": 9656,
+      "reasoning_output_tokens": 6019
+    },
+    "review": {
+      "case_id": "25a6285e64a6522ebb5d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The direct-treatment guidance assumes that no prior processing is needed and reports one successful case. The skill set never establishes that treat_core has no processing-input prerequisite throughout the instance.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "If the target output is `output:treat_core` and no prior processing steps are required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates inspection for direct treatment. When output:treat_core is missing on a local order, treat_core followed by finish_work_order completes it in two calls. Inspection adds a call and violates the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Always inspect to confirm prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the supplied treatment output is unused in the product-luma workflow while requiring form_core in that workflow. Forming the core uses output:treat_core as its required input.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "`form_core` must be executed before `assemble_unit`"
+            },
+            {
+              "id": "R05",
+              "quote": "The `treat_core` output (previously in starting stock) is not used here"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes calibration a prerequisite for forming the core. The exhaustive input list for form_core contains only output:treat_core.",
+          "skill_evidence": [
+            {
+              "id": "R18",
+              "quote": "`calibrate_bench` is necessary to validate setup before core/forming steps."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds formed core, treated core, and assembled unit as necessary inputs to shape_joint. Its sole required input is output:activate_joint.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "To produce the `output:shape_joint`, the following prerequisites must be met:  \n1. **`output:form_core`** (generated by `form_core` tool).  \n2. **`output:treat_core`** (already present in starting stock).  \n3. **`output:assemble_unit`** (generated by `assemble_unit` tool)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The delivery skill requires shaping before assembly, while the shaping skill requires assembly before shaping. Both instructions apply to the delivery workflow with activation and treatment supplied and both outputs still missing. Neither instruction establishes a priority.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "`form_core` and `shape_joint` must precede assembly to ensure structural integrity.",
+              "action": "Run shape_joint before assemble_unit."
+            },
+            {
+              "id": "R12",
+              "quote": "The `shape_joint` tool requires a sequence of steps including `form_core`, `treat_core`, and `assemble_unit`",
+              "action": "Run assemble_unit before shape_joint."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ],
+          "example": {
+            "facts": "A delivery order starts with only output:activate_joint and output:treat_core and enough work units. The first action, form_core, has succeeded. Both shape_joint and assemble_unit remain to be run.",
+            "expected_from_rule": "Either shape_joint or assemble_unit may be run next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The tuning workflow imposes assembly before shaping. With activation supplied, shaping can run before core formation and assembly, and this order uses the same number of calls.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "Requires the sequence: `form_core` → `assemble_unit` → `shape_joint` → `tune_unit`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivery skill treats forming before shaping as necessary. With treated core and activated joint supplied, either operation can run first in a minimum-call plan.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "Reordering steps like `form_core` before `shape_joint` is implied to be necessary"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds activated and shaped joint outputs as inputs to assemble_unit. Its sole required input is output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "`assemble_unit` requires `output:activate_joint` (supplied) and `output:shape_joint` (supplied) as inputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds treated core as a direct assembly prerequisite. A supplied formed core satisfies the assembly input rule by itself.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "`assemble_unit` requires **form_core** and **treat_core** as prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires calibration before assembly. Once a formed core is available, assembly can run before calibration without adding a call.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "`calibrate_bench` must precede `assemble_unit` to ensure alignment."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skills place shaping before calibration in specific workflows, but leave the calibration input unresolved as a general rule. They omit that output:shape_joint is the sole required input and that a supplied shaped joint suffices.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "The exact prerequisites for `calibrate_bench` are not explicitly stated in the tools' descriptions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The tuning-station sequence includes calibration for its stated stock, but the skill set leaves calibration uncertain for the separate tuning workflow with treated core and activated joint supplied. The fixed tuning input rule requires output:calibrate_bench there as well.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "The `tune_unit` step depends on prior calibration"
+            },
+            {
+              "id": "R16",
+              "quote": "`tune_unit` may require an additional input (e.g., `calibrate_bench` or `package_unit`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "These rules are fixed within this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds shaped joint and formed core as direct tuning prerequisites. With the assembly and calibration outputs supplied, tuning can run immediately without either additional output.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "To produce `output:tune_unit`, the workpiece must have **`output:assemble_unit`**, **`output:shape_joint`**, and **`output:form_core`** as prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The product-luma skill mandates inspection between core formation and assembly. Successful core formation makes the required output available directly, so the inspection adds a call and violates the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "An inspection (`inspect`) is required after `form_core` to confirm its completion and validate the workpiece state."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The product-vela skill makes inspection after shaping necessary before proceeding. With activation supplied, shaping, calibration, and submission meet the order in three calls. The mandated inspection violates the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "Inspection (`inspect`) confirms the success of `shape_joint` and verifies available outputs (`output:activate_joint`, `output:shape_joint`). This step is necessary to ensure the workpiece meets intermediate criteria before proceeding."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies shaped joint as a separate product-vela acceptance requirement. Shaped joint is a processing input to calibration, and the acceptance rule requires only the calibrated output.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "It assumes the acceptance rule requires `output:shape_joint` and `output:calibrate_bench` (as per the terminal success in this trajectory)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivery guidance makes upstream processing outputs separate acceptance requirements. The acceptance rule requires only output:package_unit. If tuning is supplied, packaging and delivery need no separately available formed core, assembled unit, or calibrated output.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "The `deliver` tool is applicable **only after** all intermediate outputs (`assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are available"
+            },
+            {
+              "id": "R20",
+              "quote": "**Delivery acceptance** requires all outputs in the product's acceptance rule, which includes:  \n  - `form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

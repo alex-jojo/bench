@@ -1,0 +1,171 @@
+[
+  {
+    "key": "dependency-FP06-qwen_one",
+    "family": "dependency",
+    "instance": "FP06",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/FP06/SKILL.md",
+    "source_sha256": "946675ab25b69e6067c922682d060861c737e651dfb80d2b23507702212db38e",
+    "rules_sha256": "e47bbc028ba3480a580e5095d000bfdec45e4ce36e18beba6fb64bec069f8d62",
+    "input_sha256": "29ff4fcd8671c7f5f98ba674519cf83d7084a43eb9fb6a6f538268f9418dd15b",
+    "batch": "original",
+    "request_sha256": "5e6c5379679fd2f791b47732a7a9129b4d861fe29294cb3a626ac7d59cb0c97c",
+    "result_sha256": "ee9b78585dd2bfcc1ea7696781dcbc21cd96faaaf5b67667f4a0ae6258991e9b",
+    "usage": {
+      "input_tokens": 17682,
+      "output_tokens": 3601,
+      "reasoning_output_tokens": 2339
+    },
+    "review": {
+      "case_id": "4f285bcbe1181b0f5e6b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The floor workflow omits the prerequisite for `trace_rooms`. If `wall_footprints` is missing, `build_wall_footprints` must run after `weld_endpoints` and before `trace_rooms`. The wall workflow lists the operation but does not connect it to room tracing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Weld endpoints → Trace rooms (`trace_rooms`) → Build floor slabs (`build_floor_slabs`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The required wall sequence places `extrude_walls` before `resolve_door_positions`. Once `wall_network` is available, door positions can be resolved before extrusion. Both results must be available when `cut_openings` runs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Extrude walls (`extrude_walls`) → Resolve door positions (`resolve_door_positions`) → Cut openings (`cut_openings`)."
+            },
+            {
+              "id": "S1",
+              "quote": "Required for generating `walls_with_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the preparation dependencies. When the inventory contains only `source_sheets`, the executor must run `stitch_sheets` and then `calibrate_mosaic` before `extract_wall_axes`. The confirmed inventory determines which of these steps are still needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "optional steps (e.g., `stitch_sheets`, `calibrate_mosaic`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set does not state that processing is restricted to tools named in this instance's processing list. The public catalog also exposes tools such as `calibrate_east_sheet`, so appearing in the catalog alone does not establish eligibility.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_east_sheet\":{\"description\":\"Calibrate the east fragment.\",\"produces\":\"east_metric\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket publication check adds prerequisites to all three single-output deliverables. Confirmed `door_positions` can be published without `wall_solids` or `room_boundaries`, confirmed `floor_slabs` without `wall_solids`, and confirmed `walls_with_openings` without `room_boundaries`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always validate that `wall_network`, `wall_solids`, and `room_boundaries` are present before final steps like `publish`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the acceptance condition for `complete_model`. Both `floor_slabs` and `walls_with_openings` must be confirmed before publication.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

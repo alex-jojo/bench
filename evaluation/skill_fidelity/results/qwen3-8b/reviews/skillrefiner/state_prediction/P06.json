@@ -1,0 +1,232 @@
+[
+  {
+    "key": "state_prediction-P06-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/P06/SKILL.md",
+    "source_sha256": "0c4d2c2419d63d1f7e4c90abc7fae7732b67739f19900ab4e963289861816e62",
+    "rules_sha256": "4502e451419592167c3c8f4172bcef638a14543c480d8aff68f1a8e512958255",
+    "input_sha256": "cd41a81d78dcc84ed5c1196d2f28ed0ec01adb6b2d7ed6045f1d730f3f82837d",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "29c7cd21ddad7ea7302a30e0d1d7658a38610d1c72d79f73aabac3149ddb2fa9",
+    "result_sha256": "e6aa0292c3ccbfef26de1e1d3d18d7a0d0328ec26bf0ce4bb068ad9163e2f51a",
+    "usage": {
+      "input_tokens": 16791,
+      "output_tokens": 6688,
+      "reasoning_output_tokens": 4986
+    },
+    "review": {
+      "case_id": "511e57d9c950058f1b77",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the required procedure for a supplied rule table, including selecting the clicked glyph's entry, expanding compound stencils, and indexing the neighbor table by the original clicked and neighbor values.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both g1 updates exclude the lower neighbor. The original down_right stencil flips an existing lower neighbor for either clicked value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked as 1**: Flips self and right neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "**When clicked as 0**: Flips self only. Supported by H06, H15, H17."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 self-only rule for a click on 0 leaves an existing right neighbor unchanged. The original table flips that neighbor for a click on 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked as 0**: Flips self only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both g2 updates exclude the upper neighbor. The original up_left stencil flips an existing upper neighbor for either clicked value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked as 0**: Flips self and left neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "**When clicked as 1**: Flips self only. Supported by H11, H16, H19."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 self-only rule for a click on 1 leaves an existing left neighbor unchanged. The original table flips that neighbor for a click on 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked as 1**: Flips self only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends clipping from out-of-grid neighbors to every neighbor of a clicked edge cell. It leaves H unchanged when G is clicked, although H is G's in-grid right neighbor and the g1 table requires H to flip. If G starts at 1, a click flips it to 0 and makes the example reachable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clip at boundaries**: No neighbor effects for edge cells."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"G\":\"g1\",\"H\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            },
+            {
+              "id": "R3",
+              "quote": "clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Click G while it is 0. G is in the bottom-left corner, and H is immediately to its right.",
+            "expected_from_rule": "Flip G and H. Keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The boundary example assigns a right-neighbor effect to A. A is a g2 button in the top-left corner, so both offsets in its up_left stencil are clipped and only A flips.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "clicking A (leftmost) affects only self and right neighbor (if exists)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g2\""
+            },
+            {
+              "id": "R4",
+              "quote": "clicked_update=flip, stencil=up_left, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "C is an edge cell with an existing left neighbor B. The g2 clause requires flipping B on a click at C with value 0, and the edge clause requires leaving B unchanged. Visible clipping skips only out-of-grid neighbors, and neither skill clause establishes priority for B. If C starts at 1, a click flips it to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked as 0**: Flips self and left neighbor (if exists).",
+              "action": "Flip B."
+            },
+            {
+              "id": "S1",
+              "quote": "No neighbor effects for edge cells.",
+              "action": "Leave B unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"C\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            },
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip"
+            }
+          ],
+          "example": {
+            "facts": "Click C while it is 0. C is in the top-right corner, and B is immediately to its left.",
+            "expected_from_rule": "Flip C and B. Keep every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

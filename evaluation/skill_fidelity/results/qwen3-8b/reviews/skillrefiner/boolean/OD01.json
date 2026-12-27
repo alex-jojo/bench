@@ -1,0 +1,131 @@
+[
+  {
+    "key": "boolean-OD01-skillrefiner",
+    "family": "boolean",
+    "instance": "OD01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/boolean/OD01/SKILL.md",
+    "source_sha256": "6cee2e7a9e9ac0cb0dcc38287dc63e745abdcb3a7f4f1deea2b4dbdfb4f64dab",
+    "rules_sha256": "eb226e4931bd25116f0131899f59d4c7b702cdb069eec3b425cd22b163aa4211",
+    "input_sha256": "34dda8088d1de5428e06fc3b7f4da2d60168b8405ca4365da37ac10a0390c64e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "809d368687340691bf531e07ac44e95712b452b6b07f9e3ee384aed116044499",
+    "result_sha256": "b89680c7958033bc2478ff68879ef9f19d7caa75950d6ac33a3e01a593e61fa9",
+    "usage": {
+      "input_tokens": 16305,
+      "output_tokens": 2242,
+      "reasoning_output_tokens": 1404
+    },
+    "review": {
+      "case_id": "4aacd21fe341680f5d1f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes b AND c AND d for b AND e. Its earlier CNY 20 off condition takes priority whenever e is true, so the skill never reaches Double points on an order that satisfies the original Double points rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (b AND c AND d) is true, apply **Double points**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes No promotion its fallback. The original rule selects No promotion when a AND c holds and b AND e fails. The skill's first condition intercepts all such orders because a is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above, apply **No promotion**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the subtotal requirement from Free shipping. In the example, a and e are false, so the skill reaches f and selects Free shipping. Each original condition fails because e, a, and d are false, respectively.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **f** is true, apply **Free shipping**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping\nDefault -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A customer with a completed prior order places a Saturday order with a CNY 100 merchandise subtotal before discounts and excluding shipping. The order contains no store-brand item.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a first-priority a OR e trigger for the CNY 20 off fallback. For example, a repeat customer's weekday order placed outside the app with no store-brand item qualifies for the original fallback, while the skill selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a OR e) is true, apply **CNY 20 off**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

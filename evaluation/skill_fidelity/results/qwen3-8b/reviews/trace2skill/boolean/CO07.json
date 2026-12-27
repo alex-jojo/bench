@@ -1,0 +1,113 @@
+[
+  {
+    "key": "boolean-CO07-trace2skill",
+    "family": "boolean",
+    "instance": "CO07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/CO07/SKILL.md",
+    "source_sha256": "42a940776812bcd5c441553a396ac3f333fdf0df478109f5f200a04a7a545e9b",
+    "rules_sha256": "9439a66c34c38210f7711808b08d48d1c950dd1712b137030923a881fe12bb34",
+    "input_sha256": "2ecfb9ec26232a76d3303c402d0d54813dc67d70f470882373d14699bf4e3273",
+    "batch": "original",
+    "request_sha256": "9b9f686c1ffa8c99f1dd3011298ff4b692f3dbc655f4283ad081de02c9735d22",
+    "result_sha256": "b9c42aeb38a77c9c67c1c5bd4b82f5fd88474031c0733a9f7e14d6ebf7e28032",
+    "usage": {
+      "input_tokens": 17327,
+      "output_tokens": 3216,
+      "reasoning_output_tokens": 2446
+    },
+    "review": {
+      "case_id": "7ddccbc10e2dc033bee8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill routes every test path to @example/quality at the first step, including Python files under the test module's v2 directory, for which the first original rule requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check if path starts with `sdk/tests/` (condition b). If true, route to @example/quality."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For files in the payments module under sdk/src/, the skill selects @example/payments, while the original module rule requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If not, check if directory after `sdk/src/` or `sdk/tests/` is exactly `payments` (condition a). If true, route to @example/payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a source file outside the payments module with a generated or models directory, the skill selects @example/sdk-tooling, while the original directory rule requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Any directory named `generated`, `v2`, or `models` at any depth → @example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill also makes v2 alone trigger @example/sdk-tooling at its third step. A v2 source file outside the payments module with neither generated nor models matches none of the original conditions, so the original default requires @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If neither, check for `generated`, `v2`, or `models` directories (conditions c/d/e) at any depth. If true, route to @example/sdk-tooling."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/tests/*/v2/*/*/*.py            @example/sdk-tooling"
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

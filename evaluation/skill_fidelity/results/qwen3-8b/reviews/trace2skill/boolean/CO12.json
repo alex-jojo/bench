@@ -1,0 +1,125 @@
+[
+  {
+    "key": "boolean-CO12-trace2skill",
+    "family": "boolean",
+    "instance": "CO12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/CO12/SKILL.md",
+    "source_sha256": "a01f12456e189c0262ca7505599bbf69792380a2dae28b4177067977cbe52172",
+    "rules_sha256": "6f54e6cbeceb12dd859840aff9cab518fc9d69548bb9d1a4ae9b9a317061d330",
+    "input_sha256": "bb668d035a71e7f9e1f41d8e3df1372c7e48f9b50ab495fa2138d342190c27fa",
+    "batch": "original",
+    "request_sha256": "8b00939e817c37f8d71a7e84271d06b0d1d60968ea8249fcaca0da397380e7c4",
+    "result_sha256": "07de2a35cf4c086004e736b7a5d760e9734f5db10539380957ef74725418b55b",
+    "usage": {
+      "input_tokens": 17231,
+      "output_tokens": 3932,
+      "reasoning_output_tokens": 3081
+    },
+    "review": {
+      "case_id": "ab8d8177531e5002d098",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "After its payments-module and tests checks fail, the skill extends @example/sdk-tooling to paths covered by the core exception. The example satisfies both generated and models, so the skill requires @example/sdk-tooling while the first reference rule requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory component is `generated`, `v2`, or `models` (at any depth), route to @example/sdk-tooling."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "*                                   @example/sdk-tooling"
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If any of the following conditions holds, select @example/core.\n   - The file is in both the `generated` and `models` directories."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses the payments-module directory as the trigger for @example/payments. The reference selects that team when the path is under sdk/tests/ and contains v2, provided the core rule did not match.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, route to @example/payments."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill routes tests paths that fail its payments-module check to @example/quality. The reference requires the payments module for that team and gives the core and tests-with-v2 rules priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/`, route to @example/quality."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six features are false, the skill's default selects @example/core. All three reference conditions also fail, so the reference default selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default** → @example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/sdk-tooling."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

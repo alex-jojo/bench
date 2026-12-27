@@ -1,0 +1,160 @@
+[
+  {
+    "key": "state_prediction-Q01-skillopt",
+    "family": "state_prediction",
+    "instance": "Q01",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/state_prediction/Q01/SKILL.md",
+    "source_sha256": "20739c5bc708be65372cc232d0196f55ac913ec783126c23616887a7f4e66f03",
+    "rules_sha256": "a24e63568c9e14f53bd8a42551a4064583c7ce764d958536f6f7474f6cfb5881",
+    "input_sha256": "9a901e27ac93518d4ed8c46d79885a2fba5c5bb091415eba6d5992c827fbd494",
+    "batch": "original",
+    "request_sha256": "20870f8357de70056a18e4404cd733da0b7d93b8ef5c61d5cdcde78329d9d6aa",
+    "result_sha256": "6d619c82ba2bdf7dab00fa30daa163eafa19121403e0891c5f0a0e0d194af1e5",
+    "usage": {
+      "input_tokens": 21007,
+      "output_tokens": 1812,
+      "reasoning_output_tokens": 671
+    },
+    "review": {
+      "case_id": "599310f9d01646d6f1ba",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits two source-handling branches of the instance policy. It gives no procedure for inferring a rule from supplied histories or looking up the chosen key and branch in a supplied rule table.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            },
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[action][branch]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 SPLIT, the skill selects the leftmost R card and sends it to the back. R2 requires moving the rightmost R card to the front.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When split, move the left R card to the end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the key restriction from same-half swaps. Among same-half branches, the rules prescribe swaps for K1 BOTH_LEFT and K3 BOTH_RIGHT, and prescribe moves for the other four branches. In the example, the skill swaps R1 and R2, while R2 requires moving R1 to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. If both in positions 1-3 (BOTH_LEFT): swap them\n3. If both in positions 4-6 (BOTH_RIGHT): swap them"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R3",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}"
+            },
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed on [B1, B2, G1, R1, R2, G2]. The R cards occupy positions 4 and 5.",
+            "expected_from_rule": "Move R1 to the back, yielding [B1, B2, G1, R2, G2, R1]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K2 SPLIT, the skill requires moving the leftmost B card to the back and prohibits the swap that R3 requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If split (one in 1-3, one in 4-6): move the left card to the end"
+            },
+            {
+              "id": "S1",
+              "quote": "Swap actions are invalid for SPLIT positions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies {\"operation\":\"swap\",\"cards\":[\"leftmost_match\",\"rightmost_match\"]}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 SPLIT, the skill selects the leftmost G card for the move to the back. R4 selects the rightmost G card.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When split, move the left G card to the end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

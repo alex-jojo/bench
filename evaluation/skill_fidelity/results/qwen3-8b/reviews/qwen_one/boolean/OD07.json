@@ -1,0 +1,137 @@
+[
+  {
+    "key": "boolean-OD07-qwen_one",
+    "family": "boolean",
+    "instance": "OD07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/boolean/OD07/SKILL.md",
+    "source_sha256": "3ff1778e048c53400242f2a9ab05c466a0d9bec1f312b2146b8e72a0cfedbf7c",
+    "rules_sha256": "7e996f04048cecebddcae6e704a8da6277787e8fa839e2b5dd25211090d84ed2",
+    "input_sha256": "9e1dfacea5e05cf39432d98390647d1ec947d78e701486b4572dccde0df70f40",
+    "batch": "original",
+    "request_sha256": "83110867f63fc4590c2e7c291db5ed2e40f97eb23f4e0516c54e404ee81a514e",
+    "result_sha256": "0a9250aa62d416babbe74035ba5d4f968d3a5f36d46ede3401b9736751bb0bd1",
+    "usage": {
+      "input_tokens": 16459,
+      "output_tokens": 3975,
+      "reasoning_output_tokens": 2991
+    },
+    "review": {
+      "case_id": "63a752397b59ff6edff9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the presence of a store-brand item for the required combination of Member status, a merchandise subtotal of at least CNY 200, and a weekend order. For a weekday repeat order placed outside the app that contains a store-brand item, the skill selects Double points and all three reference conditions fail, yielding Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the order includes a store-brand item** → Apply **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off\nc AND e -> No promotion\nDefault -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires CNY 20 off for every first-time buyer, extending the discount to orders that match the higher-priority Double points rule. In the example, both reference conditions match and the first one determines the only permitted label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The \"CNY 20 off\" promotion is consistently applied to first-time buyers (a = true) regardless of other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Member with zero prior completed orders places a Saturday order containing a store-brand item with a merchandise subtotal of CNY 200.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the third rule with a weekend trigger for Free shipping. The third reference rule requires No promotion for an app order containing a store-brand item once the two higher-priority conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the order was placed on Saturday or Sunday** → Apply **\"Free shipping\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Each instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion as the default. A weekday repeat order without a store-brand item reaches the default under both sets of instructions, and the reference requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: **\"No promotion\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off\nc AND e -> No promotion\nDefault -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

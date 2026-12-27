@@ -1,0 +1,315 @@
+[
+  {
+    "key": "state_prediction-R06-trace2skill",
+    "family": "state_prediction",
+    "instance": "R06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/state_prediction/R06/SKILL.md",
+    "source_sha256": "9ca08de43eb93695f6e82dc03231aed452d506d4be5e9e6860560ff4b295c328",
+    "rules_sha256": "f8f9c5740e295ca6ae54d334d46f61fd7bcbe9bfcf0eba39638503ed2d6d0c12",
+    "input_sha256": "03336367f10675dba1c4bdf5bd8afdb391539becc7dfcd05abb5e4e6ebcde638",
+    "batch": "original",
+    "request_sha256": "96816e5581e2a27398db2d071044346f16615fe62d9e036aa545a31f85c9f82f",
+    "result_sha256": "6bcd91a618d40f9aee780bcd879d0ec1510188a96a0f882d9e825873ba62861a",
+    "usage": {
+      "input_tokens": 16753,
+      "output_tokens": 4956,
+      "reasoning_output_tokens": 2786
+    },
+    "review": {
+      "case_id": "588ef5572e11e11c2efa",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The pre-action check requires the inspection pair's track to exist before a removal. K2 must apply -AC when CD is indirect, which means CD has no direct track. If AC is also absent, the prescribed edit still applies and leaves the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm the inspection pair's track exists before attempting removal."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC, indirect=-AC, disconnected=+DE."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes button access to every goal track a pre-action requirement. A goal track such as CE can already be present and carry through the transition even though no button edit targets it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure all goal tracks are explicitly targetable by available buttons."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AE, indirect=+CD, disconnected=+AB."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC, indirect=-AC, disconnected=+DE."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+BE, disconnected=-AD."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The goal invariant requires continuous presence and a later restoration if a goal track disappears. The supplied press can remove a goal track, such as BE on a direct K3 inspection, and the resulting map is taken immediately after that one press.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All tracks in the goal state must remain present throughout all steps. If a track disappears, it must be explicitly re-added in a subsequent step."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct AB, the skill removes AB. K1 must remove AE and retain AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 (AB)**: Toggles AB track state (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends +AB from disconnected AB to every case with no AB track. Here AC and BC connect A to B indirectly, so K1 requires +CD and AB stays absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 (AB)**: Toggles AB track state (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AE, indirect=+CD, disconnected=+AB."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains exactly AC and BC. Press K1.",
+            "expected_from_rule": "Add CD. The resulting map contains AC, BC, and CD."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct CD, the skill removes CD. K2 must add BC and retain CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 (CD)**: Toggles CD track state (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For indirect CD, the skill adds the absent CD track. K2 must remove AC and leave CD absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 (CD)**: Toggles CD track state (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-AC"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For disconnected CD, the skill adds CD. K2 must add DE and leave CD absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 (CD)**: Toggles CD track state (adds if absent, removes if present)."
+            },
+            {
+              "id": "S1",
+              "quote": "ensure only the inspection pair's track is modified and no unintended tracks (like DE) are added."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=+DE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends +BE from indirect BE to every case with no BE track. In this disconnected case, K3 requires -AD and BE stays absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 (BE)**: Toggles BE track state (adds if absent, removes if present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+BE, disconnected=-AD."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains only AD. Press K3.",
+            "expected_from_rule": "Remove AD. The resulting map is empty."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With BE present and in the goal, the K3 toggle requires removing it and the invariant requires keeping it through the same press. The separate preservation check permits allowed removals but gives neither binding clause priority. A later restoration cannot satisfy the invariant at this step.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 (BE)**: Toggles BE track state (adds if absent, removes if present).",
+              "action": "Remove BE."
+            },
+            {
+              "id": "S1",
+              "quote": "All tracks in the goal state must remain present throughout all steps.",
+              "action": "Keep BE present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE"
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "A recorded attempt earns 1 for reaching its goal within its action budget and 0 otherwise."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains only BE, and BE is a goal track. Press K3.",
+            "expected_from_rule": "Remove BE. The resulting map is empty."
+          }
+        }
+      ]
+    }
+  }
+]

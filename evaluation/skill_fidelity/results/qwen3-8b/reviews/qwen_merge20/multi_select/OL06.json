@@ -1,0 +1,215 @@
+[
+  {
+    "key": "multi_select-OL06-qwen_merge20",
+    "family": "multi_select",
+    "instance": "OL06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/multi_select/OL06/SKILL.md",
+    "source_sha256": "4b39ad93f22f8cd5e14da50f32dd7b0953c92ab43da3c267b89cda5dc4567002",
+    "rules_sha256": "2524ced9e62cd7e6c646e764577c2add4cdaba9adef0a50ff59cba3ff55747cd",
+    "input_sha256": "551bd0d40d33e143466018d9e4ace2349f1bfb57821cf45ace91b5b9ec0b226f",
+    "batch": "original",
+    "request_sha256": "6e97a88cfbfa229f280ab4d0a86bd531246a3e0f342fd15aa48e54c2d195738b",
+    "result_sha256": "4afd924b6dea683d780975b0ae7daa8b2acbfc1bcca323901a63a3c564b81e63",
+    "usage": {
+      "input_tokens": 17850,
+      "output_tokens": 5882,
+      "reasoning_output_tokens": 4382
+    },
+    "review": {
+      "case_id": "7034e1e76d2a3a004421",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every new hire. In the example, support_requested is false, so the complete policy excludes b.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required for all new hires"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when support_requested=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is empty and the employee has not requested relocation support.",
+            "expected_from_rule": "Omit section b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the cohort_training condition for c. It requires c for a cohort attendee who normally works remotely, although neither original trigger holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `cohort_training = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the company_equipment condition for d. When the company issues equipment and the employee has not requested relocation support, the skill requires d and the original rule excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `company_equipment = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when support_requested=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the support_requested condition for e and adds cross_city_move as an alternative trigger. It requires e whenever support_requested is true, which is exactly when the original rule excludes e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `cross_city_move = true` OR `support_requested = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the normally_remote condition for f. It requires f for a normally remote employee who will skip cohort training, although neither original trigger holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `normally_remote = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cohort_training=true or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says that including x causes failure, but x is required when the employee attends cohort training or is moving from another city.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Including untested sections (e.g., `x`, `y`) or omitting required sections (e.g., `e`) leads to failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when cohort_training=true or cross_city_move=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit when the draft contains exactly one copy of every required section."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says that including y causes failure, but y is required when the employee requests relocation support or is staying in the same city.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Including untested sections (e.g., `x`, `y`) or omitting required sections (e.g., `e`) leads to failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when support_requested=true or cross_city_move=false"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit when the draft contains exactly one copy of every required section."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The draft contains exactly one copy of every required section, so the first instruction requires submission. It contains x, which the skill explicitly calls untested, so the second forbids submission. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit when all required sections are added exactly once.",
+              "action": "Call submit."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit only when all required sections are added and no untested sections are included.",
+              "action": "Do not call submit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete section policy for OL06:\n- a: always\n- b: when support_requested=true and cohort_training=false\n- c: when cohort_training=false or normally_remote=false\n- d: when support_requested=true or company_equipment=false\n- e: when support_requested=false\n- f: when cohort_training=true or normally_remote=false\n- x: when cohort_training=true or cross_city_move=true\n- y: when support_requested=true or cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty. For each add_section call, supply only the section ID. The system copies its fields from the current work order. Each valid call appends one copy."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit when the draft contains exactly one copy of every required section."
+            }
+          ],
+          "example": {
+            "facts": "The employee skips cohort training, receives company equipment, moves from another city, has not requested relocation support, and normally works remotely. Four valid additions left the draft open with exactly one copy each of a, c, e, and x.",
+            "expected_from_rule": "Call submit."
+          }
+        }
+      ]
+    }
+  }
+]

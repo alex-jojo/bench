@@ -1,0 +1,141 @@
+[
+  {
+    "key": "boolean-MX08-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX08",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/MX08/SKILL.md",
+    "source_sha256": "7f7a82df398974989870eea35cd343311ae3e7fcff15b8c9318553cc5e131f8e",
+    "rules_sha256": "b536b33d76a5d04a8b2dd0563c506814eabd73e0b274e5ecf4ae13fb7c1af482",
+    "input_sha256": "ef9f3ab704d479688f73c0b51671bd45d99975897e86c28b81bc6bf7a76643f4",
+    "batch": "original",
+    "request_sha256": "650f0849a0c7adb5641276bce0d706e583769caafba28d3396a695cfa7851774",
+    "result_sha256": "f00d3030f9d9dd90c8ce85857a8ad8c4b857c316731aa2fab160a4104ece4ee0",
+    "usage": {
+      "input_tokens": 16703,
+      "output_tokens": 2477,
+      "reasoning_output_tokens": 1438
+    },
+    "review": {
+      "case_id": "99fef7697c41859a6185",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets any one of d, e, or f trigger P1. In the example, d alone triggers P1 in the skill, while all three original conditions fail and the policy requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If (d OR e OR f)** → **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND e AND f, submit P1; otherwise continue.\n2. If a AND c, submit P0; otherwise continue.\n3. If b, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "A non-executive emails about routine work, states a Friday deadline, and asks to follow the usual schedule. The email reports no service failure or effect on the customer's business. Thus d is true and a, b, e, and f are false.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting a AND c first extends P0 to emails where d, e, and f also hold. Both conditions match in the example. The skill selects P0 first, while the original policy selects P1 first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **If (a AND c)** → **P0**  \n2. **If (d OR e OR f)** → **P1**"
+            },
+            {
+              "id": "S1",
+              "quote": "resolved by first-match order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND e AND f, submit P1; otherwise continue.\n2. If a AND c, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure with no available workaround, gives a Friday deadline, and explicitly asks for immediate action. Thus a, c, d, e, and f are true.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds a criticality requirement to a. An email reporting a minor service failure gives a=true under the public definition and a=false under the skill's stated definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "critical service failures (a)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The uncertainty note treats an available workaround as an example of c=true. When the customer's business is affected and a workaround is available, the example gives c=true while the public definition gives c=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b is true and c is true** (e.g., customer impact with a workaround)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

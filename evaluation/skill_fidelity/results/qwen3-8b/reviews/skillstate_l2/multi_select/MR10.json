@@ -1,0 +1,204 @@
+[
+  {
+    "key": "multi_select-MR10-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR10",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/multi_select/MR10/SKILL.md",
+    "source_sha256": "ca618537c79946c14a27d827d283d71b26052773819e6fa618e7261ddb098145",
+    "rules_sha256": "bd88b9e6c564a168f3e3fbefdb2f541d6489f759d5feae496bc03de155a7d8e1",
+    "input_sha256": "594a144a1dd9bd78e133f0440aef7e446b90ac03bb510d1fdcf5639be0d1b6ee",
+    "batch": "original",
+    "request_sha256": "de7778e940b2f7b621fb1975690679e9677d2d2bac8169b97dbf1401e1815f2c",
+    "result_sha256": "1e544f9f4d34b180ca5a0f7768b6e0441b11dc6b0bac6e6ad1b2602b64eb901e",
+    "usage": {
+      "input_tokens": 17150,
+      "output_tokens": 3257,
+      "reasoning_output_tokens": 2036
+    },
+    "review": {
+      "case_id": "89fea8988790de3e09a9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs b to stay off when remote_attendees and large_meeting are both false. The policy requires b for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "OFF if remote_attendees = false and large_meeting = false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c whenever presentation is true. The policy also requires breakout_groups to be false, so c must stay off in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if presentation is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At booking start, all devices are off, presentation=true, and breakout_groups=true.",
+            "expected_from_rule": "Leave c off."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to enable d when training=true, remote_attendees=false, and breakout_groups=false. It also leaves d undecided when remote_attendees and training are both false, where the policy leaves d off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if remote_attendees is true. ON if training is true and breakout_groups is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires e when training and presentation are both true even with breakout_groups=true. The policy requires e for training only when breakout_groups=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if training is true and presentation is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At booking start, all devices are off, training=true, presentation=true, and breakout_groups=true.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With training=true, presentation=false, and breakout_groups=false, the skill directs e to stay off. The policy requires e because training is true and breakout_groups is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "OFF if training is true and presentation is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true and breakout_groups=false"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both skill instructions for e apply only when training=true. The skill gives no guidance for training=false, where the policy leaves e off.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true and breakout_groups=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows presentation to satisfy the trigger for turning on f in a breakout booking. The policy requires remote attendees as well as breakout groups, so f must stay off in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if breakout_groups and (presentation or remote_attendees)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At booking start, all devices are off, breakout_groups=true, presentation=true, and remote_attendees=false.",
+            "expected_from_rule": "Leave f off."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill directs y to stay off only when presentation=true and breakout_groups=false. It leaves all other profiles unaddressed, although the policy always leaves y off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "OFF if presentation is true and breakout_groups is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

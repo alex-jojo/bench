@@ -1,0 +1,121 @@
+[
+  {
+    "key": "boolean-OD02-qwen_merge20",
+    "family": "boolean",
+    "instance": "OD02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/OD02/SKILL.md",
+    "source_sha256": "c05ffc0af1a710ca0e1550dcb6f218c9aa262cd3d72d017869d41c7b548014f2",
+    "rules_sha256": "0ed2b9eb83866116823987c1b0e51cafd59850e78d098c6388813a21b7469fc9",
+    "input_sha256": "91a66d489652b7cdcd645aa3d76beb5c9b9189f1579e855e954b07263e4d20dc",
+    "batch": "original",
+    "request_sha256": "55da72e1f9eddeab9f8e531316e65f892a91ba08d3d011d6f8d9391b873b4500",
+    "result_sha256": "896c354e57706c3dacb2e0428b3251756ae54be4f6cff18a437e95ab2f0bfa86",
+    "usage": {
+      "input_tokens": 16678,
+      "output_tokens": 2766,
+      "reasoning_output_tokens": 1936
+    },
+    "review": {
+      "case_id": "c1c69aeb5cbc4bef7b81",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first rule requires Free shipping for a weekend app order. S1 requires Double points on that same order because c triggers its first condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the customer is a first-time order (a) **OR** placed via the app (c), apply **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The discount requires both membership and a subtotal of at least CNY 200 after the first rule fails. S1 accepts membership alone after its own first condition fails, so it requires CNY 20 off in the example, where all three reference conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the customer is a member (b) **OR** the subtotal meets CNY 200 (d), apply **\"CNY 20 off\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off\na AND e -> No promotion\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ],
+          "example": {
+            "facts": "A member with a prior completed order places an order outside the app with a qualifying merchandise subtotal of CNY 199 before discounts and excluding shipping.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The third reference rule applies No promotion when a and e hold and the earlier rules fail. S1 substitutes Free shipping on e or f. When only e is true, S1 requires Free shipping and the reference selects Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order includes a store-brand item (e) **OR** placed on a weekend (f), apply **\"Free shipping\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off\na AND e -> No promotion\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both sets reach their default. The reference requires Double points and S1 requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If all conditions are false, apply **\"No promotion\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

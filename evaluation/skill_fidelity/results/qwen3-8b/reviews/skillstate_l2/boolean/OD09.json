@@ -1,0 +1,199 @@
+[
+  {
+    "key": "boolean-OD09-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/boolean/OD09/SKILL.md",
+    "source_sha256": "3b85e7cb9e7af78ba646236ed7b8936fce50a8eaea99a6808b3fb67545c2b50a",
+    "rules_sha256": "8916b8bf0cea2e8ceeac64e5135f8e3f76868350efbbb7a2cf529678eb892963",
+    "input_sha256": "ab991ca64cde638cc2dccc7581d6c7887e232743ca008348417b163ad6857685",
+    "batch": "original",
+    "request_sha256": "14d148b615d9af1eab4dca00bc1cbf1cb84d937ca8d136501f03b8739e045fbe",
+    "result_sha256": "9b6d08d83c46b713361017927ddb0082fa467af15326d8e8fd94145d567fe977",
+    "usage": {
+      "input_tokens": 16735,
+      "output_tokens": 5039,
+      "reasoning_output_tokens": 3545
+    },
+    "review": {
+      "case_id": "8bac73f17710b8c64dc0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns Free shipping to its fallback. The original policy assigns Free shipping to the first condition, which requires b, c, and e together, and assigns Double points when all original conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: **\"Free shipping\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's first numbered condition requires CNY 20 off whenever f and d hold, including when b, c, and e also hold. The original first condition matches those facts and requires Free shipping, which excludes the weekend discount.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **If the order was placed on a weekend (f) and the subtotal is ≥ CNY 200 (d), apply \"CNY 20 off\".**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A member places a CNY 200 merchandise order through the app on Saturday. The order includes a store-brand item.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes d necessary for CNY 20 off by including it in the only condition that assigns that label. A weekend order below CNY 200 without a store-brand item still qualifies under the original weekend rule because the first condition fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order was placed on a weekend (f) and the subtotal is ≥ CNY 200 (d), apply \"CNY 20 off\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims that an override involving e requires explicit negation. The original ordered rules implement such an override through the positive b AND c AND e condition, which takes priority over f even when d is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The presence of store-brand items (e) may override \"CNY 20 off\" in scenarios where d is true, but this requires explicit negation (NOT e)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes e for a AND d as the trigger for No promotion and omits a from its conditions. A weekday first order with a CNY 200 merchandise subtotal and no store-brand item must receive No promotion under the original third condition, but it cannot reach the skill's only No promotion branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if the order includes a store-brand item (e), apply \"No promotion\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off\na AND d -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the fallback trigger for Double points with a membership or app condition. A member's weekend order below CNY 200 without a store-brand item receives Double points under the skill's second condition, while the original weekend condition requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if the customer is a member (b) or placed via app (c), apply \"Double points\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The weekend condition fails in this example, so the numbered list selects Double points for the member. The justification gives the store-brand condition priority over that same member condition and selects No promotion. The skill states opposing priorities without specifying which governs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **Else if the customer is a member (b) or placed via app (c), apply \"Double points\".**",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "Condition 3 (e → \"No promotion\")**: Resolves conflicts by explicitly prioritizing store-brand items over other conditions",
+              "action": "No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A member places an order that includes a store-brand item on a weekday.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

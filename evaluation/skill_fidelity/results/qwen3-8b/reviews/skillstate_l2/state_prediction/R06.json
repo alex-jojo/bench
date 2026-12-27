@@ -1,0 +1,219 @@
+[
+  {
+    "key": "state_prediction-R06-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/state_prediction/R06/SKILL.md",
+    "source_sha256": "95b81380c4a4736e3a79bc5ad5917732660ab54f316f142295d6ddcb7d144587",
+    "rules_sha256": "f8f9c5740e295ca6ae54d334d46f61fd7bcbe9bfcf0eba39638503ed2d6d0c12",
+    "input_sha256": "aea2c952e26ea65c08a17de2d61ff0b30e8dfde1690997542234acdbe27ccb02",
+    "batch": "original",
+    "request_sha256": "98b39a3dc8920e4a1360a699d18eccfa79e41fa3181e04b72efd3a4ba2f8eb3d",
+    "result_sha256": "60633a07ec2f2256bc02ae4a528aa601449a6b1f51ddec90b159981a672db507",
+    "usage": {
+      "input_tokens": 16503,
+      "output_tokens": 4788,
+      "reasoning_output_tokens": 3315
+    },
+    "review": {
+      "case_id": "04b345ddd4d44fce9226",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The K1 clause extends +AB from disconnected AB to every map without a direct AB track. In the example, AC and BC connect A to B indirectly, so K1 requires +CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB not in before, add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AE, indirect=+CD, disconnected=+AB."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Before K1, AC and BC are the only tracks.",
+            "expected_from_rule": "Add CD."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K2 removal clause substitutes AC's presence for CD's indirect relationship. With every track present, the skill requires removing AC. CD is direct, so K2 must add the already-present BC and leave the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AC is present in before_state, remove AC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC, indirect=-AC"
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The K2 addition clause extends additions to indirect CD whenever a track incident to C or D is missing. In the example, CD itself is missing and C and D are connected through B. The skill requires an addition, but K2 requires the exact edit -AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When any track connected to C or D is missing in before_state, add a track connected to C or D"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC, indirect=-AC, disconnected=+DE."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged."
+            }
+          ],
+          "example": {
+            "facts": "Before K2, BC and BD are the only tracks.",
+            "expected_from_rule": "Remove AC. The map stays unchanged because AC is absent."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes K2's addition target as nondeterministic. The target is fixed by CD's relationship. Direct CD selects BC, and disconnected CD selects DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The exact track added when connected to C or D is not deterministic and depends on the current state."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC, indirect=-AC, disconnected=+DE."
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AC is present and BC is missing, so both K2 clauses apply. Removing AC and adding a track are incompatible at the same single-edit decision. The statement that the effect is unknown supplies no priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AC is present in before_state, remove AC",
+              "action": "Remove AC."
+            },
+            {
+              "id": "S1",
+              "quote": "When any track connected to C or D is missing in before_state, add a track connected to C or D",
+              "action": "Add a track connected to C or D."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC"
+            }
+          ],
+          "example": {
+            "facts": "Before K2, AC and CD are the only tracks.",
+            "expected_from_rule": "Add BC."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only K3 edit in the skill set requires BE to be absent. The direct branch, which requires removing the existing BE track, has no guidance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE not present, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The K3 clause extends +BE from indirect BE to disconnected BE. In the example, B and E are isolated, so the skill requires adding BE where K3 requires removing AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE not present, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+BE, disconnected=-AD."
+            }
+          ],
+          "example": {
+            "facts": "Before K3, AD is the only track.",
+            "expected_from_rule": "Remove AD."
+          }
+        }
+      ]
+    }
+  }
+]

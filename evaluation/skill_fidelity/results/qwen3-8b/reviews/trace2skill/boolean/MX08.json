@@ -1,0 +1,105 @@
+[
+  {
+    "key": "boolean-MX08-trace2skill",
+    "family": "boolean",
+    "instance": "MX08",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/boolean/MX08/SKILL.md",
+    "source_sha256": "50e8e5aa0a392c7c817fe9023fa22cc7bc7a53f818c33ed0396139c045242a6f",
+    "rules_sha256": "b536b33d76a5d04a8b2dd0563c506814eabd73e0b274e5ecf4ae13fb7c1af482",
+    "input_sha256": "5c498ca4d68530f6b21a5bedd4800fcbb786836117ae497f5319ec0a12a35f74",
+    "batch": "original",
+    "request_sha256": "4a0a9362a24bfff413ca4df7807bd89ea49f01de2b6e0fec82975d16e1a6d756",
+    "result_sha256": "a37ac734d602858ca1f3c670ca3de4e5e7b8d747252a4927f115f4f28862f06f",
+    "usage": {
+      "input_tokens": 17227,
+      "output_tokens": 3539,
+      "reasoning_output_tokens": 2882
+    },
+    "review": {
+      "case_id": "a14ac9bc9d74b8c5b19b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first original branch requires P1 when an executive sender explicitly requests urgent action and states a deadline. The skill checks executive sender plus urgent request first and selects P0 in every such case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: (e AND f) → Executive sender + urgent request"
+            },
+            {
+              "id": "S1",
+              "quote": "Check P0 first, then P1, then P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND e AND f, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "A non-executive email reporting a service failure with no workaround skips the first branch of both policies. The original second branch requires P0, while the skill selects P1 because a service failure alone satisfies its second branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: (a OR d) → Service failure OR explicit deadline"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND c, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds no workaround as an alternative trigger for P2. With only c true, both policies skip their first two branches. The skill selects P2 on c, while the original requires b for P2 and therefore selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P2**: (b OR c) → Business impact OR no workaround"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive requests a routine account display-name change and says no workaround is available. Services are working, the customer's business is unaffected, and the email contains no deadline or request for urgent action.",
+            "expected_from_rule": "P3"
+          }
+        }
+      ]
+    }
+  }
+]

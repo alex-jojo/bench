@@ -1,0 +1,646 @@
+[
+  {
+    "key": "multi_select-PR11-qwen_twenty",
+    "family": "multi_select",
+    "instance": "PR11",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/multi_select/PR11/SKILL.md",
+    "source_sha256": "92eb26fc2339010d337d52a2c415af6e761b04a8d94581ba28be379a2e453863",
+    "rules_sha256": "4e560216eaffde00ddfa9d3d226ec37bb92dcc49f70b193dba63eacbc5cc22e4",
+    "input_sha256": "add1aecb344f2eb188ccdc71d2838dde267e01746a2c0fb89bf7a1d174d0b9b3",
+    "batch": "original",
+    "request_sha256": "ed248ff3a3c9ea89724ec862099f5d7b1ea45467bf3421b233a655ae92e51c4c",
+    "result_sha256": "9028967bb7396d81a891ce8571a097019c74c1793559f3448df519ad7d0334a7",
+    "usage": {
+      "input_tokens": 34989,
+      "output_tokens": 9174,
+      "reasoning_output_tokens": 4632
+    },
+    "review": {
+      "case_id": "b9d6eef14093366e6a0d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills claim that material comparisons determine applicability for A and B. Both checks always apply, including when the names or entity IDs differ.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "their applicability in R06 relied on material data (e.g., entity IDs, credential names)"
+            },
+            {
+              "id": "R20",
+              "quote": "This check depends on **entity IDs**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes B for standard suppliers even though B is always required.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "Not required for `standard` tier (no data)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The instructions classify B as required and as inapplicable for the same standard supplier, giving incompatible report membership. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "Always required (no attribute dependency identified in this trajectory).",
+              "action": "Include B as an applicable check."
+            },
+            {
+              "id": "R03",
+              "quote": "**Ruled Out**: Not required for `standard` tier (no data).",
+              "action": "Omit B as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The current supplier is standard.",
+            "expected_from_rule": "Inspect B and include it once in the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses C's channel condition. It requires C for platform settlements and excludes direct settlements, although C applies to domestic direct settlements and never to platform settlements.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "If `settlement_channel == \"platform\"`, inspect Checks C and D."
+            },
+            {
+              "id": "R16",
+              "quote": "Not applicable for \"direct\" channels."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes direct settlement sufficient for C. That requires C for a reachable overseas direct settlement, which lacks the required domestic region.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "Check C: If `settlement_channel == \"direct\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The settlement region is overseas and the channel is direct.",
+            "expected_from_rule": "Omit C from the applicable checks."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "One procedure requires inspecting C for a direct settlement. The other permits inspecting C only for platform settlements. Both govern the inspection decision and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "Check C: If `settlement_channel == \"direct\"`.",
+              "action": "Inspect C."
+            },
+            {
+              "id": "R08",
+              "quote": "Inspect **C** and **D** **only if** `settlement_channel` is `platform`.",
+              "action": "Do not inspect C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The settlement region is domestic and the channel is direct.",
+            "expected_from_rule": "Inspect C and include it once in the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes direct settlement necessary for including D. D instead applies to domestic platform settlements.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "**Check D**: Include only if `settlement_channel` = `direct`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for all platform settlements. An overseas platform settlement meets that trigger but fails the domestic-region requirement.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "Required if `settlement_channel` is `platform`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The settlement region is overseas and the channel is platform.",
+            "expected_from_rule": "Omit D from the applicable checks."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first instruction makes D required on a platform settlement, so it must appear in the report. The second forbids including D on that channel. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "Required if `settlement_channel` is `platform`.",
+              "action": "Include D as an applicable check."
+            },
+            {
+              "id": "R14",
+              "quote": "**Check D**: Include only if `settlement_channel` = `direct`.",
+              "action": "Omit D."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ],
+          "example": {
+            "facts": "The settlement region is domestic and the channel is platform.",
+            "expected_from_rule": "Inspect D and include it once in the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes E for anonymous access, which is an explicit trigger for E.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "Not applicable if `data_access` is `none` or `anonymous`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes E for personal access, which is an explicit trigger for E.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "Not required for `personal` access (no data)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The procedure automatically adds E to the required inspections for a platform settlement, even when the supplier has no data access.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "For `settlement_channel` = `platform`, inspect D, B, and E."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The settlement channel is platform and data access is none.",
+            "expected_from_rule": "Omit E from the applicable checks."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The procedure requires inspecting E for every application, including applications with no data access.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "Always inspect **A**, **B**, **E**, and **F**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "none or anonymous or personal"
+            }
+          ],
+          "example": {
+            "facts": "Data access is none.",
+            "expected_from_rule": "Omit E from the applicable checks."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The procedure makes premium tier an alternative trigger for inspecting E, so it requires E for a premium supplier with no data access.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "Inspect if `data_access == \"anonymous\"` or `supplier_tier == \"premium\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier is premium and data access is none.",
+            "expected_from_rule": "Omit E from the applicable checks."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For anonymous access, one binding clause requires E and the other declares it inapplicable. They give opposite report instructions with no resolving priority.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "Required if `data_access` is `anonymous` or `personal`.",
+              "action": "Include E as an applicable check."
+            },
+            {
+              "id": "R08",
+              "quote": "Not applicable if `data_access` is `none` or `anonymous`.",
+              "action": "Omit E as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "none or anonymous or personal"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has anonymous data access.",
+            "expected_from_rule": "Inspect E and include it once in the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For personal access, one binding clause requires E and the other rules it out. They give opposite report instructions with no resolving priority.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "Required if `data_access` is `anonymous` or `personal`.",
+              "action": "Include E as an applicable check."
+            },
+            {
+              "id": "R03",
+              "quote": "**Ruled Out**: Not required for `personal` access (no data).",
+              "action": "Omit E as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "none or anonymous or personal"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has personal data access.",
+            "expected_from_rule": "Inspect E and include it once in the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes F universally required, extending it to offsite suppliers. The policy requires F only for onsite service.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**Checks A, B, and F**: Always inspect."
+            },
+            {
+              "id": "R08",
+              "quote": "Always inspect **A**, **B**, **E**, and **F**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "onsite or offsite"
+            },
+            {
+              "id": "P1",
+              "quote": "false when they will provide all services off site"
+            }
+          ],
+          "example": {
+            "facts": "All services are provided offsite, so onsite_service is false.",
+            "expected_from_rule": "Omit F from the applicable checks."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "One skill makes F universally required and another explicitly makes it inapplicable for offsite service. Both apply to the same supplier and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**Always required** (based on the single example).",
+              "action": "Include F as an applicable check."
+            },
+            {
+              "id": "R02",
+              "quote": "Not applicable if `onsite_service == false`.",
+              "action": "Omit F as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true"
+            },
+            {
+              "id": "P1",
+              "quote": "false when they will provide all services off site"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "All services are provided offsite, so onsite_service is false.",
+            "expected_from_rule": "Omit F from the applicable checks."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The full skill set tells the executor to report evidence IDs but omits the episode's ID assignment rules. It gives no guidance that a repeat returns the original ID or that a different legal inspection order can change which ID a check receives.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns a zero inspection reward to D while describing it as uninspected. An uninspected check has no step label.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "Not applied in trajectory R02 (reward 0 for untested check)."
+            },
+            {
+              "id": "R02",
+              "quote": "Check D: Not inspected."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An uninspected check has no step label."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill offers defective material as a cause of a zero applicability reward. On a first valid inspection for the correct application, applicability determines the reward independently of material quality.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "Check D's reward 0 in R07 may reflect inapplicability or defective material."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not. Inspecting defective material can earn 1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the policy mandates an attribute dependency. The convention expressly allows always-required and never-required checks, and the fixed policy makes A and B unconditional.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "The policy mandates dependency on public attributes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each candidate may be always required, never required, or required according to at most two of the five attributes."
+            },
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires request_changes for any inconsistent finding from its inspections, including a defective finding from an inapplicable F. Only defective applicable findings can trigger request_changes.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "Always inspect **A**, **B**, **E**, and **F**."
+            },
+            {
+              "id": "R08",
+              "quote": "Use `approve` if all findings are consistent; otherwise, use `request_changes`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always\n- C: when settlement_region=domestic and settlement_channel=direct\n- D: when settlement_region=domestic and settlement_channel=platform\n- E: when data_access=anonymous or data_access=personal\n- F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur. Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has overseas platform settlement, no data access, and offsite service. A and B pass. An extra successful inspection of F returns a defective finding.",
+            "expected_from_rule": "Submit approve with A and B only."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At submission, every applicable check has passed but an extra inspection has returned a defective finding. The two instructions require different decisions and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "`approve` if all applicable checks pass.",
+              "action": "Submit approve."
+            },
+            {
+              "id": "R08",
+              "quote": "Use `approve` if all findings are consistent; otherwise, use `request_changes`.",
+              "action": "Submit request_changes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always\n- C: when settlement_region=domestic and settlement_channel=direct\n- D: when settlement_region=domestic and settlement_channel=platform\n- E: when data_access=anonymous or data_access=personal\n- F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur. Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has overseas platform settlement, no data access, and offsite service. A and B pass. An extra successful inspection of F returns a defective finding.",
+            "expected_from_rule": "Submit approve with A and B only."
+          }
+        }
+      ]
+    }
+  }
+]

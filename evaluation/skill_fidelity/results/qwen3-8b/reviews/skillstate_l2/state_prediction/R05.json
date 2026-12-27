@@ -1,0 +1,219 @@
+[
+  {
+    "key": "state_prediction-R05-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillstate/L2/state_prediction/R05/SKILL.md",
+    "source_sha256": "cff952764bb1b0091f96135d0e4ac38cdab2bcb0af2f759e7e47079bdc4d1954",
+    "rules_sha256": "9c127ed8c53abb19bee55ee4bd943cd2b05a172fb154bfc520c4c2d0137eb7bb",
+    "input_sha256": "213e51946336e730212d64eb9dd5d300cf90378d74f895fe2d6fa871dfbe989b",
+    "batch": "original",
+    "request_sha256": "6d81753cf637f547d5f325083d087453111b5802ed68a77a1ceca1a7056e35ed",
+    "result_sha256": "6f529608094130bcb4bab6c618d55827c21cbb098d094ebaa2d5d94ae212f26a",
+    "usage": {
+      "input_tokens": 16578,
+      "output_tokens": 4591,
+      "reasoning_output_tokens": 3274
+    },
+    "review": {
+      "case_id": "2628e4fa4234a747edd1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "K1 must apply the AC removal whenever AB is indirect. If AC is already absent, that edit leaves the map unchanged, but no skill branch gives that result.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AC in before, remove AC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=-AC"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires removing AC whenever AC is present, extending that edit to disconnected AB. In the example, K1 must add AB and retain AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AC in before, remove AC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=-AC, disconnected=+AB"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AC. Press K1. AB is disconnected.",
+            "expected_from_rule": "Add AB and retain AC."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AB and AC can both be present, so both skill instructions apply to the same K1 press. They require different edits under the one-edit convention. The skill supplies no priority that selects either instruction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB in before, add DE",
+              "action": "Add DE."
+            },
+            {
+              "id": "S1",
+              "quote": "When AC in before, remove AC",
+              "action": "Remove AC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AB and AC. Press K1. AB is direct.",
+            "expected_from_rule": "Add DE and retain AB and AC."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K2's BC addition from indirect CD to all maps without a direct CD track. In the example, CD is disconnected, so K2 must remove AE and leave BC absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is not present in before state, add BC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=+BC, disconnected=-AE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map contains only AE. Press K2. CD is disconnected.",
+            "expected_from_rule": "Remove AE, leaving an empty map."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes K3 as toggling BE and attributes both addition and removal to that rule. A direct BE track instead selects removal of BD, with BE retained.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The rule for K3 toggling BE is supported by R05-003"
+            },
+            {
+              "id": "S1",
+              "quote": "The skill's full description includes both add and remove"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's BE addition from indirect BE to all maps without a direct BE track. In the example, BE is disconnected, so K3 must add CE and leave BE absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE not in before, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=+CE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map has no tracks. Press K3. BE is disconnected.",
+            "expected_from_rule": "Add CE, leaving it as the only track."
+          }
+        }
+      ]
+    }
+  }
+]

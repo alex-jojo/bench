@@ -1,0 +1,187 @@
+[
+  {
+    "key": "state_prediction-P12-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "P12",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/state_prediction/P12/SKILL.md",
+    "source_sha256": "4977837b2c5f49f7f3584e9b3c3d1c1f72cca137d2fc29a9b986f10acbcf520b",
+    "rules_sha256": "187683fe6ee625e59514d1363caf0e78a3c0756fe3e27fb77b79893f88aa378f",
+    "input_sha256": "e599e316794ac49906140e8a160e21d72f45a70f42539be34c18a48a5a0b086d",
+    "batch": "original",
+    "request_sha256": "563c254a0429d855741871c9ad79f354ccbd819605de2b7934a7eb39baa82cd9",
+    "result_sha256": "c1a94c440a50dc4156e738a6165ba1d53bc67a06eda7e69269ee3bdc6698805d",
+    "usage": {
+      "input_tokens": 17462,
+      "output_tokens": 4391,
+      "reasoning_output_tokens": 2992
+    },
+    "review": {
+      "case_id": "9d59922219b47763a82e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R3 includes both the lower and right neighbors when they are in bounds for either clicked value. S1 selects only the lower neighbor for 0 and only the right neighbor for 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip the cell and the specified neighbor (down for 0, right for 1) if within bounds."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R3 sets each affected neighbor to the original clicked value. S1 flips the selected neighbor, giving the wrong value whenever that neighbor already equals the clicked value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip the cell and the specified neighbor (down for 0, right for 1) if within bounds."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 extends the self-only update that is valid at I to the entire rightmost column. At F, clipping skips the right neighbor and leaves I in the stencil. S1's boundary clause leaves I at 1 even though R3 sets it to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For g1, clicking a cell in the rightmost column (e.g., **I**) flips only the cell (no right neighbor)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g1\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            }
+          ],
+          "example": {
+            "facts": "Click rightmost-column button F with F at 0 and its lower neighbor I at 1.",
+            "expected_from_rule": "Set F to 1 and I to 0. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "F is a rightmost-column g1 button with an in-bounds lower neighbor. With F at 0, the value rule requires flipping I and the rightmost-column clause requires leaving I unchanged. S1 supplies no priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the clicked cell is 0**: Flip the cell itself and the cell **directly below** it (if it exists).",
+              "action": "Flip F and I."
+            },
+            {
+              "id": "S1",
+              "quote": "For g1, clicking a cell in the rightmost column (e.g., **I**) flips only the cell (no right neighbor).",
+              "action": "Flip F only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "Click rightmost-column button F with F at 0 and its lower neighbor I at 1.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R4 includes both the upper and left neighbors when they are in bounds for either clicked value. S1 includes only the upper neighbor for 1 and prescribes a self-only update for 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip the cell and the up neighbor if 1; flip the cell only if 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When the clicked g2 cell is 1, R4 sets the upper neighbor to 0. S1 flips that neighbor, so an upper neighbor already at 0 becomes 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the clicked cell is 1**: Flip the cell itself and the cell **directly above** it (if it exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

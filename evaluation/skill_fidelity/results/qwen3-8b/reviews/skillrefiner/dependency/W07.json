@@ -1,0 +1,178 @@
+[
+  {
+    "key": "dependency-W07-skillrefiner",
+    "family": "dependency",
+    "instance": "W07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/dependency/W07/SKILL.md",
+    "source_sha256": "7487a1d66924bfe474e24c4c95a22b59738f6b3db4577188ff376ebecd8c31a2",
+    "rules_sha256": "86629fed47fc4385eaaab556c17fca1e6f194bbd480dc376e06b3a9fa5b0b28c",
+    "input_sha256": "2b769682ccc74d27098ca33e127deeadf9204067fdef0e3a2008e6f1d54170f1",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "737c5ecd3ad48deea11a4e230d9b3f8472e90fce0785ac3243ef6ce215b44e2d",
+    "result_sha256": "2d84700812afd9983111634833357575561cf4f531bffea01b40739202512967",
+    "usage": {
+      "input_tokens": 17498,
+      "output_tokens": 6659,
+      "reasoning_output_tokens": 5457
+    },
+    "review": {
+      "case_id": "7278f76318547dd78133",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill attributes a `form_core` failure to additional required inputs. The exhaustive input list contains only `output:treat_core`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` requires `treat_core` (W07/R02) but failed in W07/R11 due to missing additional inputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The sequence directs the executor to run `form_core` even when its output is already supplied. The instance requires reusing that output and running only missing processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Run `form_core` to produce `output:form_core` (requires `treat_core`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ],
+          "example": {
+            "facts": "A delivery order still needs assembly, and starting_stock supplies `output:treat_core` and `output:form_core`.",
+            "expected_from_rule": "Reuse `output:form_core` for assembly and skip `form_core`."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exception tells the executor to skip `shape_joint` when supplied `output:activate_joint` makes it runnable. If assembly still needs `output:shape_joint`, the executor must run the shaping step to produce it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `shape_joint` can be run directly with `activate_joint` from starting_stock, skip step 4"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes four outputs and their listed order prerequisites for assembly. Assembly requires only `output:form_core` and `output:shape_joint`, and the two branches that produce those inputs may be completed in either order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires `treat_core`, `form_core`, `activate_joint`, and `shape_joint` in sequence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says `tune_unit` has no explicit prerequisites. The tuning station requires `output:assemble_unit`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Run `tune_unit` (no explicit prerequisites, but required for `package_unit`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the `product-nova` acceptance branch, whose required output is `output:tune_unit`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes upstream outputs separate requirements for `deliver`. The delivery acceptance rule requires only `output:package_unit`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`deliver` requires `form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

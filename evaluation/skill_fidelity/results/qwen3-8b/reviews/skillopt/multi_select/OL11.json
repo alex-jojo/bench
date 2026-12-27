@@ -1,0 +1,197 @@
+[
+  {
+    "key": "multi_select-OL11-skillopt",
+    "family": "multi_select",
+    "instance": "OL11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/multi_select/OL11/SKILL.md",
+    "source_sha256": "41bc4db5cf169d7c7f51013324d135bb2a7874d6bd557bcad27866f55e8d9829",
+    "rules_sha256": "84d30131fc40a8ec50b4c9cda8470396b8b702673ac5fb7d4aee9be032b4f946",
+    "input_sha256": "6a78ed5f8a301115c2cd4824d6ce68839eaac286d5c4d213e278aced34f6d241",
+    "batch": "original",
+    "request_sha256": "53fcd01a06884307ea0a2021559c0b8eac59d37fbd7121f8aa683fa7c8d8da41",
+    "result_sha256": "59e8277da0594b3f5527279c1454e6003aa698a99a19574be2df8a998dcbda49",
+    "usage": {
+      "input_tokens": 17354,
+      "output_tokens": 2227,
+      "reasoning_output_tokens": 947
+    },
+    "review": {
+      "case_id": "c7ec9a6b67b22243336d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every cross-city move, dropping the requirement that the employee usually works remotely.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Add** `b` (Onboarding contact) and `c` (Training schedule) if `cross_city_move == true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when cross_city_move=true and normally_remote=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=true and normally_remote=false.",
+            "expected_from_rule": "Exclude b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for every cross-city move, including when the employee will attend cohort training. The rule requires c only when cohort_training is false and cross_city_move is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`c` (Training schedule) if `cross_city_move == true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=true and cohort_training=true.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds an equipment-issued branch for d. It requires d in the example, although the rule requires company_equipment=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Add** `d` (Equipment handover) if `company_equipment == true` OR `company_equipment == false` AND `normally_remote == false`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when company_equipment=false and normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "company_equipment=true and normally_remote=false.",
+            "expected_from_rule": "Exclude d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the move condition for e and adds support_requested as an alternative trigger. It requires e for a cross-city move, which the rule excludes even when support is requested.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Add** `e` (Relocation support) if `cross_city_move == true` OR `support_requested == true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes company_equipment=false for support_requested=false. It requires f for an on-site employee who requested support and will receive no equipment, although the support request excludes f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Add** `f` (Remote access) if `normally_remote == false` AND `company_equipment == false`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when support_requested=false and normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes normally_remote=true for cross_city_move=false. It requires x for a remote employee moving from another city without a support request, although neither trigger in the rule holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Add** `x` (Referral award) if `support_requested == true` OR `normally_remote == true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when support_requested=true or cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes y unconditional. It requires y in the example, where neither trigger in the rule holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Always Add\n- `a` (Appointment)\n- `y` (Anniversary benefit)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when cross_city_move=true or cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=false and cohort_training=true.",
+            "expected_from_rule": "Exclude y."
+          }
+        }
+      ]
+    }
+  }
+]

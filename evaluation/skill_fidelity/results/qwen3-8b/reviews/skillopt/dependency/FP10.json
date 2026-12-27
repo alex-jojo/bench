@@ -1,0 +1,176 @@
+[
+  {
+    "key": "dependency-FP10-skillopt",
+    "family": "dependency",
+    "instance": "FP10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/FP10/SKILL.md",
+    "source_sha256": "209845e6b0c8db494f4ecdf44c425960f38b4fa76ff6015c2bab0283fbbd5c6a",
+    "rules_sha256": "19f8aad1005e94abf82cd0a03aa6285a9e90fbcb88166e6d646955672a9580b2",
+    "input_sha256": "725aa85b028d4376e73e3551feb2b08fdadb005586de080c90c12c7de811ed17",
+    "batch": "original",
+    "request_sha256": "6fc39f11cf6b313625dd33b7cf845cc7526cf02d8e04bb3f5f98ae23782eb7bc",
+    "result_sha256": "7b3d5a4bd71ce035c6f18c1228707817a412bef3dcfb4857e0689d0f2c36c5c2",
+    "usage": {
+      "input_tokens": 17322,
+      "output_tokens": 4353,
+      "reasoning_output_tokens": 3091
+    },
+    "review": {
+      "case_id": "2587b09194f42c8b1d6e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set orders extrude_walls before cut_openings when wall_solids must be produced, but omits the wall_footprints prerequisite for extrude_walls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`extrude_walls` must be executed before `cut_openings` to generate required `wall_solids`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The condition explicitly allows cut_openings when wall_solids is available, even with door_positions absent. R5 requires both inputs, and resolve_door_positions is the next required call in the example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`wall_solids` ∈ `available_outputs` → `cut_openings` can be executed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ],
+          "example": {
+            "facts": "A walls_with_openings order starts with wall_network and its dependency outputs. trace_rooms, build_wall_footprints, and extrude_walls succeed in that order. door_positions is absent, resolve_door_positions has yet to run, and two work units remain.",
+            "expected_from_rule": "Execute resolve_door_positions next. cut_openings is ineligible until door_positions is available."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the room_boundaries prerequisite for build_wall_footprints.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the source_sheets prerequisite for stitch_sheets.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The door-position sequence starts at calibrate_mosaic, and the skill set omits its assembled_plan prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Order: calibrate_mosaic → extract_wall_axes → split_intersections → weld_endpoints → resolve_door_positions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the restriction that processing calls must use tools named in this instance's processing list.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the requirement to have walls_with_openings in inventory before publishing that deliverable.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the requirement to have both floor_slabs and walls_with_openings before publishing complete_model.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

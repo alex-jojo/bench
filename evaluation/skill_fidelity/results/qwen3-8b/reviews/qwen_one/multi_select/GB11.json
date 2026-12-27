@@ -1,0 +1,180 @@
+[
+  {
+    "key": "multi_select-GB11-qwen_one",
+    "family": "multi_select",
+    "instance": "GB11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/multi_select/GB11/SKILL.md",
+    "source_sha256": "3bc6016e6aa52158a47935a2bd2ccc7ad0b5fd20eb07d1a16849a37b455a5353",
+    "rules_sha256": "9828c2dd00362e2a79b0c4d129fd82f538d4164a049d7289f7eac375737f3444",
+    "input_sha256": "7dbdc4638d8c39bd2bb583e3ea0151bef88ceff39db5339e24784cf6a551f49e",
+    "batch": "original",
+    "request_sha256": "79235be5ec8ce310283c4ce06c72d89581c9843d63bd879b50b4a6853a67193d",
+    "result_sha256": "6f801d14a96bb5357e5eb63a8a8ad6e0b5c6155643d7b6729290980872f18898",
+    "usage": {
+      "input_tokens": 17427,
+      "output_tokens": 3785,
+      "reasoning_output_tokens": 2626
+    },
+    "review": {
+      "case_id": "9da911742ee4ed84abab",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Tea is always required. The skill gives no instruction to pack it for an unwrapped pickup order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea)**: Required when `gift_wrap` is true or `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes gift wrapping for repeat-purchase status in the birthday-card rule. It requires the card for a gift-wrapped first order on a birthday and excludes it for an unwrapped repeat order on a birthday.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card)**: Required when `birthday` is true and `gift_wrap` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "**Pack `c` (Birthday card)** only if `birthday` is true and `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes courier delivery for membership or first-order status. It requires a tasting sample for a nonmember's repeat order sent by courier, which the policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)**: Required when `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the restriction that the order must be unwrapped. At step 4 it directs the packer to add f to a gift-wrapped courier order, where the policy excludes f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Pack `f` (Extra cushioning pad)** if `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and first_order=false\n- d: when member=true or first_order=true\n- e: when gift_wrap=true\n- f: when courier=true and gift_wrap=false\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit"
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ],
+          "example": {
+            "facts": "The order is a gift-wrapped courier delivery for a member making a repeat purchase, with birthday=false. The box is open after successful pack calls for b, d, and a, in that order.",
+            "expected_from_rule": "Pack e (Decorative ribbon), the only missing required item."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never addresses whether x belongs in the box, leaving its unconditional exclusion unstated.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            },
+            {
+              "id": "P1",
+              "quote": "Decide whether each shelf item belongs in the box."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a coaster for gift-wrapped orders, but the policy excludes coasters from every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y (Coaster)**: Required when `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure makes packing cookies first mandatory even though the task permits any required item to be packed first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Pack `b` (Cookies)** first as it is always required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Packing order is unrestricted."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

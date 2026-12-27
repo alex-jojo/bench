@@ -1,0 +1,195 @@
+[
+  {
+    "key": "state_prediction-P12-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillrefiner/state_prediction/P12/SKILL.md",
+    "source_sha256": "d98a755899b52d9a689427dbb03fd725142082d772ed940f1e3de8fa0a234a32",
+    "rules_sha256": "187683fe6ee625e59514d1363caf0e78a3c0756fe3e27fb77b79893f88aa378f",
+    "input_sha256": "a25cd8945b56179392687d9bc69b771540ec8e4fcf05b875aca637963566b5c4",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "36c3b81f22694c97e426379fb9209c5a9c684af84eaef3496b1d63019a39d54e",
+    "result_sha256": "ffb8a3da6168666ebcf8e58038067b5bdcbba30b53c633e20dfaa33359d831fd",
+    "usage": {
+      "input_tokens": 16723,
+      "output_tokens": 5205,
+      "reasoning_output_tokens": 3806
+    },
+    "review": {
+      "case_id": "e92bb8e361f1b797c380",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The g1 stencil includes both in-bounds neighbors for either clicked value. The skill gives no general down-neighbor update when the clicked value is 0 and no right-neighbor update when it is 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**0**: Flip the clicked cell and its right neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "**1**: Flip the clicked cell and its down neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "A g1 neighbor changes only when its original value differs from the original clicked value. The skill drops that condition for the neighbor it names. In the example it flips C to 1 even though the table requires C to stay at 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**0**: Flip the clicked cell and its right neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "**1**: Flip the clicked cell and its down neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "Click B with B, C, and E all initially 0.",
+            "expected_from_rule": "B becomes 1. C and E stay 0, and every other cell is unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H17 clause identifies D as the cell below B and says the click flips D. E is directly below B, C is to its right, and D lies outside B's stencil, so a click on B cannot flip D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "g1(0) flips B and down neighbor D"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The g2 stencil includes both in-bounds neighbors for either clicked value. The skill gives no general left-neighbor update when the clicked value is 0 and no general up-neighbor update when it is 1. The named observations do not supply that general guidance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**0**: Flip the clicked cell and its up neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "**1**: Flip the clicked cell and its left neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "A g2 neighbor changes only when its original value equals the original clicked value. The skill drops that condition for the neighbor it names. In the example it flips A to 0 even though the table requires A to stay at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**0**: Flip the clicked cell and its up neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "**1**: Flip the clicked cell and its left neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click D when D is 0 and A is 1. D has no in-bounds left neighbor.",
+            "expected_from_rule": "D becomes 1. A stays 1, and every other cell is unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

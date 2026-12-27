@@ -1,0 +1,195 @@
+[
+  {
+    "key": "boolean-MX05-qwen_merge20",
+    "family": "boolean",
+    "instance": "MX05",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_merge20/boolean/MX05/SKILL.md",
+    "source_sha256": "94c8ef191c2d7e7cddde28f85449eb48381b8afdcf277405e0e4578c0631c79a",
+    "rules_sha256": "42788f2b0bd7cd58077821dee328ed9d14609a7677dd3fa88b17f1f5935c05fd",
+    "input_sha256": "73273753d0394201541b44913d8b390b48abdc7da0c7b315039ad55e20280b6c",
+    "batch": "original",
+    "request_sha256": "a6b34544739a6727c1b68a9c1b657c5ac52f13de7bf21aaf70e6310812a0eb8b",
+    "result_sha256": "f095b4bfe1d0d8fded555a380ca14c6db0c40783b12a3d34166940f27177694e",
+    "usage": {
+      "input_tokens": 16777,
+      "output_tokens": 6799,
+      "reasoning_output_tokens": 5429
+    },
+    "review": {
+      "case_id": "eb3c603de7d57538e59e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends P0 to a business-impact email from an executive without a deadline. Its first condition requires P0 and its deadline exception does not apply. The original first condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: If **(a OR b OR c)** is true **AND** **(d OR e OR f)** is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports that the customer's business is affected, with no statement about a service failure, workaround availability, deadline, or urgent action. Only b and e are true.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives urgency precedence over executive status. When a, b, e, and f are true, both original conditions match and the executive and business-impact condition takes precedence, requiring P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Urgent request (f)** overrides **e (executive)** if **f** is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND e, submit P3; otherwise continue.\n2. If a AND f OR c, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "AND takes precedence over OR."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's P1 guidance requires d or e, gating off both original P1 alternatives when neither is present. For example, when only c is true, the original second condition requires P1 and the skill's ordered policy selects its default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: If **(b OR c)** is true **AND** **(d OR e)** is true."
+            },
+            {
+              "id": "S1",
+              "quote": "**No workaround (c)** and **deadline (d)** together may trigger **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND f OR c, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends P2 to executive emails that state a deadline. With only d and e true, the skill's P0 and P1 conditions are false and its P2 condition applies. The original deadline condition requires P0 after the first two conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P2**: If **(d OR e)** is true."
+            },
+            {
+              "id": "S1",
+              "quote": "**Deadline (d)** and **executive sender (e)** together trigger **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If d, submit P0; otherwise continue.\n4. If none of the conditions matches, submit P2."
+            },
+            {
+              "id": "P1",
+              "quote": "Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive states a deadline and provides no service-failure, business-impact, no-workaround, or urgency information. Only d and e are true.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill maps the default to P3. When all six facts are false, neither set of numbered conditions matches and the original default requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default (P3)**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A service failure alone directly triggers P0 under the supplemental instruction and leaves all three numbered conditions false, triggering P3 under the default instruction. The numbered order supplies no priority between the supplemental trigger and the default, and no executive or deadline exception applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Service failure (a)** directly triggers **P0**",
+              "action": "P0"
+            },
+            {
+              "id": "S1",
+              "quote": "**Default (P3)**: If all conditions are false.",
+              "action": "P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure and supplies no business-impact, no-workaround, deadline, or urgency information. Only a is true.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

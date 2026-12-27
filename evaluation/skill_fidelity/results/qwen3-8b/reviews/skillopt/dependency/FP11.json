@@ -1,0 +1,204 @@
+[
+  {
+    "key": "dependency-FP11-skillopt",
+    "family": "dependency",
+    "instance": "FP11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/dependency/FP11/SKILL.md",
+    "source_sha256": "4e0bc5cbb82a1920155cb8ba1789017e485b76cd8ac0154c65bee96372221c3a",
+    "rules_sha256": "bdba4e51ff3022c2b4e9d5a5bed60527fa08a8926f342bee208298d57518ea85",
+    "input_sha256": "cf1b054e9dbbc74e8ccc6e77de3bbf5bc4e23785e5a6b815ea49b93bc17f974e",
+    "batch": "original",
+    "request_sha256": "cb04c87020bd29cb41bdaf0baedcab91125c740be1bca5aaa55356a36127e531",
+    "result_sha256": "4386d3b9949c5e2eee91cac7e4ebf32c1a6ffc0a2d7b67681f71b0e4c42c1b5e",
+    "usage": {
+      "input_tokens": 17342,
+      "output_tokens": 4587,
+      "reasoning_output_tokens": 3116
+    },
+    "review": {
+      "case_id": "d5ac5bd93a8fdb10e813",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the wall-axis, room-tracing, and floor-slab dependency chain only when assembled_plan is missing. It leaves the remaining dependencies unstated when assembled_plan is already supplied and later outputs are still needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `assembled_plan` is missing: `calibrate_west_sheet` → `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The workflow starts with build_wall_footprints and gives no instruction that room_boundaries must be available before that operation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes resolve_door_positions invalid without wall_solids. The exhaustive prerequisite rule allows the operation once room_boundaries is available, including before any walls are extruded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Exclusion Condition**: invalid if wall_solids not in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names calibrate_west_sheet but leaves its source_sheets prerequisite unstated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_west_sheet` → `stitch_sheets`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the east calibration branch. It gives no guidance that stitch_sheets needs east_metric alongside west_metric or that calibrate_east_sheet produces east_metric from source_sheets when it is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_west_sheet` → `stitch_sheets`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill does not state that processing is limited to the tools named in the instance's processing list. The shared public catalog does not establish that restriction.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unqualified publish clause extends the complete_model submission gate to single-artifact orders. It blocks publication of floor_slabs in the example because wall_solids, walls_with_openings, and door_positions are absent, although floor_slabs satisfies the applicable submission rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` requires all of `floor_slabs`, `wall_solids`, `walls_with_openings`, and `door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests floor_slabs. The starting stock contains room_boundaries and the intermediates used to produce them. build_floor_slabs has succeeded. No wall-footprint, wall-extrusion, door-position, or opening-cutting operation has run.",
+            "expected_from_rule": "Publish floor_slabs."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,165 @@
+[
+  {
+    "key": "boolean-OD07-skillopt",
+    "family": "boolean",
+    "instance": "OD07",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/skillopt/boolean/OD07/SKILL.md",
+    "source_sha256": "d84b782c1d94a24b76880dfa90cc0fc8988f9821ec9811325ee26de2e2ddfdc9",
+    "rules_sha256": "7e996f04048cecebddcae6e704a8da6277787e8fa839e2b5dd25211090d84ed2",
+    "input_sha256": "96f61f266b0e057fc7d024f5ba5d6bc8c60c69bb3bf88335b490e6801919c0ea",
+    "batch": "original",
+    "request_sha256": "f8fb646e5e76f1df28fab83f16431e5a53386bc94c769e5c566bcf706ebf2266",
+    "result_sha256": "c7379b39f68edf4b5b1dad6f0fb88440532dcce5f9c8d5d6e08981629e22aa88",
+    "usage": {
+      "input_tokens": 16204,
+      "output_tokens": 2721,
+      "reasoning_output_tokens": 1730
+    },
+    "review": {
+      "case_id": "a7270637681801edf5e5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The reference awards Double points when b, d, and f hold. The skill can award Double points only when d is false, because its earlier Free shipping branch intercepts every order with d that reaches it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if (d OR e) → \"Free shipping\""
+            },
+            {
+              "id": "S1",
+              "quote": "Else if (c OR d) → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill puts CNY 20 off first and requires it for a first-order Member even when the order also qualifies for the reference's higher-priority Double points promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a AND b) → \"CNY 20 off\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A Member places their first order on Saturday with a merchandise subtotal of CNY 200 before discounts and excluding shipping.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes membership necessary for CNY 20 off. A first-order Regular customer cannot meet the reference's Double points condition and therefore receives CNY 20 off under the reference.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b) → \"CNY 20 off\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "\"Regular customer\" makes this fact false."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes No promotion the fallback. When all six facts are false, both sets of conditions fail and the reference requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: \"No promotion\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e -> No promotion\nDefault -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a d-or-e trigger for the reference's Free shipping fallback. For a repeat app order below CNY 200 that includes a store-brand item, the skill requires Free shipping and the reference requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if (d OR e) → \"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND e -> No promotion\nDefault -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

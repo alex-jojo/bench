@@ -1,0 +1,313 @@
+[
+  {
+    "key": "dependency-CU01-trace2skill",
+    "family": "dependency",
+    "instance": "CU01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/trace2skill/dependency/CU01/SKILL.md",
+    "source_sha256": "223cc0827fd3734df0980f9518479cb280952a34662ab30afbcd95e27e82f370",
+    "rules_sha256": "61ed48a350709d1123083ca68d04fe59b2a75276bc706bf05b031e34c3518f26",
+    "input_sha256": "0224e9fba26f232e24ad243e2b373d04624dbfc67ed9d378a0eabe9db9948d47",
+    "batch": "original",
+    "request_sha256": "a23bb0f16589512dd392c660d82e05d1af3cce0952c2c6021b28a9d991263d13",
+    "result_sha256": "551cdf7ae6e900664b4d845e96499e4fce6c5c2e2f3935d35cd106508711ac89",
+    "usage": {
+      "input_tokens": 22469,
+      "output_tokens": 2234,
+      "reasoning_output_tokens": 0
+    },
+    "review": {
+      "case_id": "7fee557d9e58721a7978",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the full Export installation sequence even when starting_stock supplies its earlier outputs. It prescribes installing Runtime first in this case, which would void the image because runtime_ready is already present.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the installation sequence: runtime → glyph → font → text → layout → pdf → export."
+            },
+            {
+              "id": "S1",
+              "quote": "Use this pattern when required_output includes export_ready."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Only export_ready is requested. Starting stock supplies runtime_ready, glyph_ready, font_ready, text_ready, layout_ready, and pdf_ready. One work unit is available at the installation decision.",
+            "expected_from_rule": "Install Export."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The direct-only and requested-output-only restrictions exclude needed upstream installations. For example, if Export is requested and both pdf_ready and layout_ready are missing, Layout must be installed to enable PDF even though layout_ready is neither requested nor a direct Export input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install only components directly required for the output (e.g., pdf_ready for Export)"
+            },
+            {
+              "id": "S1",
+              "quote": "Avoid installing components not in required_output."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the first installation decision for an Export-only order with no ready outputs, the sequence requires installing Runtime. The direct-only instruction forbids that same installation because Runtime is an indirect dependency of Export. Neither instruction has priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install components in sequence: runtime, glyph, font, text, layout, pdf, export",
+              "action": "Install Runtime first."
+            },
+            {
+              "id": "S1",
+              "quote": "Install only components directly required for the output (e.g., pdf_ready for Export)",
+              "action": "Do not install Runtime."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "Only export_ready is requested. Starting stock is empty, the initial inspection is complete, and work units are available.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the Preview dependency branch. It never identifies screen_ready as the prerequisite for Preview or text_ready as the prerequisite for Screen.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]. On success it produces [\"preview_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]. On success it produces [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the Print dependency branch. It never identifies raster_ready as the prerequisite for Print or glyph_ready as the prerequisite for Raster.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]. On success it produces [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes preview_ready necessary for submission. R12 requires submission once every requested output is ready, including orders that leave preview_ready absent because it was never requested.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only when preview_ready is present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The requested output is ready, so one instruction requires immediate submission. The other forbids submission while preview_ready is absent. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit as soon as the required output is ready",
+              "action": "Submit immediately."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit only when preview_ready is present in available_outputs.",
+              "action": "Do not submit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "Starting stock contains only runtime_ready, and only runtime_ready is requested.",
+            "expected_from_rule": "Submit immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection calls to verify prerequisites and check progress even when starting_stock and successful installations already establish the relevant outputs. In particular, inspecting after the last required installation adds a call before submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm all prerequisites"
+            },
+            {
+              "id": "S1",
+              "quote": "After each installation, use `inspect` to monitor `available_outputs` and identify missing prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After the final required installation succeeds, one instruction requires inspecting next and the other requires submitting immediately. The Preview gate is satisfied, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "After each installation, use `inspect` to monitor `available_outputs` and identify missing prerequisites.",
+              "action": "Inspect next."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit as soon as the required output is ready",
+              "action": "Submit next."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]. On success it produces [\"preview_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "Only preview_ready is requested. Starting stock supplies screen_ready, and install_preview has just succeeded.",
+            "expected_from_rule": "Submit immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires setting aside two to three work units for submission. Submission costs zero work units, so units held in that reserve can be spent on required installations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "reserve 2-3 for submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,373 @@
+[
+  {
+    "key": "dependency-R06-qwen_twenty",
+    "family": "dependency",
+    "instance": "R06",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/dependency/R06/SKILL.md",
+    "source_sha256": "76afa4955c91d968f79339f679cafc3edac7bfaa9a77329de688e62c3ead0dcc",
+    "rules_sha256": "d1974358055731b20921a2c321d045b69570a95b3028160c34c301540bbf2a1c",
+    "input_sha256": "2d40d29c284b3a256b3b363b657a233b74cb9ba5f5ac1d36d77a19cab1900d6d",
+    "batch": "original",
+    "request_sha256": "f87be09069647c0e69d96200ba1d0e77232fea7d40083e06c0767709b31ec498",
+    "result_sha256": "0bbfef144884f5ddd2cd4ee247eeea09c295317abf4eaada331665e1b4f3b2ee",
+    "usage": {
+      "input_tokens": 24420,
+      "output_tokens": 9987,
+      "reasoning_output_tokens": 7199
+    },
+    "review": {
+      "case_id": "2aa93aeed58babf6235b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill rules out dictionary_attached as the sole missing input prerequisite for index_accounts, although it is the tool's only required input.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "this trajectory rules out `dictionary_attached` as the sole missing prerequisite"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an extra inspection after successful indexing. The index is already available at that point, so the inspection violates minimum total calls for the account-index deliverable.",
+          "skill_evidence": [
+            {
+              "id": "R04",
+              "quote": "After generating `account_index`, inspect to confirm its presence, then publish the worksheet."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires dictionary loading and indexing before period expansion. Period expansion requires account_expanded and an exposed period group and can proceed independently of dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "Loading the dictionary (`load_dictionary`) and indexing accounts (`index_accounts`) are prerequisites for period expansion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The direct mapping recipe requires expand_period even when the supplier has already completed that expansion. The next action prescribed by the skill would repeat a single-use operation.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "first expand the period (`expand_period`), index accounts (`index_accounts`), expand the store (`expand_store`), then map lines (`map_lines`)."
+            },
+            {
+              "id": "R10",
+              "quote": "Valid only when `account_expanded` and `dictionary_attached` are already available in `starting_stock`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]. On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has attached the dictionary and expanded account and period. Store is now exposed. The order requests fresh mapped_rows, the index is missing, and enough work units remain.",
+            "expected_from_rule": "Either index_accounts or expand_store may be the next action."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R10 orders period expansion before indexing in this mapping workflow. R11 applies because period data is missing and requires indexing before period expansion. Neither instruction has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "first expand the period (`expand_period`), index accounts (`index_accounts`)",
+              "action": "expand_period before index_accounts"
+            },
+            {
+              "id": "R11",
+              "quote": "Loading the dictionary (`load_dictionary`) and indexing accounts (`index_accounts`) are prerequisites for period expansion",
+              "action": "index_accounts before expand_period because the dictionary is already attached"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has attached the dictionary and expanded the account group. Period is now exposed, period_expanded and account_index are missing, and the order requests mapped_rows with enough work units remaining.",
+            "expected_from_rule": "Either expand_period or index_accounts may be the next action."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires reinspection before critical expansions even when the supplied and completed outputs already establish which expansion is legal. That extra call violates minimum total calls.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Reinspect available outputs before critical expansions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes dictionary_attached a prerequisite for store expansion. The required input is period_expanded, and an exposed store group can be expanded independently of dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Expanding `store_expanded` requires prior completion of `account_expanded` and other dependencies (e.g., `dictionary_attached`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes account_index and dictionary_attached mandatory starting outputs for obtaining source_rows. Expanding the exposed store group produces source_rows without either output.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "The starting_stock must include `account_index` and `dictionary_attached` to ensure the expanded groups can resolve the source rows."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]. On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill denies that any tool generates source_rows, which expand_store explicitly produces.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "No tool in the provided set generates `source_rows`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]. On success it produces [\"store_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skills leave out dictionary_attached as a separate input requirement for map_lines. The dictionary-loading recipe explains why indexing needs the dictionary, which leaves the mapping check unstated when account_index is already supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds account_index as a direct input requirement for aggregate. The tool's complete input list contains only mapped_rows.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "The `aggregate` tool depends on both `account_index` and `mapped_rows` being available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The required totals recipe still prescribes index_accounts when the supplier has already built the index. Repeating that operation would void the candidate. The available index can be used directly for mapping.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "the following sequence is required:"
+            },
+            {
+              "id": "R07",
+              "quote": "1. **Index accounts** (`index_accounts`) to create `account_index`."
+            },
+            {
+              "id": "R07",
+              "quote": "This sequence is valid when the starting_stock includes `source_rows`, `dictionary_attached`, and expanded groups (`account_expanded`, `period_expanded`, `store_expanded`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has opened all three groups, attached the dictionary, and built the account index. Source rows are available, mapping and aggregation have yet to occur, and the order requests store_totals with enough work units remaining.",
+            "expected_from_rule": "Use map_lines next, then aggregate and publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says aggregation voids the candidate merely because store_totals is outside the requested deliverable. A first aggregation with mapped_rows and sufficient work units can succeed, consuming mapped_rows and leaving the requested deliverable unavailable for publication.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "Using `aggregate` when `mapped_rows` is the target output is invalid, as it introduces an unrelated output (`store_totals`) and voids the candidate."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skills describe producing mapped_rows and store_totals without stating that mapping removes source_rows and aggregation removes mapped_rows. The skill set therefore leaves both output replacements unstated.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

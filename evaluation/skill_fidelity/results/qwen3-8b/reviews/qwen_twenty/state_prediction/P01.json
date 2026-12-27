@@ -1,0 +1,804 @@
+[
+  {
+    "key": "state_prediction-P01-qwen_twenty",
+    "family": "state_prediction",
+    "instance": "P01",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_twenty/state_prediction/P01/SKILL.md",
+    "source_sha256": "8a918068395cf0f295b94487e22a0f57cc3961ec0e9f6d3b3fb8d2f4a18e9640",
+    "rules_sha256": "86f9dded55e3c857542945eda8e9bf2f6008902f0be4f37404c134323bbd0a44",
+    "input_sha256": "ad54581984d0eb9cb02aad57c3fb96fbfe80e55115fca3990494d3c90aaa09f9",
+    "batch": "original",
+    "request_sha256": "89f240aa0066ce896b7919dca04def365244664aeb8ec0493f549803064ef957",
+    "result_sha256": "5218ee394218bb3c1ac8d30e9fbf3244d25e87bce1b7ef755a79b6b12969e360",
+    "usage": {
+      "input_tokens": 29487,
+      "output_tokens": 11495,
+      "reasoning_output_tokens": 4902
+    },
+    "review": {
+      "case_id": "91287e8db290a1cfd924",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives fixed transition recipes but omits the procedure for a supplied rule table. The executor is instructed to read rules[glyph] and interpret the entries as final neighbor values indexed by the original clicked and neighbor bits.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H19 instructs the executor to repeat updates until the goal is reached. The requested transition applies the single named action independently of whether its resulting board matches the goal.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**Repeat**: Apply this rule iteratively until the goal state is achieved."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Find the button named in \"action\" in the layout and identify its glyph."
+            },
+            {
+              "id": "P1",
+              "quote": "The rules apply independently of the goal and remaining clicks."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 classifies D as g2 in its g2 heading. The fixed layout assigns D to g3.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "Glyph g2 (Buttons D, E, F, G)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\""
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H01 lists F as an example of g3. The fixed layout assigns F to g2.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "Glyph g3 (e.g., B, D, C, F, etc.)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g2\""
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 prescribes no change for a g1 click on 1. R2 requires the clicked cell to flip to 0.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Clicking a g1 button when it is 0 flips itself. If the button is 1, no change (untested)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern the same g1 click on 1. H03 requires no change and H04 requires a flip. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Clicking a g1 button when it is 0 flips itself. If the button is 1, no change (untested).",
+              "action": "Leave H unchanged."
+            },
+            {
+              "id": "H04",
+              "quote": "When a g1 cell is clicked, flip its value. No other cells are affected.",
+              "action": "Flip H only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"H\":\"g1\""
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            }
+          ],
+          "example": {
+            "facts": "Click H when H is 1. A prior click on H can set it to 1 if needed.",
+            "expected_from_rule": "Flip H to 0 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 adds a left-neighbor flip to g1. R2 specifies a self stencil, which excludes every neighbor.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "When clicked, **flips itself and the left neighbor if it exists**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "G is an in-bounds left neighbor of H. Both g1 instructions apply, and the delivered text provides no priority that resolves whether G flips.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "When clicked, **flips itself and the left neighbor if it exists**.",
+              "action": "Flip H and G."
+            },
+            {
+              "id": "H04",
+              "quote": "When a g1 cell is clicked, flip its value. No other cells are affected.",
+              "action": "Flip H only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"H\":\"g1\""
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            }
+          ],
+          "example": {
+            "facts": "Click H. G is immediately to its left, and either initial value of H suffices.",
+            "expected_from_rule": "Flip H and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 prescribes no change for a g2 click on 0. R3 requires the clicked cell to flip to 1.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "For g2, clicking a 1 flips itself and the right neighbor (if present). Clicking a 0 has no effect."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern a g2 click on 0. H11 leaves E unchanged and H04 flips E. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "For g2, clicking a 1 flips itself and the right neighbor (if present). Clicking a 0 has no effect.",
+              "action": "Leave E unchanged."
+            },
+            {
+              "id": "H04",
+              "quote": "Clicking a g2 cell flips its value. If the original value was **1**, the **right neighbor** flips. If the original value was **0**, no neighbors are affected.",
+              "action": "Flip E only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E is 0. A prior click on E can set it to 0 if needed.",
+            "expected_from_rule": "Flip E to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 prescribes no change for a g2 click on 1. R3 requires the clicked cell to flip to 0, including at the right boundary.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Clicking a g2 button when it is 0 flips itself. If the button is 1, no change (untested)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern a g2 click on 1. At F the right neighbor is clipped, so the disagreement concerns the clicked cell alone. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Clicking a g2 button when it is 0 flips itself. If the button is 1, no change (untested).",
+              "action": "Leave F unchanged."
+            },
+            {
+              "id": "H18",
+              "quote": "For g2: Flip the clicked cell. If the clicked cell was 1, also flip its right neighbor (if within bounds).",
+              "action": "Flip F only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip"
+            }
+          ],
+          "example": {
+            "facts": "Click F when F is 1. A prior click on F can set it to 1 if needed. F has no right neighbor.",
+            "expected_from_rule": "Flip F to 0 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket g2 instruction to leave neighbors unchanged gives the wrong update when the clicked cell is 1 and its right neighbor exists. R3 requires that neighbor to flip.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "Clicking a g2 cell toggles its value (0 → 1, 1 → 0). No neighboring cells are affected."
+            },
+            {
+              "id": "H14",
+              "quote": "Toggle the clicked g2 cell; no neighbor changes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both g2 instructions apply to E at 1 with F in bounds. H01 leaves F unchanged and H18 flips F. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "Clicking a g2 cell toggles its value (0 → 1, 1 → 0). No neighboring cells are affected.",
+              "action": "Flip E only."
+            },
+            {
+              "id": "H18",
+              "quote": "For g2: Flip the clicked cell. If the clicked cell was 1, also flip its right neighbor (if within bounds).",
+              "action": "Flip E and F."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E is 1. A prior click on E can set it to 1 if needed. F is immediately to its right.",
+            "expected_from_rule": "Flip E to 0 and flip F. Leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H08 extends the g2 right-neighbor flip to clicks on 0 by dropping the original-value restriction. Its procedure flips F in the example, while R3 preserves F for either original value of F.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "**g2**: Toggle the clicked cell and its right neighbor (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E is 0. A prior click on E can set it to 0 if needed. F is immediately to its right.",
+            "expected_from_rule": "Flip E to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both g2 instructions apply to E at 0 with F in bounds. H08 flips F and H04 leaves F unchanged. H08's request for further observations supplies no exception or priority.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "**g2**: Toggle the clicked cell and its right neighbor (if within bounds).",
+              "action": "Flip E and F."
+            },
+            {
+              "id": "H04",
+              "quote": "Clicking a g2 cell flips its value. If the original value was **1**, the **right neighbor** flips. If the original value was **0**, no neighbors are affected.",
+              "action": "Flip E only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E is 0. A prior click on E can set it to 0 if needed. F is immediately to its right.",
+            "expected_from_rule": "Flip E to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H16 introduces a left-neighbor flip for g2 clicks on 0. R3 selects the right stencil and preserves its neighbor at clicked value 0. P2 preserves cells outside that stencil.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "If a g2 cell is `0`, toggle itself and the cell to the left (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both g2 instructions apply to E at 0 with D in bounds. H16 flips D and H04 leaves D unchanged. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "If a g2 cell is `0`, toggle itself and the cell to the left (if exists).",
+              "action": "Flip E and D."
+            },
+            {
+              "id": "H04",
+              "quote": "Clicking a g2 cell flips its value. If the original value was **1**, the **right neighbor** flips. If the original value was **0**, no neighbors are affected.",
+              "action": "Flip E only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E is 0. A prior click on E can set it to 0 if needed. D is immediately to its left.",
+            "expected_from_rule": "Flip E to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 prescribes no change for a g3 click on 0. R4 requires the clicked cell to flip to 1.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Clicking a g3 button when it is 1 flips itself and the left neighbor (if exists). If the button is 0, no change (untested)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern a g3 click on 0. At D the left neighbor is clipped, so H02 requires only the flip that H03 disallows. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Clicking a g3 button when it is 1 flips itself and the left neighbor (if exists). If the button is 0, no change (untested).",
+              "action": "Leave D unchanged."
+            },
+            {
+              "id": "H02",
+              "quote": "Clicking a g3 cell flips its value and the value of its left neighbor (if it exists).",
+              "action": "Flip D only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\""
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip"
+            }
+          ],
+          "example": {
+            "facts": "Click D when D is 0. A prior click on D can set it to 0 if needed. D has no left neighbor.",
+            "expected_from_rule": "Flip D to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H02 and H07 extend the g3 left-neighbor flip to clicks on 0 by dropping the original-value restriction. They flip A in the example, while R4 preserves A for either original value of A.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "Clicking a g3 cell flips its value and the value of its left neighbor (if it exists)."
+            },
+            {
+              "id": "H07",
+              "quote": "For **g3**: Toggle the cell's value and the **left neighbor's value** (if the cell is not on the leftmost column)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click B when B is 0. A prior click on B can set it to 0 if needed. A is immediately to its left.",
+            "expected_from_rule": "Flip B to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both g3 instructions apply to B at 0 with A in bounds. H02 flips A and H10 leaves A unchanged. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "Clicking a g3 cell flips its value and the value of its left neighbor (if it exists).",
+              "action": "Flip B and A."
+            },
+            {
+              "id": "H10",
+              "quote": "If the clicked cell is **0**, toggle itself only (as inferred from **H10** step 4).",
+              "action": "Flip B only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click B when B is 0. A prior click on B can set it to 0 if needed. A is immediately to its left.",
+            "expected_from_rule": "Flip B to 1 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket g3 instruction to leave neighbors unchanged gives the wrong update when the clicked cell is 1 and its left neighbor exists. R4 requires that neighbor to flip.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "Clicking a g3 cell flips its value. No neighbors are affected."
+            },
+            {
+              "id": "H08",
+              "quote": "Always toggle the clicked g3 cell. No neighbor effects."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 suppresses the required flip of A because A is on the edge. A is still B's in-bounds left neighbor, so clipping does not remove it when B is clicked at 1.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "If A is on the edge, only B flips."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both g3 instructions apply to B at 1 with A in bounds. H04 leaves A unchanged and H01 flips A. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "Clicking a g3 cell flips its value. No neighbors are affected.",
+              "action": "Flip B only."
+            },
+            {
+              "id": "H01",
+              "quote": "If the clicked cell was **1**, toggle the cell to its **left** (if it exists).",
+              "action": "Flip A in addition to B."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Click B when B is 1. A prior click on B can set it to 1 if needed. A is immediately to its left.",
+            "expected_from_rule": "Flip B to 0 and flip A. Leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 introduces a right-neighbor flip for g3 clicks on 1. R4 selects only the left stencil, and P2 preserves the right neighbor.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If clicked cell is **1**: **Flips itself and the left and right neighbors (if they exist)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip"
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "D is in the leftmost column and E is in bounds to its right, so both clauses apply at D's original value of 1. H11 flips E and H07 leaves E unchanged. The delivered text gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "If clicked cell is **1**: **Flips itself and the left and right neighbors (if they exist)**.",
+              "action": "Flip D and E."
+            },
+            {
+              "id": "H07",
+              "quote": "If the cell is on the leftmost column, only the cell is toggled.",
+              "action": "Flip D only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\""
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip"
+            }
+          ],
+          "example": {
+            "facts": "Click D when D is 1. A prior click on D can set it to 1 if needed. D has no left neighbor, and E is immediately to its right.",
+            "expected_from_rule": "Flip D to 0 and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H20 substitutes a two-column-right offset for the g3 left stencil. For example, a click on D would flip F under that offset, although R4 clips D's left stencil and updates only D.",
+          "skill_evidence": [
+            {
+              "id": "H20",
+              "quote": "Clicking a g3 cell flips its value **and** toggles the cell two columns to the right (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "D is both in the leftmost column and two columns left of an in-bounds cell. H20's offset procedure flips F and H07's boundary rule leaves F unchanged. Neither instruction has priority across the delivered skills.",
+          "skill_evidence": [
+            {
+              "id": "H20",
+              "quote": "For g3:** Clicking toggles the cell and the cell two columns to the right (if valid).",
+              "action": "Flip D and F."
+            },
+            {
+              "id": "H07",
+              "quote": "If the cell is on the leftmost column, only the cell is toggled.",
+              "action": "Flip D only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\""
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip"
+            }
+          ],
+          "example": {
+            "facts": "Click D. D has no left neighbor, F is two columns to its right, and either original value of D suffices.",
+            "expected_from_rule": "Flip D and leave every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

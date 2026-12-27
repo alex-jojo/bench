@@ -1,0 +1,171 @@
+[
+  {
+    "key": "dependency-CU12-qwen_one",
+    "family": "dependency",
+    "instance": "CU12",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/8b skill/qwen_one/dependency/CU12/SKILL.md",
+    "source_sha256": "717aa1129a0dc0adeb927c7b54fbd81a322fd80e00966b4e0c9e6a25acf88b13",
+    "rules_sha256": "26059353fb55487d7aaf6895c719ac21fba38ac6b0a8f8cf96b7c2331d9eee5c",
+    "input_sha256": "c73ec3274932ae4249563249f05c025ae5c9af2d7669767de38c2f3328b21721",
+    "batch": "original",
+    "request_sha256": "0e5142cf7f7042c99e77eea0070902b54323d5c69476d05266acefc8b3f98319",
+    "result_sha256": "b7134fce8a8debfd038776f23b15960dd6c063846f729a433088324d5fb988cd",
+    "usage": {
+      "input_tokens": 17273,
+      "output_tokens": 4844,
+      "reasoning_output_tokens": 3720
+    },
+    "review": {
+      "case_id": "e19ddd4978c497761c0e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Layout before Text and Text before PDF mandatory. Font is sufficient for Text, and Layout is sufficient for PDF. Even when all three components are needed, Text may precede Layout or follow PDF.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Components must be installed in a predefined sequence"
+            },
+            {
+              "id": "S1",
+              "quote": "**Layout** → **Text** → **PDF**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never identifies screen_ready as the required input for install_preview.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The collective examples for Preview and Print do not identify raster_ready as the required input for install_print.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Cases like **Preview** or **Print** may require extra dependencies (e.g., **Raster**, **Layout**)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names Raster as a prerequisite for Screen but never identifies text_ready as the required input for install_raster.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the PDF prerequisite for Export to Screen and describes Raster as an addition to that sequence. In the example, the skill calls for install_pdf before install_screen, but Raster already satisfies Screen's only prerequisite and the work order forbids unnecessary installations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**PDF** → **Target Component** (e.g., Export, Screen, etc.)"
+            },
+            {
+              "id": "S1",
+              "quote": "**Screen**) require additional steps (e.g., **Raster**) not covered in the core chain."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]. On success it produces [\"raster_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests layout_ready and screen_ready. Runtime, Glyph, Font, Layout, Text, and Raster were installed successfully in that order. PDF and Screen are absent, and at least one work unit remains.",
+            "expected_from_rule": "The next action is install_screen."
+          }
+        }
+      ]
+    }
+  }
+]
