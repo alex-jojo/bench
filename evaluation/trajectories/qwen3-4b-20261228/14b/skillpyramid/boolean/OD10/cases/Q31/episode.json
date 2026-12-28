@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Structured Promotion Evaluation\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nEvaluate three ordered conditions using six binary facts (a-f) to determine the applicable promotion (Double points, CNY 20 off, Free shipping, or No promotion) based on the first true condition.\\n\\n## Possible Strategies\\n1. Parse order details into binary facts (a-f): \\n   - a = prior_completed_orders == 0 (True)\\n   - b = membership_status == \\\"Member\\\" (True)\\n   - c = order_channel == \\\"App\\\" (True)\\n   - d = merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200 (False)\\n   - e = product_brands includes store-brand item (True)\\n   - f = order_day is Saturday/Sunday (True)\\n\\n2. Evaluate conditions in order using fact combinations:\\n   - Condition 1: e AND f (store-brand item + weekend order)\\n   - Condition 2: a AND b (first order + membership)\\n   - Condition 3: c AND d (app order + subtotal ≥ 200)\\n\\n3. Select the first true condition's promotion:\\n   - If Condition 1 is true: \\\"CNY 20 off\\\" or \\\"Free shipping\\\"\\n   - If Condition 2 is true: \\\"Double points\\\"\\n   - If Condition 3 is true: \\\"Free shipping\\\"\\n   - Default: \\\"No promotion\\\"\\n\\n## Retrieved Lessons\\n- **structured-promotion-evaluation**: Evaluate three ordered conditions using six facts (a-f) to determine promotions. Ensure conditions use all six facts without overlap and follow strict evaluation order.\\n- **OD-od10-h02**: When e (store-brand item) and f (weekend order) are true, prioritize promotions tied to these facts (e.g., \\\"CNY 20 off\\\" or \\\"Free shipping\\\") over \\\"Double points\\\".\\n- **OD-od10-h09**: Conditions like a AND b (first order + membership) may trigger \\\"Double points\\\" if true, but e AND f (store-brand + weekend) often takes precedence in observed cases.\\n- **OD-od10-h16**: If d (subtotal ≥ 200) and e (store-brand item) are true, \\\"CNY 20 off\\\" is applied, but in this case d is false.\\n\\n## Execution Checklist\\n1. **Fact Mapping**: Confirm all six facts (a-f) are used exactly once across the three conditions.\\n2. **Condition Evaluation Order**:\\n   - Check Condition 1: e AND f (store-brand item + weekend order) → True\\n   - If Condition 1 is true, apply \\\"CNY 20 off\\\" or \\\"Free shipping\\\" (priority to e/f).\\n   - If Condition 1 is false, check Condition 2: a AND b (first order + membership) → True\\n   - If Condition 2 is true, apply \\\"Double points\\\".\\n   - If Condition 2 is false, check Condition 3: c AND d (app order + subtotal ≥ 200) → False\\n   - If all conditions are false, apply \\\"No promotion\\\".\\n3. **Promotion Mapping**: Ensure promotions are mutually exclusive and evaluation order determines priority (e/f > a/b > c/d).\\n\\n## Cautions\\n- Ensure conditions use all six facts without overlap and follow strict evaluation order.\\n- Verify that the first true condition (in sequence) matches the applied promotion.\\n- If e and f are true, prioritize promotions tied to these facts over \\\"Double points\\\" (a/b) unless explicitly ordered otherwise.\\n- Confirm that the default \\\"No promotion\\\" applies only when all conditions are false.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 3679,
+        "prompt_tokens": 1234,
+        "total_tokens": 4913,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q31",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

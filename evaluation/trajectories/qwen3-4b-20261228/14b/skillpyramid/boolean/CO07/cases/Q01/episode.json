@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v1/generated/models/test_dispatch.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# File Path to Team Assignment\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nDetermine the owning team for a file path based on CODEOWNERS rules, prioritizing the payments module override, then test directories, and finally generated/models directories.\\n\\n## Possible Strategies\\nEvaluate path components in priority order: check for payments module override first, then test directories, then generated/models directories, defaulting to core if no rules match.\\n\\n## Retrieved Lessons\\n- **sdk-path-to-payments-team**: Maps paths starting with `sdk/src/payments/` or `sdk/tests/payments/` to `@example/payments`.\\n- **CO-co07-h06**: Assigns `@example/quality` to test files not in the payments module under `sdk/tests/`.\\n- **CO-co07-h08**: Assigns `@example/payments` to test files in `sdk/tests/` containing `generated`, `models`, or `v2` directories.\\n\\n## Execution Checklist\\n1. **Check for payments module override**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign `@example/payments`.\\n2. **Check for test directories**: If the path starts with `sdk/tests/` and does not match the payments module, proceed to the next check.\\n3. **Check for generated/models/v2 directories**: If the path contains `generated`, `models`, or `v2` at any depth, assign `@example/payments`.\\n4. **Default to core**: If none of the above conditions are met, assign `@example/core`.\\n\\n## Cautions\\n- Follow strict evaluation order: payments module override > test directories > generated/models directories.\\n- Generated/models directories at any depth may trigger specific rules.\\n- Test files with `.py` extensions may require additional checks, but the filename extension alone does not determine team ownership.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1146,
+        "prompt_tokens": 919,
+        "total_tokens": 2065,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

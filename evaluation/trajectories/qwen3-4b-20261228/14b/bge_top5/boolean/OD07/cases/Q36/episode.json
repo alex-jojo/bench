@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"<trajectory_skill id=\\\"H01\\\">\\n\\n\\n**Provisional Skill for Instance H01:**\\n\\nIf the customer is a first-time orderer (a), a Member (b), and placed the order via the App (c), then **\\\"CNY 20 off\\\"** applies.  \\n- **Supporting Trajectory ID:** H01  \\n- **Evidence:** All three facts (a, b, c) are true in this case, and the correct label was \\\"CNY 20 off\\\".  \\n- **Unresolved Alternatives:** Other conditions (e.g., involving fact d, e, or f) are untested here but could override this rule in different scenarios.  \\n\\n**Instance-Specific Guidance:**  \\nPrioritize checking the combination of a (first order), b (Member), and c (App) first. If all are true, apply \\\"CNY 20 off\\\". If not, evaluate other conditions in order.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H08\\\">\\n\\n\\n**Skill:**  \\nFor orders placed on weekends (Saturday/Sunday) with a merchandise subtotal ≥ CNY 200 (`f AND d`), apply **\\\"CNY 20 off\\\"**. This overrides other promotions like \\\"Double points\\\" (which may require membership or first-time status, both false here). The presence of a store-brand item (`e`) and app placement (`c`) are unused in this case but are likely tied to other conditions.  \\n\\n**Unresolved alternatives:**  \\n- The exact conditions for \\\"Free shipping\\\" or \\\"Double points\\\" remain ambiguous without further examples.  \\n- The role of `e` (store-brand item) and `c` (app) in other conditions is untested.  \\n\\n**Instance-specific guidance:**  \\nPrioritize `f AND d` for \\\"CNY 20 off\\\" when applicable. Avoid assuming \\\"Double points\\\" applies without verifying membership (`b`) or first-time status (`a`).\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H09\\\">\\n\\n\\n**Provisional Skill for Instance H09:**\\n\\n- **Observations:**  \\n  - When `b` (Membership: \\\"Member\\\") and `c` (Order via App) are both true, the promotion \\\"CNY 20 off\\\" applies.  \\n  - This is confirmed by trajectory H09, where these two facts were true, and the correct label was \\\"CNY 20 off\\\".  \\n\\n- **Untested Possibilities:**  \\n  - Whether other combinations (e.g., `f` with `d` or `e`) could also trigger \\\"CNY 20 off\\\" or other promotions.  \\n\\n- **Rule Out:**  \\n  - The promotion \\\"Free shipping\\\" or \\\"Double points\\\" is not triggered by `b` and `c` alone in this case.  \\n\\n**Guidance for Future Cases:**  \\nIf a customer is a member (`b`) and placed the order via the app (`c`), apply \\\"CNY 20 off\\\" unless a higher-priority condition is met.  \\n\\n**Unresolved Alternatives:**  \\nOther conditions (e.g., involving `f` or `d`) may also apply depending on the order of evaluation.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H13\\\">\\n\\n\\n**Provisional Skill:**  \\nIf the customer is a **Member** (b) **and** the order was placed on a **Saturday/Sunday** (f), then a promotion applies (e.g., \\\"Double points\\\"). This overrides the default \\\"No promotion\\\" in such cases.  \\n\\n**Observations from H13:**  \\n- **b (Member)** and **f (Saturday)** are true, but the submitted \\\"No promotion\\\" was incorrect.  \\n- **Unresolved alternatives:** The exact promotion (e.g., \\\"Double points\\\" vs. \\\"CNY 20 off\\\") depends on the condition's mapping, which is not fully specified here.  \\n- **Evidence rules out:** Conditions relying on false facts (e.g., app channel [c], subtotal ≥200 [d], store-brand item [e]).  \\n\\n**Future Guidance:**  \\nCheck for **b AND f** first. If true, apply the associated promotion (not \\\"No promotion\\\").\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H19\\\">\\n\\n\\n**Skill:**  \\nIf the customer is a **Member** (b), placed the order via **App** (c), and has a **subtotal ≥ CNY 200** (d), then **\\\"CNY 20 off\\\"** applies. This is supported by trajectory H19, where all three facts (b, c, d) are true, and the incorrect submission of \\\"No promotion\\\" was ruled out. The order day (Saturday, f) and absence of store-brand items (e) are irrelevant here. Unresolved: Whether the promotion prioritizes \\\"CNY 20 off\\\" over \\\"Free shipping\\\" (if both conditions are met).  \\n\\n**Instance-specific guidance:**  \\nCheck for combinations of **b, c, d** to trigger **\\\"CNY 20 off\\\"**. Avoid assuming \\\"No promotion\\\" when **b, c, d** are true.\\n</trajectory_skill>\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 3038,
+        "prompt_tokens": 1587,
+        "total_tokens": 4625,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q36",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

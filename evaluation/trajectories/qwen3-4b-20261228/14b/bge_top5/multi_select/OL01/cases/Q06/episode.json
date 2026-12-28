@@ -1,0 +1,100 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "### Task\n\nPrepare and submit the onboarding letter for the employee in the work order. The catalog lists the available sections and their fields. Use the current observation and any supplied reference material.\n\n### Fact definitions\n\n- cohort_training is true when the employee will attend cohort training and false when they will not attend.\n- company_equipment is true when the company will issue equipment to the employee and false when it will issue none.\n- cross_city_move is true when the employee is moving from another city and false when they are staying in the same city.\n- support_requested is true when the employee has requested relocation support and false when they have made no such request.\n- normally_remote is true when the employee usually works remotely and false when they usually work on site.\n\n### Historical records\n\nEach recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final draft gives the exact set of required sections. When two attempts use the same work order, compare their section IDs.\n\n### Policy\n\nOption names describe what each option represents, but do not necessarily indicate when it is required.\n\nThe underlying policy may differ from everyday expectations. Do not assume that an option is required simply because its name matches an attribute of the request.\n\nBase your decisions on the available evidence and the supplied reference material.\n\nThis company uses one fixed policy for including sections. Decide whether each catalog section belongs in the letter. The reference sheet supplies values for all sections, including those that do not apply. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.\n\n### Available tools\n\n- add_section(section) — section is one catalog ID (string).\n- submit() — takes an empty arguments object.\n\nThe draft starts empty. For each add_section call, supply only the section ID. The system copies its fields from the current work order. Each valid call appends one copy. There is no edit or remove action. If ok is false, the draft is unchanged.\n\n### Completion\n\nCall submit when the draft contains exactly one copy of every required section. Section order is unrestricted. An extra or duplicate section earns zero credit. Reserve one call to finish. The final grade is hidden during the current episode.\n\nIn each historical episode, observation.reward is 1 when the first copy of a required section is added. An unneeded section, a duplicate, a rejected call and submission earn 0. A rejected call leaves the draft unchanged, so a later valid first copy can earn 1. A section never added has no step label. A failed letter can contain rewarded steps. task_success grades the complete letter.\n\n### First user message\n\nRead the work order and its catalog. Use the IDs in the work order when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\nAfter a call, read the JSON object following the observation heading. At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) explains the rejection. calls_left (integer) counts the remaining calls. draft is the complete updated array in append order. Each entry contains a section ID under section and a fields object with the strings written for that section. status is open, submitted, or exhausted. Only open permits another action. Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n{\"tool\":\"add_section\",\"arguments\":{\"section\":\"<section ID>\"}}\n\nThe budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.\n\n### Strict action protocol\n\nRead the latest observation and choose exactly one action from the tool catalog.\nYour entire final response must be one valid JSON object with exactly two keys, \"tool\" and \"arguments\". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.\nStart the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.\n\nWait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait."
+    },
+    {
+      "role": "user",
+      "content": "# People Operations · Welcome letter request Q06\n\nPlease prepare the welcome letter for our new Design Assistant, who starts on 2027-02-15. They're staying in the same city and haven't requested relocation support. They'll usually work remotely and we won't issue company equipment. They won't be attending cohort training.\n\nThe draft is empty. Use company OL01's policy to decide which sections belong in the letter. The mail-merge sheet has an entry for every available template. For each section you use, the system copies its field names and values automatically.\n\n| Section ID | Template | Mail-merge fields and values |\n| --- | --- | --- |\n| a | Appointment | position = Design Assistant · start_date = 2027-02-15 |\n| b | Onboarding contact | contact_name = Sam Dale · contact_email = sam.dale@example.org |\n| c | Training schedule | training_session = TR-3422 · training_date = 2027-02-17 |\n| d | Equipment handover | handover_method = courier delivery · handover_date = 2027-02-15 |\n| e | Relocation support | relocation_contact = Chris Lane · relocation_deadline = 2027-02-22 |\n| f | Remote access | access_slot = 2027-02-15 09:30 UTC |\n| x | Referral award | referral_code = REF-2107 |\n| y | Anniversary benefit | benefit_name = museum pass |\n\nUse add_section to append each required section once. When the letter is complete, file it with submit. You have 12 calls, including submission.\n\n### Reference material (skill)\n\n<trajectory_skill id=\"R01\">\n\n\n### Provisional Skill for Onboarding Section Selection\n\n**Supported Rules:**\n- **Remote Access (f)** is included when `normally_remote` is true. This is confirmed by the trajectory (ID R01), where `normally_remote = true` and section `f` was added with a reward, indicating a direct link.\n- **Appointment (a)** is always required for new hires, as it was added first and rewarded in this case. This aligns with the task of preparing a welcome letter, which likely involves scheduling.\n\n**Unresolved Alternatives:**\n- **Relocation Support (e)** was added despite `cross_city_move = false` and `support_requested = false`. The evidence does not rule out this inclusion, but it remains untested whether `e` is conditionally required for all new hires regardless of relocation status.\n- **Training Schedule (c)** was added even though `cohort_training = false`. This may indicate a policy requiring `c` for all new roles, but the evidence does not confirm this. Alternative explanations (e.g., role-specific training) are plausible but unverified.\n\n**Excluded Possibilities:**\n- **Equipment Handover (d)** was not added despite `company_equipment = true`. The evidence rules out its necessity in this case, though further testing is needed to confirm if `d` depends on other factors (e.g., remote status). \n\n**Conclusion:**  \nInclude `f` when `normally_remote` is true and `a` for all new hires. Treat `c` and `e` as conditionally required until further evidence clarifies their triggers. Exclude `d` unless explicitly tied to equipment issuance in other contexts.\n</trajectory_skill>\n\n<trajectory_skill id=\"R05\">\n\n\n### Provisional Skill for Onboarding Section Selection\n\n**Supported Rules:**\n- **Relocation support (e)** is required when `support_requested` is true. The trajectory shows this fact was present (`support_requested: true`), but the draft **did not include** `e`, leading to task failure. This indicates **e is a required section** in this case.\n- **Equipment handover (d)** is required when `company_equipment` is true. The draft **included** `d` (reward: 0), but this may be due to a policy nuance (e.g., `d` is always required, but the reward only triggers on first addition). However, the absence of a reward here does not rule out its necessity.\n- **Referral award (x)** and **Anniversary benefit (y)** are **not required** here. The draft **included** these (reward: 0 for `x`, reward: 1 for `y`), but no facts justify their inclusion. This suggests they were **untested possibilities** that the evidence rules out.\n\n**Unresolved Alternatives:**\n- The inclusion of **Training schedule (c)** and **Remote access (f)** may depend on unstated policy rules. While `cohort_training` is false and `normally_remote` is false, the draft included `c` (reward: 1) and `f` (reward: 1), but these selections lack direct fact alignment. Alternative explanations (e.g., `c` for non-cohort training) remain possible.\n\n**Cited Trajectory:**\n- `R05` shows the draft failed due to **missing** `e` (required by `support_requested: true`) and **unneeded** `x`/`y`. The inclusion of `d` (equipment handover) aligns with `company_equipment: true`, though its reward (0) may reflect a policy edge case.\n\n**Conclusion:**\nAlways include `e` when `support_requested` is true. Exclude `x`/`y` unless other facts explicitly justify them. Verify `d` and `c` against policy, as their necessity may hinge on unstated conditions.\n</trajectory_skill>\n\n<trajectory_skill id=\"R06\">\n\n\n### Provisional Skill for Onboarding Section Selection\n\n**Supported Rules:**  \n- **Add \"Training schedule\" (c)** if `cohort_training` is true (observed in this case).  \n- **Add \"Remote access\" (f)** if `normally_remote` is true (observed here).  \n- **Add \"Appointment\" (a)** and **\"Onboarding contact\" (b)** as standard for all new hires (no conditional evidence to exclude them).  \n\n**Excluded Cases:**  \n- **Exclude \"Equipment handover\" (d)** when `company_equipment` is false (confirmed here).  \n- **Exclude \"Relocation support\" (e)** when `support_requested` is false (confirmed here).  \n\n**Unresolved Alternatives:**  \n- **\"Referral award\" (x)** was added in this episode but has no direct factual link to the request (no mention of referrals). This may be a spurious inclusion.  \n- **\"Anniversary benefit\" (y)** is unrelated to the initial request and was not tested.  \n\n**Evidence from Trajectory R06:**  \n- Reward 1 was given for adding `a` (Appointment) and `c` (Training schedule), suggesting these are required.  \n- Reward 0 for `b` (Onboarding contact) and `f` (Remote access) implies they are optional but not excluded.  \n- Task failure indicates the draft was incomplete, likely missing required sections or including unneeded ones like `x`.  \n\n**Actionable Insight:**  \nPrioritize sections tied to explicit facts (`c`, `f`) and standard onboarding steps (`a`, `b`). Avoid sections without direct policy linkage (e.g., `x`). Revisit if `task_success` depends on untested sections like `d` or `e`.\n</trajectory_skill>\n\n<trajectory_skill id=\"R16\">\n\n\n### Provisional Skill for Onboarding Section Selection\n\n**Supported Rules:**\n- **Relocation Support (e):** Required when `support_requested` is true (observed in R16, step 4).  \n- **Remote Access (f):** Required when `normally_remote` is true (observed in R16, step 5).  \n- **Equipment Handover (d):** Required when `company_equipment` is true (evidence in R16: company issues equipment, but section `d` was untested; excluded due to missing reward for `d` in the trajectory).  \n- **Appointment (a):** Always required (rewarded in R16, step 1).  \n- **Onboarding Contact (b):** Always required (rewarded in R16, step 2).  \n\n**Unresolved Alternatives:**  \n- **Training Schedule (c):** Excluded in R16 (no reward for `c`), but policy does not explicitly rule it out. Could depend on untested factors (e.g., training needs despite `cohort_training` being false).  \n- **Referral Award (x)/Anniversary Benefit (y):** Untested and irrelevant to the observed facts (no reward or exclusion in R16).  \n\n**Excluded Possibilities:**  \n- **Cross-City Move (d):** Not required here (`cross_city_move` is false).  \n- **Cohort Training (c):** Not required (`cohort_training` is false).  \n\n**Evidence:**  \n- R16: `company_equipment` = true, but `d` was untested (no reward for adding `d`).  \n- R16: `cohort_training` = false, so `c` was excluded (no reward for `c`).  \n\n**Actionable Rule:**  \nInclude **a, b, d, e, f** when `support_requested` is true, `normally_remote` is true, and `company_equipment` is true. Avoid `c`, `x`, and `y` unless explicitly required by other facts.  \n\n**Unresolved Case:** Whether `d` is required when `company_equipment` is true (evidence inconclusive; `d` was untested in R16).\n</trajectory_skill>\n\n<trajectory_skill id=\"R18\">\n\n\n### Provisional Skill: Section Selection Based on Onboarding Facts\n\n**Supported Rules:**\n1. **Relocation Support (e):**  \n   - *Included if* `support_requested` is **true** (employee requested relocation support).  \n   - *Observation:* In this case, `support_requested = true`, so section **e** must be added.  \n   - *Evidence:* The employee explicitly requested relocation support in the initial request.  \n   - *Exclusion:* No evidence rules out section **e**; it is required here.  \n\n2. **Equipment Handover (d):**  \n   - *Included if* `company_equipment` is **true** (company issues equipment).  \n   - *Observation:* `company_equipment = true`, so section **d** must be added.  \n   - *Evidence:* The initial request states the company will issue equipment.  \n   - *Exclusion:* No evidence rules out section **d**; it is required here.  \n\n3. **Remote Access (f):**  \n   - *Included if* `normally_remote` is **true** (employee works remotely).  \n   - *Observation:* `normally_remote = true`, so section **f** must be added.  \n   - *Evidence:* The employee’s usual work arrangement is remote.  \n   - *Exclusion:* No evidence rules out section **f**; it is required here.  \n\n4. **Appointment (a):**  \n   - *Included if* the task involves preparing a welcome letter (as in the initial request).  \n   - *Observation:* Section **a** was added in the trajectory, but its necessity is unclear from the facts alone.  \n   - *Alternative Explanation:* May be required by policy for all onboarding tasks, regardless of specific facts.  \n\n**Untested Possibilities:**  \n- **Onboarding Contact (b):** No evidence directly links this to the given facts.  \n- **Training Schedule (c):** `cohort_training = false` (employee not attending training), but this does not rule out other training needs.  \n\n**Excluded Alternatives:**  \n- **Referral Award (x)** and **Anniversary Benefit (y):** No facts justify these sections in this case.  \n\n**Unresolved Cases:**  \n- The policy’s exact criteria for section **a** (Appointment) are unclear. It was added in the trajectory but may not be strictly required by the facts.  \n\n**Cited Trajectory:**  \n- In the example, sections **e** and **d** were omitted, leading to task failure. This confirms their necessity when `support_requested = true` and `company_equipment = true`, respectively.  \n\n**Conclusion:**  \nAlways include **d**, **e**, and **f** when their corresponding facts are true. Verify **a**’s necessity against policy, and avoid **x** and **y** unless explicitly justified.\n</trajectory_skill>"
+    }
+  ],
+  "steps": [
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"a\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a"
+        ],
+        "status": "open",
+        "calls_left": 11
+      },
+      "reward": 1,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"b\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "b"
+        ],
+        "status": "open",
+        "calls_left": 10
+      },
+      "reward": 0,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"f\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "b",
+          "f"
+        ],
+        "status": "open",
+        "calls_left": 9
+      },
+      "reward": 0,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"submit\",\"arguments\":{}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "b",
+          "f"
+        ],
+        "status": "submitted",
+        "calls_left": 8
+      },
+      "reward": 0,
+      "points": 1
+    }
+  ],
+  "result": {
+    "id": "Q06",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "selection_exact": false,
+      "task_success": false,
+      "partial_score": 0.0,
+      "duplicate": [],
+      "process_points": 1,
+      "max_process_points": 4,
+      "process_rate": 0.25,
+      "action_protocol": "multi-select-legal-action-v1",
+      "show_step_rewards": false,
+      "case": "Q06",
+      "instance": "OL01",
+      "method": "bge_top5",
+      "calls": 4,
+      "exact": false,
+      "system_sha256": "c70cc7267cc18dd9a2ef509f702f6d69cd6ec708e9f37016dc866aec8c1248c9",
+      "prompt_sha256": "45896eb028c8bb2e2e55054ecdb1243c1e5fd8f9221cb44d02ff5e14837cdd44"
+    },
+    "model_calls": 4,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/orders/v1/generated/models/dispatch.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Codeowners Path Evaluation\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nClassify file paths into CODEOWNERS teams (`@example/payments`, `@example/quality`, `@example/sdk-tooling`, `@example/core`) using prioritized directory structure analysis.\\n\\n## Possible Strategies\\n1. **Hierarchical Evaluation**: Check for `payments` directories immediately after `sdk/src/` or `sdk/tests/` (highest priority).\\n2. **Test Path Check**: If path starts with `sdk/tests/`, assign to `@example/core` (second priority).\\n3. **Generated/Models Check**: If any `generated`, `v2`, or `models` directories exist at any depth, assign to `@example/sdk-tooling` (third priority).\\n4. **Default Assignment**: If none match, default to `@example/quality`.\\n\\n## Retrieved Lessons\\n- **CO-co05-h18**: Generated/models/.py files are evaluated via hierarchical path rules, with `payments` overriding them.\\n- **CO-co05-h08**: Dispatch.py files in generated/models directories require hierarchical evaluation.\\n- **CO-co05-h13**: `generated`/`models` directories map to `@example/sdk-tooling` when no higher-priority conditions are met.\\n\\n## Execution Checklist\\n1. **Parse Path**: Split path into components: `sdk/src/orders/v1/generated/models/dispatch.py` → `['sdk', 'src', 'orders', 'v1', 'generated', 'models', 'dispatch.py']`.\\n2. **Check Condition a**: Is the directory immediately after `sdk/src/` exactly `payments`? No → `orders` is present.\\n3. **Check Condition b**: Does the path start with `sdk/tests/`? No → starts with `sdk/src/`.\\n4. **Check Condition c/d/e**: Are there any `generated`, `v2`, or `models` directories at any depth? Yes → `generated` and `models` are present.\\n5. **Apply First Matching Rule**: Assign to `@example/sdk-tooling` as per condition c/d/e.\\n\\n## Cautions\\n- Strictly follow evaluation order: `payments` > `sdk/tests/` > `generated`/`models` > default.\\n- Default to `@example/quality` only when all conditions fail.\\n- Avoid assuming directory depth relationships not explicitly stated in rules.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/sdk-tooling\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 357,
+        "prompt_tokens": 1032,
+        "total_tokens": 1389,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/sdk-tooling"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q08",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

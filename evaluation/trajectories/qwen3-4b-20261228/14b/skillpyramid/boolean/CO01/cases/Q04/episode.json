@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v2/custom/models/test_dispatch.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Hierarchical Path Team Assignment\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nDetermine the team ownership for a file path in a codebase using a strict hierarchical evaluation of path components, prioritizing specific directory patterns and fallback logic.\\n\\n## Possible Strategies\\nEvaluate the file path against a strict order of conditions:\\n1. Check if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments` (condition a).\\n2. If not, check if the path starts with `sdk/tests/` (condition b).\\n3. If not, check for any directory component containing `generated`, `v2`, or `models` at any depth (conditions c/d/e).\\n4. If not, check if the filename ends with `.py` (condition f).\\n5. If none apply, use the default team assignment.\\n\\n## Retrieved Lessons\\n- **hierarchical-path-team-assignment-framework**: Provides the foundation for hierarchical condition evaluation, ensuring strict precedence of conditions a → b → c/d/e → f.\\n- **path-based-team-assignment-logic**: Confirms that paths starting with `sdk/tests/` map to `@example/quality` as per CO-co01-h06.\\n- **CO-co01-h11**: Highlights that paths containing both `v2` and `models` directories at any depth map to `@example/core`, but this is evaluated only after conditions a and b are false.\\n- **CO-co01-h10**: Clarifies that conditions like `e AND f` (models and `.py`) map to `@example/sdk-tooling`, but these are evaluated only after conditions a, b, and c/d/e are false.\\n\\n## Execution Checklist\\n1. **Parse the path**: Split the path on `/` and identify the filename.\\n2. **Check condition a**: Determine if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`.\\n   - If true, assign to `@example/payments`.\\n3. **Check condition b**: If condition a is false, check if the path starts with `sdk/tests/`.\\n   - If true, assign to `@example/quality`.\\n4. **Check conditions c/d/e**: If condition b is false, check for any directory component containing `generated`, `v2`, or `models` at any depth.\\n   - If `v2` and `models` are both present, assign to `@example/core`.\\n   - If only `generated` is present, assign to `@example/quality`.\\n5. **Check condition f**: If none of the above apply, check if the filename ends with `.py`.\\n   - If true, assign to `@example/sdk-tooling`.\\n6. **Default**: If none of the above conditions apply, assign to `@example/core`.\\n\\n## Cautions\\n- **Strict Evaluation Order**: Conditions must be evaluated in the specified order (a → b → c/d/e → f) to ensure correct team assignment.\\n- **Avoid Assumptions**: Do not assume team ownership based on filename content alone unless explicitly required by a condition.\\n- **Nested Directories**: Conditions c/d/e can match directories at any depth, so ensure all components are checked.\\n- **Unresolved Alternatives**: The exact order of conditions like `v2` and `models` vs. `generated` may require further clarification if not explicitly tested.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/quality\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 452,
+        "prompt_tokens": 1249,
+        "total_tokens": 1701,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/quality"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q04",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v1/custom/codecs/refund_codec.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Path to Team Mapping\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nClassify file paths into one of four allowed team labels based on hierarchical directory structure and filename patterns.\\n\\n## Possible Strategies\\n1. Evaluate path components against ordered conditions (a, b, and a third condition involving generated/v2/models) to determine the team, using the first matching condition.\\n2. Use the `hierarchical-path-evaluation` skill for prioritized condition checking when paths start with `sdk/src/payments/` or `sdk/tests/payments/`.\\n\\n## Retrieved Lessons\\n- **CO-co05-h04**: Paths starting with `sdk/src/payments/` or `sdk/tests/payments/` trigger hierarchical evaluation and map to `@example/payments`.\\n- **CO-co05-h17**: Payments-specific paths use hierarchical evaluation for team assignment, ensuring `@example/payments` is selected regardless of nested directories.\\n- **CO-co05-h18**: Files in `sdk/src`/`sdk/tests` with `generated`, `v2`, or `models` directories and `.py` files use hierarchical logic but are overridden by payments directory conditions.\\n\\n## Execution Checklist\\n1. **Split path into components**: Identify the filename and directory structure.\\n2. **Check condition a**: If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, assign `@example/payments`.\\n3. **Check condition b**: If the path starts with `sdk/tests/` but does not meet condition a, proceed to the third condition.\\n4. **Check third condition**: If any directory component is `generated`, `v2`, or `models` at any depth AND the filename ends with `.py`, assign based on hierarchical evaluation (typically `@example/sdk-tooling`).\\n5. **Default assignment**: If none of the above conditions are met, assign `@example/core`.\\n\\n## Cautions\\n- Ensure condition evaluation order is strictly enforced: **a → b → third condition**.\\n- The default label should only be used when all conditions fail.\\n- Verify that directory depth checks for `generated`, `v2`, and `models` are applied at any level, not just immediate parents.\\n- Do not assume test file attributes (like `.test.ts`) override payments directory rules.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 404,
+        "prompt_tokens": 1012,
+        "total_tokens": 1416,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q09",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

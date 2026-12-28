@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nAll companies travel to the same campus. Read one business trip itinerary and choose the contract hotel required by the current company. All four hotels are available and within budget. Times are local to the destination.\n\nShared Public Task Structure\na = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true. 09:00 and 09:10 are false.\nb = Use the lead guest's final intercity leg into the destination city. Ignore local transfers after arrival.\n    b = false for an intercity coach (bus), a flight, or a car.\n    b = true for a train, including a high-speed train or a conventional passenger train.\nc = The booking covers at least three consecutive nights.\nd = Compare the local hotel arrival date and time with 22:00 on the scheduled check-in date.\n    d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date).\n    d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night).\ne = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Songting Hotel\", \"Yunbo Hotel\", \"Hechuan Hotel\", \"Qinglan Hotel\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"trip\": \"The request covers one night. Hotel arrival is expected at 00:20 on the day after the scheduled check-in date. The lead guest has visited the city before. Their route is a high-speed train into the city, followed by the metro. The party has 3 travelers in total, including the lead guest. The first meeting on the day after the scheduled check-in date is at 14:00.\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Hotel Selection Conditional Evaluator\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nSelect a contract hotel based on the company's travel policy by evaluating three ordered conditions (a, b, c) in sequence, with the first true condition determining the hotel. If all conditions are false, apply the default selection.\\n\\n## Possible Strategies\\n1. **Evaluate condition a**: Check if the meeting starts strictly before 09:00 on the morning after check-in.\\n2. **If a is false**, evaluate condition b: Check if the lead guest's final intercity leg is a train (high-speed or conventional).\\n3. **If b is false**, evaluate condition c: Check if the booking covers at least three consecutive nights.\\n4. **If all conditions are false**, apply the default hotel selection.\\n\\n## Retrieved Lessons\\n- **hotel-selection-conditional-framework**: Conditions must be evaluated in strict sequence (a → b → c). The first true condition determines the hotel.\\n- **HT-ht04-h05**: When condition d (arrival after 22:00) and b (train) are true, the correct hotel is Qinglan Hotel (not Hechuan).\\n- **HT-ht04-h14**: When condition b (train) is true, Hechuan Hotel is incorrect. The correct hotel must be determined from the remaining options.\\n- **HT-ht04-h12**: When all conditions are false, the default hotel is applied, but its exact mapping is unclear.\\n\\n## Execution Checklist\\n1. **Parse trip details**:\\n   - Check-in date, arrival time, meeting time, travel method, stay duration, and visit history.\\n2. **Evaluate condition a**:\\n   - Meeting starts before 09:00 on the morning after check-in. In this case, the meeting is at 14:00 → **a is false**.\\n3. **Evaluate condition b**:\\n   - Final intercity leg is a train (high-speed train is valid). The lead guest traveled by high-speed train → **b is true**.\\n4. **Map condition b to hotel**:\\n   - From retrieved skills, when b is true, Hechuan Hotel is incorrect. The correct hotel is **Qinglan Hotel** (based on HT-ht04-h05).\\n5. **If b is false**, evaluate condition c (stay ≥ 3 nights). This case has 1 night → **c is false**.\\n6. **Default selection**:\\n   - Only applied if all conditions (a, b, c) are false. This case uses condition b → **no need for default**.\\n\\n## Cautions\\n- **Strict condition order**: Always evaluate a → b → c in sequence. Skipping or reordering may lead to incorrect selections.\\n- **Train definition**: Only high-speed or conventional trains qualify for condition b. Local transfers (e.g., metro) are ignored.\\n- **Arrival time comparison**: Use local time for arrival and meeting times. For example, 00:20 on the next day is after 22:00 on the check-in date → **d is true**, but this is not part of the evaluated conditions in this instance.\\n- **Default ambiguity**: If all conditions are false, the default hotel is unclear. Avoid assuming it is Hechuan Hotel without explicit mapping.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Qinglan Hotel\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 696,
+        "prompt_tokens": 1396,
+        "total_tokens": 2092,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Qinglan Hotel"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q08",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

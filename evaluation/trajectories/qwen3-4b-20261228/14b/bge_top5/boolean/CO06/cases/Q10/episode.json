@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v2/custom/models/refund.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"<trajectory_skill id=\\\"H06\\\">\\n\\n\\n**Provisional Skill for Instance-Specific Labeling**  \\nWhen the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the team is **`@example/payments`**, regardless of deeper directories like `v2`, `generated`, or `models`. This takes precedence over other conditions (e.g., `generated` or `tests` in the path).  \\n\\n**Evidence from Trajectory H06**:  \\n- Path: `sdk/tests/payments/v2/generated/codecs/refund_codec.test.ts`  \\n- Condition **a** is true: The directory immediately after `sdk/tests/` is `payments`.  \\n- The submitted label `@example/quality` was incorrect because **a** (not **b** or **c/d/e**) determines the team.  \\n\\n**Unresolved Alternatives**:  \\n- If a path starts with `sdk/src/` or `sdk/tests/` but **not** `payments`, other conditions (e.g., `generated`, `v2`, or `models`) might apply.  \\n- No evidence yet confirms how `sdk/src/` vs. `sdk/tests/` affects team assignment beyond `payments`.  \\n\\n**Future Guidance**:  \\nPrioritize condition **a** (immediate `payments` directory after `sdk/src/` or `sdk/tests/`). Use `@example/payments` for such paths. Avoid assuming `tests` implies `@example/quality` without checking earlier conditions.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H09\\\">\\n\\n\\n**Skill:**  \\nIf the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (i.e., condition **a** is true), assign the label `@example/payments`.  \\n\\n**Observations from H09:**  \\n- The path `sdk/tests/payments/v1/custom/codecs/refund_codec.test.ts` satisfies condition **a** (directory immediately after `sdk/tests/` is `payments`).  \\n- The correct label was `@example/payments`, confirming that condition **a** maps to this team.  \\n\\n**Unresolved Alternatives:**  \\n- Other conditions (e.g., paths involving `generated`, `v2`, or `models` directories) are not tested here but could affect team assignments in other cases.  \\n- The default label (if none of the conditions apply) remains unspecified in this example.  \\n\\n**Guidance:**  \\nPrioritize condition **a** when evaluating paths under `sdk/src/` or `sdk/tests/`. Use the default only if no conditions apply.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H11\\\">\\n\\n\\n### Skill for Future Cases\\n\\n**Rule:**  \\nIf the path starts with `sdk/tests/`, assign to **`@example/quality`**.  \\nOtherwise, if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, assign to **`@example/payments`**.  \\nOtherwise, if any directory component is `generated`, `v2`, or `models` and the filename ends with `.py`, assign to **`@example/sdk-tooling`**.  \\nDefault to **`@example/core`**.\\n\\n**Supporting Trajectory ID:** H11  \\n**Observation:**  \\nThe path `sdk/tests/payments/v1/custom/codecs/test_refund_codec.py` starts with `sdk/tests/`, satisfying the first condition. The submitted label `@example/payments` was incorrect, confirming that paths starting with `sdk/tests/` map to `@example/quality` instead of `@example/payments`.  \\n\\n**Unresolved Alternatives:**  \\n- No evidence yet determines whether `sdk/src/payments/...` maps to `@example/payments` or another label.  \\n- The interaction between `generated`, `v2`, or `models` directories and `.py` files (for `@example/sdk-tooling`) remains untested.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H13\\\">\\n\\n\\n### Provisional Skill for Path Labeling\\n\\n**Observation from Trajectory H13**:  \\nThe path `sdk/src/payments/v1/custom/models/refund.ts` starts with `sdk/src/payments/`, satisfying **condition a** (directory after `sdk/src/` is `payments`). This maps directly to the label `@example/payments`. The presence of `models` (condition e) and `v1` (not condition d) does not override condition a, as the three conditions are evaluated in order. The submitted label `@example/sdk-tooling` was incorrect, confirming that **condition a takes precedence** over other conditions.\\n\\n**Rule Established**:  \\nIf a path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the label is **always** `@example/payments`, regardless of deeper directory components like `models` or `v1`. Conditions c, d, and e are only evaluated if **none** of the earlier conditions (a, b) are met.\\n\\n**Unresolved Alternatives**:  \\n- What if a path satisfies both condition a and a later condition (e.g., `sdk/src/payments/models/file.py`)? The rules state that **only the first true condition** is used, so condition a would still override.  \\n- The exact order of conditions (a, b, then e/f) must be preserved for consistency.  \\n\\n**Future Guidance**:  \\nFor paths starting with `sdk/src/payments/` or `sdk/tests/payments/`, assign `@example/payments` immediately. Only consider other conditions (e.g., `models`, `generated`) if **none** of the earlier conditions apply.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H17\\\">\\n\\n\\n**Skill for Future Cases:**\\n- When the path starts with `sdk/tests/payments/` (satisfying condition **a**), the team is **@example/payments**, regardless of deeper directories like `v2`, `generated`, or `models`. \\n- The presence of `generated`, `v2`, or `models` in the path (conditions **c**, **d**, **e**) does **not** override condition **a** in this case. \\n- Trajectory **H17** confirms that `sdk/tests/payments/...` maps to **@example/payments**, not **@example/core**.\\n\\n**Unresolved Alternatives:**  \\n- Could `generated` or `models` directories imply a different team (e.g., **@example/sdk-tooling**)? Not ruled out here, but **a** takes precedence.  \\n- Further data is needed to confirm if `generated`/`models` in `sdk/tests/` ever maps to a different team.  \\n\\n**Instance-Specific Guidance:**  \\nPrioritize **condition a** (immediate `payments` directory under `sdk/src/` or `sdk/tests/`) over deeper directory components when determining team ownership.\\n</trajectory_skill>\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 2046,
+        "prompt_tokens": 2042,
+        "total_tokens": 4088,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q10",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}
