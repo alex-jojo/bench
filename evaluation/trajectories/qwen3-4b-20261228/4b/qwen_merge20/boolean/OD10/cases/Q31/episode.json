@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill:**  \\nIf the customer is a first-order user (a) and the subtotal is ≥ CNY 200 (d), apply **\\\"Double points\\\"**. If the order includes a store-brand item (e) and was placed on Saturday (f), apply **\\\"Free shipping\\\"**. If the customer is a member (b) and ordered via the app (c), apply **\\\"CNY 20 off\\\"**. If none of these conditions are met, apply **\\\"No promotion\\\"**.  \\n\\n**Instance-Specific Guidance:**  \\n1. **First check** for **a and d** (first order + subtotal ≥ 200). If true, use \\\"Double points\\\".  \\n2. **Next check** for **e and f** (store-brand + Saturday). If true, use \\\"Free shipping\\\".  \\n3. **Finally check** for **b and c** (member + app). If true, use \\\"CNY 20 off\\\".  \\n4. If all three conditions are false, default to **\\\"No promotion\\\"**.  \\n\\n**Unresolved Alternatives:**  \\n- The conditions may involve **negations** (e.g., \\\"not a and not d\\\") or **different fact pairings** (e.g., \\\"a and e\\\" instead of \\\"a and d\\\").  \\n- The order of conditions could vary, affecting which promotion is applied first.  \\n- Conflicts arise when multiple conditions are true (e.g., a and d and e and f). The priority of conditions must be strictly followed.  \\n\\n**Label:** \\\"Double points\\\" (if a and d are true), \\\"CNY 20 off\\\" (if b and c are true), \\\"Free shipping\\\" (if e and f are true), or \\\"No promotion\\\" (if none apply).\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 592,
+        "prompt_tokens": 804,
+        "total_tokens": 1396,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q31",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

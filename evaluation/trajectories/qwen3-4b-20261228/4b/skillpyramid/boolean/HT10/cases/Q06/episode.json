@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nAll companies travel to the same campus. Read one business trip itinerary and choose the contract hotel required by the current company. All four hotels are available and within budget. Times are local to the destination.\n\nShared Public Task Structure\na = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true. 09:00 and 09:10 are false.\nb = Use the lead guest's final intercity leg into the destination city. Ignore local transfers after arrival.\n    b = false for an intercity coach (bus), a flight, or a car.\n    b = true for a train, including a high-speed train or a conventional passenger train.\nc = The booking covers at least three consecutive nights.\nd = Compare the local hotel arrival date and time with 22:00 on the scheduled check-in date.\n    d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date).\n    d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night).\ne = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Songting Hotel\", \"Yunbo Hotel\", \"Hechuan Hotel\", \"Qinglan Hotel\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"trip\": \"The request covers one night. Hotel arrival is expected at 20:40 on the scheduled check-in date. The lead guest has visited the city before. Their route is a high-speed train into the city, followed by the metro. The party has 3 travelers in total, including the lead guest. The first meeting on the day after the scheduled check-in date is at 14:00.\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Hotel Selection Based on Travel Conditions\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nSelect the appropriate hotel based on the company's travel policy by evaluating six key conditions in a specific order.\\n\\n## Possible Strategies\\n1. **Condition a**: Check if the meeting starts before 09:00 on the morning after check-in. If true, select the hotel associated with this condition.\\n2. **Condition b**: If the lead guest arrives by train (high-speed or conventional), select the hotel linked to this condition.\\n3. **Condition c**: If the booking covers at least three consecutive nights, select the hotel associated with this condition.\\n4. **Condition d**: If the hotel arrival is at or after 22:00 on the check-in date, select the hotel linked to this condition.\\n5. **Condition e**: If this is the lead guest's first visit to the destination, select the hotel associated with this condition.\\n6. **Condition f**: If there are at least two people on the trip, select the hotel linked to this condition.\\n7. **Default**: If none of the above conditions apply, use the default hotel.\\n\\n## Retrieved Lessons\\n- **Condition b (train arrival)**: When the lead guest arrives by train (high-speed or conventional), the hotel is **Songting Hotel** (HT-ht10-h20).\\n- **Condition c (three-night stay)**: If the booking covers three consecutive nights, the hotel is **Qinglan Hotel** (HT-ht10-h07).\\n- **Condition d (arrival after 22:00)**: If the arrival is at or after 22:00, the hotel is **not Hechuan Hotel** (HT-ht10-h15).\\n- **Condition a (meeting before 09:00)**: If the meeting starts before 09:00, the hotel is **Yunbo Hotel** (HT-ht10-h18).\\n\\n## Execution Checklist\\n1. **Check Condition a**: Is the meeting scheduled strictly before 09:00 on the morning after check-in?  \\n   - If true, select **Yunbo Hotel**.\\n   - If false, proceed to Condition b.\\n\\n2. **Check Condition b**: Is the lead guest traveling by train (high-speed or conventional)?  \\n   - If true, select **Songting Hotel**.\\n   - If false, proceed to Condition c.\\n\\n3. **Check Condition c**: Does the booking cover at least three consecutive nights?  \\n   - If true, select **Qinglan Hotel**.\\n   - If false, proceed to Condition d.\\n\\n4. **Check Condition d**: Is the hotel arrival at or after 22:00 on the check-in date?  \\n   - If true, select a hotel other than **Hechuan Hotel**.\\n   - If false, proceed to Condition e.\\n\\n5. **Check Condition e**: Is this the lead guest's first visit to the destination?  \\n   - If true, select the hotel associated with this condition.\\n   - If false, proceed to Condition f.\\n\\n6. **Check Condition f**: Are there at least two people on the trip?  \\n   - If true, select the hotel associated with this condition.\\n   - If false, use the default hotel.\\n\\n## Cautions\\n- Ensure conditions are evaluated in strict order. Conflicting examples require careful alignment with the task's specific facts.\\n- If the arrival time meets **Condition d** (22:00 or later), **Hechuan Hotel** is excluded, but the exact hotel selection depends on other conditions.\\n- When **Condition b** (train arrival) is true, **Songting Hotel** is the default, unless other conditions override it.\\n- If **Condition a** is true (meeting before 09:00), **Yunbo Hotel** is selected, even if other conditions apply.\\n- The default hotel (**Qinglan Hotel**) is used only if none of the conditions apply.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Songting Hotel\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 729,
+        "prompt_tokens": 1539,
+        "total_tokens": 2268,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Songting Hotel"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q06",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

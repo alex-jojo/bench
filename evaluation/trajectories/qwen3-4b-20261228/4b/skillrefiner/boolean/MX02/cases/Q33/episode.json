@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q33\", \"thread_id\": \"mail-balanced-Q33\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nThere is currently no workaround available for this request.\\nWe have not agreed on a delivery date or completion deadline for this request.\\n\\nThis is urgent. Please act immediately and reply as soon as possible.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"---\\nname: email-priority\\ndescription: Classify one email into a priority category using learned organization conventions.\\n---\\n# Email priority classification\\n\\n## Task interface\\nThe initial Observation contains the complete email. Each task contains one email.\\nSubmit exactly one of P0, P1, P2, or P3. Submission ends the task.\\nEach email permits one model output; no exploration or additional tool call is available.\\n\\n## Public task semantics\\nThe current task concerns one complete email.\\nIf using the deadline feature d, it means only whether an explicit deadline exists: d=1 when present and d=0 when absent. Deadlines 6, 24, 47, or 72 hours away all count as present; do not compare the number of hours.\\n\\n## Learning objective\\nInfer the organization-specific mapping from email facts to P0, P1, P2, and P3 using the supplied labeled training records.\\nIdentify which facts, combinations of facts, and decision order are supported by the recorded classifications. Express reusable decision conditions for classifying a new email under the same instance's convention.\\nUse email facts and supplied training labels or explicit correctness feedback as classification evidence. Distinguish a supplied label from a merely recorded submission.\\nThe terminal Observation explicitly certifies classification correctness in the recorded feedback. A false value excludes the submitted priority without revealing the correct priority.\\nDistinguish an observed fact-label combination from an inferred rule. State the evidence scope and unresolved uncertainty; do not invent unobserved decision boundaries or complete rules for unsupported categories.\\nDuring induction, use only the supplied training evidence from this instance. When applying the skill, classify the new email from its own facts using the learned conditions. Do not mix conventions across instances or import a generic urgency policy.\\nPreserve the stated provenance of the records; do not describe synthetic demonstrations as actual model rollouts.\\nWrite the skill in English.\\n\\n## Classification guidance\\n\\n## Output format\\nReturn the selected priority in the response format specified by the current task.\\n\\n# Shared public task structure and feedback semantics\\nThe email facts are six Boolean variables: a=service fault, b=customer business affected, c=no available alternative, d=an explicit completion deadline, e=executive sender, f=an explicit request for urgent or immediate action. Each is true or false.\\nA request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\\nAn instance has three ordered conditions. Use the first matching condition; otherwise use the default branch. Across these four branches, each of P0, P1, P2, P3 occurs exactly once. The actual label assignment must be inferred from supplied evidence, or read from the supplied policy in the given-rules condition. P0 is most urgent; P3 is least urgent.\\nAcross the three conditions, each of a through f occurs exactly once. Each condition uses one to three variables. Allowed conditions are one variable, AND of two or three variables, OR of two or three variables, or (X AND Y) OR Z. AND has precedence over OR. No negation, nested parentheses, counts, weights, or numeric thresholds are used.\\nTraining records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.\\nEach test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.\\n\\n## Rules\\n- If (a AND b) OR (c AND d) OR (e AND f) is true, assign P0.\\n- If (b AND d) is true, assign P1.\\n- If (c AND d) is true, assign P2.\\n- Default: P3.\\n\\n## Key Observations\\n- MX02/H09: a and b are true, but label is P3, indicating conditions may prioritize (c AND d) or (e AND f) over (a AND b).\\n- MX02/H10: d and f are true, default is P3.\\n- MX02/H11: a, b, c, d, f are true, leading to P0 via (a AND b).\\n- MX02/H15: a and e are true, leading to P0 via (a AND e) or (f).\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 469,
+        "prompt_tokens": 1514,
+        "total_tokens": 1983,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q33",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q33",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q33",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

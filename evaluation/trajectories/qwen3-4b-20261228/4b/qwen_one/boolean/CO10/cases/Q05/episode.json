@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v1/custom/models/test_refund.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nTo determine the correct team for a file path based on the provided rules and examples, we can derive a structured approach by analyzing the conditions and their outcomes in the historical submissions. The key is to apply the conditions in order and use the first true condition to assign the label.\\n\\n### Conditions and Rules\\n\\n1. **Condition a**:  \\n   - **Check**: If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.  \\n   - **Label**: `@example/payments`  \\n   - **Example**: `sdk/src/payments/...` or `sdk/tests/payments/...` → Label is `@example/payments`.\\n\\n2. **Condition b**:  \\n   - **Check**: If the path starts with `sdk/tests/` and the directory after `sdk/src/` is **not** `payments`.  \\n   - **Sub-check**: If the filename ends with `.test.ts`, then label is `@example/quality`.  \\n   - **Else**: Check if any directory component is `generated`, `v2`, or `models`.  \\n     - **If yes**: Label is `@example/sdk-tooling`.  \\n     - **Else**: Label is `@example/core`.\\n\\n3. **Default**:  \\n   - If none of the above conditions apply, the default label is `@example/core`.\\n\\n### Skill Induction\\n\\n**Skill**:  \\nWhen evaluating a file path, first check if it starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a). If true, label it as `@example/payments`. If not, check if the path starts with `sdk/tests/` and the directory after `sdk/src/` is not `payments`. If true, further check the filename: if it ends with `.test.ts`, label it as `@example/quality`. If not, check for the presence of `generated`, `v2`, or `models` in any directory component. If found, label as `@example/sdk-tooling`. If none of the above, label as `@example/core`.\\n\\n**Instance-Specific Guidance**:  \\n- **Payments**: Directly under `sdk/src/payments/` or `sdk/tests/payments/`.  \\n- **Quality**: Paths under `sdk/tests/` with `.test.ts` filenames.  \\n- **Sdk-Tooling**: Paths containing `generated`, `v2`, or `models` in any directory.  \\n- **Core**: All other cases not covered by the above conditions.\\n\\n**Unresolved Alternatives**:  \\n- Cases where the path starts with `sdk/tests/` but the filename does not end with `.test.ts` and no `generated`, `v2`, or `models` are present may still fall under `@example/core` unless additional context is provided.  \\n- The exact mapping of `generated`, `v2`, and `models` to `@example/sdk-tooling` may vary based on the specific project structure.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 353,
+        "prompt_tokens": 1145,
+        "total_tokens": 1498,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

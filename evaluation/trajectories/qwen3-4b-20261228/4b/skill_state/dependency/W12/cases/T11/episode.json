@@ -1,0 +1,190 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action.\n\nEach processing tool requires all of its inputs and names the output it produces. Reuse supplied and completed outputs. A local order requires the named output. A product or delivery order requires all outputs in its acceptance rule. These rules are fixed within this instance. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\n\nProcessing is single-use. Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect. Successful processing and inspection report available_outputs. Inspection also reports the operations completed on this order. Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target. Submission ends the order.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"w01-suite-W12-test-T11\",\"title\":\"Product delivery\",\"target\":\"Produce and deliver one qualified product.\",\"required_output\":\"delivered\",\"starting_stock\":\"The treated core output is already present in the supplied stock. The formed core output is already present in the supplied stock. All other listed processing has not been performed.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":24},\"remaining_calls\":32,\"submission_tool\":\"deliver\",\"tools\":{\"activate_joint\":{\"description\":\"Run the joint-activation station to produce its activated joint output.\",\"produces\":\"output:activate_joint\"},\"finish_work_order\":{\"description\":\"Submit the stated local or product target for acceptance and end the work order.\"},\"assemble_unit\":{\"description\":\"Run the assembly station to produce its assembly-station output.\",\"produces\":\"output:assemble_unit\"},\"form_core\":{\"description\":\"Run the core-forming station to produce its formed core output.\",\"produces\":\"output:form_core\"},\"treat_core\":{\"description\":\"Run the core-treatment station to produce its treated core output.\",\"produces\":\"output:treat_core\"},\"tune_unit\":{\"description\":\"Run the tuning station to produce its tuning-station output.\",\"produces\":\"output:tune_unit\"},\"deliver\":{\"description\":\"Submit the current product for delivery acceptance and end the work order.\"},\"calibrate_bench\":{\"description\":\"Run fixture calibration to produce its calibrated fixture output.\",\"produces\":\"output:calibrate_bench\"},\"shape_joint\":{\"description\":\"Run the joint-shaping station to produce its shaped joint output.\",\"produces\":\"output:shape_joint\"},\"package_unit\":{\"description\":\"Run the packaging station to produce its packaging-station output.\",\"produces\":\"output:package_unit\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"# Dependency Skill Library\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"activate_joint\\\"}\\n\\n- When opening.initial.required_output == 'output:activate_joint' and available_outputs contains no 'output:activate_joint', Add 'output:activate_joint' to available_outputs; decrease work_units by 1 and remaining_calls by 1 (evidence: W12-007)\\n- When opening.initial.required_output == 'output:calibrate_bench' and available_outputs contains no 'output:activate_joint', Add 'output:activate_joint' to available_outputs; decrease work_units by 1 and remaining_calls by 1 (evidence: W12-007)\\n- When opening.initial.required_output == 'product-orion' and available_outputs contains no 'output:activate_joint', Add 'output:activate_joint' to available_outputs; decrease work_units by 1 and remaining_calls by 1 (evidence: W12-007)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"assemble_unit\\\"}\\n\\n- When available_outputs contains 'output:form_core' and 'output:treat_core', status:processing_completed, effect:add 'output:assemble_unit' to available_outputs (evidence: W12-008)\\n- When available_outputs does not contain 'output:form_core' or 'output:treat_core', status:candidate_void, effect:operation failed due to missing prerequisite (evidence: W12-001)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"calibrate_bench\\\"}\\n\\n- When available_outputs contains 'output:calibrate_bench' and required_output is 'output:calibrate_bench' and 'treat_core' is in available_outputs, operation_status:candidate_void (evidence: W12-002)\\n- When available_outputs does not contain 'output:calibrate_bench' and required_output is 'output:calibrate_bench' and 'treat_core' is in available_outputs, operation_status:processing_completed (evidence: W12-009)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Conflicting outcomes for 'calibrate_bench' when 'treat_core' is present but 'output:calibrate_bench' is already available (W12-002 vs W12-009).\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"deliver\\\"}\\n\\n- When available_outputs contains all of [output:activate_joint, output:assemble_unit, output:calibrate_bench, output:form_core, output:package_unit, output:shape_joint, output:treat_core, output:tune_unit], publication_accepted (evidence: W12-015)\\n- When available_outputs is missing at least one of [output:activate_joint, output:assemble_unit, output:calibrate_bench, output:form_core, output:package_unit, output:shape_joint, output:treat_core, output:tune_unit], publication_rejected (evidence: W12-017)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Whether work_units \\u226523 is a prerequisite for publication_accepted, as S4 had 19 work_units and was rejected.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"finish_work_order\\\"}\\n\\n- When required_output:product-orion is present in starting_stock and all outputs in its acceptance rule are available in available_outputs, publication_accepted (evidence: W12-016)\\n- When required_output:product-orion is missing from starting_stock or critical outputs (assemble_unit, package_unit) are absent in available_outputs, publication_rejected (evidence: W12-018)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Uncertainty about exact required outputs for product-orion acceptance rule (e.g., whether assemble_unit and package_unit are mandatory).\\n- Conflict between bucket W12-016 (publication_accepted) and W12-018 (publication_rejected) when starting_stock contains partial pre-existing outputs.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"form_core\\\"}\\n\\n- When available_outputs contains 'output:treat_core' and work_units >= 24, add 'output:form_core' to available_outputs; decrement work_units by 1, remaining_calls by 1 (evidence: W12-010)\\n- When available_outputs does not contain 'output:treat_core' or work_units < 24, mark as candidate_void; work_order_ended becomes true, work_units drops by 1, remaining_calls decreases by 1 (evidence: W12-003)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Conflicting prerequisites between 'treat_core' and 'activate_joint' in some workflows (e.g., O1 vs O2).\\n- Uncertainty about whether 'treat_core' is a direct prerequisite or an indirect ancestor in all cases.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"package_unit\\\"}\\n\\n- When available_outputs contains 'form_core', 'treat_core', 'shape_joint', 'activate_joint', and 'tune_unit', add 'output:package_unit' to available_outputs; decrease remaining_calls by 1; decrease work_units by 1 (evidence: W12-011)\\n- When available_outputs missing any of 'form_core', 'treat_core', 'shape_joint', 'activate_joint', or 'tune_unit', operation_status: candidate_void (evidence: W12-004)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Conflicting outcomes for package_unit when required outputs are present (W12-004 vs W12-011)\\n- Uncertainty about exact outputs required for package_unit when starting_stock varies\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"shape_joint\\\"}\\n\\n- When available_outputs contains 'output:activate_joint', produce 'output:shape_joint', consume 1 work_unit, reduce remaining_calls by 1, add 'output:shape_joint' to available_outputs (evidence: W12-012)\\n- When available_outputs do not contain 'output:activate_joint', operation fails as 'candidate_void' due to missing prerequisite (evidence: W12-005)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"treat_core\\\"}\\n\\n- When required_output == 'output:treat_core' and available_outputs contains none of ['output:treat_core'] and work_units >= 1 and remaining_calls >= 1, added: output:treat_core; delta: work_units -1; delta: remaining_calls -1; operation_status: processing_completed (evidence: W12-013)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"tune_unit\\\"}\\n\\n- When available_outputs contains 'output:activate_joint' and 'output:calibrate_bench' and 'output:shape_joint' and 'work_units' >= 24 and 'assemble_unit' not in starting_stock, add 'output:tune_unit' to available_outputs, decrease work_units by 1, decrease remaining_calls by 1 (evidence: W12-014)\\n- When available_outputs does not contain 'output:activate_joint' or 'work_units' < 24 or 'assemble_unit' in starting_stock, set candidate_voided to true, set work_order_ended to true, decrease work_units by 1, decrease remaining_calls by 1 (evidence: W12-006)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Uncertainty about whether 'assemble_unit' in available_outputs blocks 'tune_unit' execution when 'assemble_unit' is not in starting_stock.\\n- Conflict between 'assemble_unit' presence in starting_stock and 'tune_unit' success in some cases where 'assemble_unit' is in available_outputs.\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2570,
+        "total_tokens": 10762,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "w01-suite-W12-test-T11",
+          "candidate_voided": false,
+          "work_units": 24,
+          "remaining_calls": 31
+        },
+        "process_score": 0.0,
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"submit\",\"arguments\":{\"work_order_id\":\"w01-suite-W12-test-012\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 2661,
+        "total_tokens": 2693,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "submit",
+        "arguments": {
+          "work_order_id": "w01-suite-W12-test-012"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "unavailable_tool",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "w01-suite-W12-test-T11",
+          "candidate_voided": false,
+          "work_units": 24,
+          "remaining_calls": 30
+        },
+        "process_score": 0.0
+      }
+    },
+    {
+      "step": 3,
+      "final": "\n\n{\"action\":{\"name\":\"assemble_unit\",\"arguments\":{\"work_order_id\":\"w01-suite-W12-test-T11\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1323,
+        "prompt_tokens": 2764,
+        "total_tokens": 4087,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "assemble_unit",
+        "arguments": {
+          "work_order_id": "w01-suite-W12-test-T11"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "w01-suite-W12-test-T11",
+          "candidate_voided": false,
+          "work_units": 23,
+          "remaining_calls": 29,
+          "available_outputs": [
+            "output:assemble_unit",
+            "output:form_core",
+            "output:treat_core"
+          ]
+        },
+        "process_score": 0.14285714285714285
+      }
+    },
+    {
+      "step": 4,
+      "final": "\n\n{\"action\":{\"name\":\"calibrate_bench\",\"arguments\":{\"work_order_id\":\"w01-suite-W12-test-T11\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 3023,
+        "prompt_tokens": 2901,
+        "total_tokens": 5924,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "calibrate_bench",
+        "arguments": {
+          "work_order_id": "w01-suite-W12-test-T11"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "candidate_void",
+          "irreversible_failure": true
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "w01-suite-W12-test-T11",
+          "candidate_voided": true,
+          "work_units": 22,
+          "remaining_calls": 28
+        },
+        "process_score": 0.14285714285714285
+      }
+    }
+  ],
+  "result": {
+    "id": "T11",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "work_order_ended": true,
+      "success_and_optimal": false,
+      "minimum_total_calls": 7,
+      "actual_calls": 4,
+      "qualified_call_efficiency": 0,
+      "necessary_output_process_score": 0.14285714285714285,
+      "new_required_outputs_completed": 1,
+      "new_required_outputs_total": 6,
+      "correct_submission": false,
+      "scrapped": true,
+      "terminal_cause": "missing_processing_prerequisite",
+      "initial_spent_operations": [
+        "form_core",
+        "treat_core"
+      ],
+      "episode_completed_operations": [
+        "assemble_unit"
+      ],
+      "work_units_spent": 2,
+      "prefix_score_diagnostic": 0.0,
+      "prefix_correct_steps": 0,
+      "prefix_total_steps": 7,
+      "first_prefix_error_step": 1
+    },
+    "model_calls": 4,
+    "format_errors": 2
+  }
+}
