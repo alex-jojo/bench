@@ -1,0 +1,41 @@
+# L1 Skill Library
+
+## PR07-001
+
+The L1 skill determines the applicability of each check based on the supplier's profile attributes. Check A (Entity identity) is always required as it validates the applicant's name against credentials. Check B (Account ownership) is always required to confirm the account owner's entity ID matches the applicant's. Check C (Direct settlement documents) is always required to verify document details. Check D (Platform payment authorization) is always required to confirm platform payment authorization. Check E (Data processing terms) is required when data_access is not 'none' (i.e., 'anonymous' or 'personal'). Check F (Onsite staff credentials) is required only when onsite_service is true. Each check is evaluated independently, and all applicable checks must be inspected and submitted in a report, with findings and evidence IDs included. Defective findings require 'request_changes', while consistent findings lead to 'approve'.
+
+## PR07-002
+
+The L1 skill determines applicability of checks based on supplier attributes. Check D (Platform payment authorization) is applicable when the settlement_channel is 'platform' and data_access is 'personal'. However, in observed cases, check D was applied in scenarios where settlement_channel was 'direct' (e.g., R02, R03), resulting in a reward of 0, indicating it may not be required in all contexts. Check E (Data processing terms) is applicable when 'purpose_limitation', 'access_control', and 'deletion' are all present. Onsite_service (check F) is applicable when onsite_service is 'true'. Data_access (check A/B) and settlement_region (check C) influence other checks, but their applicability is context-dependent. The policy requires evaluating each check independently based on up to two attributes, with rewards reflecting first valid inspections.
+
+## PR07-003
+
+The L1 skill for this bucket involves determining which checks apply to a supplier application based on the five public attributes: settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier. Each check is a Boolean function of at most two of these attributes, and applicability is determined by comparing pre-action values across all members. For example, check E (Data processing terms) was inspected in the case, revealing that purpose limitations, access controls, and deletion terms were present (terms_present: [purpose_limitation, access_control, deletion]). However, the reward was 0, indicating the check may not have been required or may have been defective. The skill emphasizes using condition_statistics to compare fields, noting missing values as unknown, and ensuring checks are applied based on the fixed policy, even if defects are found. Final decisions (approve/request_changes) depend on all applicable checks, with submissions requiring exactly one call to finish.
+
+## PR07-004
+
+The L1 skill for this bucket determines the applicability of each check (A-F) based on the five public attributes: settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier. Check A (Entity identity) is always applicable as it compares the applicant's name with the credential. Check B (Account ownership) applies when the account owner's entity ID matches the applicant's. Check C (Direct settlement documents) is applicable when settlement_channel is 'direct'. Check D (Platform payment authorization) is applicable when settlement_channel is 'platform'. Check E (Data processing terms) applies when data_access is 'none', 'anonymous', or 'personal'. Check F (Onsite staff credentials) is always applicable, regardless of onsite_service, as it verifies employer and credential validity, even when onsite_service is false. Each check is evaluated independently, and findings are recorded based on the provided evidence and feedback.
+
+## PR07-005
+
+The L1 skill for this bucket determines the applicability of each check based on the supplier's attributes. Check A (Entity identity) is always applicable, as it is consistently checked across all cases. Check B (Account ownership) is applicable when the account owner's entity ID matches the applicant's. Check C (Direct settlement documents) is applicable when the settlement channel is 'direct'. Check D (Platform payment authorization) is applicable when the settlement channel is 'platform'. Check E (Data processing terms) is applicable when data access is 'personal' or 'none' and the terms are present. Check F (Onsite staff credentials) is applicable when onsite service is 'true'. Each check is evaluated based on up to two attributes, following the fixed policy, and results are determined through the provided inspection and submission process.
+
+## PR07-006
+
+The L1 skill involves evaluating each check against the supplier's attributes (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier) to determine applicability. Checks are applied based on combinations of up to two attributes, with findings derived from historical inspections. For example, check B (Account ownership) is always applicable, yielding 'consistent' or 'account_owner_mismatch' findings based on entity ID matches. Other checks (A, C, D, E, F) are evaluated similarly, with results influenced by attribute values like data_access type or onsite_service status. The skill ensures all applicable checks are included in the report, with decisions based on consistent findings across cases.
+
+## PR07-007
+
+The L1 skill for this bucket determines the applicability of checks based on the application's attributes. Check C (Direct settlement documents) is always applicable because the settlement_channel is always 'direct', and its validity is validated in material facts. Check A (Entity identity) is applicable when the supplier_name matches the credential_name. Check B (Account ownership) is applicable when the applicant's entity ID matches the account owner's. Check E (Data processing terms) is applicable when data_access is 'personal' or 'anonymous', and the supplier_tier is 'premium'. Check F (Onsite staff credentials) is applicable when onsite_service is 'true'. Check D (Platform payment authorization) is not applicable due to the consistent 'direct' settlement_channel across all cases. These patterns are derived from observed frequencies in the condition_statistics, where data_access and supplier_tier most frequently influence check E, while settlement_channel and onsite_service determine checks C and F.
+
+## PR07-008
+
+The L1 skill for this bucket is that checks A, B, and D are always required because the supplier's name matches the credential (A), the account owner's entity ID matches the applicant's (B), and the settlement channel is always 'platform' (D). Check E is required when data_access is 'anonymous' or 'personal' (not 'none'), and check F is required when onsite_service is true. Check C is never required as the settlement channel is always 'platform', not 'direct'.
+
+## PR07-009
+
+The check 'E' (Data processing terms) applies when the supplier has data access to personal or anonymous data. The other attributes (settlement_region, settlement_channel, onsite_service, supplier_tier) do not influence the applicability of this check. However, in some cases where data_access is anonymous and onsite_service is true, the check may find a defect, but this is an exception and the check is generally applicable based on data_access.
+
+## PR07-010
+
+The L1 skill for this bucket establishes that check F (Onsite staff credentials) is always required when onsite_service is true, as evidenced by consistent findings across 9 members. Checks depend on at most two attributes: F requires onsite_service and data_access, while E (Data processing terms) is required when data_access is 'personal' or 'anonymous' and supplier_tier is 'premium'. Check D (Platform payment authorization) is always required, with consistent findings in 8/9 cases. Check A (Entity identity) is required in all 9 cases, while B (Account ownership) is required when data_access is 'personal' (4/9 cases). The policy is fixed, with checks applying based on attribute combinations, and rewards confirm successful inspections. Missing values are unknown, but all checks are consistently applied when attributes match the required conditions.

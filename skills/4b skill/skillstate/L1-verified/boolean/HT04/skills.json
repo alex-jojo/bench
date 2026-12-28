@@ -1,0 +1,850 @@
+[
+  {
+    "bucket": {
+      "id": "HT04-001",
+      "event": {
+        "submitted": "Hechuan Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H05",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling with one colleague for 5 consecutive nights. The lead guest has visited the city before and will arrive in the city by intercity train from a neighboring city. They expect to reach the hotel at 23:10 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:20."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H11",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The party has 2 travelers in total, including the lead guest. The lead guest is visiting the city for the first time and is arriving in the city by an intercity coach. The booking is for 3 consecutive nights, with hotel arrival expected at 22:00 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:00."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H12",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone. The lead guest has visited the city before. The lead guest flies into the city and takes a taxi to the hotel. The stay is for two consecutive nights, with hotel arrival expected at 20:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H14",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "Only the lead guest is traveling. The lead guest has visited the city before. The planned route is a high-speed train into the city and a taxi to the hotel. The stay is for one night, with arrival at the hotel expected at 19:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe correct hotel selection rule must be revised to align with the feedback from the examples. The initial rule incorrectly assumed that conditions a, b, c, and d are evaluated in sequence, but the feedback reveals contradictions. Here's the revised rule:\n\n**Revised Rule:**  \nThe first true condition among **b (arrival by train)**, **c (booking for three or more nights)**, **d (arrival at or after 22:00 on check-in date)**, and **a (meeting before 09:00 on the day after check-in)** determines the hotel. If none are true, the default is **Songting Hotel** (not Qinglan Hotel, as previously stated).  \n\n**Target Label:** Songting Hotel (default).  \n\n**Conditions and Assignments:**  \n- **b (arrival by train)** → **Yunbo Hotel**.  \n- **c (three or more nights)** → **Qinglan Hotel**.  \n- **d (arrival at or after 22:00)** → **Songting Hotel**.  \n- **a (meeting before 09:00)** → **Hechuan Hotel**.  \n\n**Key Adjustments:**  \n1. **Order of Evaluation:** The conditions are now prioritized as **b → c → d → a**, not a → b → c → d. This aligns with the counterexamples where arrival by train (b) or three-night stays (c) override earlier conditions.  \n2. **Default:** The default is **Songting Hotel**, not Qinglan Hotel, as the feedback indicates that the default must match the fourth option (Songting) in cases where none of the conditions apply.  \n\n**Predicted Correctness:**  \n- **b (train arrival)**: Correct if the lead guest arrives by train.  \n- **c (three nights)**: Correct if the stay is for three or more nights.  \n- **d (arrival at 22:00+)**: Correct if the hotel arrival is at or after 22:00.  \n- **a (meeting before 09:00)**: Correct if the meeting starts strictly before 09:00 on the day after check-in.  \n\n**Final Rule:**  \nIf **b** is true → **Yunbo Hotel**.  \nElse if **c** is true → **Qinglan Hotel**.  \nElse if **d** is true → **Songting Hotel**.  \nElse if **a** is true → **Hechuan Hotel**.  \nElse → **Songting Hotel** (default).  \n\nThis revised rule resolves contradictions in the feedback, ensuring that the first true condition (based on the updated priority) determines the hotel, with the default aligned to Songting Hotel.",
+    "review": "HT04-001/report.json"
+  },
+  {
+    "bucket": {
+      "id": "HT04-002",
+      "event": {
+        "submitted": "Qinglan Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H01",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone for 5 consecutive nights. The lead guest is visiting the city for the first time and will arrive in the city by intercity train from a neighboring city. They expect to reach the hotel at 21:15 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:10."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Qinglan Hotel"
+          }
+        },
+        {
+          "case": "H15",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone. The lead guest has visited the city before. The lead guest takes a high-speed train into the city and a taxi to the hotel. The stay is for two consecutive nights, with hotel arrival expected at 20:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Qinglan Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill must account for the interplay between arrival time (condition d) and travel mode (condition b) to correctly select the hotel. The original conditions were incomplete, as the train arrival (b) alone is insufficient without considering the arrival time (d). Here's the corrected logic:\n\n**Revised Skill:**  \nIf **a** (meeting before 09:00) is true, select **Songting Hotel**.  \nIf **b** (train arrival) is true **and** **d** (arrival at or after 22:00 on check-in date) is true, select **Hechuan Hotel**.  \nIf **c** (stay spans at least three nights) is true, select **Yunbo Hotel**.  \nOtherwise, default to **Qinglan Hotel**.  \n\n**Target Label:** Hechuan Hotel (based on the first counterexample where train arrival and arrival time constraints override the original logic).  \n**Condition on Public Facts:**  \n- **a**: Meeting before 09:00.  \n- **b**: Train arrival.  \n- **d**: Arrival at or after 22:00 on check-in date.  \n\n**Predicted Correctness:**  \nThe revised rule ensures that train arrivals (b) only trigger Hechuan Hotel if the arrival is after 22:00 (d), resolving conflicts in the cross_feedback examples. This aligns with the observed correct answers in the data, such as the fourth cross_feedback case (train arrival, three nights, arrival at 22:30 → Hechuan). The uncertainty remains for cases where multiple conditions overlap (e.g., a and b both true), but the revised rule prioritizes d to avoid overreliance on b alone.",
+    "review": "HT04-002/report.json"
+  },
+  {
+    "bucket": {
+      "id": "HT04-003",
+      "event": {
+        "submitted": "Songting Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H04",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "Only the lead guest is traveling. The lead guest has visited the city before and is arriving in the city by a conventional passenger train. The booking is for 3 consecutive nights, with hotel arrival expected at 21:59 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:59."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Songting Hotel"
+          }
+        },
+        {
+          "case": "H17",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The booking is for two travelers, including the lead guest. The lead guest has visited the city before. The lead guest flies into the city and takes a taxi to the hotel. The stay is for two consecutive nights, with hotel arrival expected at 20:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Songting Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe reusable skill is: **If condition a (meeting starts strictly before 09:00) is true and condition d (arrival is at or after 22:00) is false, then the correct hotel is not \"Songting Hotel\".**  \n\nThis rule is derived from the two examples where the submitted label (\"Songting Hotel\") was incorrect. In both cases, condition a was true (meetings started before 09:00), and condition d was false (arrivals occurred before 22:00). The rejection of \"Songting Hotel\" in these scenarios suggests that when a is true and d is false, the correct hotel must be one of the other three options. This rule aligns with the observed outcomes and avoids the incorrect label in the provided examples."
+  },
+  {
+    "bucket": {
+      "id": "HT04-004",
+      "event": {
+        "submitted": "Yunbo Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H09",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone for 5 consecutive nights. The lead guest is visiting the city for the first time and will arrive in the city by intercity train from a neighboring city. They expect to reach the hotel at 23:10 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:20."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Yunbo Hotel"
+          }
+        },
+        {
+          "case": "H10",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The request covers one night. Hotel arrival is expected at 20:40 on the scheduled check-in date. The lead guest is visiting the city for the first time. Their route is a flight into the city, followed by the metro. The party has 3 travelers in total, including the lead guest. The first meeting on the day after the scheduled check-in date is at 14:00."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Yunbo Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe skill is that **if the lead guest is visiting the city for the first time (e is true) and the hotel arrival is at or after 22:00 on the check-in date (d is true), then the hotel is selected based on condition d (arrival time cutoff)**. This condition overrides other criteria when both e and d are true, prioritizing the arrival time cutoff for first-time visitors. \n\n**Testable Condition**:  \nIf **e (first visit) is true** and **d (arrival ≥ 22:00) is true**, then the hotel is determined by the **d condition** (arrival time cutoff), not by other factors like meeting times (a) or train/flight type (b). This ensures first-time visitors arriving after 22:00 are assigned hotels that accommodate their late arrival, overriding earlier conditions. \n\n**Rationale**:  \nIn the first example, e and d are both true, but the correct hotel is not Yunbo, implying the d condition (arrival after 22:00) selects a different hotel. The second example (d false, e true) would fall under a different rule, possibly based on e (first visit) alone. This skill resolves conflicts by prioritizing arrival timing for first-time visitors."
+  },
+  {
+    "bucket": {
+      "id": "HT04-005",
+      "event": {
+        "submitted": "Hechuan Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H06",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The booking is for two travelers, including the lead guest. The lead guest has visited the city before. The lead guest flies into the city and takes a taxi to the hotel. The stay is for three consecutive nights, with hotel arrival expected at 22:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H07",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The booking is for two travelers, including the lead guest. The lead guest has visited the city before. The lead guest takes a high-speed train into the city and a taxi to the hotel. The stay is for two consecutive nights, with hotel arrival expected at 20:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H13",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The request covers one night. Hotel arrival is expected at 20:40 on the scheduled check-in date. The lead guest has visited the city before. Their route is a flight into the city, followed by the metro. The party has 3 travelers in total, including the lead guest. The first meeting on the day after the scheduled check-in date is at 14:00."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H18",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The booking is for two travelers, including the lead guest. The lead guest has visited the city before. The lead guest takes a high-speed train into the city and a taxi to the hotel. The stay is for three consecutive nights, with hotel arrival expected at 22:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        },
+        {
+          "case": "H19",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The party has 2 travelers in total, including the lead guest. The lead guest is visiting the city for the first time. The planned route is a high-speed train into the city and a taxi to the hotel. The stay is for one night, with arrival at the hotel expected at 19:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Hechuan Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe correct condition is derived by evaluating the lead guest's prior visit (e) and the number of travelers (f). The revised rule is:\n\n**If the lead guest has visited the destination before (e is false), then the Hechuan Hotel is selected. If the lead guest is traveling alone (f is false), then the Songting Hotel is selected. Otherwise, check conditions a, b, c in order. If none are met, the default is Hechuan Hotel.**\n\n**Target Label:** Hechuan Hotel  \n**Condition:**  \n- **e is false (visited before)** → Hechuan Hotel  \n- **f is false (single traveler)** → Songting Hotel  \n- Else, evaluate a, b, c in order. If none apply, default to Hechuan Hotel.  \n\n**Predicted Correctness:**  \n- For cases where e is false, Hechuan is correct.  \n- For cases where f is false, Songting is correct.  \n- For other cases, conditions a, b, c determine the hotel, with the default as Hechuan.  \n\nThis rule aligns with the in_bucket records (Hechuan for e false) and resolves the cross_feedback contradictions by explicitly accounting for single travelers (f false) as a separate case. The default remains Hechuan Hotel when neither e nor f conditions apply.",
+    "review": "HT04-005/report.json"
+  },
+  {
+    "bucket": {
+      "id": "HT04-006",
+      "event": {
+        "submitted": "Qinglan Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H02",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone for 5 consecutive nights. The lead guest is visiting the city for the first time and will arrive in the city by intercity train from a neighboring city. They expect to reach the hotel at 23:10 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:10."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Qinglan Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\n**Revised Skill:**  \nIf the lead guest arrives by train (condition **b** is true), the arrival is at or after 22:00 (condition **d** is true), and it is the lead guest's first visit to the destination city (condition **e** is true), then the required hotel is **Qinglan Hotel**.  \n\n**Target Label:** Qinglan Hotel  \n**Condition on Public Facts:**  \n- **b** (arrival by train) is true  \n- **d** (arrival at or after 22:00) is true  \n- **e** (first visit) is true  \n\n**Predicted Correctness:**  \nTrue (for cases meeting all three conditions).  \n\n**Key Rationale:**  \n- The in_bucket example satisfies **b**, **d**, and **e**, and the correct hotel is **Qinglan Hotel**, aligning with this rule.  \n- Counterexamples where **b** is true but **d** is false (e.g., arrival at 21:15) or **e** is false (e.g., prior visit) result in hotels other than Qinglan, confirming the rule’s validity when all three conditions are met.  \n- The rule excludes cases where **d** or **e** are false, ensuring consistency with the observed data.  \n\n**Unresolved Uncertainty:**  \nIf multiple conditions (e.g., **c** or **f**) are also true, the rule prioritizes **b**, **d**, and **e** as the primary criteria. However, the original task structure allows for overlapping conditions, and the revised rule does not explicitly address cases where **c** (three consecutive nights) or **f** (at least two travelers) apply. These remain open for further refinement.  \n\n**Final Note:**  \nThe revised rule is consistent with the in_bucket example and counterexamples, prioritizing **b**, **d**, and **e** for selecting **Qinglan Hotel**. Other conditions (e.g., **c**, **f**) are not explicitly tied to the hotel selection in this scenario.",
+    "review": "HT04-006/report.json"
+  },
+  {
+    "bucket": {
+      "id": "HT04-007",
+      "event": {
+        "submitted": "Songting Hotel"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H03",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone. The lead guest has visited the city before. The lead guest takes a high-speed train into the city and a taxi to the hotel. The stay is for three consecutive nights, with hotel arrival expected at 22:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Songting Hotel"
+          }
+        },
+        {
+          "case": "H08",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone. This is the lead guest's first visit to the city. The lead guest flies into the city and takes a taxi to the hotel. The stay is for three consecutive nights, with hotel arrival expected at 20:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Songting Hotel"
+          }
+        },
+        {
+          "case": "H16",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "The lead guest is traveling alone. This is the lead guest's first visit to the city. The lead guest flies into the city and takes a taxi to the hotel. The stay is for two consecutive nights, with hotel arrival expected at 20:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 08:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Songting Hotel"
+          }
+        },
+        {
+          "case": "H20",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "trip": "Only the lead guest is traveling. The lead guest is visiting the city for the first time. The planned route is a flight into the city and a taxi to the hotel. The stay is for one night, with arrival at the hotel expected at 19:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:30."
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Songting Hotel"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\n### Revised Skill  \nThe hotel is selected based on the lead guest’s mode of transport (train → Songting), first-time visit (e → Hechuan), and arrival time (d → Hechuan), with the default being Qinglan Hotel. The revised rule prioritizes **b (train travel)** over **e (first visit)** and **d (arrival time)** in cases where **b is false** but **e and d are true**, but this prioritization is not universally consistent with all examples.  \n\n---\n\n### Target Label  \n**Hechuan Hotel** (based on in_bucket examples where the correct answer was Hechuan for first-time visits and Songting for train travel).  \n\n---\n\n### Condition on Public Facts  \n- **b (train travel)** → Songting Hotel.  \n- **e (first visit) and d (arrival after 22:00)** → Hechuan Hotel.  \n- **e (first visit) and d (arrival before 22:00)** → Songting Hotel.  \n- **Default** (no applicable conditions) → Qinglan Hotel.  \n\n---\n\n### Predicted Correctness  \n- The revised rule aligns with in_bucket examples where the correct answer was Hechuan for first-time visits and Songting for train travel.  \n- Cross-feedback counterexamples (e.g., first-time travelers arriving by coach) are resolved by prioritizing **b (train travel)** over **e (first visit)** and **d (arrival time)** when **b is false** but **e and d are true**, but this leads to contradictions in specific cases.  \n- The default (Qinglan Hotel) is used only when none of the above conditions apply.  \n\n---\n\n### Uncertainty  \n- The rule does not explicitly address cases where **e (first visit)** and **d (arrival after 22:00)** both apply but **b (train travel)** is false. The in_bucket and cross-feedback data suggest **Hechuan Hotel** is the correct choice in such scenarios, but this is not universally confirmed.  \n- The condition for **b (train travel)** remains untested in cases where **e (first visit)** is also true, but the in_bucket example with a train arrival and first-time visit (correct answer: Songting Hotel) supports its validity.  \n\n---\n\n### Final Rule  \nThe hotel is selected as follows:  \n1. **If the lead guest travels by train (b is true)** → **Songting Hotel**.  \n2. **If the lead guest is a first-time visitor (e is true) and arrives after 22:00 (d is true)** → **Hechuan Hotel**.  \n3. **If the lead guest is a first-time visitor (e is true) and arrives before 22:00 (d is false)** → **Songting Hotel**.  \n4. **Default** (no applicable conditions) → **Qinglan Hotel**.  \n\nThis rule prioritizes **b (train travel)** over **e (first visit)** and **d (arrival time)** when **b is false** but **e and d are true**, but it may not fully reconcile all cross-feedback examples due to conflicting data.",
+    "review": "HT04-007/report.json"
+  }
+]

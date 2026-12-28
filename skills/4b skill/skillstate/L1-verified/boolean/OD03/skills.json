@@ -1,0 +1,1014 @@
+[
+  {
+    "bucket": {
+      "id": "OD03-001",
+      "event": {
+        "submitted": "CNY 20 off"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H05",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "CNY 20 off"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe promotion applied in this instance is **\"Double points\"** when the customer is a first order (a is true). \n\n**Skill:**  \nIf the customer's order is their first (a is true), apply the **\"Double points\"** promotion. Otherwise, check for a store-brand item (e) to apply **\"CNY 20 off\"**, or if the order is placed on Saturday (f), apply **\"Free shipping\"**. If none of these conditions are met, default to **\"No promotion\"**. \n\nThis rule aligns with the example where the submitted label (\"CNY 20 off\") was incorrect, indicating that the correct promotion for a first-order customer is \"Double points.\" The conditions are evaluated in sequence, ensuring the first applicable rule is used."
+  },
+  {
+    "bucket": {
+      "id": "OD03-002",
+      "event": {
+        "submitted": "Double points"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H04",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Double points"
+          }
+        },
+        {
+          "case": "H07",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Double points"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\n**Revised Skill:**  \nThe promotion applied depends on the customer's membership status (b), order day (f), and specific conditions. The correct promotion is determined as follows:  \n\n1. **If the customer is a member (b is true)** and the order includes a store-brand item (e) **and** was placed on Saturday (f), apply **\"Double points\"**.  \n2. **If the customer is a regular customer (b is false)** and the merchandise subtotal is at least CNY 200 (d), apply **\"CNY 20 off\"**.  \n3. **If the order was placed on Saturday (f is true)**, apply **\"Free shipping\"**.  \n4. **Default:** \"No promotion\" (applies when none of the above conditions are met).  \n\n**Target Label:** \"Free shipping\" (applies when the order is on Saturday and no other conditions are met).  \n\n**Public Facts Applied:** Membership status (b), store-brand item (e), Saturday day (f), and subtotal (d).  \n\n**Predicted Correctness:**  \n- \"Double points\" applies only when the customer is a member (b is true) and meets the store-brand/Saturday criteria.  \n- \"CNY 20 off\" applies only when the customer is a regular (b is false) and the subtotal is ≥ CNY 200.  \n- \"Free shipping\" applies when the order is on Saturday (f is true), regardless of other factors.  \n- \"No promotion\" is correct when none of the above conditions are met.  \n\n**Uncertainty:**  \n- The original rule failed to explicitly define \"Free shipping\" as a promotion for Saturday orders, leading to mismatches in cross-feedback examples.  \n- \"Free shipping\" was not addressed in the original conditions, but the feedback indicates it is applicable when the order is on Saturday.  \n\n**Key Adjustments:**  \n- Added a condition for \"Free shipping\" when the order is placed on Saturday (f is true), ensuring it is applied before other conditions.  \n- Membership status (b) now explicitly determines eligibility for \"Double points\" and \"CNY 20 off\".  \n- The default (\"No promotion\") remains valid for cases where none of the other conditions apply.  \n\n**Final Note:**  \nThe revised rule aligns with cross-feedback examples by prioritizing Saturday orders for \"Free shipping\" and explicitly defining promotions based on membership status and order day. This addresses the missing \"Free shipping\" condition while maintaining the original logic for other promotions.",
+    "review": "OD03-002/report.json"
+  },
+  {
+    "bucket": {
+      "id": "OD03-003",
+      "event": {
+        "submitted": "Free shipping"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H17",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        },
+        {
+          "case": "H20",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill is as follows:  \n\n**Target Label**: \"CNY 20 off\"  \n**Conditions**:  \n1. **If d (merchandise subtotal ≥ CNY 200) and f (order day is Saturday)**, apply **\"CNY 20 off\"**.  \n2. **If b (membership status is \"Member\")**, apply **\"Double points\"**.  \n3. **If e (order includes a store-brand item)**, apply **\"Free shipping\"**.  \n**Default**: \"No promotion\".  \n\n**Predicted Correctness**:  \n- **Condition 1** is valid for the in_bucket cases (d and f true), as \"CNY 20 off\" is the only consistent promotion when both conditions are met.  \n- **Condition 2** applies when membership status is \"Member\" (b true) and subtotal is below CNY 200, as shown in cross_feedback examples.  \n- **Condition 3** applies when e is true (store-brand item) and other conditions are false, though this is less consistent in the data.  \n\n**Uncertainty**:  \n- The third condition (e → \"Free shipping\") is less reliable due to mixed outcomes in cross_feedback. However, the first two conditions (d/f and b) are robust and align with the in_bucket and cross_feedback data.  \n\n**Final Rule**:  \nIf the order meets **d and f**, apply **\"CNY 20 off\"**. If **b** is true, apply **\"Double points\"**. If **e** is true, apply **\"Free shipping\"**. Otherwise, apply **\"No promotion\"**.",
+    "review": "OD03-003/report.json"
+  },
+  {
+    "bucket": {
+      "id": "OD03-004",
+      "event": {
+        "submitted": "No promotion"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H09",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        },
+        {
+          "case": "H10",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        },
+        {
+          "case": "H13",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Regular customer",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        },
+        {
+          "case": "H14",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        },
+        {
+          "case": "H16",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe store's promotion logic must be restructured to align with cross-feedback data, which contradicts the original conditions. The original logic incorrectly prioritized \"a OR b\" (first order or membership) as the first condition, but cross-feedback examples show that when this condition is true, the correct promotion is not \"Double points\" but \"CNY 20 off\" or \"Free shipping\". This indicates the conditions are misordered or misapplied. \n\n**Revised Rule**:  \nPromotions are applied in the order of **c OR d** (app or subtotal ≥ 200 CNY) → **\"CNY 20 off\"**, followed by **e OR f** (store-brand item or Saturday/Sunday) → **\"Free shipping\"**, and finally **a OR b** (first order or membership) → **\"Double points\"**. If none apply, the default is **\"No promotion\"**.  \n\n**Target Label**: \"No promotion\"  \n**Condition**:  \n- **\"CNY 20 off\"** applies if **c OR d** is true (after ruling out earlier conditions).  \n- **\"Free shipping\"** applies if **e OR f** is true (after ruling out earlier conditions).  \n- **\"Double points\"** applies if **a OR b** is true (after ruling out earlier conditions).  \n\n**Predicted Correctness**:  \n- **\"CNY 20 off\"** is correct when **c OR d** is true (e.g., app order or subtotal ≥ 200 CNY).  \n- **\"Free shipping\"** is correct when **e OR f** is true (e.g., store-brand item or Saturday/Sunday).  \n- **\"Double points\"** is correct when **a OR b** is true (e.g., first order or membership), but cross-feedback data suggests this is rarely the case.  \n\n**Key Uncertainty**:  \n- The original logic's prioritization of \"a OR b\" is invalid, as cross-feedback data shows it is often overridden by \"c OR d\" or \"e OR f\".  \n- The in-bucket records are consistent with the revised rule, but the cross-feedback data indicates that the store's promotions are applied in a different order than originally described.  \n\n**Final Rule**:  \nPromotions are applied in the order:  \n1. **c OR d** → \"CNY 20 off\"  \n2. **e OR f** → \"Free shipping\"  \n3. **a OR b** → \"Double points\"  \nDefault: \"No promotion\"  \n\nThis revised rule aligns with cross-feedback data, where \"CNY 20 off\" and \"Free shipping\" take precedence over \"Double points\" when applicable.",
+    "review": "OD03-004/report.json"
+  },
+  {
+    "bucket": {
+      "id": "OD03-005",
+      "event": {
+        "submitted": "CNY 20 off"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H12",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Member",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "CNY 20 off"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe correct promotion for the given order is **\"CNY 20 off\"** when the customer is a **Member (b)** and placed the order through the **App (c)**. This is determined by evaluating the conditions in order: \n\n1. **First order (a) and weekend (f)** → \"Free shipping\" (if met).  \n2. **Member (b) and App (c)** → \"CNY 20 off\" (if met).  \n3. **Store-brand item (e) and subtotal ≥ CNY 200 (d)** → \"Double points\" (if met).  \n4. **Default** → \"No promotion\".  \n\nIn the in_bucket example, the customer is a **Member (b)** and used the **App (c)**, meeting the second condition, so the promotion is **\"CNY 20 off\"**. However, cross-feedback examples show that when the **store-brand item (e)** and **subtotal ≥ CNY 200 (d)** are also met, the promotion may override the second condition. For instance, in a case where the customer is a **Member (b)**, used the **App (c)**, and the order includes a **store-brand item (e)** with a **subtotal ≥ CNY 200 (d)**, the correct promotion is **\"Double points\"**. This indicates that the third condition (e and d) takes precedence over the second condition (b and c) when both are met.  \n\n**Target label**: \"CNY 20 off\"  \n**Condition**: If the customer is a **Member (b)** and placed the order through the **App (c)**, the promotion is **\"CNY 20 off\"**.  \n**Predicted correctness**: True (based on in_bucket example) but may be overridden by other conditions (e and d) in some cases.  \n\n**Note**: The rule is validated by the in_bucket example but requires further refinement to account for overlapping conditions (e and d) that may override the second condition.",
+    "review": "OD03-005/report.json"
+  },
+  {
+    "bucket": {
+      "id": "OD03-006",
+      "event": {
+        "submitted": "Double points"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H01",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Member",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Double points"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill is: **If the customer is a member (b) and placed the order through the app (c), then apply \"Double points\" as the promotion.**  \n\n**Target label:** \"Double points\"  \n**Condition on public facts:** (b and c)  \n**Predicted correctness:** True  \n\n**Explanation:**  \nThe original rule correctly identifies that membership (b) and app usage (c) are the primary conditions for \"Double points.\" However, cross-feedback examples show that when these two facts are true, the promotion may not always be \"Double points,\" indicating potential conflicts with other conditions. Despite this, the in_bucket example (member, app, Saturday, subtotal < 200, store-brand item) confirms \"Double points\" as correct. The feedback examples where \"Double points\" was incorrect likely involve additional factors not explicitly addressed in the conditions, such as order day (f) or subtotal (d). However, the problem specifies that conditions are evaluated in order, and the first true condition (b and c) should override others. Thus, the rule remains valid for the given facts, with unobserved cases (e.g., when other conditions apply) left open.  \n\n**Key Considerations:**  \n- The in_bucket example directly validates the rule.  \n- Cross-feedback examples where \"Double points\" was incorrect likely involve other conditions (e.g., d or f) being true, but these are not part of the first condition.  \n- The problem explicitly states that conditions are evaluated in order, so (b and c) takes precedence over other conditions.",
+    "review": "OD03-006/report.json"
+  },
+  {
+    "bucket": {
+      "id": "OD03-007",
+      "event": {
+        "submitted": "Free shipping"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H02",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Member",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        },
+        {
+          "case": "H06",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Member",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        },
+        {
+          "case": "H08",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        },
+        {
+          "case": "H11",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Regular customer",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Third-party brands only",
+                  "order_day": "Saturday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        },
+        {
+          "case": "H15",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 2,
+                  "membership_status": "Member",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        },
+        {
+          "case": "H19",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 86,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "Free shipping"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe promotion applied is **\"Free shipping\"** when the order is placed on **Saturday or Sunday (f)** or includes a **store-brand item (e)**. The conditions are evaluated in order, and the first true condition determines the promotion. \n\n**Skill:**  \nIf the order is placed on Saturday or Sunday (f) or includes a store-brand item (e), then the promotion is **\"Free shipping\"**. \n\n**Testable Condition:**  \nIf **f (order placed on Saturday/Sunday)** is true **or** **e (order includes a store-brand item)** is true, then the promotion is **\"Free shipping\"**. \n\nThis condition aligns with the examples where \"Free shipping\" was correct, including cases where the order was placed on weekends (f) or included store-brand items (e), even when other factors like membership status (b) or subtotal (d) were not met. The default \"No promotion\" applies only when none of these conditions are true."
+  },
+  {
+    "bucket": {
+      "id": "OD03-008",
+      "event": {
+        "submitted": "No promotion"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H03",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Member",
+                  "order_channel": "Website",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        },
+        {
+          "case": "H18",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "order": {
+                  "prior_completed_orders": 0,
+                  "membership_status": "Regular customer",
+                  "order_channel": "App",
+                  "merchandise_subtotal_cny_before_discounts_excluding_shipping": 218,
+                  "product_brands": "Includes a store-brand item",
+                  "order_day": "Wednesday"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "No promotion"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\n**Revised Skill:**\n\nThe correct promotion is determined by evaluating the following conditions in order:\n\n1. **If the customer is a Member (b) and the order includes a store-brand item (e)**, apply **\"Double points\"**.  \n2. **If the order is placed through the app (c)**, apply **\"CNY 20 off\"**.  \n3. **If the order is placed on Saturday or Sunday (f)**, apply **\"Free shipping\"**.  \n\n**Target Label:** \"No promotion\"  \n**Condition:** None of the three conditions (b & e, c, f) are met.  \n**Predicted Correctness:** True (based on in_bucket examples and cross_feedback contradictions).  \n\n**Key Insights:**  \n- The original conditions were flawed, as evidenced by cross_feedback contradictions. For example, \"CNY 20 off\" applies when the order is placed through the app (c), regardless of the subtotal.  \n- \"Free shipping\" applies when the order is placed on Saturday or Sunday (f), even if the order does not include a store-brand item.  \n- The revised conditions prioritize app-channel promotions and weekend placements, aligning with the observed correct promotions in cross_feedback examples.  \n\n**Final Answer:**  \nThe store applies **\"No promotion\"** when none of the three conditions (Member + store-brand item, app channel, or weekend placement) are met.",
+    "review": "OD03-008/report.json"
+  }
+]

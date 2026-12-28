@@ -1,0 +1,36 @@
+---
+name: CO-co09-h02
+description: |
+  Determines team ownership for file paths using the path-based-team-assignment skill
+---
+
+# CO-co09-h02: File Path Team Assignment
+
+## Purpose
+A reusable capability to determine team ownership for file paths by delegating to the path-based-team-assignment skill.
+
+## When to Use
+- When assigning team ownership based on file path structure
+- For file paths in SDK source/test directories
+- When evaluating directory components like payments, tests, generated, v2, models
+
+## Inputs / Expected Context
+- File path string (e.g., "sdk/tests/payments/v2/custom/codecs/refund_codec.test.ts")
+
+## Workflow
+[reuse skill: path-based-team-assignment | when: evaluating file path for team assignment | provides: team ownership based on path structure]
+
+## Verification
+- Test paths against all condition combinations
+- Confirm team assignments match observed feedback
+- Validate condition priority hierarchy (a > b > c > d > e > f)
+
+## Constraints / Guardrails
+- Conditions must be evaluated in strict order
+- "payments" directory must be immediately after "sdk/src/" or "sdk/tests/"
+- "generated", "v2", and "models" can occur at any depth
+- Filename extensions are secondary to directory structure
+- Avoid conflicting team assignments between conditions
+
+## Output
+- Team ownership label: "@example/payments", "@example/quality", "@example/sdk-tooling", or "@example/core"

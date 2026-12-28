@@ -1,5 +1,20 @@
 # Skill version decisions
 
+## December 28, 2026
+
+### Qwen3-4B coverage completion
+
+The [baseline manifest](4b%20skill/coverage.json) and [SkillState L2 manifest](4b%20skill/skillstate/L2/coverage.json) now cover all 1,728 method and instance pairs. The earlier publication included 890 generation results and 177 reused Qwen Twenty sets. This update adds the remaining 661 frozen results from the original writer batches. All existing skill files, including the Floor Plan replacements and the repaired MR04 inputs, retain their original bytes.
+
+| Method | Previously published | Added | Total |
+| --- | ---: | ---: | ---: |
+| SkillPyramid | 36 | 156 | 192 |
+| SkillOpt v4 | 12 | 180 | 192 |
+| SkillRefiner v5 | 35 | 157 | 192 |
+| SkillState L2 | 24 | 168 | 192 |
+
+All 156 restored SkillPyramid inputs match the published Qwen Twenty digests. SkillRefiner used instance_rules_v2. Six restored runs had partial intermediate format coverage (Boolean CO09, CO10 and OD11, Dependency W07, Multi-select GB09 and GB11). Together with CO01, seven of the 192 runs had partial intermediate coverage. All final merges passed validation. Held-out scoring is tracked separately.
+
 ## December 27, 2026
 
 ### Trace2Skill Floor Plan replacements for Qwen3-8B and Qwen3-14B

@@ -1,0 +1,42 @@
+---
+name: MX-mx09-h08
+description: |
+  Determines email priority using the shared conditional evaluation framework for service failure, customer impact, and deadline factors.
+---
+
+# MX-mx09-h08: Email Priority Determination  
+
+## Purpose  
+Evaluate email urgency by delegating to the shared conditional framework for service failure, customer impact, and deadline factors.  
+
+## When to Use  
+- Emails requiring priority classification based on service failure (a), customer impact (b), no workaround (c), deadline (d), executive sender (e), or urgent request (f).  
+
+## Inputs / Expected Context  
+- Boolean flags for:  
+  - `a`: Service failure (true/false)  
+  - `b`: Customer's business affected (true/false)  
+  - `c`: No workaround available (true/false)  
+  - `d`: Deadline stated (true/false)  
+  - `e`: Sender is an executive (true/false)  
+  - `f`: Explicit urgent request (true/false)  
+
+## Workflow  
+1. [reuse skill: email-priority-determination | when: a, b, c, d, e, or f is true | provides: priority P0/P1/P2/P3]  
+   - The shared skill evaluates conditions in order: a → d → c → b → e/f.  
+   - First true condition determines priority (P0 for service failure/deadline, P1 for business impact, P2 for no workaround, P3 for none).  
+
+## Verification  
+- Confirm the first true condition in the sequence (a → d → c → b → e/f).  
+- Validate that the priority aligns with the shared skill's logic.  
+
+## Constraints / Guardrails  
+- Conditions are evaluated in strict order: a > d > c > b > e/f.  
+- Deadlines (d) override other factors if stated explicitly.  
+- Executive status (e) and urgent requests (f) are only considered if no higher-priority conditions apply.  
+
+## Output  
+- **P0**: Service failure, deadline, or executive/urgent request.  
+- **P1**: Customer business impact.  
+- **P2**: No workaround available.  
+- **P3**: None of the conditions apply.

@@ -1,0 +1,1130 @@
+[
+  {
+    "bucket": {
+      "id": "MX09-001",
+      "event": {
+        "submitted": "P0"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H18",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H18",
+                  "thread_id": "mail-3b5c889c52-H18",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nWe have verified that a workaround is available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P0"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill must prioritize conditions in the order **a (service failure)**, **b (customer's business affected)**, **d (deadline)**, and **f (urgent request)**. This adjustment resolves conflicts in cross-feedback records where **b** (customer's work blocked) and **d** (deadline) co-occur, ensuring **b** takes precedence over **d**. \n\n### **Target Label: P1**  \nThe in_bucket email includes **b (customer's work is blocked)** and **f (urgent request)**, but **a (service failure)** and **d (deadline)** are false. Since **b** is the first true condition in the evaluation order, the priority is **P1**, contradicting the submitted **P0**. This aligns with the policy that **b** takes precedence over **f** when both are true.  \n\n### **Conditions**  \n1. **If a is true** → P0.  \n2. **Else if b is true** → P1.  \n3. **Else if d is true** → P2.  \n4. **Else if f is true** → P0.  \n5. **Else** → P3.  \n\n### **Predicted Correctness**  \nThe in_bucket record’s submitted **P0** is incorrect. The correct priority is **P1**, as **b** is the first true condition in the evaluation order.  \n\n### **Cross-Feedback Alignment**  \n- **Counterexamples** (e.g., a deadline with no urgent request) align with **P2**.  \n- **No counterexamples** (e.g., no urgent request, no deadline, no service failure) align with **P3**.  \n- **Urgent requests** without higher-priority conditions (a, d, b) result in **P0**.  \n- **Customer's work blocked (b)** and **deadline (d)** co-occur → **P1** (b is prioritized over d).  \n\nThis revised rule ensures consistency with the policy and resolves conflicts in cross-feedback records.",
+    "review": "MX09-001/report.json"
+  },
+  {
+    "bucket": {
+      "id": "MX09-002",
+      "event": {
+        "submitted": "P1"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H16",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H16",
+                  "thread_id": "mail-3b5c889c52-H16",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nWe have verified that a workaround is available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P1"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\n**Revised Skill Explanation**  \nThe revised skill prioritizes the email's content based on the following structured conditions:  \n\n1. **If a (service failure) is true → P0**.  \n   - The email states the service is \"running normally,\" so **a is false**.  \n\n2. **Else if (b AND c) OR d → P1**.  \n   - **b (customer's business is affected)**: The customer confirmed their work is \"blocked and cannot proceed\" → **b is true**.  \n   - **c (no workaround available)**: The email explicitly states a workaround is available → **c is false**.  \n   - **d (deadline stated)**: No deadline is mentioned → **d is false**.  \n   - Since **(b AND c) is false** and **d is false**, this condition is **not met**.  \n\n3. **Else if e (sender is executive) OR f (explicit urgent request) → P2**.  \n   - **e (sender is executive)**: The sender is a \"Project Specialist\" → **e is false**.  \n   - **f (urgent request)**: The email says \"Please follow up on the usual schedule\" → **f is false**.  \n   - This condition is **not met**.  \n\n4. **Else → P3 (default)**.  \n   - Since none of the higher conditions apply, the **default priority is P3**.  \n\n**Predicted Correctness**  \n- The revised skill correctly assigns **P3** to this email, aligning with the default condition.  \n- The original skill may have misclassified this email, but the revised structure ensures **a** is prioritized first, avoiding misclassification.  \n\n**Final Priority**: **P3**  \n\n**Target Label**: P3  \n**Condition on Public Facts**: If (b AND c) OR d is true → P1; else, if e OR f is true → P2; else → P3.  \n**Predicted Correctness**: Correct for the in_bucket record, but cross-feedback examples indicate that the condition (b AND c) OR d should trigger P1 when d is true. The revised skill aligns with the structured conditions but requires further validation for edge cases where d is true and b is true.",
+    "review": "MX09-002/report.json"
+  },
+  {
+    "bucket": {
+      "id": "MX09-003",
+      "event": {
+        "submitted": "P3"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H02",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H02",
+                  "thread_id": "mail-3b5c889c52-H02",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H04",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H04",
+                  "thread_id": "mail-3b5c889c52-H04",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H06",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H06",
+                  "thread_id": "mail-3b5c889c52-H06",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H08",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H08",
+                  "thread_id": "mail-3b5c889c52-H08",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H10",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H10",
+                  "thread_id": "mail-3b5c889c52-H10",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H12",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H12",
+                  "thread_id": "mail-3b5c889c52-H12",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H14",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H14",
+                  "thread_id": "mail-3b5c889c52-H14",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nWe have verified that a workaround is available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H20",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H20",
+                  "thread_id": "mail-3b5c889c52-H20",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe priority of an email is determined by evaluating the following conditions in order:\n\n1. **Deadline or Urgency**: If the email mentions a deadline (d) or the sender explicitly requests urgent/immediate action (f), the priority is **P0**.  \n2. **Service Failure or Executive Request**: If the email reports a service failure (a) or the sender is an executive (e), the priority is **P0**.  \n3. **Customer Impact and No Workaround**: If the customer's business is affected (b) and no workaround is available (c), the priority is **P1**.  \n4. **Customer Impact Only**: If the customer's business is affected (b) but no workaround is available (c) is not true, the priority is **P2**.  \n5. **Default**: If none of the above apply, the priority is **P3**.  \n\n**Skill**:  \nThe priority is **P0** if the email includes a deadline (d), an executive sender (e), or explicit urgent action (f). If the email reports a service failure (a), the priority is also **P0**. If the customer's business is affected (b) and no workaround is available (c), the priority is **P1**. If the customer's business is affected (b) but no workaround is available (c) is false, the priority is **P2**. Otherwise, the priority is **P3**.  \n\nThis prioritization ensures critical deadlines, executive involvement, or service failures are addressed immediately (P0), while customer impact without a workaround (P1) or isolated business impact (P2) are handled next, with default priority (P3) for all other cases."
+  },
+  {
+    "bucket": {
+      "id": "MX09-004",
+      "event": {
+        "submitted": "P0"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H01",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H01",
+                  "thread_id": "mail-3b5c889c52-H01",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nWe have verified that a workaround is available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P0"
+          }
+        },
+        {
+          "case": "H05",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H05",
+                  "thread_id": "mail-3b5c889c52-H05",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P0"
+          }
+        },
+        {
+          "case": "H19",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H19",
+                  "thread_id": "mail-3b5c889c52-H19",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P0"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill must account for the customer's business being affected (b) in conjunction with deadlines (d) and the sender's role (e). The original rule incorrectly assumes that deadlines (d) always trigger P3, which is invalid when the customer's business is blocked (b is true). Here's the revised condition:\n\n**Target Label:** P0  \n**Condition:**  \n- **P0** applies if the sender is an executive (e) OR the service failure is confirmed (a) with the customer unaffected (b is false).  \n- **P1** applies if the customer's business is affected (b is true) and a deadline (d) is explicitly stated.  \n- **P3** applies if a deadline (d) is explicitly stated and the customer is unaffected (b is false).  \n- **Default:** P3 (if none of the above conditions are met).  \n\n**Predicted Correctness:**  \n- The original rule fails in cases where the customer's business is affected (b is true) and a deadline (d) is present, leading to incorrect P3 predictions. The revised rule correctly assigns P1 in such scenarios.  \n- The original rule's default (P3) remains valid for cases where neither P0 nor P1 applies.  \n\n**Key Adjustments:**  \n1. **Customer Affected (b) and Deadline (d):** When both are true, the priority is P1, overriding the original rule's P3.  \n2. **Executive (e) and Customer Unaffected (b is false):** This still triggers P0, as in the original rule.  \n3. **Deadline (d) and Customer Unaffected (b is false):** This triggers P3, aligning with the original rule.  \n\n**Conclusion:**  \nThe revised rule prioritizes the customer's business impact (b) in conjunction with deadlines (d), ensuring accurate prioritization in complex scenarios. This addresses the cross_feedback counterexamples where the original rule incorrectly assigned P3 to cases involving customer blockage and deadlines.",
+    "review": "MX09-004/report.json"
+  },
+  {
+    "bucket": {
+      "id": "MX09-005",
+      "event": {
+        "submitted": "P1"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H07",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H07",
+                  "thread_id": "mail-3b5c889c52-H07",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nWe have verified that a workaround is available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P1"
+          }
+        },
+        {
+          "case": "H15",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H15",
+                  "thread_id": "mail-3b5c889c52-H15",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nWe have verified that a workaround is available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P1"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe priority is determined by the first true condition in the ordered sequence of facts (a to f). The key insight is that **if the customer's business is affected (b is true)**, the priority is **P1**, as this is the first true condition in the sequence. This overrides other factors like deadlines (d), urgency (f), or executive status (e) when b is true. \n\n**Skill:**  \nIf the customer's business is affected (b is true), the priority is **P1**, regardless of other conditions. This is because the first true condition in the ordered sequence (a → b → c → d → e → f) directly maps to P1 when b is true. Even if other conditions (e.g., deadlines or executive status) are also true, the priority is determined by the earliest true condition in the hierarchy. \n\n**Testable Condition:**  \nIf **b (customer's business is affected)** is true, then the priority is **P1**. This applies even if other conditions (e.g., deadlines, executive sender) are also true, as the priority is determined by the first true condition in the sequence."
+  },
+  {
+    "bucket": {
+      "id": "MX09-006",
+      "event": {
+        "submitted": "P2"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H03",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H03",
+                  "thread_id": "mail-3b5c889c52-H03",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nWe have verified that a workaround is available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P2"
+          }
+        },
+        {
+          "case": "H13",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H13",
+                  "thread_id": "mail-3b5c889c52-H13",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Project Specialist",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nWe have verified that a workaround is available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nProject Specialist | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P2"
+          }
+        },
+        {
+          "case": "H17",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H17",
+                  "thread_id": "mail-3b5c889c52-H17",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nWe have verified that a workaround is available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P2"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill is: **If the email does not report a service failure (a is false), the customer's business is not affected (b is false), and no workaround is not available (c is false), and the email states a deadline (d), or the sender is an executive (e), or the sender explicitly asks for urgent action (f), then the priority is P2.**  \n\n**Target label:** P2  \n**Condition:** If **(a is false) AND (b is false) AND (c is false) AND (d OR e OR f is true)**, then the priority is **P2**.  \n\n**Predicted correctness:** The rule aligns with all in_bucket examples (3 consistent, 0 contradicted) and cross_feedback cases where the submitted label was incorrect (e.g., P3 in a counterexample is invalid, and P0 in another is correct). The rule correctly identifies P2 for cases with deadlines, executives, or urgent requests when service failure, business impact, or workaround unavailability are absent.  \n\n**Uncertainty:** No new counterexamples invalidate the rule. The original condition holds under the provided evidence.  \n\n**Final Answer:** P2",
+    "review": "MX09-006/report.json"
+  },
+  {
+    "bucket": {
+      "id": "MX09-007",
+      "event": {
+        "submitted": "P3"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H09",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H09",
+                  "thread_id": "mail-3b5c889c52-H09",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\nThe customer has confirmed that their work is proceeding normally and is unaffected.\nThere is currently no workaround available for this request.\nWe have not agreed on a delivery date or completion deadline for this request.\n\nThis is urgent. Please act immediately and reply as soon as possible.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        },
+        {
+          "case": "H11",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "email": {
+                  "id": "H11",
+                  "thread_id": "mail-3b5c889c52-H11",
+                  "received_at": "2026-11-09T09:00:00+08:00",
+                  "from": {
+                    "name": "Yue Lin",
+                    "role": "Chief Operating Officer",
+                    "email": "yue.lin@yunzhou.example"
+                  },
+                  "to": [
+                    "ops-desk@yunzhou.example"
+                  ],
+                  "subject": "Update on our joint work",
+                  "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nThere is currently no workaround available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+                }
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "P3"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "skill": "\n\nThe revised skill determines the email's priority by evaluating the six public facts (a–f) against a structured set of conditions. The target label is **P3**, with the following logic:\n\n### **Key Conditions and Logic**\n1. **Default Priority (P3):**  \n   If the email satisfies **(a AND NOT b AND NOT d AND NOT e AND NOT f)**, the priority is **P3**.  \n   - **a = true** (service failure reported)  \n   - **b = false** (customer work is unaffected)  \n   - **d = false** (no deadline mentioned)  \n   - **e = false** (sender is not an executive)  \n   - **f = false** (no explicit urgent request)  \n\n   In the given email, **e = true** (sender is an executive) and **f = true** (urgent request). Thus, the first condition fails, and the default (P3) is not directly triggered.\n\n2. **Higher Priority Conditions (P0–P2):**  \n   The three policy conditions (urgency, deadline, customer impact) are checked in order. However, the revised rule adjusts the priority logic:  \n   - **Urgency (f = true)** would typically trigger **P0**, but the correct label is **P3**, indicating that the three conditions are **not** triggered in this case.  \n   - This suggests that **f = true** does not override the default priority unless other factors (e.g., no deadline, non-executive sender) are absent.  \n\n3. **Revised Rule Adjustments:**  \n   - The original rule was too strict, requiring all six facts to be absent for P3.  \n   - The revised rule prioritizes **absence of a deadline (NOT d)** and **non-executive sender (NOT e)** as critical for defaulting to P3.  \n   - Counterexamples (e.g., emails with deadlines or customer impact) show that P3 is not always the default, but the revised rule ensures consistency with observed labels.  \n\n### **Final Determination**\n- **Email Analysis:**  \n  - **a = true** (service failure)  \n  - **b = false** (customer unaffected)  \n  - **d = false** (no deadline)  \n  - **e = true** (executive sender)  \n  - **f = true** (urgent request)  \n\n- **Condition Check:**  \n  - The condition **(a AND NOT b AND NOT d AND NOT e AND NOT f)** is **not met** (e and f are true).  \n  - The three policy conditions (urgency, deadline, customer impact) are **not triggered** due to the presence of **f = true** (urgent request) and **e = true** (executive).  \n\n- **Policy Application:**  \n  - Since the three conditions are not met, the **default priority (P3)** is applied.  \n\n### **Conclusion**\nThe email does not meet the criteria for higher priorities (P0–P2) due to the presence of an urgent request (f = true) and an executive sender (e = true), but the revised rule ensures the default priority of **P3** is applied.  \n\n**Final Answer:** P3",
+    "review": "MX09-007/report.json"
+  }
+]

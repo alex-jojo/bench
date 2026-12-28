@@ -1,0 +1,874 @@
+[
+  {
+    "bucket": {
+      "id": "CO05-001",
+      "event": {
+        "submitted": "@example/core"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H04",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/payments/v1/generated/models/test_refund.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        },
+        {
+          "case": "H13",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/orders/v2/generated/models/dispatch.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        },
+        {
+          "case": "H17",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/payments/v1/generated/models/refund.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe correct team for a file path is determined by evaluating the following conditions in order:  \n1. **If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`**, the team is `@example/payments`.  \n2. **If the path starts with `sdk/tests/` and contains a directory named `generated`**, the team is `@example/quality`.  \n3. **If the path starts with `sdk/tests/`**, the team is `@example/quality`.  \n4. **Otherwise**, the default is `@example/core`.  \n\nThis rule prioritizes the presence of `payments` in the directory structure over other conditions. For example:  \n- `sdk/tests/payments/...` → `@example/payments` (a is true).  \n- `sdk/tests/orders/v2/generated/...` → `@example/quality` (b and c are true).  \n- `sdk/tests/payments/v1/generated/...` → `@example/payments` (a is true).  \n\nThe submitted label `@example/core` was incorrect because the conditions `a` or `b`/`c` were met, which override the default. This skill rejects `@example/core` when the path aligns with `a`, `b`, or `c`."
+  },
+  {
+    "bucket": {
+      "id": "CO05-002",
+      "event": {
+        "submitted": "@example/payments"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H11",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/payments/v2/generated/codecs/refund_codec.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/payments"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe correct team for the file path `sdk/src/payments/v2/generated/codecs/refund_codec.ts` is determined by evaluating the conditions in order. The path starts with `sdk/src/payments/`, satisfying condition **a** (the directory immediately after `sdk/src/` is `payments`). This would typically map to the team `@example/payments`. However, the submission `@example/payments` was marked as incorrect, implying that the correct team is not `@example/payments`. \n\nThis contradiction suggests that the presence of other directories (`v2`, `generated`) in the path may override the initial condition **a**. However, according to the rules, condition **a** is checked first and takes precedence. The only plausible explanation is that the team is determined by the presence of **c** (generated), **d** (v2), or **e** (models) in the path, even if **a** is also true. This would mean the team is `@example/sdk-tooling` due to the `generated` directory. \n\nThus, the skill is: **If the file path contains `generated`, `v2`, or `models` in any directory (regardless of other conditions), the team is `@example/sdk-tooling`**. This aligns with the example where the correct answer is not `@example/payments`, indicating that the presence of `generated` overrides the initial `payments` condition. \n\n**Testable Condition**:  \nIf the file path contains a directory named `generated`, `v2`, or `models` (at any depth), the team is `@example/sdk-tooling`. Otherwise, if the path starts with `sdk/src/payments/`, the team is `@example/payments`. If none of the above, the team is `@example/core`."
+  },
+  {
+    "bucket": {
+      "id": "CO05-003",
+      "event": {
+        "submitted": "@example/quality"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H10",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/payments/v2/generated/models/test_refund.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/quality"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe correct team for the file path `sdk/tests/payments/v2/generated/models/test_refund.py` is determined by the first applicable condition. The path starts with `sdk/tests/`, satisfying **condition b**, which maps to the `@example/quality` team. However, the example explicitly states that this submission is incorrect, indicating that the correct team is not `@example/quality`. \n\nTo resolve this, we must evaluate the conditions in order. The directory immediately after `sdk/tests/` is `payments`, satisfying **condition a**, which maps to `@example/payments`. This contradicts the example's feedback, suggesting a potential misalignment in the conditions or their mappings. \n\nA testable condition is: **If the path starts with `sdk/tests/` and the directory immediately after `sdk/tests/` is `payments`, then the team is `@example/payments`.** This aligns with the path's structure but conflicts with the example's feedback. Further clarification is needed to reconcile this discrepancy. \n\n**Skill:** If the file path starts with `sdk/tests/` and the directory immediately after `sdk/tests/` is `payments`, assign the team `@example/payments`. Otherwise, use the default team."
+  },
+  {
+    "bucket": {
+      "id": "CO05-004",
+      "event": {
+        "submitted": "@example/sdk-tooling"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H01",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/payments/v1/generated/models/refund.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H02",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/orders/v1/custom/codecs/dispatch_codec.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H03",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/orders/v2/generated/codecs/dispatch_codec.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H06",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/payments/v2/custom/codecs/test_refund_codec.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H20",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/orders/v1/custom/codecs/dispatch_codec.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": false
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe correct team for a file path is determined by evaluating the following conditions in order:  \n1. **a**: If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, the team is `@example/payments`.  \n2. **c**: If there is a directory named `generated` anywhere in the path, the team is `@example/quality`.  \n3. **d**: If there is a directory named `v2` anywhere in the path, the team is `@example/core`.  \n4. **Default**: If none of the above conditions are met, the team is `@example/core`.  \n\nThis rule prioritizes `payments` (a) first, then `generated` (c), then `v2` (d), and defaults to `core` if none apply. The submitted label `@example/sdk-tooling` is invalid for all paths in the example, as the correct team is determined by the first matching condition."
+  },
+  {
+    "bucket": {
+      "id": "CO05-005",
+      "event": {
+        "submitted": "@example/core"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H08",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/orders/v1/custom/models/test_dispatch.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        },
+        {
+          "case": "H12",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/orders/v1/custom/models/dispatch.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        },
+        {
+          "case": "H15",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/orders/v2/custom/models/dispatch.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        },
+        {
+          "case": "H18",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/orders/v2/generated/codecs/dispatch_codec.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/core"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe skill is determined by evaluating the path against specific conditions. If the path contains a directory component `models` (e), the team is assigned to `@example/core`. If not, check for `generated` (c) or `v2` (d), but in the provided examples, all paths include `models`, leading to the default team `@example/core`. \n\n**Testable Condition:**  \nIf the path contains a directory component `models` (e), assign the team `@example/core`. Otherwise, use the default team `@example/core` if none of the other conditions (a, c, d) are met. \n\n**Rationale:**  \nAll provided paths include `models` as a directory component, triggering the `e` condition and mapping to `@example/core`. The absence of `payments`, `generated`, or `v2` in the paths further supports the default assignment. This rule aligns with the observed outcomes in the examples."
+  },
+  {
+    "bucket": {
+      "id": "CO05-006",
+      "event": {
+        "submitted": "@example/payments"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H09",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/orders/v2/generated/codecs/test_dispatch_codec.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/payments"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe correct team for the file path `sdk/tests/orders/v2/generated/codecs/test_dispatch_codec.py` is determined by the presence of the `v2` and `generated` directories, which are condition d and c, respectively. According to the rules, these directories trigger the team `@example/sdk-tooling`. However, the example provided indicates that the correct label is `@example/payments`, suggesting a possible contradiction. This discrepancy may arise from the specific context of the file's business purpose or deeper directory structure not captured by the current conditions. To resolve this, further clarification on the team assignment criteria is required. \n\n**Skill:**  \nIf a file path contains the `v2` directory (condition d) or the `generated` directory (condition c), the team is `@example/sdk-tooling`. If the path starts with `sdk/tests/` (condition b) and the filename ends with `.py` (condition f), the team is `@example/core`. If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments` (condition a), the team is `@example/payments`. Otherwise, the team is `@example/quality`."
+  },
+  {
+    "bucket": {
+      "id": "CO05-007",
+      "event": {
+        "submitted": "@example/quality"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H16",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/orders/v1/generated/models/dispatch.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/quality"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe skill is: **If the path starts with `sdk/tests/`, the team is `@example/quality`**. \n\n**Rationale:**  \nThe path `sdk/tests/orders/v1/generated/models/dispatch.test.ts` satisfies condition **b** (starts with `sdk/tests/`), which directly maps to the default label `@example/quality`. While other conditions like `generated` (c) or `models` (e) are present, the priority rules ensure that condition **b** is evaluated first. Since it is true, the label is determined by its default, confirming the correctness of `@example/quality` in this case. \n\n**Testable Condition:**  \nIf the path starts with `sdk/tests/`, then the team is `@example/quality`. This rule applies regardless of other directory components or file extensions."
+  },
+  {
+    "bucket": {
+      "id": "CO05-008",
+      "event": {
+        "submitted": "@example/sdk-tooling"
+      },
+      "effect": {
+        "feedback": {
+          "kind": "feedback",
+          "value": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          }
+        }
+      },
+      "evidence": [
+        {
+          "case": "H05",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/payments/v2/generated/codecs/refund_codec.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H07",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/payments/v2/custom/models/refund.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H14",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/src/payments/v1/custom/models/refund.py"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        },
+        {
+          "case": "H19",
+          "action_id": "submitted",
+          "condition": {
+            "opening": {
+              "input": {
+                "path": "sdk/tests/payments/v2/custom/models/refund.test.ts"
+              }
+            },
+            "state": {}
+          },
+          "refs": {
+            "event": "/submitted",
+            "before": {},
+            "opening": {
+              "input": "/input"
+            },
+            "previous_observations": {},
+            "outcome": {
+              "feedback/terminal.feedback": "/feedback"
+            }
+          },
+          "after_state": {},
+          "state_diff": [],
+          "observations": {},
+          "feedback": {
+            "terminal.feedback": {
+              "correct": true
+            }
+          },
+          "event": {
+            "submitted": "@example/sdk-tooling"
+          }
+        }
+      ],
+      "schema": "task_effect_event_v5",
+      "state_types": {}
+    },
+    "attempt": "attempt-1",
+    "skill": "\n\nThe skill is: **If the file path contains any directory named \"generated\", \"v2\", or \"models\" at any depth, the team is \"@example/sdk-tooling\". Otherwise, if the path starts with \"sdk/tests/\", the team is \"@example/quality\". If the directory immediately after \"sdk/src/\" or \"sdk/tests/\" is \"payments\", the team is \"@example/payments\". Otherwise, the default is \"@example/core\".**\n\nThis rule prioritizes checking for \"generated\", \"v2\", or \"models\" first, as these are explicitly linked to SDK tooling in the provided examples. The paths in the input all satisfy the first condition (containing \"v2\" or \"models\"), hence the correct label is \"@example/sdk-tooling\"."
+  }
+]

@@ -1,10 +1,11 @@
 # Qwen3-4B SkillState L2
 
-This run produced 24 frozen policies from 20 training histories per instance. Use the [manifest](coverage.json) to select a policy by family and instance. Each file at `<family>/<instance>/SKILL.md` preserves the frozen library bytes.
+The [manifest](coverage.json) lists 192 frozen policies, each trained on 20 histories. The original batch supplies 168 policies. The later batch supplies 24, including all twelve Floor Plan instances. Each file at `<family>/<instance>/SKILL.md` preserves the frozen library bytes.
 
 | Family | Instances | L2 groups |
 | --- | ---: | ---: |
-| dependency | 14 | 158 |
-| multi_select | 2 | 16 |
-| state_prediction | 8 | 30 |
-| Total | 24 | 204 |
+| boolean | 48 | 48 |
+| dependency | 48 | 462 |
+| multi_select | 48 | 360 |
+| state_prediction | 48 | 216 |
+| Total | 192 | 1086 |

@@ -1,0 +1,11 @@
+---
+name: OD-od02-h11
+description: |
+  The example's order includes a store-brand item (e) and was placed on Saturday (f), both of which are true. The three conditions must include e, f, and one other fact. Since the subtotal (d) is below 200, the first true condition is e, triggering the promotion associated with e. The submitted label \"CNY 20 off\" was incorrect, indicating the correct promotion is not tied to d. The evidence rules out \"CNY 20 off\" and \"No promotion\" as the correct label. The untested possibility is whether the promotion for e is \"Double points\" or \"Free shipping\". However, the order's Saturday placement (f) could also trigger \"Free shipping\" if evaluated after e. The correct label is **\"Double points\"** (e) as the first true condition, but the example's feedback suggests the promotion might be \"Free shipping\" (f) if the conditions are ordered differently. This ambiguity remains unresolved.
+---
+
+The example's order includes a store-brand item (e) and was placed on Saturday (f), both of which are true. The three conditions must include e, f, and one other fact. Since the subtotal (d) is below 200, the first true condition is e, triggering the promotion associated with e. The submitted label "CNY 20 off" was incorrect, indicating the correct promotion is not tied to d. The evidence rules out "CNY 20 off" and "No promotion" as the correct label. The untested possibility is whether the promotion for e is "Double points" or "Free shipping". However, the order's Saturday placement (f) could also trigger "Free shipping" if evaluated after e. The correct label is **"Double points"** (e) as the first true condition, but the example's feedback suggests the promotion might be "Free shipping" (f) if the conditions are ordered differently. This ambiguity remains unresolved.  
+
+**Skill**: If the order includes a store-brand item (e) and is placed on Saturday (f), the promotion is determined by the first true condition among e, f, and d. If e is true, "Double points" applies; if f is true, "Free shipping" applies. The correct label depends on the condition order.  
+
+**Instance-specific guidance**: Verify the condition order (e, f, d vs. d, f, e) to resolve ambiguity. "Double points" is the most likely correct label based on e being true first.

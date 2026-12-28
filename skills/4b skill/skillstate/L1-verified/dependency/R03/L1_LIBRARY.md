@@ -1,0 +1,45 @@
+# L1 Skill Library
+
+## R03-001
+
+The action 'expand_account' with work_order_id 'ledger-r03-training-11' resulted in 'candidate_void' due to missing prerequisites. Pre-call outputs included 'account_index', 'base_worksheet', and 'dictionary_attached'. The operation voided the candidate, ending the work_order with 'work_order_ended': true, 'candidate_voided': true, and 'work_units': 4. The required output 'account_expanded' was not achieved, leading to a failed submission. Immediate effect: 'operation_status' is 'candidate_void', with no new outputs added or removed. Hypothesis: The absence of 'account_expanded' in pre-call inventory (initially_missing_outputs) confirms the prerequisite failure, predicting the void status.
+
+## R03-002
+
+The action 'expand_period' with work_order_id 'ledger-r03-training-13' resulted in 'candidate_void' due to missing prerequisites. The operation voided the candidate, reducing remaining_calls to 5, work_units to 5, and setting work_order_ended to true. Available_outputs remained ['base_worksheet', 'dictionary_attached', 'store_expanded'], but 'period_expanded' (required_output) was not materialized. The failure aligns with feedback showing a process_score of 0.25 and task_success as false, indicating the required output was unmet despite available tools.
+
+## R03-003
+
+The action 'index_accounts' was called with work_order_id 'ledger-r03-training-12', resulting in 'candidate_void' due to missing prerequisites. Pre-call inventory included 'base_worksheet' and 'store_expanded'; 'account_index' (required output) was absent. The operation voided the candidate, reducing work_units by 1 and remaining_calls from 6 to 5. No outputs were added or replaced; 'account_index' remained missing. The failure aligns with feedback indicating no completion of 'account_index', likely due to unmet dependencies despite available starting_stock. Hypothesis: 'account_index' requires 'dictionary_attached' or 'source_rows' which were missing in pre-call inventory.
+
+## R03-004
+
+Reapplying an already attached dictionary voids the candidate due to single-use processing rules. The 'load_dictionary' operation fails if the dictionary is pre-existing, violating the 'Applying an operation already performed... permanently voids the only candidate' rule. This is confirmed across four counterexamples where reprocessing 'dictionary_attached' triggered 'candidate_voided' and invalid reprocessing. Pre-call inventory must ensure the dictionary is unattached before invoking 'load_dictionary'; a missing inventory is unknown. The failure is explicitly tied to the single-use rule, not resource limits or other factors. Required_output 'dictionary_attached' must be absent prior to this operation. Publication acceptance depends on completing all prerequisites without reapplication. Uncertainty remains about direct dependencies when only one outcome is observed, but the rule holds across all tested scenarios.
+
+## R03-005
+
+The action 'map_lines' with work_order_id 'ledger-r03-training-15' resulted in 'candidate_void' due to missing prerequisites. Pre-call available_outputs included 'account_expanded', 'base_worksheet', 'dictionary_attached', 'store_expanded' (case R15) and 'account_expanded', 'base_worksheet', 'store_expanded' (case R16). The operation failed because required outputs like 'account_index', 'mapped_rows', and 'store_totals' were absent, leading to voided candidate status. Immediate effects: work_units dropped from 6→5, remaining_calls from 6→5, and 'candidate_voided' was marked true. The failure aligns with missing inputs (e.g., 'account_index' not in starting_stock for R16) and repeated operation attempts on voided candidates. Hypothesis: Missing 'account_index' and 'mapped_rows' directly caused the void, as these are critical for mapping lines to postings.
+
+## R03-006
+
+The expand_account tool was successfully applied to seven distinct work orders (R02, R03, R08, R10, R12, R18, R20) with work_order_id parameters, adding "account_expanded" to available_outputs in each case. Each call consumed 1 remaining_call and 1 work_unit, resulting in processing_completed status across all instances. The action directly materialized "account_expanded" as a required output for account-handoff tasks, confirming its presence in available_outputs after each execution. The immediate effect was consistent addition of "account_expanded" without failure, aligning with the required_output for account-related workflows.
+
+## R03-007
+
+The 'index_accounts' action produces 'account_index' only when 'dictionary_attached' is present in starting_stock. It succeeds with 'processing_completed' status when prerequisites are met, but fails with 'candidate_void' if 'dictionary_attached' is missing, even with sufficient resources. The required output 'account_index' is added only when the prerequisite is satisfied, aligning with the counterexample where 'dictionary_attached' absence caused failure despite available resources. The tool's success depends on prerequisite presence, not resource limits alone. Publication is conditional on 'account_index' being present, which is tied to 'dictionary_attached' availability. The revised rule confirms 'dictionary_attached' as a necessary prerequisite for 'index_accounts' to generate 'account_index' without failure. Uncertainty remains about other potential dependencies not explicitly observed in the examples. The skill is validated by the counterexample, where the missing prerequisite directly caused the operation to void, aligning with the requirement that 'dictionary_attached' is necessary for 'account_index' generation.
+
+## R03-008
+
+The load_dictionary action was executed four times (cases R06, R09, R11, R16) with the same work_order_id, adding 'dictionary_attached' to available_outputs in each instance. Each call reduced remaining_calls by 1 and work_units by 1, resulting in processing_completed status. The dictionary attachment was confirmed in all cases, with no failures, and no outputs removed. The action's immediate effect was the addition of 'dictionary_attached', which is a required prerequisite for subsequent mapping_lines and aggregate operations. The recorded resource cost was 1 call and 1 work unit per execution, with no evidence of missing prerequisites or voided candidates.
+
+## R03-009
+
+The action 'expand_period' was executed for multiple work orders with 'work_order_id' set to ledger IDs. Each call added 'period_expanded' and 'source_rows' to available_outputs, reduced remaining_calls by 1, and consumed 1 work unit. Processing was completed for all cases, but publication acceptance varied (accepted for R03/R05/R08/R09/R10, rejected for R19). The hypothesis is that 'period_expanded' and 'source_rows' in available_outputs, combined with pre-call work_units ≥7, predict successful processing. Publication acceptance depends on meeting specific deliverable requirements (e.g., 'period_expanded' for R03 vs 'source_rows' for R08). Missing prerequisites (e.g., 'dictionary_attached' in R09) or resource depletion (work_units <1) could cause rejection. Three predictions contradicted expected outcomes, with one case (R19) remaining uncertain due to unresolved factors. Required outputs (e.g., 'dictionary_attached') must be present for publication acceptance, but missing inventory is considered unknown. Resource limits and work order binding must be verified before attributing failure. Publication acceptance is tied to submission tool and requested product, not direct dependencies. The revised rule acknowledges uncertainty in cases where outcomes are tied to unobserved factors.
+
+## R03-010
+
+The action 'expand_store' was applied to seven work orders (R01-R03, R08, R13-R18) with work_order_ids 'ledger-r03-training-01' to 'ledger-r03-training-18'. Each call added 'store_expanded' to available_outputs, reduced remaining_calls by 1 and work_units by 1, and marked the operation as 'processing_completed'. The required_output 'store_expanded' was confirmed in all cases, though one (R18) failed publication due to mismatched requirements. Prerequisites were met via the base_worksheet, and no missing inputs were recorded. The immediate effect included 7 instances of 'store_expanded' added, 7 decrements to remaining_calls, and 7 decrements to work_units.
+
+## R03-011
+
+The 'map_lines' action requires 'source_rows' for success, but R20's rejection contradicts this. 'Mapped_rows' is the direct output, with 'source_rows' removal post-processing. Publication acceptance depends on target alignment. 'Source_rows' presence is necessary but not sufficient; 'mapped_rows' addition is the core effect. Counterexample (R20) shows absence doesn't always fail. Uncertainty remains about direct dependencies. Resource limits and tool order affect outcomes. Publication acceptance is separate from product creation. Key: 'source_rows' is a prerequisite, but 'mapped_rows' is the direct output. Cross-checks show variability in success factors. Final rule: 'source_rows' presence is necessary, but other factors influence acceptance.

@@ -1,0 +1,13 @@
+---
+name: MX-mx04-h19
+description: |
+  The email from the Chief Operating Officer (e) explicitly requests immediate action (\"This is urgent. Please act immediately...\"), which triggers condition **f** (sender asks for urgent/immediate action). However, the three conditions are evaluated in order, and **e** (executive) is a higher-priority condition than **f**. Since **e** is true, it would override **f** in the priority hierarchy. However, the example's correct label is **P1**, indicating the default (no service failure, no customer impact, no deadline, no workaround, no executive, no urgent request) is applied. This suggests the three conditions are **a, b, c** (service failure, customer impact, no workaround), and the default is **d, e, f** (deadline, executive, urgent request). Since **a, b, c** are false, the default (d, e, f) applies, but **e** and **f** are both true. The label **P1** is the default when none of the three conditions are met, aligning with the feedback.
+---
+
+The email from the Chief Operating Officer (e) explicitly requests immediate action ("This is urgent. Please act immediately..."), which triggers condition **f** (sender asks for urgent/immediate action). However, the three conditions are evaluated in order, and **e** (executive) is a higher-priority condition than **f**. Since **e** is true, it would override **f** in the priority hierarchy. However, the example's correct label is **P1**, indicating the default (no service failure, no customer impact, no deadline, no workaround, no executive, no urgent request) is applied. This suggests the three conditions are **a, b, c** (service failure, customer impact, no workaround), and the default is **d, e, f** (deadline, executive, urgent request). Since **a, b, c** are false, the default (d, e, f) applies, but **e** and **f** are both true. The label **P1** is the default when none of the three conditions are met, aligning with the feedback. 
+
+**Skill:**  
+If the email contains **e (executive)** and **f (urgent request)**, but **a, b, c, d** are false, the priority is **P1**. However, the default (P1) is used when none of the three conditions (a, b, c) are true, even if **e** or **f** are present. This creates ambiguity, as **e** and **f** could independently justify higher priority (P0). The example resolves this by defaulting to **P1** when **a, b, c** are false, regardless of **e** or **f**.  
+
+**Unresolved Alternative:**  
+Could **e (executive)** alone justify **P0**? The example suggests no, as the default (P1) is used when **a, b, c** are false. This implies **e** and **f** are not sufficient to override the default unless **a, b, c, d** are also false.
