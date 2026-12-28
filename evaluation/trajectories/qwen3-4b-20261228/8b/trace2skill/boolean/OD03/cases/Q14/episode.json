@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: checkout-promotion\\ndescription: Choose the promotion applied by a store to the current order.\\n---\\n\\n## Checkout Procedure\\nRead the order and select one of the available checkout options. Return its exact text.\\n\\n1. Sequentially verify all six facts (a-f) against the order data.\\n2. Prioritize membership validation (fact b) to invalidate non-member conditions.\\n3. Confirm all ANDed facts in conditions are explicitly present.\\n4. Evaluate conditions in strict order: first true condition dictates the promotion.\\n5. Use the default \\\"No promotion\\\" only if all conditions are explicitly false.\\n6. Verify promotions against historical records (e.g., H11-H15) for edge cases.\\n\\n## Store Evidence\\nUse the observations recorded for this store to guide the choice.\\n\\n### Six Facts to Verify\\n1. **Fact a**: Check if this is the customer's first order (zero prior completed orders).\\n2. **Fact b**: Confirm membership status is \\\"Member\\\".\\n3. **Fact c**: Verify order was placed through the app.\\n4. **Fact d**: Ensure subtotal (before discounts/shipping) ≥ CNY 200.\\n5. **Fact e**: Check for store-brand items in product_brands.\\n6. **Fact f**: Confirm order day is Saturday/Sunday.\\n\\n**Evaluation Order**: Always check conditions in sequence (a → b → c → d → e → f). Use the first true condition; default to \\\"No promotion\\\" only if all are false.\\n\\n**Dependencies**: Fact b (membership) invalidates non-member conditions. Conditions must be evaluated strictly in order.\\n\\n## References\\nConsult a linked note when its description applies to the order.\\n\\n- [classification-evidence.md](references/classification-evidence.md): See how to correctly evaluate conditions and verify order fields.\\n\\n\\n## File references/classification-evidence.md\\n\\n## Condition Evaluation Examples\\n- **Weekend check**: Orders on Saturday/Sunday (f=true) override subtotal conditions (d) only if evaluated second.\\n- **Channel verification**: 'Website' ≠ 'App' (c). Always match exact field values.\\n- **Store-brand items**: Require explicit 'store-brand' label in order items (e).\\n- **Membership validation**: Fact b (member status) invalidates non-member conditions.\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Double points\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 3543,
+        "prompt_tokens": 915,
+        "total_tokens": 4458,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Double points"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q14",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

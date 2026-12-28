@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v2/generated/codecs/test_dispatch_codec.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"---\\nname: code-review-routing\\ndescription: Choose the responsible team for a changed path in this repository.\\n---\\n\\n## Routing Procedure\\nRead the path and submit the exact team name in the required JSON format.\\n\\n## Repository Evidence\\nUse observations from this repository to guide the choice.\\n\\n## References\\nConsult a linked note when applicable to the current path.\\n\\n\\n## Rules\\n1. **Condition a (payments directory)**: If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, the team is `@example/payments`. This takes precedence over other conditions.\\n2. **Condition b (sdk/tests prefix)**: If the path starts with `sdk/tests/`, the team is `@example/quality`, unless condition a is also true (see below).\\n3. **Condition c/d/e (generated/v2/models directories)**: If any directory component is `generated`, `v2`, or `models` (at any depth), the team is `@example/sdk-tooling`. This applies only if conditions a and b are false.\\n4. **Default**: If none of the above conditions are met, the team is `@example/core`.\\n\\n\\n## Key Observations\\n- **CO09/H03**: `sdk/tests/` (condition b) → `@example/quality` (correct). Condition a is false.\\n- **CO09/H08**: `sdk/tests/payments/` (condition a) → `@example/payments` (correct). Condition b is also true but overridden by condition a.\\n- **CO09/H02**: `sdk/tests/payments/` (conditions a and b both true) → `@example/core` (correct). This indicates a special case where both a and b are true, and the default applies.\\n- **CO09/H15**: `models` (condition e) → `@example/sdk-tooling` (correct). Conditions a and b are false.\\n- **CO09/H18**: `sdk/tests/payments/v2/...` (condition a) → `@example/payments` (correct). Condition b is true but overridden by a.\\n\\n\\n## Conflicts and Resolutions\\n- **CO09/H02** contradicts the initial assumption that condition a overrides b. This observation indicates that when both a and b are true, the default team `@example/core` is applied. This is an exception to the general rule.\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/quality\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 908,
+        "prompt_tokens": 1012,
+        "total_tokens": 1920,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/quality"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q11",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

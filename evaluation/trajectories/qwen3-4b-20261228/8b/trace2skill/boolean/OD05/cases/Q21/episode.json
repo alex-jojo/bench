@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: checkout-promotion\\ndescription: Choose the promotion applied by a store to the current order.\\n---\\n\\n## Checkout Procedure\\nRead the order and select one of the available checkout options. Return its exact text.\\n\\n1. Extract all six facts (a-f) from the order.\\n2. Evaluate conditions in sequence: **a → b → c → d → e → f**. Assign promotion based on the first true condition.\\n3. Cross-reference membership status (**b**) and product details (**e**) before finalizing the promotion.\\n4. Ensure all six facts are used exactly once across conditions.\\n\\n## Store Evidence\\nUse the observations recorded for this store to guide the choice.\\n\\n### Condition Evaluation Protocol\\n1. Evaluate conditions in strict sequence: **a → b → c → d → e → f**. The first true condition determines the promotion.\\n2. Verify 'prior_completed_orders' field directly for fact **a** (first order).\\n3. Confirm 'membership_status' field matches 'Member' exactly (case-sensitive). 'Regular customer' explicitly negates fact **b**.\\n4. Check product_brands field for store-brand items (**e**) and order_date against Saturday/Sunday for fact **f**.\\n\\n### Condition-Promotion Mapping\\n- **a** (first order) → \\\"Double points\\\"\\n- **b** (Member) → \\\"CNY 20 off\\\"\\n- **c** (app order) → \\\"Double points\\\"\\n- **d** (subtotal ≥ CNY 200) → \\\"CNY 20 off\\\"\\n- **e** (store-brand item) → \\\"Double points\\\"\\n- **f** (weekend) → \\\"Free shipping\\\"\\n\\n### Default\\nIf all conditions are false, apply \\\"No promotion\\\".\\n\\n## References\\n- [Condition Order Guide](references/condition-order.md): Detailed steps for sequential condition checking\\n- [Membership Verification](references/membership-check.md): Best practices for status field interpretation\\n- Condition Evaluation Guidance: Examples for complex condition combinations\\n\\n\\n## File references/condition-order.md\\n\\n## Condition Evaluation Protocol\\n1. Create a boolean flag for each condition\\n2. Evaluate in order: a → b → c → d → e → f\\n3. Assign promotion based on first true condition\\n4. Use a decision matrix:\\n   | Condition | Promotion |\\n   |---|---|\\n   | a | Double points |\\n   | b | CNY 20 off |\\n   | c | Free shipping |\\n   | d | CNY 20 off |\\n   | e | Double points |\\n   | f | Free shipping |\\n\\n## File references/membership-check.md\\n\\n## Membership Status Verification\\n- Always check 'membership_status' field verbatim\\n- 'Member' = eligible for promotion b\\n- 'Regular customer' = fact b is false\\n- Use regex pattern matching: ^Member$\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 1044,
+        "total_tokens": 9236,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": null
+      },
+      "parse_error": "Invalid submission",
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q21",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": false
+    },
+    "model_calls": 1,
+    "format_errors": 1
+  }
+}

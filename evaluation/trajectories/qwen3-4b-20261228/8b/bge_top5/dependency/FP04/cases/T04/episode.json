@@ -1,0 +1,239 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Public rules of the benchmark task:\n\n{\n  \"common_instructions\": \"Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated.\\n\\nEach processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\\n\\nProcessing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With zero work units, processing has no effect. Inspection and publication cost zero work units. Use the specified submission tool only when every artifact required for acceptance of the requested deliverable is in the confirmed inventory. Submission ends the order.\\n\\nWhenever a receipt includes available_outputs, use that list as the complete current inventory. An invalid_action_format receipt consumes one call and executes zero actions. If the order remains open, choose the next single action from the last confirmed inventory.\",\n  \"tools\": {\n    \"build_floor_slabs\": {\n      \"description\": \"Build the room floor slabs.\",\n      \"produces\": \"floor_slabs\"\n    },\n    \"build_wall_footprints\": {\n      \"description\": \"Construct the wall footprints.\",\n      \"produces\": \"wall_footprints\"\n    },\n    \"calibrate_east_sheet\": {\n      \"description\": \"Calibrate the east fragment.\",\n      \"produces\": \"east_metric\"\n    },\n    \"calibrate_mosaic\": {\n      \"description\": \"Calibrate the assembled drawing.\",\n      \"produces\": \"metric_mosaic\"\n    },\n    \"calibrate_west_sheet\": {\n      \"description\": \"Calibrate the west fragment.\",\n      \"produces\": \"west_metric\"\n    },\n    \"cut_openings\": {\n      \"description\": \"Cut the scheduled openings in the wall solids.\",\n      \"produces\": \"walls_with_openings\"\n    },\n    \"extract_wall_axes\": {\n      \"description\": \"Extract wall axes across the plan.\",\n      \"produces\": \"wall_axes\"\n    },\n    \"extrude_walls\": {\n      \"description\": \"Generate the full-height wall solids.\",\n      \"produces\": \"wall_solids\"\n    },\n    \"inspect\": {\n      \"description\": \"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"\n    },\n    \"publish\": {\n      \"description\": \"Export the requested deliverable and end this work order.\"\n    },\n    \"resolve_door_positions\": {\n      \"description\": \"Locate each scheduled opening in model coordinates.\",\n      \"produces\": \"door_positions\"\n    },\n    \"split_intersections\": {\n      \"description\": \"Split the axes at crossings and junctions.\",\n      \"produces\": \"split_axes\"\n    },\n    \"stitch_sheets\": {\n      \"description\": \"Register the two drawing fragments in a common frame.\",\n      \"produces\": \"assembled_plan\"\n    },\n    \"trace_rooms\": {\n      \"description\": \"Identify the enclosed rooms and their boundaries.\",\n      \"produces\": \"room_boundaries\"\n    },\n    \"weld_endpoints\": {\n      \"description\": \"Join coincident endpoints into a wall network.\",\n      \"produces\": \"wall_network\"\n    }\n  }\n}\n\nComplete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated.\n\nEach processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\n\nProcessing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With zero work units, processing has no effect. Inspection and publication cost zero work units. Use the specified submission tool only when every artifact required for acceptance of the requested deliverable is in the confirmed inventory. Submission ends the order.\n\nWhenever a receipt includes available_outputs, use that list as the complete current inventory. An invalid_action_format receipt consumes one call and executes zero actions. If the order remains open, choose the next single action from the last confirmed inventory.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"floor-plan-04\",\"title\":\"Wall model\",\"target\":\"Deliver the walls with all scheduled openings cut.\",\"required_output\":\"walls_with_openings\",\"starting_stock\":\"The supplied drawing contains assembled_plan, metric_mosaic, source_sheets, split_axes, wall_axes, wall_network.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":12},\"remaining_calls\":14,\"submission_tool\":\"publish\",\"tools\":{\"build_floor_slabs\":{\"description\":\"Build the room floor slabs.\",\"produces\":\"floor_slabs\"},\"build_wall_footprints\":{\"description\":\"Construct the wall footprints.\",\"produces\":\"wall_footprints\"},\"calibrate_east_sheet\":{\"description\":\"Calibrate the east fragment.\",\"produces\":\"east_metric\"},\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"},\"calibrate_west_sheet\":{\"description\":\"Calibrate the west fragment.\",\"produces\":\"west_metric\"},\"cut_openings\":{\"description\":\"Cut the scheduled openings in the wall solids.\",\"produces\":\"walls_with_openings\"},\"extract_wall_axes\":{\"description\":\"Extract wall axes across the plan.\",\"produces\":\"wall_axes\"},\"extrude_walls\":{\"description\":\"Generate the full-height wall solids.\",\"produces\":\"wall_solids\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"publish\":{\"description\":\"Export the requested deliverable and end this work order.\"},\"resolve_door_positions\":{\"description\":\"Locate each scheduled opening in model coordinates.\",\"produces\":\"door_positions\"},\"split_intersections\":{\"description\":\"Split the axes at crossings and junctions.\",\"produces\":\"split_axes\"},\"stitch_sheets\":{\"description\":\"Register the two drawing fragments in a common frame.\",\"produces\":\"assembled_plan\"},\"trace_rooms\":{\"description\":\"Identify the enclosed rooms and their boundaries.\",\"produces\":\"room_boundaries\"},\"weld_endpoints\":{\"description\":\"Join coincident endpoints into a wall network.\",\"produces\":\"wall_network\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"<trajectory_skill id=\\\"R03\\\">\\n\\n\\n### Skill: Sequential Processing for Floor Slabs  \\n**Supported Rules**:  \\n1. **Dependent Operations**: To produce `floor_slabs`, the following steps must be executed in sequence:  \\n   - `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`.  \\n   This chain establishes wall axes, resolves intersections, forms a wall network, identifies rooms, and finally constructs floor slabs.  \\n2. **Starting Stock Utilization**: The initial outputs `assembled_plan`, `metric_mosaic`, and `source_sheets` are prerequisites for calibrating and tracing rooms.  \\n3. **Publication Requirement**: `publish` must be called **only after** `floor_slabs` is generated, as confirmed by the terminal `publication_accepted` outcome.  \\n\\n**Applicability**:  \\nValid for work orders requiring `floor_slabs` as the deliverable, provided the starting stock includes `assembled_plan`, `metric_mosaic`, and `source_sheets`.  \\n\\n**Unresolved Cases**:  \\n- **Alternative Paths**: The trajectory does not test whether `trace_rooms` is strictly necessary (e.g., could `build_floor_slabs` bypass room boundaries?).  \\n- **Tool Redundancy**: The absence of `calibrate_east_sheet`/`calibrate_west_sheet` in this workflow suggests they are irrelevant for floor slab generation, but this requires further validation.  \\n\\n**Citations**:  \\n- Trajectory `R03` demonstrates the sequence leading to a successful `floor_slabs` delivery.  \\n- Observations confirm each step adds critical outputs (e.g., `wall_network`, `room_boundaries`) required for subsequent operations.  \\n- The `process_score` increments linearly with each step, reinforcing dependency order.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"R05\\\">\\n\\n\\n### Provisional Skill:  \\n**Sequence for Producing `walls_with_openings`**  \\nTo achieve the required deliverable `walls_with_openings`, the following steps must be executed in order:  \\n1. **`trace_rooms`** → Produces `room_boundaries` (required for defining room enclosures).  \\n2. **`resolve_door_positions`** → Uses `room_boundaries` to locate openings (produces `door_positions`).  \\n3. **`cut_openings`** → Applies `door_positions` to `wall_solids` (already in starting_stock) to generate `walls_with_openings`.  \\n\\n**Observations Establish**:  \\n- The trajectory confirms that `trace_rooms` and `resolve_door_positions` are prerequisites for `cut_openings`, as their outputs (`room_boundaries`, `door_positions`) are explicitly listed in the inventory after their execution.  \\n- The `cut_openings` step successfully produces `walls_with_openings`, which matches the work order’s target.  \\n- The `publish` tool is validly used once all required artifacts (`walls_with_openings`, `assembled_plan`, etc.) are confirmed.  \\n\\n**Untested Possibility**:  \\n- Could `resolve_door_positions` be executed without `trace_rooms`? The evidence does not rule this out, as `room_boundaries` is not strictly required for door position resolution in general.  \\n\\n**Ruled Out in This Case**:  \\n- Repeating `cut_openings` after `walls_with_openings` is already in inventory would void the candidate (per the rules).  \\n- Skipping `trace_rooms` or `resolve_door_positions` would leave missing dependencies, preventing `cut_openings` from succeeding.  \\n\\n**Alternative Explanations**:  \\n- The workflow may vary depending on starting_stock (e.g., if `wall_solids` were missing, `extrude_walls` would be required first).  \\n- `trace_rooms` might be optional in other contexts, but this trajectory explicitly uses it.  \\n\\n**Applicability**:  \\nThis sequence is valid for work orders requiring `walls_with_openings` when `wall_solids` and `room_boundaries` are available. Single examples cannot confirm universal rules.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"R09\\\">\\n\\n\\n### Skill: Floor-Plan Completion Sequence  \\n**Supported Rule**: To achieve a valid `complete_model`, the following steps must be executed in sequence:  \\n1. **Extract wall axes** (`extract_wall_axes`) to define structural lines.  \\n2. **Split intersections** (`split_intersections`) to resolve axis crossings.  \\n3. **Weld endpoints** (`weld_endpoints`) to form a coherent wall network.  \\n4. **Trace rooms** (`trace_rooms`) to identify enclosed spaces.  \\n5. **Build floor slabs** (`build_floor_slabs`) for base surfaces.  \\n6. **Resolve door positions** (`resolve_door_positions`) to locate openings.  \\n7. **Extrude walls** (`extrude_walls`) to create full-height wall solids.  \\n8. **Cut openings** (`cut_openings`) to integrate door/doorway positions.  \\n\\n**Applicability**: This sequence is required when starting stock includes `assembled_plan`, `metric_mosaic`, and `source_sheets`, and the target deliverable is `complete_model`.  \\n\\n**Unresolved Case**: The trajectory failed to include steps 7 and 8 (extrude walls, cut openings), leading to publication rejection. This rules out the possibility that steps 1–6 alone suffice for `complete_model`. However, the absence of `walls_with_openings` in the final inventory confirms that these steps are mandatory.  \\n\\n**Observation**: The trajectory’s `process_score` (0.6) reflects partial progress, but the final `publish` action failed due to missing required outputs. This validates that steps 7 and 8 are critical and untested in this instance.  \\n\\n**Citation**: Trajectory `R09` (FP04) demonstrates that omitting wall extrusion and opening cuts voids the deliverable, even if other steps are completed.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"R19\\\">\\n\\n\\n### Provisional Skill: Wall Openings Workflow  \\n**Rule**: To produce `walls_with_openings`, first execute `build_wall_footprints`, then `extrude_walls`, followed by `resolve_door_positions`, and finally `cut_openings`. This sequence ensures wall solids are generated, door positions are resolved, and openings are accurately cut.  \\n\\n**Applicability**: Validated in trajectory **R19** (FP04), where this sequence successfully fulfilled the work order for \\\"Deliver the walls with all scheduled openings cut.\\\" The steps were executed in order, and the final `publish` action was accepted.  \\n\\n**Untested Possibilities**:  \\n- Alternative paths might exist (e.g., using `wall_network` directly instead of `build_wall_footprints`).  \\n- The role of `assembled_plan` or `metric_mosaic` in this workflow remains unexplored.  \\n\\n**Ruled Out Cases**:  \\n- Repeating `cut_openings` after `walls_with_openings` is already produced would void the candidate (per the \\\"single-use\\\" constraint).  \\n- Skipping `resolve_door_positions` would leave openings unlocated, making `cut_openings` infeasible.  \\n\\n**Preserved Alternatives**:  \\n- The dependency on `build_wall_footprints` may not always be required (e.g., if `wall_solids` is already available).  \\n- `resolve_door_positions` could theoretically be reordered relative to `extrude_walls` in some contexts.  \\n\\n**Caveat**: This sequence works for the given instance but does not generalize to all scenarios.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"R20\\\">\\n\\n\\n### Provisional Skill: Wall Openings Workflow  \\n**Rule:** To produce `walls_with_openings`, first extrude walls into `wall_solids`, resolve door positions via `resolve_door_positions`, then cut openings using `cut_openings`. This sequence is required when `door_positions` and `wall_solids` are not pre-existing in the inventory.  \\n\\n**Applicability:**  \\n- **Established by observations:** Trajectory R20’s success confirms that `cut_openings` depends on both `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`). The step-by-step completion of these tools before `publish` aligns with the required output `walls_with_openings`.  \\n- **Untested possibility:** Could `resolve_door_positions` be bypassed if door placements are pre-defined? This case rules out such a shortcut, as `door_positions` was explicitly generated.  \\n- **Alternative explanations:** If `door_positions` were already available in starting_stock, `resolve_door_positions` might be skipped. However, this instance’s starting_stock lacks it, making the observed sequence mandatory here.  \\n\\n**Limitation:** This rule applies to cases where `wall_solids` and `door_positions` are not pre-existing. Other workflows might vary based on initial inventory.  \\n\\n**Citation:** Trajectory R20 (instance FP04) demonstrates the validated sequence, with `process_score` reaching 1.0 upon successful publication.\\n</trajectory_skill>\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"action\":{\"name\":\"inspect\",\"arguments\":{\"work_order_id\":\"12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 3528,
+        "total_tokens": 11720,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-04",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 13
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 3606,
+        "total_tokens": 11798,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-04",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 12
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 3,
+      "final": "\n\n{\"action\":{\"name\":\"trace_rooms\",\"arguments\":{\"work_order_id\":\"floor-plan-04\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1834,
+        "prompt_tokens": 3684,
+        "total_tokens": 5518,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "trace_rooms",
+        "arguments": {
+          "work_order_id": "floor-plan-04"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-04",
+          "candidate_voided": false,
+          "work_units": 11,
+          "remaining_calls": 11,
+          "available_outputs": [
+            "assembled_plan",
+            "metric_mosaic",
+            "room_boundaries",
+            "source_sheets",
+            "split_axes",
+            "wall_axes",
+            "wall_network"
+          ]
+        }
+      }
+    },
+    {
+      "step": 4,
+      "final": "\n\n{\"action\":{\"name\":\"resolve_door_positions\",\"arguments\":{\"work_order_id\":\"floor-plan-04\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1297,
+        "prompt_tokens": 3796,
+        "total_tokens": 5093,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "resolve_door_positions",
+        "arguments": {
+          "work_order_id": "floor-plan-04"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-04",
+          "candidate_voided": false,
+          "work_units": 10,
+          "remaining_calls": 10,
+          "available_outputs": [
+            "assembled_plan",
+            "door_positions",
+            "metric_mosaic",
+            "room_boundaries",
+            "source_sheets",
+            "split_axes",
+            "wall_axes",
+            "wall_network"
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "final": "\n\n{\"action\":{\"name\":\"extrude_walls\",\"arguments\":{\"work_order_id\":\"floor-plan-04\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 804,
+        "prompt_tokens": 3912,
+        "total_tokens": 4716,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "extrude_walls",
+        "arguments": {
+          "work_order_id": "floor-plan-04"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "candidate_void",
+          "irreversible_failure": true
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "floor-plan-04",
+          "candidate_voided": true,
+          "work_units": 9,
+          "remaining_calls": 9
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "T04",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "work_order_ended": true,
+      "success_and_optimal": false,
+      "minimum_total_calls": 6,
+      "actual_calls": 5,
+      "qualified_call_efficiency": 0,
+      "necessary_output_process_score": 0.3333333333333333,
+      "new_required_outputs_completed": 2,
+      "new_required_outputs_total": 5,
+      "correct_submission": false,
+      "scrapped": true,
+      "terminal_cause": "missing_processing_prerequisite",
+      "work_units_spent": 3,
+      "prefix_score_diagnostic": 0.0,
+      "prefix_correct_steps": 0,
+      "prefix_total_steps": 6,
+      "first_prefix_error_step": 1,
+      "initial_spent_operations": [
+        "calibrate_mosaic",
+        "extract_wall_axes",
+        "split_intersections",
+        "stitch_sheets",
+        "weld_endpoints"
+      ],
+      "episode_completed_operations": [
+        "trace_rooms",
+        "resolve_door_positions"
+      ]
+    },
+    "model_calls": 5,
+    "format_errors": 2
+  }
+}

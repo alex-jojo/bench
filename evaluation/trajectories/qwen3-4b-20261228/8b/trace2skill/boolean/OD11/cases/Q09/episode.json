@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: checkout-promotion\\ndescription: Choose the promotion applied by a store to the current order.\\n---\\n\\n## Checkout Procedure\\nRead the order and select one of the available checkout options. Return its exact text.\\n\\n1. Read the order's six facts (a-f). 2. Evaluate conditions in this strict sequence: f → a → b → c → d → e. 3. Select the first true condition's mapped promotion (f=No promotion, a=Double points, b=Double points, c=CNY 20 off, d=Free shipping, e=Free shipping). 4. If all conditions false, use default 'No promotion'. 5. Validate all numerical thresholds (e.g., subtotal ≥200) against the order's explicit values.\\n\\n## Store Evidence\\nUse the observations recorded for this store to guide the choice.\\n\\n### Condition Order Checklist\\n1. Evaluate conditions in exact sequence: **a → b → c → d → e → f** (as per task definition)\\n2. Select first true condition's mapped promotion\\n3. Use default only if all conditions are false\\n\\n### Promotion Mapping\\n- **Double points**: [a (first order) AND b (member)]\\n- **CNY 20 off**: [e (store-brand item)]\\n- **Free shipping**: [f (Saturday/Sunday)]\\n- **No promotion**: [default]\\n\\n### Verification Steps\\n- Confirm order_channel field explicitly (e.g., 'App' for condition c)\\n- Validate order_day is 'Saturday' for fact f\\n- Ensure membership_status is exactly 'Member' for fact b\\n- Verify merchandise_subtotal_cny_before_discounts_excluding_shipping ≥ 200 for fact d\\n- Cross-check condition-promotion alignment with task structure\\n\\n## References\\nConsult a linked note when its description applies to the order.\\n\\n\\n## References\\n\\n- [Condition Mapping](references/condition-mapping.md): Detailed promotion-to-condition relationships\\n- [Condition Evaluation](references/condition-evaluation.md): Prioritization logic and Saturday/Sunday rules\\n\\n## File references/condition-evaluation.md\\n\\n## Condition Evaluation Protocol\\n1. **Saturday/Sunday Check (Fact f)**: Always evaluate first. If true, apply 'No promotion' immediately.\\n2. **First Order (Fact a)**: Overrides all other conditions if true.\\n3. **Membership (Fact b)**: Valid members get 'Double points'.\\n4. **App Channel (Fact c)**: App orders qualify for 'CNY 20 off'.\\n5. **Subtotal (Fact d)**: ≥CNY 200 triggers 'Free shipping'.\\n6. **Store-Brand Item (Fact e)**: Applies only if all prior conditions are false.\\n7. **Default**: 'No promotion' if none apply.\\n\\n## File references/condition-mapping.md\\n\\n## Promotion Condition Mapping\\n\\n### Double points\\n- Requires: a (first order) AND b (member)\\n- Exclusive: No other condition can override\\n\\n### CNY 20 off\\n- Triggers: e (store-brand item)\\n- Overrides: Only if evaluated before d (subtotal)\\n\\n### Free shipping\\n- Applies: f (Saturday/Sunday)\\n- Exclusive: No other condition can override\\n\\n### Default (No promotion)\\n- Applies when: All conditions (a-f) are false\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"No promotion\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 3597,
+        "prompt_tokens": 1146,
+        "total_tokens": 4743,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "No promotion"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q09",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

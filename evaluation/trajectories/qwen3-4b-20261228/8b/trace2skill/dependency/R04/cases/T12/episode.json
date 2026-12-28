@@ -1,0 +1,211 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action.\n\nEach processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. The available_outputs list describes the current worksheet, including supplied outputs. Independent legal operations may be reordered. An expansion opens only the outermost remaining group.\n\nProcessing is single-use. Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect on the worksheet. Inspection and publication cost zero work units. Publish when the worksheet meets the requested deliverable. Publication ends the order.\n\nMapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"ledger-close-12\",\"title\":\"Year-end adjustment register\",\"target\":\"Deliver the original postings with a reporting line assigned to each source account. Preserve the year-end adjustment batch's separate entries, including equal signed amounts.\",\"required_output\":\"mapped_rows\",\"starting_stock\":[\"base_worksheet\",\"store_expanded\",\"account_index\",\"dictionary_attached\"],\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":3},\"remaining_calls\":5,\"submission_tool\":\"publish\",\"tools\":{\"aggregate\":{\"description\":\"Produce totals for the requested grouping keys.\",\"produces\":\"store_totals\"},\"expand_account\":{\"description\":\"Open an exposed account group on the worksheet.\",\"produces\":\"account_expanded\"},\"expand_period\":{\"description\":\"Open an exposed period group on the worksheet.\",\"produces\":\"period_expanded\"},\"expand_store\":{\"description\":\"Open an exposed store group on the worksheet.\",\"produces\":\"store_expanded\"},\"index_accounts\":{\"description\":\"Build the batch index linking source accounts to supplier record keys.\",\"produces\":\"account_index\"},\"inspect\":{\"description\":\"Read the worksheet's available outputs, operations performed on this order, and remaining resources.\"},\"load_dictionary\":{\"description\":\"Attach the supplied account dictionary to the workbook.\",\"produces\":\"dictionary_attached\"},\"map_lines\":{\"description\":\"Assign a reporting line to each original posting.\",\"produces\":\"mapped_rows\"},\"publish\":{\"description\":\"Submit the current worksheet for the requested delivery and end the order.\"}},\"initially_missing_outputs\":[\"account_expanded\",\"mapped_rows\",\"period_expanded\",\"source_rows\",\"store_totals\"],\"reference_context\":{\"kind\":\"skill\",\"content\":\"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: workflow-dependency\\ndescription: Complete work orders using dependencies learned from the current instance's recorded experience.\\n---\\n\\n# Workflow dependency skill\\n\\n## Learning objective\\nInfer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.\\n\\n\\n\\n## New Section\\n\\n## Critical workflow pattern\\n1. Confirm starting_stock includes base_worksheet and account_index\\n2. Expand store groups with expand_store\\n3. Expand account groups with expand_account\\n4. Expand period groups with expand_period\\n5. Map lines with map_lines using account_index and period_expanded\\n6. Aggregate results with aggregate if deliverable requires summary data\\n7. Publish only when deliverable outputs are complete and match requested format\\n\\nSee [workflow-patterns.md](references/workflow-patterns.md) for detailed expansion and publication patterns.\\n## Dependency Management\\n1. Always verify `mapped_rows` exists before expanding accounts/periods/stores\\n2. Follow tool chains: `index_accounts` → `load_dictionary` → `map_lines` → `expand_account`/`expand_period`/`expand_store`\\n3. Inspect available outputs before critical operations to avoid voiding the candidate state\\n\\n### Critical Workflow Steps\\n1. **Always verify prerequisites**: Confirm account_index exists before using load_dictionary\\n2. **Prioritize core processing**: Build index_accounts before expanding groups\\n3. **Minimize expansions**: Only expand account/period/store groups when grouping is strictly required for downstream operations\\n4. **Load dictionary before period operations**: Ensure `load_dictionary` is completed before any period-related operations (e.g., `expand_period`)\\n5. **Expansion order constraints**: Expand outermost groups first, preserving nested group availability\\n6. **Required sequence**: Always call `index_accounts` → `map_lines` → `aggregate` for complete processing\\n7. **Validation checkpoint**: Confirm `mapped_rows` exists before attempting to publish\\n\\n### Prerequisite Checks\\nBefore using any processing tool, inspect available_outputs to confirm required inputs like source_rows are present. Missing prerequisites cause irreversible failures.\\n\\n### Expansion Sequence Rule\\nWhen multiple groups are available, expand in the order they appear in the worksheet's outermost layer first.\\n\\n\\n## File references/workflow-patterns.md\\n\\n## Account Expansion Pattern\\nUse expand_account before map_lines. Ensure account_expanded is available before processing lines.\\n\\n## Publication Checklist\\n- All required outputs are present\\n- No unprocessed operations\\n- Deliverable matches requested format\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"action\":{\"name\":\"expand_account\",\"arguments\":{\"work_order_id\":\"ledger-close-12\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1361,
+        "prompt_tokens": 1125,
+        "total_tokens": 2486,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "expand_account",
+        "arguments": {
+          "work_order_id": "ledger-close-12"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "ledger-close-12",
+          "candidate_voided": false,
+          "work_units": 2,
+          "remaining_calls": 4,
+          "available_outputs": [
+            "account_expanded",
+            "account_index",
+            "base_worksheet",
+            "dictionary_attached",
+            "store_expanded"
+          ]
+        },
+        "process_score": 0.25
+      }
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"expand_period\",\"arguments\":{\"work_order_id\":\"ledger-close-12\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1078,
+        "prompt_tokens": 1236,
+        "total_tokens": 2314,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "expand_period",
+        "arguments": {
+          "work_order_id": "ledger-close-12"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "ledger-close-12",
+          "candidate_voided": false,
+          "work_units": 1,
+          "remaining_calls": 3,
+          "available_outputs": [
+            "account_expanded",
+            "account_index",
+            "base_worksheet",
+            "dictionary_attached",
+            "period_expanded",
+            "source_rows",
+            "store_expanded"
+          ]
+        },
+        "process_score": 0.5
+      }
+    },
+    {
+      "step": 3,
+      "final": "\n\n{\"action\":{\"name\":\"map_lines\",\"arguments\":{\"work_order_id\":\"ledger-close-12\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 675,
+        "prompt_tokens": 1353,
+        "total_tokens": 2028,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "map_lines",
+        "arguments": {
+          "work_order_id": "ledger-close-12"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "ledger-close-12",
+          "candidate_voided": false,
+          "work_units": 0,
+          "remaining_calls": 2,
+          "available_outputs": [
+            "account_expanded",
+            "account_index",
+            "base_worksheet",
+            "dictionary_attached",
+            "mapped_rows",
+            "period_expanded",
+            "store_expanded"
+          ]
+        },
+        "process_score": 0.75
+      }
+    },
+    {
+      "step": 4,
+      "final": "\n\n{\"action\":{\"name\":\"publish\",\"arguments\":{\"work_order_id\":\"ledger-close-12\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 279,
+        "prompt_tokens": 1471,
+        "total_tokens": 1750,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "publish",
+        "arguments": {
+          "work_order_id": "ledger-close-12"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "publication_accepted",
+          "irreversible_failure": false
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "ledger-close-12",
+          "candidate_voided": false,
+          "work_units": 0,
+          "remaining_calls": 1
+        },
+        "process_score": 1.0
+      }
+    }
+  ],
+  "result": {
+    "id": "T12",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "task_success": true,
+      "work_order_ended": true,
+      "success_and_optimal": true,
+      "minimum_total_calls": 4,
+      "actual_calls": 4,
+      "qualified_call_efficiency": 1.0,
+      "necessary_output_process_score": 1.0,
+      "new_required_outputs_completed": 3,
+      "new_required_outputs_total": 3,
+      "correct_submission": true,
+      "scrapped": false,
+      "terminal_cause": null,
+      "work_units_spent": 3,
+      "prefix_score_diagnostic": 1.0,
+      "prefix_correct_steps": 4,
+      "prefix_total_steps": 4,
+      "first_prefix_error_step": null,
+      "initial_spent_operations": [
+        "expand_store",
+        "index_accounts",
+        "load_dictionary"
+      ],
+      "episode_completed_operations": [
+        "expand_account",
+        "expand_period",
+        "map_lines"
+      ]
+    },
+    "model_calls": 4,
+    "format_errors": 0
+  }
+}
