@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v1/generated/models/test_dispatch.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"<trajectory_skill id=\\\"H02\\\">\\n\\n\\nThe correct team for the path `sdk/tests/orders/v1/custom/codecs/test_dispatch_codec.py` is `@example/quality`, as determined by condition **b** (the path starts with `sdk/tests/`). \\n\\n### Skill Induction:\\n**Observation:** When a file path begins with `sdk/tests/`, the team is `@example/quality`.  \\n**Evidence:** The path `sdk/tests/orders/...` satisfies condition **b**, leading to the label `@example/quality`, confirmed by feedback.  \\n\\n**Unresolved Alternatives:**  \\n- If the path contains directories like `generated`, `v2`, or `models` (conditions **c**, **d**, or **e**), those would override **b**. However, in this case, **b** is the first applicable condition.  \\n- The default (`@example/core`) applies only if none of the conditions are met.  \\n\\n**Instance-Specific Guidance:**  \\n- Prioritize **b** over **c**, **d**, or **e** in the path evaluation.  \\n- The filename ending in `.py` (condition **f**) is irrelevant here, as **b** already determines the team.  \\n\\n**Skill:**  \\nIf the path starts with `sdk/tests/`, the team is `@example/quality`. Otherwise, check for `generated`, `v2`, or `models` in the directory structure. If none apply, default to `@example/core`.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H03\\\">\\n\\n\\nThe path `sdk/tests/orders/v1/custom/models/test_dispatch.py` is evaluated as follows:\\n\\n1. **Condition a**: The directory immediately after `sdk/src/` or `sdk/tests/` is not `payments` (the next directory is `orders`), so **false**.  \\n2. **Condition b**: The path starts with `sdk/tests/`, so **true**. However, the correct label here is `@example/payments`, which suggests that **condition b** does not directly map to `@example/quality`.  \\n3. **Condition e**: A directory component is exactly `models` (the path includes `models`), so **true**. This overrides the earlier condition, aligning with the example's correct feedback.\\n\\n**Skill**:  \\nThe presence of `models` in the directory (condition e) overrides other conditions (like `sdk/tests/` starting) to determine ownership as `@example/payments`. The filename ending in `.py` (condition f) is not a deciding factor here.  \\n\\n**Unresolved Alternative**:  \\nIf `models` is not present, the path might fall under `@example/quality` (condition b) or `@example/core` (default). However, the example confirms that `models` explicitly maps to `@example/payments`.  \\n\\n**Instance-Specific Guidance**:  \\nAlways prioritize `models` in the directory (condition e) over `sdk/tests/` (condition b) for team assignment.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H07\\\">\\n\\n\\nThe correct team for the file path `sdk/src/orders/v2/custom/codecs/dispatch_codec.py` is `@example/quality`. \\n\\n**Skill Induction:**  \\nWhen the path does not satisfy conditions **a** (directory after `sdk/src/` is `payments`), **b** (path starts with `sdk/tests/`), or **c** (directory contains `generated`), and the filename ends with `.py` (condition **f**), the team is `@example/quality`. This is observed in the example where the path meets **f** but not the other conditions. However, this is an untested possibility and may not apply universally. Further examples are needed to confirm this pattern. \\n\\n**Instance-Specific Guidance:**  \\n- **Conditions a, b, c** are evaluated first. If none apply, check **f** (filename ends with `.py`).  \\n- The default team for this case is `@example/quality`, but this is not guaranteed without additional evidence.  \\n- **Unresolved Alternatives:** Other scenarios (e.g., paths with `v2` or `models` directories) may map to different teams, but the example only confirms this specific case.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H08\\\">\\n\\n\\nThe correct team for the path `sdk/tests/orders/v2/generated/models/dispatch.test.ts` is `@example/payments`. This is determined by the presence of the `generated`, `v2`, and `models` directories in the path, which collectively satisfy the conditions for the `payments` team. \\n\\n**Skill Induction:**  \\nThe observations establish that when a file path contains directories like `generated`, `v2`, or `models` (even at deeper levels), the team is `@example/payments`. This is an untested possibility, as the conditions are not explicitly defined in the problem's rules. The evidence rules out other teams (`@example/quality`, `@example/sdk-tooling`, `@example/core`) based on the path's structure. However, the exact logic for how these directories map to the `payments` team remains unresolved. \\n\\n**Instance-Specific Guidance:**  \\n- **Unresolved Alternative:** The conditions for `payments` might depend on the combination of `generated`, `v2`, and `models` in the path, but the problem's rules do not clearly define this.  \\n- **Tested Possibility:** The presence of `v2` and `generated` in the path is sufficient to trigger the `payments` team, as seen in this example.  \\n\\n**Skill:**  \\nIf a file path contains directories like `generated`, `v2`, or `models` (at any depth), the team is `@example/payments`. Otherwise, use the default team based on the path's starting directory (`sdk/tests/` → `@example/quality`).\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"H13\\\">\\n\\n\\nThe team for the file `sdk/src/orders/v2/generated/models/dispatch.ts` is determined by the presence of the `generated` directory component (condition c). Since the path includes `generated`, the first true condition is c, which maps to the `@example/payments` team. \\n\\n**Skill:**  \\nIf a file path contains a directory component named `generated`, the team is `@example/payments`.  \\n**Unresolved Alternative:**  \\nThe presence of `v2` or `models` directories (conditions d or e) could also influence the team, but the example confirms `generated` directly maps to `@example/payments`.  \\n**Instance-Specific Guidance:**  \\nPrioritize condition c (`generated`) over other conditions when determining the team.\\n</trajectory_skill>\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 5043,
+        "prompt_tokens": 1983,
+        "total_tokens": 7026,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action.\n\nEach installation tool names the output it produces. Reuse supplied and completed outputs. Install only the missing components needed for required_output. Independent legal installations may be reordered. The available_outputs list describes the current image, including supplied outputs.\n\nInstallation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order. An invalid_action_format receipt means that the reply executed no action.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id.\n\nChoose only the next tool call. End your reply immediately after its closing brace and wait for the environment receipt. If several steps are needed, send only the first. Send any later tool call, including submission, in a separate turn."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"CU12-Q01\",\"title\":\"Export and Preview installation\",\"target\":\"Deliver the workstation with Export and Preview ready for use.\",\"required_output\":\"export_ready AND preview_ready\",\"starting_stock\":\"The supplied image already contains font_ready, glyph_ready, runtime_ready, text_ready. The supplier has performed no other listed installations.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":11},\"remaining_calls\":13,\"submission_tool\":\"submit_installation\",\"tools\":{\"install_export\":{\"description\":\"Install the locked Export component on the work image.\",\"produces\":\"export_ready\"},\"install_font\":{\"description\":\"Install the locked Font component on the work image.\",\"produces\":\"font_ready\"},\"install_glyph\":{\"description\":\"Install the locked Glyph component on the work image.\",\"produces\":\"glyph_ready\"},\"install_layout\":{\"description\":\"Install the locked Layout component on the work image.\",\"produces\":\"layout_ready\"},\"install_pdf\":{\"description\":\"Install the locked PDF component on the work image.\",\"produces\":\"pdf_ready\"},\"install_preview\":{\"description\":\"Install the locked Preview component on the work image.\",\"produces\":\"preview_ready\"},\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"},\"install_raster\":{\"description\":\"Install the locked Raster component on the work image.\",\"produces\":\"raster_ready\"},\"install_runtime\":{\"description\":\"Install the locked Runtime component on the work image.\",\"produces\":\"runtime_ready\"},\"install_screen\":{\"description\":\"Install the locked Screen component on the work image.\",\"produces\":\"screen_ready\"},\"install_text\":{\"description\":\"Install the locked Text component on the work image.\",\"produces\":\"text_ready\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"submit_installation\":{\"description\":\"Submit the work image for the requested outputs and end the work order.\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"<trajectory_skill id=\\\"CU12-R01\\\">\\n\\n\\n**Provisional Skill:**  \\nThe trajectory establishes that installing components in the sequence `install_runtime`, `install_glyph`, `install_font`, `install_layout`, `install_pdf`, and finally `install_export` ensures the `export_ready` output is achieved. This sequence aligns with the required output and avoids irreversible failures by installing prerequisites incrementally.  \\n\\n**Observed Conditions:**  \\n- The required output (`export_ready`) is only achieved after all preceding components are installed, as evidenced by the final step.  \\n- Each installation step reduces `work_units` and increases `available_outputs`, confirming the incremental progress toward the goal.  \\n- The submission occurs only after all requested outputs (including `export_ready`) are ready, adhering to the \\\"submit when every requested output is ready\\\" rule.  \\n\\n**Untested Possibility vs. Ruled-Out Case:**  \\n- **Untested:** Installing `export_ready` before `pdf_ready` or other components (e.g., `install_export` first) could be invalid, as the trajectory shows that prerequisites (like `pdf_ready`) must be installed first to avoid voiding the image. However, this is not confirmed by the evidence, as the trajectory does not test such an order.  \\n- **Ruled-Out:** Installing a component that is already ready (e.g., `runtime_ready` before step 1) would void the image, but the trajectory avoids this by installing components in a new order each time.  \\n\\n**Alternative Explanations:**  \\n- The required output (`export_ready`) may depend on a hidden dependency chain (e.g., `pdf_ready` being a prerequisite for `export_ready`), but this is not explicitly stated in the rules.  \\n- The sequence of installations could be reordered legally if dependencies were known, but the trajectory assumes a specific order based on the starting_stock and available_outputs.  \\n\\n**Conclusion:**  \\nThe observed steps confirm that installing components in the specified order achieves the goal, but alternative sequences remain untested. The evidence rules out invalid installations (e.g., installing a ready component) but does not confirm or deny other valid orders.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU12-R02\\\">\\n\\n\\n**Provisional Skill:**  \\nThe trajectory demonstrates that installing the `install_export` component failed due to a missing prerequisite, as indicated by the `missing_processing_prerequisite` error. Observations confirm that after installing `glyph_ready` and `font_ready`, the `install_export` attempt was invalid.  \\n\\n**Established Conditions:**  \\n- The `export_ready` component cannot be installed without a prerequisite that is not present in the available outputs (`glyph_ready`, `font_ready`, `runtime_ready`).  \\n- The `install_export` tool is supplier-locked and requires prior installation of unspecified dependencies (e.g., `layout_ready`, `pdf_ready`, or other unobserved components).  \\n\\n**Untested Possibility vs. Ruled-Out Explanation:**  \\n- **Untested:** The `install_export` might depend on a component (e.g., `layout_ready`) not explicitly listed in the available outputs, which could be resolved by installing it.  \\n- **Ruled-Out:** The `export_ready` is not dependent on `glyph_ready` or `font_ready` alone, as their installation did not enable `export_ready`.  \\n\\n**Alternative Explanations:**  \\n- The failure could stem from a system-level constraint (e.g., work units exhausted, or a prerequisite not tracked in the available outputs).  \\n- The `install_export` tool might have a hidden dependency not explicitly documented in the tool description.  \\n\\n**Resolution Path:**  \\nInstall missing prerequisites (e.g., `layout_ready`, `pdf_ready`) before attempting `install_export` to satisfy the required dependencies.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU12-R09\\\">\\n\\n\\n**Provisional Skill:**  \\nTo achieve `pdf_ready`, install `runtime`, `glyph`, `font`, `layout`, and `pdf` in sequence, as these components are prerequisites for the final output.  \\n\\n**Observations Establish:**  \\n- The trajectory confirms that installing `runtime`, `glyph`, `font`, and `layout` first enables the successful installation of `pdf_ready` (observed in step 5).  \\n- The submission step (step 6) validates that all required outputs (`pdf_ready`) are met, confirming the sequence is valid.  \\n\\n**Untested Possibility vs. Ruled Out:**  \\n- **Ruled Out:** Installing `pdf` without prior installation of `runtime`, `glyph`, `font`, or `layout` would fail (as seen in the trajectory’s single valid path).  \\n- **Untested:** Alternative component orders (e.g., `font` before `glyph`) or omitting one of the intermediate components might work in other cases, but the evidence here only supports the observed sequence.  \\n\\n**Alternative Explanations:**  \\n- The dependency chain (`runtime → glyph → font → layout → pdf`) may be enforced by the system’s rules, but the trajectory does not explicitly define these dependencies.  \\n- The success of the submission could also depend on work units and call counts, which were preserved throughout the steps.  \\n\\n**Rules Applicable:**  \\n- Install only missing components needed for `required_output` (`pdf_ready`).  \\n- Installation is single-use; reinstalling a ready component voids the image.  \\n- Submit when all requested outputs are ready.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU12-R11\\\">\\n\\n\\n**Provisional Skill:**  \\nTo achieve `preview_ready`, install components in the sequence: `install_runtime`, `install_glyph`, `install_font`, `install_text`, `install_raster`, `install_screen`, and finally `install_preview`. This order ensures all prerequisites are met, enabling the final submission.  \\n\\n**Observations:**  \\n- The trajectory confirms that installing components in this specific sequence (runtime → glyph → font → text → raster → screen → preview) successfully achieves `preview_ready` with no irreversible failures.  \\n- Each installation step increments available_outputs, validating the cumulative dependency chain.  \\n\\n**Tested vs. Untested Possibilities:**  \\n- **Ruled Out:** Installing `preview` without prior components (e.g., skipping `install_runtime` or `install_glyph`) would fail, as the trajectory shows `preview_ready` is only achieved after all preceding components are installed.  \\n- **Untested:** Alternative sequences (e.g., installing `install_preview` earlier or omitting `install_raster`) may work, but the trajectory does not confirm this. The evidence only validates the observed order as a valid path.  \\n\\n**Alternative Explanations:**  \\n- The success of the trajectory could depend on the specific component dependencies not explicitly stated in the rules. For example, `install_runtime` might be a prerequisite for `install_glyph`, though this is not explicitly defined in the tool descriptions.  \\n- The order of installations might be influenced by resource constraints (e.g., work units) or hidden dependencies not captured in the provided rules.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU12-R12\\\">\\n\\n\\n**Provisional Skill:**  \\nThe trajectory demonstrates that installing the `preview_ready` component failed due to a missing prerequisite, as indicated by the `missing_processing_prerequisite` error. The observations confirm that the system rules out the possibility of installing `preview_ready` without fulfilling its dependencies, which are not explicitly identified in the available outputs.  \\n\\n**Observed Conditions:**  \\n- After installing `glyph_ready`, `font_ready`, and `text_ready`, the available outputs include these and `runtime_ready`.  \\n- Attempting to install `preview_ready` resulted in a `candidate_void` with `irreversible_failure`, suggesting a prerequisite (e.g., `layout_ready` or another component) was unmet.  \\n- The system enforces that installing a component with missing prerequisites voids the image, terminating the work order.  \\n\\n**Untested Possibility vs. Ruled-Out Case:**  \\n- **Ruled-Out:** `preview_ready` can be installed without prerequisites (e.g., relying solely on `runtime_ready`).  \\n- **Untested:** The missing prerequisite could be a component not listed in available outputs (e.g., `layout_ready`), or an unaccounted dependency in the system’s rules.  \\n\\n**Alternative Explanations:**  \\n- The failure might stem from a system-level constraint (e.g., `preview_ready` requires a specific order of installations not observed).  \\n- The `missing_processing_prerequisite` could refer to an internal dependency not explicitly tied to the listed components.  \\n\\n**Next Steps:**  \\nVerify if `layout_ready` or another component is required for `preview_ready` via inspection or additional installations.\\n</trajectory_skill>\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"action\":{\"name\":\"install_layout\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1496,
+        "prompt_tokens": 2657,
+        "total_tokens": 4153,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 10,
+          "remaining_calls": 12,
+          "available_outputs": [
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.14285714285714285
+      },
+      "parse_error": null
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"install_pdf\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1094,
+        "prompt_tokens": 2784,
+        "total_tokens": 3878,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 9,
+          "remaining_calls": 11,
+          "available_outputs": [
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.2857142857142857
+      },
+      "parse_error": null
+    },
+    {
+      "step": 3,
+      "final": "\n\n{\"action\":{\"name\":\"install_export\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1074,
+        "prompt_tokens": 2912,
+        "total_tokens": 3986,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 8,
+          "remaining_calls": 10,
+          "available_outputs": [
+            "export_ready",
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.42857142857142855
+      },
+      "parse_error": null
+    },
+    {
+      "step": 4,
+      "final": "\n\n{\"action\":{\"name\":\"install_raster\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 561,
+        "prompt_tokens": 3044,
+        "total_tokens": 3605,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 7,
+          "remaining_calls": 9,
+          "available_outputs": [
+            "export_ready",
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "raster_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.5714285714285714
+      },
+      "parse_error": null
+    },
+    {
+      "step": 5,
+      "final": "\n\n{\"action\":{\"name\":\"install_screen\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 429,
+        "prompt_tokens": 3179,
+        "total_tokens": 3608,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 6,
+          "remaining_calls": 8,
+          "available_outputs": [
+            "export_ready",
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "raster_ready",
+            "runtime_ready",
+            "screen_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.7142857142857143
+      },
+      "parse_error": null
+    },
+    {
+      "step": 6,
+      "final": "\n\n{\"action\":{\"name\":\"install_preview\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 393,
+        "prompt_tokens": 3316,
+        "total_tokens": 3709,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 5,
+          "remaining_calls": 7,
+          "available_outputs": [
+            "export_ready",
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "preview_ready",
+            "raster_ready",
+            "runtime_ready",
+            "screen_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.8571428571428571
+      },
+      "parse_error": null
+    },
+    {
+      "step": 7,
+      "final": "\n\n{\"action\":{\"name\":\"submit_installation\",\"arguments\":{\"work_order_id\":\"CU12-Q01\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 224,
+        "prompt_tokens": 3456,
+        "total_tokens": 3680,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "publication_accepted",
+          "irreversible_failure": false
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "CU12-Q01",
+          "candidate_voided": false,
+          "work_units": 5,
+          "remaining_calls": 6
+        },
+        "process_score": 1.0
+      },
+      "parse_error": null
+    }
+  ],
+  "result": {
+    "id": "CU12-Q01",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "task_success": true,
+      "work_order_ended": true,
+      "success_and_optimal": true,
+      "minimum_total_calls": 7,
+      "actual_calls": 7,
+      "qualified_call_efficiency": 1.0,
+      "necessary_output_process_score": 1.0,
+      "new_required_outputs_completed": 6,
+      "new_required_outputs_total": 6,
+      "correct_submission": true,
+      "scrapped": false,
+      "terminal_cause": null,
+      "work_units_spent": 6,
+      "prefix_score_diagnostic": 1.0,
+      "prefix_correct_steps": 7,
+      "prefix_total_steps": 7,
+      "first_prefix_error_step": null,
+      "initial_spent_operations": [
+        "install_font",
+        "install_glyph",
+        "install_runtime",
+        "install_text"
+      ],
+      "episode_completed_operations": [
+        "install_layout",
+        "install_pdf",
+        "install_export",
+        "install_raster",
+        "install_screen",
+        "install_preview"
+      ]
+    },
+    "model_calls": 7,
+    "format_errors": 0
+  }
+}
