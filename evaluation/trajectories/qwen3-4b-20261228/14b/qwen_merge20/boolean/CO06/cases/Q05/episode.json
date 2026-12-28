@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v2/custom/codecs/dispatch_codec.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n# Merged Decision Procedure for Path Ownership\\n\\n## Priority Conditions\\n\\n1. **Condition a**:  \\n   If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (i.e., the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`), **assign `@example/payments`**.  \\n   - **Override**: No other condition takes precedence over this rule.  \\n   - **Example**: `sdk/tests/payments/v2/generated/file.py` → `@example/payments`.\\n\\n2. **Condition b**:  \\n   If the path starts with `sdk/tests/` **and** condition a is false:  \\n   - **Check for `generated` (c), `v2` (d), or `models` (e)** at any depth.  \\n     - If **any** of these are present → **`@example/sdk-tooling`**.  \\n     - If none are present → **`@example/core`**.  \\n   - **Example**: `sdk/tests/orders/v2/generated/file.py` → `@example/sdk-tooling`.  \\n   - **Example**: `sdk/tests/core/file.txt` → `@example/core`.\\n\\n3. **Non-Tests Paths (Condition b is false)**:  \\n   If the path does **not** start with `sdk/tests/` and condition a is false:  \\n   - **Check for combinations of conditions c, d, e, and f**:  \\n     - If **`v2` (d)** and **`.py` (f)** are both present → **`@example/payments`** (H05).  \\n     - If **`v2` (d)** or **`models` (e)** are present → **`@example/quality`** (H14).  \\n     - If **`generated` (c)** and **`models` (e)** are present → **`@example/core`** (H15).  \\n     - If **`models` (e)** and **`.py` (f)** are present → **`@example/core`** (H20).  \\n   - **Default**: If none of the above apply → **`@example/core`**.  \\n\\n---\\n\\n## Unresolved Conflicts\\n\\n1. **Conflict between H05 and H14**:  \\n   - **H05** suggests `v2` + `.py` → `@example/payments`.  \\n   - **H14** suggests `v2` or `models` → `@example/quality`.  \\n   - **Resolution**: Prioritize **H14** (explicit mention of `v2`/`models` overriding `payments`), but note this contradicts H05. Further data is needed.  \\n\\n2. **Conflict in Non-Tests Logic**:  \\n   - **H05** and **H14** provide conflicting mappings for `v2`-related paths.  \\n   - **H12** implies `v2` alone → `@example/payments`, but this is unconfirmed.  \\n\\n---\\n\\n## Instance-Specific Guidance\\n\\n- **Always prioritize condition a** (payments in `sdk/src/` or `sdk/tests/`).  \\n- **For `sdk/tests/` paths**, check for `generated`, `v2`, or `models` to assign to `@example/sdk-tooling`.  \\n- **For non-tests paths**, evaluate combinations of `v2`, `models`, and `.py` carefully, noting unresolved conflicts.  \\n- **Default to `@example/core`** only if no conditions apply.  \\n\\n---\\n\\n## Example Scenarios\\n\\n| Path | Label | Reason |\\n|------|-------|--------|\\n| `sdk/src/payments/v2/models/file.py` | `@example/payments` | Condition a is true. |\\n| `sdk/tests/orders/v2/generated/file.py` | `@example/sdk-tooling` | Condition b is true, and `generated`/`v2` are present. |\\n| `sdk/src/orders/v2/models/file.py` | `@example/quality` | Condition a is false; `v2` and `models` are present (H14). |\\n| `sdk/src/orders/v2/file.py` | `@example/payments` | Conflict: H05 suggests payments, H14 suggests quality. Use H14 unless clarified. |\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/sdk-tooling\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 443,
+        "prompt_tokens": 1485,
+        "total_tokens": 1928,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/sdk-tooling"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

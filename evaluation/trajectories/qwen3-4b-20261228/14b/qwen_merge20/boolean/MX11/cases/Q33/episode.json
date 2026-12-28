@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q33\", \"thread_id\": \"mail-balanced-Q33\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nThere is currently no workaround available for this request.\\nWe have not agreed on a delivery date or completion deadline for this request.\\n\\nThis is urgent. Please act immediately and reply as soon as possible.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n```markdown\\n# Merged Decision Procedure for Email Priority\\n\\n## **Core Conditions and Priority Mapping**\\nEvaluate the following conditions in **order**. The **first true condition** determines the priority. If **none** are true, use the **default (P3)**.\\n\\n1. **Condition 1 (P0):**  \\n   - **a (service failure)** OR **b (business impact)** OR **c (no workaround)** is **true**.  \\n   - **Example:** If any of these three facts are present, assign **P0** immediately.  \\n   - **Note:** This overrides deadlines (d) and sender urgency (e/f) unless explicitly contradicted by feedback (e.g., H07).\\n\\n2. **Condition 2 (P1):**  \\n   - **(b AND c) OR (d AND e)** is **true**.  \\n   - **Example:** If the customer's work is blocked (b) and no workaround exists (c), or there is a deadline (d) from an executive (e), assign **P1**.  \\n   - **Conflict Note:** H07 suggests **e (executive)** alone might trigger **P0**, but this contradicts the task structure. Proceed with the structured rule unless feedback confirms otherwise.\\n\\n3. **Condition 3 (P2):**  \\n   - **f (urgent request)** is **true**.  \\n   - **Example:** If the sender explicitly asks for urgent action, assign **P2**.  \\n   - **Conflict Note:** H03 and H13 indicate **f** alone may justify **P1**, but the task structure assigns **P2**. Clarify via feedback if this rule applies.\\n\\n## **Default (P3):**  \\n- If **none** of the above conditions are true, assign **P3**.\\n\\n---\\n\\n## **Key Exceptions and Conflicts**\\n- **Executive Status (e):**  \\n  - H07 suggests **e** alone (with d) may trigger **P0**, but this contradicts the task structure. Verify via feedback.  \\n  - H05 and H12 indicate **e** may override **a + b + c** if no deadline (d) or urgency (f) is present. Proceed with structured rule unless feedback confirms override.\\n\\n- **Deadline (d) and Urgency (f):**  \\n  - H09 confirms **d + e + f** → **P2**.  \\n  - H07 and H15 suggest **d + c** may trigger **P0**, but this is untested. Use structured rule unless feedback confirms.\\n\\n- **Workaround (c) and Business Impact (b):**  \\n  - H19 shows **b + ¬c + f** → **P3**, despite urgency. This suggests **c** (workaround) and **b** (impact) are critical for higher priority.\\n\\n---\\n\\n## **Instance-Specific Guidance**\\n- **Prioritize Condition 1 (a, b, c)** first. If true, assign **P0**.  \\n- **If Condition 1 is false**, check for **(b AND c) OR (d AND e)** (Condition 2). Assign **P1** if true.  \\n- **If Condition 2 is false**, check for **f** (Condition 3). Assign **P2** if true.  \\n- **Default to P3** otherwise.  \\n\\n- **Unresolved Conflicts:**  \\n  - **e (executive)** may override structured rules (e.g., H07). Clarify via feedback.  \\n  - **d + c** (deadline + no workaround) may trigger **P0** (H15), but this is untested. Proceed with structured rule unless confirmed.\\n```\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 403,
+        "prompt_tokens": 1435,
+        "total_tokens": 1838,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q33",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q33",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q33",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

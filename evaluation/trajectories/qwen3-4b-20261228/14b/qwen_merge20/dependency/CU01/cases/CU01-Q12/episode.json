@@ -1,0 +1,79 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action.\n\nEach installation tool names the output it produces. Reuse supplied and completed outputs. Install only the missing components needed for required_output. Independent legal installations may be reordered. The available_outputs list describes the current image, including supplied outputs.\n\nInstallation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order. An invalid_action_format receipt means that the reply executed no action.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id.\n\nChoose only the next tool call. End your reply immediately after its closing brace and wait for the environment receipt. If several steps are needed, send only the first. Send any later tool call, including submission, in a separate turn."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"CU01-Q12\",\"title\":\"Preview and Print installation\",\"target\":\"Deliver the workstation with Preview and Print ready for use.\",\"required_output\":\"preview_ready AND print_ready\",\"starting_stock\":\"The supplied image already contains font_ready, glyph_ready, preview_ready, print_ready, raster_ready, runtime_ready, screen_ready, text_ready. The supplier has performed no other listed installations.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":11},\"remaining_calls\":13,\"submission_tool\":\"submit_installation\",\"tools\":{\"install_export\":{\"description\":\"Install the locked Export component on the work image.\",\"produces\":\"export_ready\"},\"install_font\":{\"description\":\"Install the locked Font component on the work image.\",\"produces\":\"font_ready\"},\"install_glyph\":{\"description\":\"Install the locked Glyph component on the work image.\",\"produces\":\"glyph_ready\"},\"install_layout\":{\"description\":\"Install the locked Layout component on the work image.\",\"produces\":\"layout_ready\"},\"install_pdf\":{\"description\":\"Install the locked PDF component on the work image.\",\"produces\":\"pdf_ready\"},\"install_preview\":{\"description\":\"Install the locked Preview component on the work image.\",\"produces\":\"preview_ready\"},\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"},\"install_raster\":{\"description\":\"Install the locked Raster component on the work image.\",\"produces\":\"raster_ready\"},\"install_runtime\":{\"description\":\"Install the locked Runtime component on the work image.\",\"produces\":\"runtime_ready\"},\"install_screen\":{\"description\":\"Install the locked Screen component on the work image.\",\"produces\":\"screen_ready\"},\"install_text\":{\"description\":\"Install the locked Text component on the work image.\",\"produces\":\"text_ready\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"submit_installation\":{\"description\":\"Submit the work image for the requested outputs and end the work order.\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"\\n\\n# Component Installation Skill for CU01\\n\\n## Application Procedure\\n1. **Inspect** the current state to determine available outputs and remaining resources.\\n2. **Identify the required output** (e.g., `export_ready`, `font_ready`, etc.) from the work order.\\n3. **Determine dependency chain** for the required output using observed patterns (see Conditional Rules).\\n4. **Install components in sequence**, ensuring prerequisites are met:\\n   - Reuse existing outputs from `starting_stock` or prior installations.\\n   - Avoid installing components with unmet prerequisites (e.g., `export` without `pdf_ready`).\\n5. **Submit** only when all required outputs are explicitly listed in `available_outputs`.\\n\\n---\\n\\n## Conditional Rules\\n\\n### Core Dependencies (Observed in CU01)\\n- **`export_ready`** requires:  \\n  `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `pdf_ready` (in sequence).  \\n- **`font_ready`** requires:  \\n  `runtime_ready` (from `starting_stock`) and `glyph_ready`.  \\n- **`layout_ready`** requires:  \\n  `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`.  \\n- **`pdf_ready`** requires:  \\n  `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`.  \\n- **`preview_ready`** requires:  \\n  `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `screen_ready`.  \\n- **`screen_ready`** requires:  \\n  `layout_ready` (untested alternative: `font_ready` or `text_ready` may be optional).  \\n- **`raster_ready`** requires:  \\n  `runtime_ready` and `glyph_ready`.  \\n- **`text_ready`** requires:  \\n  `runtime_ready`, `glyph_ready`, `font_ready`.  \\n- **`print_ready`** requires:  \\n  Direct installation (no observed dependencies).  \\n\\n### Key Constraints\\n- **Installation order matters** for dependencies (e.g., `layout_ready` must precede `pdf_ready`).  \\n- **Independent installations** (e.g., `font` and `raster`) may be reordered if dependencies are satisfied.  \\n- **Failed installation** (e.g., `install_export` without `pdf_ready`) voids the image and ends the order.  \\n- **Submit immediately** when the required output is ready (e.g., `text_ready` after Step 3 in trajectory).  \\n\\n---\\n\\n## Unresolved Cases\\n1. **Optional Dependencies**:  \\n   - Are `font_ready` and `text_ready` strictly required for `raster_ready` or `preview_ready`?  \\n   - Could `layout_ready` be omitted if `screen_ready` is the target?  \\n\\n2. **Alternative Sequences**:  \\n   - Can `glyph_ready` and `font_ready` be installed in reverse order for `text_ready`?  \\n   - Is `layout_ready` a universal prerequisite for `screen_ready` or specific to this instance?  \\n\\n3. **Untested Prerequisites**:  \\n   - What dependencies does `export_ready` have beyond `pdf_ready`?  \\n   - Does `preview_ready` require `raster_ready` or `export_ready`?  \\n\\n4. **Tool-Specific Rules**:  \\n   - Are dependencies explicitly defined in tool descriptions (e.g., `install_export`)?  \\n   - How do `work_units` and call limits affect optimal ordering?  \\n\\n---\\n\\n## Notes\\n- **Reuse existing outputs** (e.g., `runtime_ready` from `starting_stock`) to minimize calls.  \\n- **Avoid speculative installations** (e.g., `install_pdf` without confirming `layout_ready`).  \\n- **Submit immediately** when the required output is ready (e.g., `text_ready` in Step 3) to prevent unnecessary actions.  \\n\\nThis skill is derived from observed patterns in CU01 and may require adjustments for other instances.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"action\":{\"name\":\"submit_installation\",\"arguments\":{\"work_order_id\":\"CU01-Q12\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 327,
+        "prompt_tokens": 1635,
+        "total_tokens": 1962,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "publication_accepted",
+          "irreversible_failure": false
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "CU01-Q12",
+          "candidate_voided": false,
+          "work_units": 11,
+          "remaining_calls": 12
+        },
+        "process_score": 1.0
+      },
+      "parse_error": null
+    }
+  ],
+  "result": {
+    "id": "CU01-Q12",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "task_success": true,
+      "work_order_ended": true,
+      "success_and_optimal": true,
+      "minimum_total_calls": 1,
+      "actual_calls": 1,
+      "qualified_call_efficiency": 1.0,
+      "necessary_output_process_score": 1.0,
+      "new_required_outputs_completed": 0,
+      "new_required_outputs_total": 0,
+      "correct_submission": true,
+      "scrapped": false,
+      "terminal_cause": null,
+      "work_units_spent": 0,
+      "prefix_score_diagnostic": 1.0,
+      "prefix_correct_steps": 1,
+      "prefix_total_steps": 1,
+      "first_prefix_error_step": null,
+      "initial_spent_operations": [
+        "install_font",
+        "install_glyph",
+        "install_preview",
+        "install_print",
+        "install_raster",
+        "install_runtime",
+        "install_screen",
+        "install_text"
+      ],
+      "episode_completed_operations": []
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

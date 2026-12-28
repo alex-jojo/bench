@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v1/custom/models/dispatch.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n### Reusable Skill for Team Assignment\\n\\n**Rule:**  \\nIf the file path starts with `sdk/tests/` **and** the filename ends with `.py`, assign to `@example/quality`.  \\nIf the file path contains `generated`, `v2`, or `models` **anywhere** in the path, assign to `@example/sdk-tooling`.  \\nOtherwise, if the file path starts with `sdk/src/payments/`, assign to `@example/payments`.  \\nDefault to `@example/core`.\\n\\n**Supporting Trajectories:**  \\n- **@example/quality**: H06, H08, H11, H14, H18 (paths start with `sdk/tests/` and end with `.py`).  \\n- **@example/sdk-tooling**: H07, H09, H10, H16 (paths include `generated`, `v2`, or `models`).  \\n- **@example/payments**: H02, H12, H17 (paths start with `sdk/src/payments/` or have `codecs` in `payments`).  \\n- **@example/core**: H17 (fallback for cases not matching other rules).  \\n\\n**Unresolved Alternatives:**  \\n- Paths in `sdk/src/` without `payments` (e.g., H12) may require deeper inspection of directory structure or filename keywords.  \\n- Files in `models` with `.py` extensions (e.g., H05, H17) may conflict with `@example/sdk-tooling` or `@example/payments` depending on context.  \\n\\n**Instance-Specific Guidance:**  \\n- Prioritize `@example/quality` for test files in `sdk/tests/` ending with `.py`.  \\n- Use `@example/sdk-tooling` for files involving `generated`, `v2`, or `models` directories.  \\n- Default to `@example/core` for all other cases unless `sdk/src/payments/` is explicitly present.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/sdk-tooling\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 474,
+        "prompt_tokens": 935,
+        "total_tokens": 1409,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/sdk-tooling"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q09",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

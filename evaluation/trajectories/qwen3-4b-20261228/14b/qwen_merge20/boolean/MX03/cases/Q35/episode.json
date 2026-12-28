@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q35\", \"thread_id\": \"mail-balanced-Q35\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nWe have verified that a workaround is available for this request.\\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\\n\\nThis is urgent. Please act immediately and reply as soon as possible.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n# Merged Priority Decision Procedure\\n\\n## **Ordered Conditions & Priority Mapping**\\n1. **Condition 1 (P0):**  \\n   - **a (service failure) AND b (business impact) AND c (no workaround)**  \\n   - **OR**  \\n   - **a (service failure) AND f (explicit urgency)**  \\n   - **OR**  \\n   - **e (executive sender) AND f (explicit urgency)**  \\n   - **OR**  \\n   - **a (service failure) AND c (no workaround)**  \\n\\n   *→ Priority: P0*  \\n   *Reason:* Service failure + business impact/no workaround (H08, H11, H16). Executive + urgency (H12, H19). Service failure + no workaround (H11).  \\n\\n---\\n\\n2. **Condition 2 (P1):**  \\n   - **c (no workaround) AND d (deadline)**  \\n   - **OR**  \\n   - **d (deadline) AND (e (executive) OR f (explicit urgency))**  \\n\\n   *→ Priority: P1*  \\n   *Reason:* Deadline + no workaround (H14, H18). Deadline + executive/urgency (H06, H17).  \\n\\n---\\n\\n3. **Condition 3 (P2):**  \\n   - **e (executive sender) OR f (explicit urgency)**  \\n   - *Only if Condition 1 and 2 are false*  \\n\\n   *→ Priority: P2*  \\n   *Reason:* Executive/urgency without higher urgency triggers (H01, H09, H18).  \\n\\n---\\n\\n## **Default Priority (P3):**  \\n- If none of the above conditions are met.  \\n- *Example:* No service failure, no deadline, no urgency, and non-executive sender (H04, H15).  \\n\\n---\\n\\n## **Key Conflicts & Exceptions**\\n- **H08 vs. H13:**  \\n  - **a, b, c** → P0 (H08) vs. **a, b, c, d** → P2 (H13).  \\n  - *Resolution:* If **a, b, c** are true, **P0** applies. If **d** is also true, it may override (H13). Further data needed.  \\n\\n- **H11 vs. H18:**  \\n  - **a, c** → P0 (H11) vs. **a, c** (no b) → P3 (H18).  \\n  - *Resolution:* **a, c** alone may trigger **P0** (H11), but H18’s structure (a AND b) is ambiguous.  \\n\\n- **H01 vs. H18:**  \\n  - **e AND f** → P1 (H01) vs. **e OR f** → P2 (H18).  \\n  - *Resolution:* Executive + urgency may trigger **P0** (H12, H19) or **P1** (H01) depending on other factors.  \\n\\n---\\n\\n## **Instance-Specific Guidance**\\n- **Prioritize Condition 1 first:** Service failure + business impact/no workaround → **P0**.  \\n- **If Condition 1 fails:** Check **deadline + workaround** or **deadline + executive/urgency** → **P1**.  \\n- **If Condition 2 fails:** Check **executive/urgency** → **P2**.  \\n- **Default to P3** if no conditions apply.  \\n\\n**Note:** Conflicts in condition precedence (e.g., H13, H11) require additional validation. Use this rule as a provisional framework.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 741,
+        "prompt_tokens": 1483,
+        "total_tokens": 2224,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q35",
+        "terminal": true,
+        "label_correct": true,
+        "task_success": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q35",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "prediction": {
+        "email_id": "Q35",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

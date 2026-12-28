@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n# Skill for Future Cases: Promotion Decision Procedure\\n\\n## **Conditions and Labels Mapping**\\nBased on the task definition and historical observations, the three conditions and their associated promotions are structured as follows:\\n\\n1. **Condition 1**: `a AND d` (First order **and** subtotal ≥ CNY 200) → **\\\"Double points\\\"**  \\n   - Supported by H01, H10, H15, H17.  \\n   - Overrides other promotions if true.  \\n\\n2. **Condition 2**: `b AND c` (Member **and** app order) → **\\\"CNY 20 off\\\"**  \\n   - Confirmed in H13, H08, H15.  \\n   - Overrides \\\"Double points\\\" if true (H15).  \\n\\n3. **Condition 3**: `e OR f` (Store-brand item **or** weekend order) → **\\\"Free shipping\\\"**  \\n   - Validated in H04, H05, H18, H20.  \\n   - Overrides earlier conditions if true (H04, H05).  \\n\\n---\\n\\n## **Decision Procedure**\\nEvaluate the conditions in **order** (Condition 1 → 2 → 3). Apply the **first true condition**. If all are false, use the **default**: **\\\"No promotion\\\"**.\\n\\n### **Step-by-Step Evaluation**\\n1. **Check Condition 1**:  \\n   - If `a` (first order) **and** `d` (subtotal ≥ CNY 200) are true → apply **\\\"Double points\\\"**.  \\n   - **Example**: H10 (a=true, d=true) → \\\"Double points\\\".  \\n\\n2. **If Condition 1 is false**, check **Condition 2**:  \\n   - If `b` (member) **and** `c` (app order) are true → apply **\\\"CNY 20 off\\\"**.  \\n   - **Example**: H13 (b=true, c=true) → \\\"CNY 20 off\\\".  \\n\\n3. **If Condition 2 is false**, check **Condition 3**:  \\n   - If `e` (store-brand item) **or** `f` (weekend order) is true → apply **\\\"Free shipping\\\"**.  \\n   - **Example**: H04 (f=true) → \\\"Free shipping\\\".  \\n\\n4. **If all conditions are false**, apply **\\\"No promotion\\\"**.  \\n   - **Example**: H07 (d=true but other facts false) → \\\"No promotion\\\".  \\n\\n---\\n\\n## **Key Conflicts and Notes**\\n- **Conflict**: H02 claims `a` alone triggers \\\"Double points\\\", but Condition 1 requires `a AND d`.  \\n  - **Resolution**: If `d` is false, Condition 1 is false, and the default applies unless another condition (e.g., `a` alone) is explicitly part of Condition 1. However, the task requires each fact to be used once across conditions. Thus, `a` cannot be used in both Condition 1 (a AND d) and another condition. This discrepancy suggests a possible misalignment in historical data.  \\n  - **Guidance**: If `a` is true and `d` is false, prioritize checking if `a` alone is part of a different condition (not supported by current evidence).  \\n\\n- **Conflict**: H08 and H13 both link `b AND c` to \\\"CNY 20 off\\\", but H08 also involves `f` (weekend).  \\n  - **Resolution**: Condition 2 is explicitly `b AND c`, and `f` is reserved for Condition 3 (`e OR f`).  \\n\\n- **Unresolved**: Whether `e` (store-brand item) alone or with other facts can trigger \\\"Free shipping\\\" (H01, H19).  \\n  - **Guidance**: Test `e` in Condition 3 (`e OR f`) even if `f` is false.  \\n\\n---\\n\\n## **Instance-Specific Guidance**\\n- **Prioritize Conditions**:  \\n  - Always evaluate **Condition 1 (a AND d)** first, as it directly ties to the first order and subtotal.  \\n  - If `a` is true but `d` is false, proceed to **Condition 2 (b AND c)**.  \\n  - If `b` or `c` is false, check **Condition 3 (e OR f)**.  \\n\\n- **Avoid Assumptions**:  \\n  - Do not assume \\\"Double points\\\" applies if `a` is true but `d` is false (H02).  \\n  - Do not assume \\\"CNY 20 off\\\" applies unless `b AND c` are explicitly true (H08, H13).  \\n\\n- **Test Edge Cases**:  \\n  - If `f` is true (weekend), apply **\\\"Free shipping\\\"** immediately (H04, H05).  \\n  - If `e` is true (store-brand item), it may override other promotions (H18).  \\n\\n---\\n\\n## **Cited Trajectories**\\n- **H01**: Confirmed `a AND d` → \\\"Double points\\\".  \\n- **H04**: Confirmed `f` → \\\"Free shipping\\\".  \\n- **H13**: Confirmed `b AND c` → \\\"CNY 20 off\\\".  \\n- **H15**: Confirmed `b AND c` overrides `a AND d`.  \\n- **H07**: Default \\\"No promotion\\\" when all conditions are false.  \\n\\n--- \\n\\n**Unresolved**: Whether `a` alone (without `d`) or `d` alone can trigger promotions (e.g., \\\"Double points\\\" or \\\"Free shipping\\\"). Future data is needed to clarify.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Double points\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 608,
+        "prompt_tokens": 1760,
+        "total_tokens": 2368,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Double points"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q08",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

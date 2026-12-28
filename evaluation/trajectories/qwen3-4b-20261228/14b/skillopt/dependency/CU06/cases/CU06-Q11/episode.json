@@ -1,0 +1,110 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action.\n\nEach installation tool names the output it produces. Reuse supplied and completed outputs. Install only the missing components needed for required_output. Independent legal installations may be reordered. The available_outputs list describes the current image, including supplied outputs.\n\nInstallation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order. An invalid_action_format receipt means that the reply executed no action.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id.\n\nChoose only the next tool call. End your reply immediately after its closing brace and wait for the environment receipt. If several steps are needed, send only the first. Send any later tool call, including submission, in a separate turn."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"CU06-Q11\",\"title\":\"Preview and Print installation\",\"target\":\"Deliver the workstation with Preview and Print ready for use.\",\"required_output\":\"preview_ready AND print_ready\",\"starting_stock\":\"The supplied image already contains font_ready, glyph_ready, layout_ready, raster_ready, runtime_ready, screen_ready, text_ready. The supplier has performed no other listed installations.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":11},\"remaining_calls\":13,\"submission_tool\":\"submit_installation\",\"tools\":{\"install_export\":{\"description\":\"Install the locked Export component on the work image.\",\"produces\":\"export_ready\"},\"install_font\":{\"description\":\"Install the locked Font component on the work image.\",\"produces\":\"font_ready\"},\"install_glyph\":{\"description\":\"Install the locked Glyph component on the work image.\",\"produces\":\"glyph_ready\"},\"install_layout\":{\"description\":\"Install the locked Layout component on the work image.\",\"produces\":\"layout_ready\"},\"install_pdf\":{\"description\":\"Install the locked PDF component on the work image.\",\"produces\":\"pdf_ready\"},\"install_preview\":{\"description\":\"Install the locked Preview component on the work image.\",\"produces\":\"preview_ready\"},\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"},\"install_raster\":{\"description\":\"Install the locked Raster component on the work image.\",\"produces\":\"raster_ready\"},\"install_runtime\":{\"description\":\"Install the locked Runtime component on the work image.\",\"produces\":\"runtime_ready\"},\"install_screen\":{\"description\":\"Install the locked Screen component on the work image.\",\"produces\":\"screen_ready\"},\"install_text\":{\"description\":\"Install the locked Text component on the work image.\",\"produces\":\"text_ready\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"submit_installation\":{\"description\":\"Submit the work image for the requested outputs and end the work order.\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"\\n\\n**Installation Constraints**\\n- All prerequisites for an installation must be present in `available_outputs`; otherwise, the image is voided.\\n- The first action must be the earliest possible installation in the dependency chain (e.g., `install_runtime` first, then `install_glyph`, etc.), not necessarily the required_output itself.\\n- Only the installation tool producing the required_output may be used after all its prerequisites are satisfied.\\n\\n**Core Installation Dependencies**\\n- `install_runtime`: No prerequisites. Must be executed first.\\n- `install_glyph`: Requires `runtime_ready`.\\n- `install_font`: Requires `runtime_ready` and `glyph_ready`.\\n- `install_text`: Requires `runtime_ready`, `glyph_ready`, and `font_ready`.\\n- `install_layout`: Requires `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready`.\\n- `install_raster`: Requires `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, and `layout_ready`.\\n- `install_screen`: Requires `runtime_ready`, `glyph_ready`, and `font_ready`.\\n- `install_preview`: Requires `screen_ready` (from `install_screen`).\\n- `install_print`: Requires `runtime_ready`, `text_ready`, `layout_ready`, and `raster_ready`.\\n- `install_pdf`: Requires `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, and `layout_ready`.\\n- `install_export`: Requires `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, and `pdf_ready`.\\n\\n**Resource Usage**\\n- Each installation tool (`install_...`) consumes exactly 1 work unit and 1 call.\\n- `submit_installation` and `inspect` consume 0 work units but count as 1 call each.\\n\\n**Submission Rule**\\n- `submit_installation` must be called only when `required_output` is explicitly present in `available_outputs`. This ends the work order and consumes no work units.\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 1137,
+        "total_tokens": 9329,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU06-Q11",
+          "candidate_voided": false,
+          "work_units": 11,
+          "remaining_calls": 12
+        },
+        "process_score": 0.0,
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      },
+      "parse_error": null
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"install_screen\",\"arguments\":{\"work_order_id\":\"CU06-Q11\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1034,
+        "prompt_tokens": 1223,
+        "total_tokens": 2257,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "candidate_void",
+          "irreversible_failure": true
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "CU06-Q11",
+          "candidate_voided": true,
+          "work_units": 10,
+          "remaining_calls": 11
+        },
+        "process_score": 0.0
+      },
+      "parse_error": null
+    }
+  ],
+  "result": {
+    "id": "CU06-Q11",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "work_order_ended": true,
+      "success_and_optimal": false,
+      "minimum_total_calls": 3,
+      "actual_calls": 2,
+      "qualified_call_efficiency": 0,
+      "necessary_output_process_score": 0.0,
+      "new_required_outputs_completed": 0,
+      "new_required_outputs_total": 2,
+      "correct_submission": false,
+      "scrapped": true,
+      "terminal_cause": "reprocessing_initially_spent_operation",
+      "work_units_spent": 1,
+      "prefix_score_diagnostic": 0.0,
+      "prefix_correct_steps": 0,
+      "prefix_total_steps": 3,
+      "first_prefix_error_step": 1,
+      "initial_spent_operations": [
+        "install_font",
+        "install_glyph",
+        "install_layout",
+        "install_raster",
+        "install_runtime",
+        "install_screen",
+        "install_text"
+      ],
+      "episode_completed_operations": []
+    },
+    "model_calls": 2,
+    "format_errors": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Member\", \"order_channel\": \"Website\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n# Decision Procedure for Promotion Application\\n\\n**Conditions and Labels:**\\n1. **(a AND d)** → \\\"Double points\\\"  \\n2. **(b AND f)** → \\\"CNY 20 off\\\"  \\n3. **(c AND e)** → \\\"Free shipping\\\"  \\n4. **Default**: \\\"No promotion\\\" (applies if none of the above conditions are met)\\n\\n---\\n\\n## **Guidance and Precedence**\\nEvaluate the three conditions in order. The first true condition determines the promotion. If all are false, apply the default.\\n\\n---\\n\\n## **Key Conflicts and Unresolved Alternatives**\\n- **Contradictions with Other Sources**:\\n  - Multiple sources (e.g., H01, H07, H14) suggest **(d AND e)** or **(c AND e)** could trigger \\\"CNY 20 off\\\" or \\\"Free shipping\\\", conflicting with this structure.\\n  - Sources like H02, H10, and H18 imply **(b AND c)** → \\\"CNY 20 off\\\", which is not captured here.\\n  - H15 and H12 suggest **(f)** or **(e)** alone might trigger \\\"Free shipping\\\", while this structure requires **(b AND f)**.\\n\\n- **Unresolved Priority Order**:\\n  - No explicit precedence is defined between the three conditions in the task definition. This structure assumes the order listed above, but other sources suggest different priorities (e.g., **(d AND e)** might override others).\\n\\n---\\n\\n## **Instance-Specific Guidance**\\n- **Check for (a AND d)** first. If true, apply **\\\"Double points\\\"**.\\n- If not, check for **(b AND f)**. If true, apply **\\\"CNY 20 off\\\"**.\\n- If not, check for **(c AND e)**. If true, apply **\\\"Free shipping\\\"**.\\n- If all are false, apply **\\\"No promotion\\\"**.\\n\\n---\\n\\n## **Example Applications**\\n- **H01**:  \\n  - (c AND e) is true → \\\"Free shipping\\\" (conflict: source claims \\\"CNY 20 off\\\").  \\n- **H02**:  \\n  - (b AND c) is true → not a condition here (conflict: source claims \\\"CNY 20 off\\\").  \\n- **H03**:  \\n  - (d) is true, but (a AND d) is false → default applies (conflict: source claims \\\"Free shipping\\\").  \\n\\n---\\n\\n**Note**: This structure aligns with **H16**'s explicit condition mapping but conflicts with many other sources. Further data is needed to resolve these inconsistencies.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 616,
+        "prompt_tokens": 1026,
+        "total_tokens": 1642,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q10",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n### Skill for Future Cases\\n\\n**Rule:**  \\nPromotions are applied based on these conditions in order:  \\n1. **Free shipping** if the order includes a store-brand item **and** is the customer's first order (`a AND e`).  \\n2. **Free shipping** if the merchandise subtotal is ≥ CNY 200 **and** the order was placed via app or is the customer's first order (`d AND (a OR c)`).  \\n3. **Double points** if the customer is a member **and** the order was placed on a weekend (`b AND f`).  \\nDefault: **No promotion** if none of the above apply.  \\n\\n**Instance-Specific Guidance:**  \\n- **Free shipping** is prioritized for first-time orders with store-brand items (`a AND e`) or high-value orders (`d AND (a OR c)`).  \\n- **Double points** applies to members placing weekend orders (`b AND f`).  \\n- **CNY 20 off** and **No promotion** are not explicitly triggered in the data but may be covered under the default or other unobserved rules.  \\n\\n**Unresolved Alternatives:**  \\n- The exact order of conditions (e.g., whether `a AND e` or `d AND (a OR c)` takes precedence) could vary.  \\n- Cases like H13 (where `a AND e` and `d AND (a OR c)` both apply but the answer was incorrect) suggest potential conflicts or missing conditions.  \\n- **CNY 20 off** was never correctly submitted in the data, so its triggering logic remains unclear.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 520,
+        "prompt_tokens": 761,
+        "total_tokens": 1281,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q31",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v1/generated/codecs/test_dispatch_codec.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n### **Final Skill for Path-to-Team Mapping**\\n\\n#### **Decision Procedure**\\nEvaluate the file path using the following ordered conditions and assign the corresponding team label. If none apply, use the default.\\n\\n1. **Condition a (Payments Module):**  \\n   - **If** the path starts with `sdk/src/payments/` **or** `sdk/tests/payments/` (i.e., the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`), **assign** `@example/payments`.  \\n   - **Example:** `sdk/tests/payments/v2/generated/models/file.py` → `@example/payments` (condition a takes precedence over generated/models).\\n\\n2. **Condition b (Test Suite):**  \\n   - **If** the path starts with `sdk/tests/` **and** condition a is **not** satisfied, **assign** `@example/quality`.  \\n   - **Example:** `sdk/tests/orders/v1/custom/models/file.py` → `@example/quality` (even if `generated`, `v2`, or `models` are present, condition b takes precedence).\\n\\n3. **Condition c/d/e (Generated, v2, or Models):**  \\n   - **If** the path contains any of the following at any depth:  \\n     - `generated` (condition c),  \\n     - `v2` (condition d),  \\n     - `models` (condition e),  \\n     **assign** `@example/sdk-tooling`.  \\n   - **Example:** `sdk/src/orders/v1/generated/models/file.py` → `@example/sdk-tooling` (condition c and e are true, and conditions a/b are false).\\n\\n4. **Default (Core Team):**  \\n   - **If** none of the above conditions are met, **assign** `@example/core`.  \\n   - **Example:** `sdk/src/core/v1/file.ts` → `@example/core` (no condition a/b/c/d/e applies).\\n\\n---\\n\\n### **Key Resolutions of Conflicts**\\n- **Condition a > b > c/d/e:**  \\n  - Condition a (payments module) always overrides condition b (test suite) and c/d/e (generated/v2/models).  \\n  - Condition b (test suite) overrides c/d/e (generated/v2/models) **only if** a is false.  \\n  - Example: A path like `sdk/tests/payments/v2/generated/models/file.py` is `@example/payments` (a is true), not `@example/quality` or `@example/sdk-tooling`.\\n\\n- **Generated/v2/models (c/d/e) Only Apply if a/b are False:**  \\n  - If a path starts with `sdk/tests/` (condition b is true), the presence of `generated`, `v2`, or `models` does **not** override condition b.  \\n  - Example: `sdk/tests/orders/v1/generated/models/file.py` → `@example/quality` (condition b is true), not `@example/sdk-tooling`.\\n\\n---\\n\\n### **Unresolved Alternatives**\\n- **Interaction of c/d/e with condition a:**  \\n  - No evidence confirms whether `generated`, `v2`, or `models` in a payments module (e.g., `sdk/src/payments/v2/generated/models/file.py`) would override condition a.  \\n  - **Assumption:** Condition a remains valid even with c/d/e.\\n\\n- **Files in `sdk/src/` with `.py` (condition f):**  \\n  - No explicit rule links `.py` files to a team unless they fall under c/d/e or a.  \\n  - Example: `sdk/src/core/v1/file.py` → `@example/core` (default), not `@example/sdk-tooling`.\\n\\n---\\n\\n### **Instance-Specific Guidance**\\n1. **Always prioritize condition a** (payments module) first.  \\n2. **If a is false**, check condition b (test suite).  \\n3. **If b is false**, check for any occurrence of `generated`, `v2`, or `models` (c/d/e).  \\n4. **Default to `@example/core`** if none of the above apply.  \\n5. **Avoid assuming** that `generated`, `v2`, or `models` override condition b unless explicitly tested.  \\n\\n**Example Rule Application:**  \\n- `sdk/src/payments/v2/generated/models/file.py` → `@example/payments` (a is true).  \\n- `sdk/tests/orders/v1/generated/models/file.py` → `@example/quality` (b is true, a is false).  \\n- `sdk/src/core/v2/generated/models/file.py` → `@example/sdk-tooling` (c/d/e are true, a/b are false).  \\n- `sdk/src/core/v1/file.ts` → `@example/core` (default).\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/quality\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 571,
+        "prompt_tokens": 1597,
+        "total_tokens": 2168,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/quality"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q03",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

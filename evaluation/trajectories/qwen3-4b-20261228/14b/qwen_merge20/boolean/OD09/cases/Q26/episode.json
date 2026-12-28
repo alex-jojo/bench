@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n# Decision Procedure for Promotion Application\\n\\n## **Ordered Conditions and Default**\\nEvaluate the following conditions in sequence. The first true condition determines the promotion. If none apply, use the default \\\"No promotion\\\".\\n\\n---\\n\\n### **Condition 1:**  \\n**`b AND c`** (Member and App Channel)  \\n→ **\\\"Double points\\\"**  \\n- Supported by: H01, H17, H20  \\n- Confirmed in scenarios where membership and app usage are both true, overriding other conditions.  \\n\\n---\\n\\n### **Condition 2:**  \\n**`d AND f`** (Subtotal ≥ CNY 200 and Weekend Order)  \\n→ **\\\"CNY 20 off\\\"**  \\n- Supported by: H08, H16  \\n- Confirmed when subtotal and weekend order are true, even if other facts (e.g., `b`, `c`) are false.  \\n\\n---\\n\\n### **Condition 3:**  \\n**`a AND d`** (First Order and Subtotal ≥ CNY 200)  \\n→ **\\\"CNY 20 off\\\"**  \\n- Supported by: H03  \\n- Confirmed in cases where first-time ordering and sufficient subtotal apply.  \\n\\n---\\n\\n### **Default:**  \\nIf none of the above conditions are met:  \\n→ **\\\"No promotion\\\"**  \\n\\n---\\n\\n## **Instance-Specific Guidance**  \\n1. **Prioritize `b AND c`** first, as it directly triggers \\\"Double points\\\" and overrides other conditions (e.g., H01, H20).  \\n2. If `b AND c` is false, check **`d AND f`** next for \\\"CNY 20 off\\\" (H08, H16).  \\n3. If `d AND f` is false, check **`a AND d`** for \\\"CNY 20 off\\\" (H03).  \\n4. Avoid assuming \\\"Free shipping\\\" applies unless `e AND f` is explicitly true (not confirmed in any source).  \\n\\n---\\n\\n## **Unresolved Conflicts**  \\n- **Contradictory mappings for `d`**:  \\n  - Some sources (H16, H19) suggest `d` alone or with `f` triggers \\\"CNY 20 off\\\", while others (H19) imply `d` alone triggers \\\"Double points\\\".  \\n  - Resolution: The condition `d AND f` (Condition 2) is prioritized over `d` alone, aligning with H08 and H16.  \\n\\n- **Role of `b AND d`**:  \\n  - H11/H12 suggest `b AND d` → \\\"Double points\\\", while H14 suggests `b AND d` → \\\"CNY 20 off\\\".  \\n  - Resolution: This conflict remains unresolved; future data will clarify whether `b AND d` maps to \\\"Double points\\\" or \\\"CNY 20 off\\\".  \\n\\n---\\n\\n## **Example Evaluation**  \\n**Scenario**:  \\n- `b = true`, `c = true`, `d = false`, `f = true`  \\n- **Condition 1** (`b AND c`) is **true** → **\\\"Double points\\\"** applied.  \\n\\n**Scenario**:  \\n- `b = false`, `c = false`, `d = true`, `f = true`  \\n- **Condition 1** is false.  \\n- **Condition 2** (`d AND f`) is **true** → **\\\"CNY 20 off\\\"** applied.  \\n\\n**Scenario**:  \\n- `a = true`, `d = true`, `f = false`  \\n- **Condition 1** is false.  \\n- **Condition 2** is false.  \\n- **Condition 3** (`a AND d`) is **true** → **\\\"CNY 20 off\\\"** applied.  \\n\\n--- \\n\\n## **Key Takeaway**  \\nThe conditions are ordered to prioritize membership and app usage first, followed by subtotal and weekend, then first-order status. Conflicts in `d` and `b AND d` mappings require further validation.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"No promotion\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 639,
+        "prompt_tokens": 1388,
+        "total_tokens": 2027,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "No promotion"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q26",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

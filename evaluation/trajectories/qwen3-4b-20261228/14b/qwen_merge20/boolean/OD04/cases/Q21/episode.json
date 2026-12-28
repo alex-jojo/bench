@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n# Combined Decision Procedure for Promotion Application\\n\\n## **Structured Conditions and Labels**\\nThe three conditions and their corresponding promotions are defined as follows, using all six facts exactly once across the conditions:\\n\\n1. **Condition 1**: `a AND b` (First order + Member) → **\\\"Double points\\\"**  \\n   - Supported by H01, H04, H08, H19.  \\n   - Overrides other conditions if true.  \\n\\n2. **Condition 2**: `c AND e` (App order + Store-brand item) → **\\\"CNY 20 off\\\"**  \\n   - Supported by H07, H14.  \\n   - Conflicts with H12 (which maps `e AND f` to \\\"Free shipping\\\") but is prioritized here.  \\n\\n3. **Condition 3**: `d AND f` (Subtotal ≥ CNY200 + Weekend order) → **\\\"Free shipping\\\"**  \\n   - Supported by H09, H12, H15, H20.  \\n\\n## **Evaluation Order and Default**\\n- Evaluate conditions **in sequence**:  \\n  - If **Condition 1** is true, apply **\\\"Double points\\\"**.  \\n  - If **Condition 2** is true, apply **\\\"CNY 20 off\\\"**.  \\n  - If **Condition 3** is true, apply **\\\"Free shipping\\\"**.  \\n- If **none** of the conditions are met, apply the **default**: **\\\"No promotion\\\"**.\\n\\n---\\n\\n## **Instance-Specific Guidance and Conflicts**\\n\\n### **Key Conflicts and Resolutions**\\n1. **H02 (a AND d → \\\"CNY 20 off\\\")**  \\n   - **Conflict**: Does not align with the above structure (Condition 2 requires `c AND e`).  \\n   - **Resolution**: Assume `c` or `e` is false in H02, making Condition 2 inapplicable. Default applies unless another condition is met.\\n\\n2. **H07 (d AND e → \\\"CNY 20 off\\\")**  \\n   - **Conflict**: Condition 2 requires `c` (app order) to be true.  \\n   - **Resolution**: Assume `c` is false in H07, making Condition 2 false. If `d AND e` is true, it may trigger a different untested condition (e.g., `e` alone), but this is unresolved.\\n\\n3. **H12 (e AND f → \\\"Free shipping\\\")**  \\n   - **Conflict**: Condition 3 requires `d` (subtotal ≥ CNY200).  \\n   - **Resolution**: Assume `d` is false in H12, making Condition 3 false. If `e AND f` is true, it may trigger an untested rule (e.g., `f` alone), but this is unresolved.\\n\\n4. **H20 (a, c, e → \\\"Free shipping\\\")**  \\n   - **Conflict**: Condition 2 (`c AND e`) is true, which would trigger \\\"CNY 20 off\\\", not \\\"Free shipping\\\".  \\n   - **Resolution**: Assume Condition 2 is evaluated **after** Condition 1. If `a AND b` is false, Condition 2 is applied, and `a, c, e` may trigger a different untested rule (e.g., `a AND c`), but this is unresolved.\\n\\n---\\n\\n## **Unresolved Alternatives**\\n- **Priority of Conditions**: The exact evaluation order (e.g., `a AND b` vs. `c AND e`) may vary, but the above order is supported by H01, H07, H12, and H17.  \\n- **Ambiguous Mappings**:  \\n  - `e` alone (store-brand item) may trigger \\\"CNY 20 off\\\" or \\\"Double points\\\" in some cases (H07, H14).  \\n  - `f` (weekend) may trigger \\\"Free shipping\\\" independently of `d` (H12, H15).  \\n- **Missing Rules**: No evidence confirms promotions for conditions like `a AND c` (H20) or `b AND f` (H09, H12).\\n\\n---\\n\\n## **Final Skill Summary**\\n> **If** the customer is a first-time order (`a`) **and** a Member (`b`), apply **\\\"Double points\\\"**.  \\n> **Else if** the order is via the app (`c`) **and** includes a store-brand item (`e`), apply **\\\"CNY 20 off\\\"**.  \\n> **Else if** the subtotal is ≥ CNY200 (`d`) **and** the order was placed on a weekend (`f`), apply **\\\"Free shipping\\\"**.  \\n> **Else**, apply **\\\"No promotion\\\"**.  \\n\\n**Note**: Conflicts in H02, H07, H12, and H20 suggest that some conditions may be untested or misaligned. Future cases should prioritize checking the above conditions in order and validate unresolved mappings (e.g., `e` alone, `f` alone).\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 402,
+        "prompt_tokens": 1589,
+        "total_tokens": 1991,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q21",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

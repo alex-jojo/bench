@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/payments/v2/custom/models/refund.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n### Skill for File Ownership Labeling\\n\\n**Rule:**  \\nIf the path starts with `sdk/tests/` and contains `generated` or `models` at any depth, label `@example/core`.  \\nIf the path starts with `sdk/src/payments` or `sdk/tests/payments` (i.e., `a` is true), and contains `custom` in the directory structure:  \\n- Label `@example/payments` if the file is in `codecs` **and** the path is in `sdk/tests/`.  \\n- Label `@example/quality` if the file is in `codecs` or `models` **and** the path is in `sdk/src/`.  \\nIf the path contains `custom` **and** the directory immediately after `sdk/src/` or `sdk/tests/` is `orders`, label `@example/sdk-tooling`.  \\nDefault to `@example/core` if none of the above apply.\\n\\n---\\n\\n**Supporting Trajectories:**  \\n- **H01, H05, H08, H19, H20:** Paths with `generated` or `models` under `sdk/tests/` or `sdk/src/` → `@example/core`.  \\n- **H06, H15:** `sdk/src/payments/custom/` with `codecs` or `models` → `@example/quality`.  \\n- **H18:** `sdk/tests/payments/custom/codecs/` → `@example/payments`.  \\n- **H02, H04, H10, H12, H13:** `custom` under `orders` in `src` or `tests` → `@example/sdk-tooling`.  \\n\\n**Unresolved Alternatives:**  \\n- **H07:** Path `sdk/tests/payments/v2/generated/codecs/...` was labeled `@example/payments` (correct), but the rule would suggest `@example/core` due to `generated`. This may indicate an exception for `payments` in `tests` with `generated`, or a misalignment in the rule.  \\n- **H17:** `sdk/tests/payments/custom/models/...` was submitted as `@example/payments` (incorrect), but the rule would label it `@example/core` or `@example/quality` depending on context.  \\n\\n**Instance-Specific Guidance:**  \\n- Prioritize `a` (payments in the path) over `b` (tests) when `custom` or `generated` is present.  \\n- Treat `generated` in `tests` under `payments` as a special case (possibly `@example/payments`).  \\n- Confirm if `@example/core` applies to all `generated`/`models` in `tests` unless explicitly overridden by `a`.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/quality\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 901,
+        "prompt_tokens": 1107,
+        "total_tokens": 2008,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/quality"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q12",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}
