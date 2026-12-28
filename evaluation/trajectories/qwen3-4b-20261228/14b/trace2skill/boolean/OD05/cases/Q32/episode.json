@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"Website\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: checkout-promotion\\ndescription: Choose the promotion applied by a store to the current order.\\n---\\n\\n## Checkout Procedure\\n1. Evaluate the three ordered conditions sequentially using the facts a-f. Check if any condition is true.\\n2. Apply the first true condition's corresponding promotion.\\n3. If all conditions are false, explicitly select the default 'No promotion'.\\n4. Use Store Evidence examples to resolve ambiguities in condition interpretation.\\n\\n### Step-by-Step Validation\\n1. List all applicable facts (a-f) from the order.\\n2. Check each condition in the predefined sequence (Condition 1 → 2 → 3 → default). Stop at the first true condition.\\n3. Map facts to conditions explicitly (e.g., \\\"Saturday order\\\" → condition 3 → \\\"Free shipping\\\").\\n\\n## Store Evidence\\nUse the observations recorded for this store to guide the choice.\\n\\n### Fact Verification Checklist\\n- [ ] Confirm 'a' (first order) by checking prior order count\\n- [ ] Validate 'b' (Membership status) ensuring 'Regular customer' is explicitly excluded\\n- [ ] Verify 'c' (app placement) against order channel details\\n- [ ] Check 'd' (CNY 200 subtotal) before discounts and excluding shipping\\n- [ ] Confirm 'e' (store-brand item) via product catalog data\\n- [ ] Validate 'f' (weekend order) using precise date/time stamps\\n\\n**Critical Order Fact Check**: Always verify if the merchandise subtotal (d) is ≥200 CNY before assuming membership status (b) or first-order (a) conditions take precedence. Explicit numerical thresholds override assumptions about membership importance.\\n\\nFacts and Promotion Mappings:\\n- Condition 1: (a AND b) → \\\"Double points\\\"\\n- Condition 2: (c AND d) → \\\"CNY 20 off\\\"\\n- Condition 3: (e OR f) → \\\"Free shipping\\\"\\nDefault: \\\"No promotion\\\"\\n\\n- Always explicitly verify the order_channel field (e.g., 'Website' vs. 'app') against condition requirements\\n- Map facts to conditions systematically:\\n  - Fact 'c' (app order) → conditions requiring app placement\\n  - Fact 'f' (weekend order) → weekend-specific conditions (Condition 3)\\n\\n- 'CNY 20 off' applies when both d (subtotal ≥200 CNY) and c (app purchase) are true, as validated in instance H13\\n- When a (first order) AND b (Member) are true, select 'Double points'\\n**Example H05**: 'Free shipping' was correct for an order with:\\n- a (first order)\\n- d (CNY 218 subtotal)\\n- f (Saturday placement)\\nConditions b, c, e were irrelevant here. Always prioritize the first true condition in sequence.\\nWhen a=true (first order), d=true (subtotal ≥200 CNY), and e=false (no store-brand item), the promotion 'Double points' is applied. Note that b=false (Regular customer) and f=false (non-weekend order) in this confirmed case.\\nExample: When a=false (prior orders exist), b=false (Regular customer), c=false (Website), d=true (but not in active conditions), e=false, f=false, the default 'No promotion' applies. All three conditions must be explicitly false for the default to trigger.\\n- When c=true (app) and f=true (weekend), select 'Double points' (H11). Conditions must be evaluated in strict order, using the first true match.\\n- When a=true (first order), b=true (Member), c=true (app), and e=true (store-brand item), select 'Double points' (H12). Other facts (d, f) being false do not override this condition.\\n- When d=true (subtotal ≥ CNY 200) and c=true (app), select 'CNY 20 off' (H13). Verify conditions in order and select the first matching promotion.\\n- When a=true (first order) AND d=true (subtotal ≥ CNY 200), select 'CNY 20 off' (H14).\\n- When all facts (a-f) are false, apply default 'No promotion' (H19).\\n\\n## References\\nConsult a linked note when its description applies to the order.\\n\\n[Condition Mapping Guide](references/condition-mapping.md): Detailed alignment of facts to promotion evaluation criteria\\n[Condition Evaluation Order](references/condition-evaluation.md): Detailed examples of how to apply the three conditions in sequence, with emphasis on subtotal checks.\\n\\n\\n## File references/condition-evaluation.md\\n\\n```markdown\\n# Condition Evaluation Guide\\n\\n## Priority Order\\n1. **(a AND b)** → 'Double points'\\n   - Example: First order with Member status (a AND b)\\n2. **(c AND d)** → 'CNY 20 off'\\n   - Example: App purchase with subtotal ≥200 CNY (c AND d)\\n3. **(e OR f)** → 'Free shipping'\\n   - Example: Store-brand item or weekend order (e OR f)\\n\\n## Validation Checklist\\n- Always check conditions in this exact sequence\\n- Cross-reference each fact (a-f) with the conditions\\n- If multiple conditions are true, only the first in sequence applies\\n- Ensure each fact is used exactly once across conditions\\n```\\n\\n## File references/condition-mapping.md\\n\\n## Condition Fact Mapping\\n\\nPromotion conditions must be evaluated using these fact mappings:\\n\\n- Condition 1: (a AND b) → 'Double points'\\n- Condition 2: (c AND d) → 'CNY 20 off'\\n- Condition 3: (e OR f) → 'Free shipping'\\n\\nEach condition combines specific facts as per store rules. Always evaluate conditions in order and apply the first matching promotion. Ensure each fact is used exactly once across conditions.\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 563,
+        "prompt_tokens": 1714,
+        "total_tokens": 2277,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q32",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

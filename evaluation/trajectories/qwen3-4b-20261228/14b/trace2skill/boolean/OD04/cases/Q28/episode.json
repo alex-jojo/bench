@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: checkout-promotion\\ndescription: Choose the promotion applied by a store to the current order.\\n---\\n\\n## Checkout Procedure\\n1. Verify all six facts (a-f) against the order data explicitly.\\n2. Evaluate conditions in the specified sequence (Condition 1 → Condition 2 → Condition 3), stopping at the first true condition.\\n3. Reconstruct condition structures using the task's explicit rules (one positive fact or AND/OR combinations).\\n4. Check if any condition is triggered by true facts, prioritizing logical combinations over isolated facts.\\n5. Apply the first true condition; only use default if all three conditions are definitively false.\\n6. Map the satisfied condition or default to its corresponding promotion option using the store's explicit condition-to-option mapping.\\n\\n## Store Evidence\\nUse the observations recorded for this store to guide the choice.\\n\\n### Fact-to-Condition Mapping\\n- **Condition 1 (Double points):** (a AND d) OR (b)\\n- **Condition 2 (CNY 20 off):** (c AND d) OR (f)\\n- **Condition 3 (Free shipping):** (e) OR (c AND e)\\n\\n### Condition-to-Promotion Mapping\\n- Condition 1 → \\\"Double points\\\"\\n- Condition 2 → \\\"CNY 20 off\\\"\\n- Condition 3 → \\\"Free shipping\\\"\\n- Default → \\\"No promotion\\\"\\n\\n> Always process conditions in the exact sequence they are defined. Consider all true facts when evaluating conditions.\\n\\n### Observed Examples\\n- When (a=true AND d=true) OR (b=true): \\\"Double points\\\" (e.g., H14: b=true AND e=true triggers Double points before other conditions)\\n- When (c=true AND d=true) OR (f=true): \\\"CNY 20 off\\\" (e.g., H17: a=true, b=false, c=true, d=true, e=false, f=false → 'No promotion')\\n- When (e=true) OR (c=true AND e=true): \\\"Free shipping\\\" (e.g., H20: e=true AND f=true with c=true triggers Free shipping)\\n- Default applies when all conditions are false (e.g., H17).\\n\\n## References\\nConsult a linked note when its description applies to the order.\\n\\n[Condition Mapping Details](references/condition-mapping.md): Detailed explanation of how each condition combines facts and maps to promotions.\\n\\n\\n## File references/condition-mapping.md\\n\\n```markdown\\n# Condition Mapping\\n\\n## Condition Logic Breakdown\\n\\n### Condition 1: (a AND d) OR b\\n- **Facts**: (First order (a) AND subtotal ≥ CNY 200 (d)) OR Membership status is \\\"Member\\\" (b)\\n- **Promotion**: Double points\\n\\n### Condition 2: (c AND d) OR f\\n- **Facts**: (App-based order (c) AND subtotal ≥ CNY 200 (d)) OR Weekend order (f)\\n- **Promotion**: CNY 20 off\\n\\n### Condition 3: e OR (c AND e)\\n- **Facts**: Store-brand item present (e) OR (App-based order (c) AND store-brand item present (e))\\n- **Promotion**: Free shipping\\n\\n### Default\\n- All conditions false → No promotion\\n\\n> Note: Conditions are evaluated in numerical order (1 → 2 → 3). Stop at the first true condition.\\n```\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Double points\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 792,
+        "prompt_tokens": 1174,
+        "total_tokens": 1966,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Double points"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q28",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

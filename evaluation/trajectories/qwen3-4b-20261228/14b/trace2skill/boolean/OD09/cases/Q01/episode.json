@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"Website\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: checkout-promotion\\ndescription: Choose the promotion applied by a store to the current order.\\n---\\n\\n## Checkout Procedure\\n1. Verify order_channel field verbatim: 'app' ≠ 'Website'\\n2. Confirm all six facts (a-f) explicitly from order data\\n3. Evaluate conditions in strict sequence (Condition 1 → 2 → 3), stopping at the first true condition\\n4. Apply the corresponding promotion label from condition mappings (see references/condition-promotion-mapping.md)\\n5. Only apply default promotion if all conditions are false\\n\\n## Store Evidence\\nUse the observations recorded for this store to guide the choice.\\n\\n### Condition-Promotion Mapping (Task-Compliant)\\n- Condition 1: (a AND c) → \\\"Double points\\\"\\n- Condition 2: (d AND e) → \\\"CNY 20 off\\\"\\n- Condition 3: (b AND f) → \\\"Free shipping\\\"\\n- Default: \\\"No promotion\\\"\\n\\n### Evaluation Rules\\n- Each fact (a-f) is used exactly once across conditions\\n- Conditions must be evaluated in strict sequence\\n- Promotion labels must match condition logic\\n\\nPromotion conditions observed:\\n- 'Double points' applies when:\\n  - (a AND c) [First order, app placement]\\n  - (c AND d) [App placement, subtotal ≥200]\\n- 'CNY 20 off' applies when: (d AND e) [Subtotal ≥200, store-brand item]\\n- 'Free shipping' applies when: (b AND f) [Member, weekend order]\\n- Conditions are evaluated in order; first true condition determines promotion\\n- Default is 'No promotion' if all conditions fail\\n\\nExample H08: When order_day is Saturday/Sunday (f=true) AND merchandise_subtotal ≥ CNY 200 (d=true) AND membership is 'Member' (b=true), promotion is 'Free shipping'.\\n\\nExample H10: When order was placed via app (c=true) AND subtotal ≥200 CNY (d=true), 'Double points' was correctly applied.\\n\\nExample: If the order was placed via the app (c=true) AND contains a store-brand item (e=true), select 'CNY 20 off' only if d is also true.\\n\\n## References\\nConsult a linked note when its description applies to the order.\\n\\n[Condition-Promotion Mapping](references/condition-promotion-mapping.md): Task-compliant condition-to-promotion associations\\n[Condition-Fact Mapping](references/condition-fact-mapping.md): Detailed fact dependencies for each condition\\n[Condition Evaluation Examples](references/condition-evaluation-examples.md): Test cases showing how facts trigger conditions\\n\\n\\n## File references/condition-evaluation-examples.md\\n\\n```markdown\\n# Condition Evaluation Examples\\n\\n## Example 1: Condition 1 (a AND c)\\n- Facts: a (First order), c (App)\\n- Result: Condition 1 applies → 'Double points'\\n\\n## Example 2: Condition 2 (d AND e)\\n- Facts: d (CNY 218 subtotal), e (store-brand item)\\n- Result: Condition 2 applies → 'CNY 20 off'\\n\\n## Example 3: Condition 3 (b AND f)\\n- Facts: b (Member), f (Saturday order)\\n- Result: Condition 3 applies → 'Free shipping'\\n\\n## Example 4: Default Case\\n- No facts match any condition → 'No promotion'\\n```\\n\\n## File references/condition-fact-mapping.md\\n\\n```markdown\\n# Condition-Fact Mapping\\n\\n## Fact Usage\\nEach fact (a-f) appears in exactly one condition:\\n- a: Condition 1\\n- b: Condition 3\\n- c: Condition 1\\n- d: Condition 2\\n- e: Condition 2\\n- f: Condition 3\\n```\\n\\n## File references/condition-promotion-mapping.md\\n\\n```markdown\\n# Condition-Promotion Mapping\\n\\n## Task-Compliant Structure\\nEach condition uses unique facts (no overlaps):\\n- Condition 1: (a AND c) → \\\"Double points\\\"\\n- Condition 2: (d AND e) → \\\"CNY 20 off\\\"\\n- Condition 3: (b AND f) → \\\"Free shipping\\\"\\n- Default: \\\"No promotion\\\"\\n```\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 478,
+        "prompt_tokens": 1371,
+        "total_tokens": 1849,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

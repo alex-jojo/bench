@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nAll companies travel to the same campus. Read one business trip itinerary and choose the contract hotel required by the current company. All four hotels are available and within budget. Times are local to the destination.\n\nShared Public Task Structure\na = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true. 09:00 and 09:10 are false.\nb = Use the lead guest's final intercity leg into the destination city. Ignore local transfers after arrival.\n    b = false for an intercity coach (bus), a flight, or a car.\n    b = true for a train, including a high-speed train or a conventional passenger train.\nc = The booking covers at least three consecutive nights.\nd = Compare the local hotel arrival date and time with 22:00 on the scheduled check-in date.\n    d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date).\n    d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night).\ne = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Songting Hotel\", \"Yunbo Hotel\", \"Hechuan Hotel\", \"Qinglan Hotel\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"trip\": \"The request covers one night. Hotel arrival is expected at 00:20 on the day after the scheduled check-in date. The lead guest has visited the city before. Their route is a high-speed train into the city, followed by the metro. The party has 3 travelers in total, including the lead guest. The first meeting on the day after the scheduled check-in date is at 14:00.\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: hotel-booking\\ndescription: Choose a hotel for a company business trip.\\n---\\n\\n## Booking Procedure\\nEvaluate conditions in sequence: check if any three-fact combination matches a hotel's required criteria, using the first true match. Submit the corresponding hotel name from the options.\\n\\n1. Evaluate conditions in strict order: a (early meeting) → b (train arrival) → c (three-night stay) → default. Use the first true condition to select the hotel.\\n2. For time-based conditions (a and d):\\n   - a: Meeting starts strictly before 09:00 on the morning after check-in (e.g., 08:59 = true, 09:00 = false).\\n   - d: Arrival at/after 22:00 on check-in date (e.g., 22:00 = true, 21:59 = false).\\n3. Verify intercity leg type for condition b: trains (including high-speed) = true; buses, flights, or cars = false.\\n4. Confirm trip duration (≥3 nights) for condition c.\\n5. Map true conditions to hotels: a→Songting, b→Yunbo, c→Hechuan, default→Qinglan.\\n6. Apply default only if all three conditions are false.\\n\\n## Company Evidence\\nUse the observations recorded for this company to guide the choice.\\n\\n- Validate time thresholds with literal precision (e.g., 08:59 is true, 09:00 is false).\\n- Explicitly confirm intercity leg type for condition b (trains only = true).\\n- Verify trip duration explicitly for condition c (≥3 nights).\\n- Document first visit status (e) from trip description.\\n- Check group size (f) from trip details (e.g., \\\"traveling alone\\\" = false).\\n- Apply default selection only when conditions a, b, and c are all false.\\nExamples:\\n- When a (early meeting) and e (first visit) are true, select Hechuan Hotel (H04).\\n- When b (train arrival) and c (three-night stay) are true, select Hechuan Hotel (H06).\\n- When d (arrival ≥22:00) is true and e (first visit) is false, select Yunbo Hotel (H07).\\n- When e (first visit), d (late arrival), and c (three-night stay) are true, select Hechuan Hotel (H01).\\n- When b (train arrival) is true, prioritize it over other conditions (e.g., d or e) (H09).\\n- When (c AND e) is true (3-night stay + first visit), select Hechuan Hotel (H10).\\n- When a (early meeting) AND c (3-night stay) are true, select Hechuan Hotel (H15).\\n- When e (first visit) AND b (train arrival) AND d (late arrival) are true, select Yunbo Hotel (H14).\\n\\n## References\\nConsult a linked note when its description applies to the trip.\\n\\n[Condition-Hotel Mapping Table](references/condition-mapping.md) - Direct associations between true conditions and hotel selections.\\n[Fact-to-Condition Mapping Guide](references/classification-evidence.md) - Systematic evaluation of trip facts against conditions.\\n\\n\\n## File references/classification-evidence.md\\n\\n---\\nname: classification-evidence\\ndescription: Mapping of trip facts to evaluation conditions\\n---\\n## Fact-to-Condition Mapping\\n\\n**Condition d (arrival cutoff):**\\n- False: Arrival before 22:00 (19:30, 20:40, 21:59)\\n- True: Arrival at/or after 22:00 (22:00, 00:20 next day)\\n\\n**Condition b (transport type):**\\n- False: Coach, flight, or car\\n- True: Train (high-speed or conventional)\\n\\n**Condition c (nights):**\\n- Booking duration ≥3 consecutive nights\\n\\n**Condition a (meeting time):**\\n- Meeting starts <09:00 on day after check-in\\n\\n**Condition e (first visit):**\\n- Lead guest's first visit to destination\\n\\n**Condition f (group size):**\\n- ≥2 people including lead guest\\n\\n## File references/condition-mapping.md\\n\\n```markdown\\n# Condition-Hotel Mapping\\n\\n## Direct Associations\\n| True Condition | Hotel Selection |\\n|----------------|-----------------|\\n| a (early meeting) | Songting Hotel |\\n| b (train arrival) | Yunbo Hotel |\\n| c (3+ nights) | Hechuan Hotel |\\n| Default | Qinglan Hotel |\\n\\n## Notes\\n- Evaluate conditions in order: a → b → c → default.\\n- Use the first true condition in the sequence.\\n- Default applies only when all conditions are false.\\n- Temporal conditions:\\n  - a: Meeting before 09:00 on check-in's next morning\\n  - d: Arrival at/after 22:00 on check-in date\\n- Inter-city leg type determines b (trains only = true)\\n```\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Yunbo Hotel\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 964,
+        "prompt_tokens": 1811,
+        "total_tokens": 2775,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Yunbo Hotel"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

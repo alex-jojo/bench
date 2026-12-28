@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/payments/v2/generated/models/refund.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Complete skill directory\\n\\n## File SKILL.md\\n\\n---\\nname: code-review-routing\\ndescription: Choose the responsible team for a changed path in this repository.\\n---\\n\\n## Routing Procedure\\n1. Split the path on `/` and identify the directory immediately after `sdk/src/` or `sdk/tests/`.\\n2. If this directory is exactly `payments` (condition a) → assign to @example/payments and stop evaluation.\\n3. If the path starts with `sdk/tests/` (condition b) → assign to @example/quality.\\n4. If neither a nor b apply, search the entire path for any directory component matching `generated`, `v2`, or `models` (conditions c/d/e) → assign to @example/sdk-tooling.\\n5. If none of the above conditions apply, use the default team @example/core.\\n\\n## Repository Evidence\\nUse observations from this repository to guide the choice.\\n\\n- `sdk/tests/payments/transaction_test.py` → @example/payments (condition a overrides .py)\\n- `sdk/src/payments/models/file.py` → @example/payments (condition a takes precedence over c/d/e)\\n- `generated/models/file.py` → @example/sdk-tooling (condition c/d/e applies when no earlier condition matches)\\n- `sdk/src/orders/file.txt` → @example/core (no conditions match)\\n- `sdk/tests/payments/v2/generated/codecs/test_refund_codec.py` → @example/payments (condition a overrides nested generated/v2)\\n- `sdk/tests/orders/v1/generated/codecs/test_dispatch_codec.py` → @example/quality (condition b applies despite generated directory)\\n\\n## References\\nConsult a linked note when applicable to the current path.\\n\\n[Condition Evaluation Examples](references/condition-evaluation.md) - Detailed path examples and priority rules\\n\\n\\n## File references/condition-evaluation.md\\n\\n# Condition Evaluation Examples\\n\\n## Priority Hierarchy\\n- **Condition a**: `sdk/src/payments/` or `sdk/tests/payments/` → @example/payments (highest priority)\\n- **Condition b**: `sdk/tests/` (any depth) → @example/quality\\n- **Conditions c/d/e**: Any `generated`, `v2`, or `models` directory at any depth → @example/sdk-tooling\\n- **Default**: No matching conditions → @example/core\\n\\n## Examples\\n- `sdk/src/payments/models/file.py` → @example/payments (condition a applies)\\n- `generated/models/file.py` → @example/sdk-tooling (condition c/d/e applies)\\n- `sdk/tests/payments/v2/generated/codecs/test_refund_codec.py` → @example/payments (condition a overrides nested directories)\\n- `sdk/src/orders/file.txt` → @example/core (default applies)\\n- `sdk/tests/orders/v1/generated/codecs/test_dispatch_codec.py` → @example/quality (condition b applies)\\n\\n## Common Pitfalls\\n- Misapplying `.py` files to @example/core unless all higher conditions fail\\n- Incorrectly overriding condition a with `models` directories\\n\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 484,
+        "prompt_tokens": 1146,
+        "total_tokens": 1630,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

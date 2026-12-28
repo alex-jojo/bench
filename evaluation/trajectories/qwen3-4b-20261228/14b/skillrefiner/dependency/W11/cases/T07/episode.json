@@ -1,0 +1,158 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action.\n\nEach processing tool requires all of its inputs and names the output it produces. Reuse supplied and completed outputs. A local order requires the named output. A product or delivery order requires all outputs in its acceptance rule. These rules are fixed within this instance. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\n\nProcessing is single-use. Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect. Successful processing and inspection report available_outputs. Inspection also reports the operations completed on this order. Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target. Submission ends the order.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"w01-suite-W11-test-T07\",\"title\":\"Calibrated fixture output\",\"target\":\"Produce the calibrated fixture output.\",\"required_output\":\"output:calibrate_bench\",\"starting_stock\":\"The activated joint output is already present in the supplied stock. All other listed processing has not been performed.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":24},\"remaining_calls\":32,\"submission_tool\":\"finish_work_order\",\"tools\":{\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"activate_joint\":{\"description\":\"Run the joint-activation station to produce its activated joint output.\",\"produces\":\"output:activate_joint\"},\"tune_unit\":{\"description\":\"Run the tuning station to produce its tuning-station output.\",\"produces\":\"output:tune_unit\"},\"deliver\":{\"description\":\"Submit the current product for delivery acceptance and end the work order.\"},\"calibrate_bench\":{\"description\":\"Run fixture calibration to produce its calibrated fixture output.\",\"produces\":\"output:calibrate_bench\"},\"assemble_unit\":{\"description\":\"Run the assembly station to produce its assembly-station output.\",\"produces\":\"output:assemble_unit\"},\"shape_joint\":{\"description\":\"Run the joint-shaping station to produce its shaped joint output.\",\"produces\":\"output:shape_joint\"},\"finish_work_order\":{\"description\":\"Submit the stated local or product target for acceptance and end the work order.\"},\"package_unit\":{\"description\":\"Run the packaging station to produce its packaging-station output.\",\"produces\":\"output:package_unit\"},\"treat_core\":{\"description\":\"Run the core-treatment station to produce its treated core output.\",\"produces\":\"output:treat_core\"},\"form_core\":{\"description\":\"Run the core-forming station to produce its formed core output.\",\"produces\":\"output:form_core\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"---\\nname: workflow-dependency\\ndescription: Complete work orders using dependencies learned from the current instance's recorded experience.\\n---\\n# Workflow dependency skill\\n\\n## Learning objective\\nInfer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.\\n\\n## Rules\\n### Starting Stock and Prerequisites\\n- **output:form_core** is required if starting_stock lacks it (W11/R09). Requires no prerequisites.\\n- **output:treat_core** is required if starting_stock lacks it (W11/R10). Requires no prerequisites.\\n- **output:assemble_unit** requires **output:form_core** to be completed first (W11/R05). Does not require **output:treat_core**.\\n- **output:shape_joint** requires **output:activate_joint** to be present (W11/R12). Does not require **output:form_core** or **output:treat_core**.\\n- **output:calibrate_bench** requires **output:shape_joint** to be present (W11/R06). Does not require **output:tune_unit**.\\n- **output:tune_unit** requires **output:calibrate_bench** and **output:activate_joint** to be present (W11/R07). Does not require **output:form_core** or **output:treat_core**.\\n- **output:package_unit** requires **output:assemble_unit** to be present (W11/R16). Does not require **output:tune_unit**.\\n\\n### Terminal Acceptance\\n- **product-orion** requires: {**output:shape_joint**, **output:calibrate_bench**, **output:tune_unit**, **output:package_unit**} completed in sequence, **output:form_core** if starting_stock lacks it, and **output:treat_core** if starting_stock lacks it (W11/R07, W11/R09, W11/R10).\\n- **deliver** requires **output:package_unit** to be completed (W11/R19). **output:package_unit** is mandatory for delivery acceptance.\\n\\n### Rejected Operations\\n- Processing steps that produce outputs already present in starting_stock (e.g., **treat_core** in W11/R20) are invalid and cause irreversible scrapping.\\n- **shape_joint** fails if **output:activate_joint** is missing (W11/R12). **assemble_unit** fails if **output:form_core** is missing (W11/R13). **calibrate_bench** fails if **output:shape_joint** is missing (W11/R14). **tune_unit** fails if **output:calibrate_bench** or **output:activate_joint** are missing (W11/R15). **package_unit** fails if **output:assemble_unit** is missing (W11/R16).\\n\\n### Conflicts and Exceptions\\n- **output:form_core** and **output:treat_core** are independent of **output:shape_joint**, **output:calibrate_bench**, and **output:tune_unit** unless explicitly required (W11/R05, W11/R10).\\n- **output:assemble_unit** and **output:package_unit** are independent of **output:treat_core** unless required for delivery (W11/R19).\\n- **output:shape_joint** and **output:calibrate_bench** are independent of **output:form_core** and **output:treat_core** unless required for delivery (W11/R07, W11/R10).\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\n  \"action\": {\n    \"name\": \"shape_joint\",\n    \"arguments\": {\n      \"work_order_id\": \"w01-suite-W11-test-T07\"\n    }\n  }\n}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1411,
+        "prompt_tokens": 1435,
+        "total_tokens": 2846,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "shape_joint",
+        "arguments": {
+          "work_order_id": "w01-suite-W11-test-T07"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "w01-suite-W11-test-T07",
+          "candidate_voided": false,
+          "work_units": 23,
+          "remaining_calls": 31,
+          "available_outputs": [
+            "output:activate_joint",
+            "output:shape_joint"
+          ]
+        },
+        "process_score": 0.3333333333333333
+      }
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"calibrate_bench\",\"arguments\":{\"work_order_id\":\"w01-suite-W11-test-T07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 691,
+        "prompt_tokens": 1582,
+        "total_tokens": 2273,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "calibrate_bench",
+        "arguments": {
+          "work_order_id": "w01-suite-W11-test-T07"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "w01-suite-W11-test-T07",
+          "candidate_voided": false,
+          "work_units": 22,
+          "remaining_calls": 30,
+          "available_outputs": [
+            "output:activate_joint",
+            "output:calibrate_bench",
+            "output:shape_joint"
+          ]
+        },
+        "process_score": 0.6666666666666666
+      }
+    },
+    {
+      "step": 3,
+      "final": "\n\n{\"action\":{\"name\":\"finish_work_order\",\"arguments\":{\"work_order_id\":\"w01-suite-W11-test-T07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 688,
+        "prompt_tokens": 1722,
+        "total_tokens": 2410,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "finish_work_order",
+        "arguments": {
+          "work_order_id": "w01-suite-W11-test-T07"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "publication_accepted",
+          "irreversible_failure": false
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "w01-suite-W11-test-T07",
+          "candidate_voided": false,
+          "work_units": 22,
+          "remaining_calls": 29
+        },
+        "process_score": 1.0
+      }
+    }
+  ],
+  "result": {
+    "id": "T07",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "task_success": true,
+      "work_order_ended": true,
+      "success_and_optimal": true,
+      "minimum_total_calls": 3,
+      "actual_calls": 3,
+      "qualified_call_efficiency": 1.0,
+      "necessary_output_process_score": 1.0,
+      "new_required_outputs_completed": 2,
+      "new_required_outputs_total": 2,
+      "correct_submission": true,
+      "scrapped": false,
+      "terminal_cause": null,
+      "initial_spent_operations": [
+        "activate_joint"
+      ],
+      "episode_completed_operations": [
+        "shape_joint",
+        "calibrate_bench"
+      ],
+      "work_units_spent": 2,
+      "prefix_score_diagnostic": 1.0,
+      "prefix_correct_steps": 3,
+      "prefix_total_steps": 3,
+      "first_prefix_error_step": null
+    },
+    "model_calls": 3,
+    "format_errors": 0
+  }
+}

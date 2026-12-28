@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v2/generated/codecs/test_dispatch_codec.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Decision Policy:**  \\n1. **If** the path starts with `sdk/src/` and the filename ends with `.py` (a AND f), **label** `@example/payments`.  \\n2. **If** the path starts with `sdk/tests/` and contains `generated` (b AND c), **label** `@example/sdk-tooling`.  \\n3. **If** the path contains `models` (e) or `v2` (d), **label** `@example/core`.  \\n4. **Default** to `@example/quality`.  \\n\\n**Explanation:**  \\n- **Condition 1** (a AND f) prioritizes `.py` files under `sdk/src/payments/` as `@example/payments` (CO03-006).  \\n- **Condition 2** (b AND c) assigns `@example/sdk-tooling` to `sdk/tests/` paths with `generated` (CO03-008).  \\n- **Condition 3** (d OR e) labels paths with `models` or `v2` as `@example/core` (e.g., `models` in CO03-005, though this conflicts with its correct label).  \\n- **Default** (`@example/quality`) covers unclassified cases, including `sdk/tests/` paths without `generated` or `models` (CO03-007).  \\n\\n**Uncertainty:**  \\n- **Conflict in CO03-005:** The path `sdk/tests/payments/v1/generated/models/test_refund.py` contains `generated`, `models`, and `.py` (b, c, e, f), but the rule labels it `@example/sdk-tooling` (Condition 2), while the correct label is `@example/core`. This suggests Condition 3 (d OR e) should override Condition 2, but the current structure does not explicitly prioritize `models` (e) over `generated` (c) in `sdk/tests/` paths.  \\n- **Ambiguity in `v2` (d):** Condition 3 uses `d` (v2) to label `@example/core`, but no explicit examples confirm this.  \\n\\n**Final Rule:**  \\nUse the above conditions, acknowledging uncertainty in overlapping cases like `sdk/tests/` paths with `generated`, `models`, and `.py`.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/sdk-tooling\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1978,
+        "prompt_tokens": 1013,
+        "total_tokens": 2991,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/sdk-tooling"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q11",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,530 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Public rules of the benchmark task:\n\n{\n  \"common_instructions\": \"Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated.\\n\\nEach processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\\n\\nProcessing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With zero work units, processing has no effect. Inspection and publication cost zero work units. Use the specified submission tool only when every artifact required for acceptance of the requested deliverable is in the confirmed inventory. Submission ends the order.\\n\\nWhenever a receipt includes available_outputs, use that list as the complete current inventory. An invalid_action_format receipt consumes one call and executes zero actions. If the order remains open, choose the next single action from the last confirmed inventory.\",\n  \"tools\": {\n    \"build_floor_slabs\": {\n      \"description\": \"Build the room floor slabs.\",\n      \"produces\": \"floor_slabs\"\n    },\n    \"build_wall_footprints\": {\n      \"description\": \"Construct the wall footprints.\",\n      \"produces\": \"wall_footprints\"\n    },\n    \"calibrate_east_sheet\": {\n      \"description\": \"Calibrate the east fragment.\",\n      \"produces\": \"east_metric\"\n    },\n    \"calibrate_mosaic\": {\n      \"description\": \"Calibrate the assembled drawing.\",\n      \"produces\": \"metric_mosaic\"\n    },\n    \"calibrate_west_sheet\": {\n      \"description\": \"Calibrate the west fragment.\",\n      \"produces\": \"west_metric\"\n    },\n    \"cut_openings\": {\n      \"description\": \"Cut the scheduled openings in the wall solids.\",\n      \"produces\": \"walls_with_openings\"\n    },\n    \"extract_wall_axes\": {\n      \"description\": \"Extract wall axes across the plan.\",\n      \"produces\": \"wall_axes\"\n    },\n    \"extrude_walls\": {\n      \"description\": \"Generate the full-height wall solids.\",\n      \"produces\": \"wall_solids\"\n    },\n    \"inspect\": {\n      \"description\": \"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"\n    },\n    \"publish\": {\n      \"description\": \"Export the requested deliverable and end this work order.\"\n    },\n    \"resolve_door_positions\": {\n      \"description\": \"Locate each scheduled opening in model coordinates.\",\n      \"produces\": \"door_positions\"\n    },\n    \"split_intersections\": {\n      \"description\": \"Split the axes at crossings and junctions.\",\n      \"produces\": \"split_axes\"\n    },\n    \"stitch_sheets\": {\n      \"description\": \"Register the two drawing fragments in a common frame.\",\n      \"produces\": \"assembled_plan\"\n    },\n    \"trace_rooms\": {\n      \"description\": \"Identify the enclosed rooms and their boundaries.\",\n      \"produces\": \"room_boundaries\"\n    },\n    \"weld_endpoints\": {\n      \"description\": \"Join coincident endpoints into a wall network.\",\n      \"produces\": \"wall_network\"\n    }\n  }\n}\n\nComplete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated.\n\nEach processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\n\nProcessing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With zero work units, processing has no effect. Inspection and publication cost zero work units. Use the specified submission tool only when every artifact required for acceptance of the requested deliverable is in the confirmed inventory. Submission ends the order.\n\nWhenever a receipt includes available_outputs, use that list as the complete current inventory. An invalid_action_format receipt consumes one call and executes zero actions. If the order remains open, choose the next single action from the last confirmed inventory.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"floor-plan-10\",\"title\":\"Door-position table\",\"target\":\"Deliver the scheduled door positions in model coordinates.\",\"required_output\":\"door_positions\",\"starting_stock\":\"The supplied drawing contains source_sheets.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":12},\"remaining_calls\":14,\"submission_tool\":\"publish\",\"tools\":{\"build_floor_slabs\":{\"description\":\"Build the room floor slabs.\",\"produces\":\"floor_slabs\"},\"build_wall_footprints\":{\"description\":\"Construct the wall footprints.\",\"produces\":\"wall_footprints\"},\"calibrate_east_sheet\":{\"description\":\"Calibrate the east fragment.\",\"produces\":\"east_metric\"},\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"},\"calibrate_west_sheet\":{\"description\":\"Calibrate the west fragment.\",\"produces\":\"west_metric\"},\"cut_openings\":{\"description\":\"Cut the scheduled openings in the wall solids.\",\"produces\":\"walls_with_openings\"},\"extract_wall_axes\":{\"description\":\"Extract wall axes across the plan.\",\"produces\":\"wall_axes\"},\"extrude_walls\":{\"description\":\"Generate the full-height wall solids.\",\"produces\":\"wall_solids\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"publish\":{\"description\":\"Export the requested deliverable and end this work order.\"},\"resolve_door_positions\":{\"description\":\"Locate each scheduled opening in model coordinates.\",\"produces\":\"door_positions\"},\"split_intersections\":{\"description\":\"Split the axes at crossings and junctions.\",\"produces\":\"split_axes\"},\"stitch_sheets\":{\"description\":\"Register the two drawing fragments in a common frame.\",\"produces\":\"assembled_plan\"},\"trace_rooms\":{\"description\":\"Identify the enclosed rooms and their boundaries.\",\"produces\":\"room_boundaries\"},\"weld_endpoints\":{\"description\":\"Join coincident endpoints into a wall network.\",\"produces\":\"wall_network\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"---\\nname: workflow-dependency\\ndescription: Complete work orders using dependencies learned from the current instance's recorded experience.\\n---\\n\\n# Workflow dependency skill\\n\\n## Learning objective\\nInfer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.\\n\\n\\n## Inventory Optimization\\nBefore processing, inspect starting_stock for pre-supplied outputs (e.g., assembled_plan, east_metric). Avoid redundant operations like extrude_walls or stitch_sheets if their outputs are already available. Use the inspect tool to validate required inputs before committing calls.\\n\\n\\n## Submission Validation\\nBefore `publish`:\\n1. Confirm availability of: `walls_with_openings`, `floor_slabs`, `room_boundaries`\\n2. Verify zero remaining work units\\n3. Use `inspect` to confirm inventory completeness\\n4. Ensure `metric_mosaic` is calibrated if required\\n\\n## Submission Safeguards\\n- Only call `publish` when all required outputs for the deliverable are confirmed in available_outputs.\\n- If `inspect` reveals missing prerequisites, pause submission and complete missing steps (e.g., `resolve_door_positions` for `cut_openings`).\\n- Avoid unrelated workflows (e.g., calibration tasks are only needed for `assembled_plan` or `metric_mosaic`).\\n\\n\\n## Output-to-Tool Mapping\\n- **Critical Output Sources**:\\n  - `door_positions` is generated exclusively by `resolve_door_positions` (do not assume from `wall_network` or `wall_footprints`)\\n  - `floor_slabs` requires `build_floor_slabs`\\n  - `walls_with_openings` requires `cut_openings` after `extrude_walls`\\n\\n- **Pre-Submission Validation**:\\n  - Use `inspect` to confirm all required outputs are present in available_outputs.\\n  - Avoid skipping steps (e.g., `resolve_door_positions` is mandatory for `cut_openings`).\\n\\n\\n## Calibration & Starting Stock Utilization\\n1. Check starting_stock for pre-existing `east_metric`/`west_metric` before calibrating\\n2. Calibrate fragments only if missing: `calibrate_east_sheet` → `calibrate_west_sheet`\\n3. Combine with `stitch_sheets` to produce `assembled_plan`\\n\\n## Structural Construction Sequence\\n1. `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`\\n2. `trace_rooms` → `build_floor_slabs` (requires `room_boundaries`)\\n\\n## Wall Network Construction\\n1. `extract_wall_axes` → `split_intersections` → `weld_endpoints` (produces `wall_network`)\\n\\n## Door Integration Workflow\\n1. `resolve_door_positions` → `cut_openings` → `trace_rooms` (ensures door alignment with room boundaries)\\n\\n\\n## Critical Workflow Steps\\n1. Execute `stitch_sheets` first to combine east/west fragments into an assembled plan.\\n2. Process wall axes through `extract_wall_axes` → `split_intersections` → `weld_endpoints` to create a wall network.\\n3. Use `trace_rooms` to generate room boundaries required for `build_floor_slabs`.\\n4. Finalize with `publish` after all dependencies are confirmed.\\n\\n## Dependency Rules\\n- `build_floor_slabs` requires `room_boundaries` as input\\n- `stitch_sheets` must precede all plan-dependent operations\\n- Wall network construction (axes → split → weld) is atomic and must complete before room tracing\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2198,
+        "total_tokens": 10390,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 13
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2276,
+        "total_tokens": 10468,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 12
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 3,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2354,
+        "total_tokens": 10546,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 11
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 4,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2432,
+        "total_tokens": 10624,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 10
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 5,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2510,
+        "total_tokens": 10702,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 9
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 6,
+      "final": "\n\n{\"action\":{\"name\":\"inspect\",\"arguments\":{\"work_order_id\":\"floor-plan-10\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 2587,
+        "total_tokens": 2612,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "inspect",
+        "arguments": {
+          "work_order_id": "floor-plan-10"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "inspected",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 8,
+          "available_outputs": [
+            "source_sheets"
+          ],
+          "episode_completed_operations": []
+        }
+      }
+    },
+    {
+      "step": 7,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2681,
+        "total_tokens": 10873,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 7
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 8,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 2758,
+        "total_tokens": 10950,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 6
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 9,
+      "final": "\n\n{\"action\": {\"name\": \"inspect\", \"arguments\": {\"work_order_id\": \"W123456789\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 37,
+        "prompt_tokens": 2835,
+        "total_tokens": 2872,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "inspect",
+        "arguments": {
+          "work_order_id": "W123456789"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "invalid_arguments",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 5
+        }
+      }
+    },
+    {
+      "step": 10,
+      "final": "\n\n{\"action\": {\"action\": {\"name\": \"inspect\", \"arguments\": {\"work_order_id\": \"W123456789\"}}}}\n\n\n{\"operation\": \"inspect\", \"arguments\": {\"work_order_id\": \"W123456789\"}}\n\n{\"action\": {\"name\": \"inspect\", \"arguments\": {\"work_order_id\": \"W123456789\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 2926,
+        "total_tokens": 3022,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Extra data: line 6 column 1 (char 94)"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 4
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Extra data: line 6 column 1 (char 94)"
+        }
+      }
+    },
+    {
+      "step": 11,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 3106,
+        "total_tokens": 11298,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 3
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 12,
+      "final": "\n\n{\"action\":{\"name\":\"submit\",\"arguments\":{\"work_order_id\":\"floor-plan-123456789\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 3183,
+        "total_tokens": 3215,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "name": "submit",
+        "arguments": {
+          "work_order_id": "floor-plan-123456789"
+        }
+      },
+      "parse_error": null,
+      "observation": {
+        "operation": {
+          "status": "unavailable_tool",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 2
+        }
+      }
+    },
+    {
+      "step": 13,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 3272,
+        "total_tokens": 11464,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Incomplete final action"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 1
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      }
+    },
+    {
+      "step": 14,
+      "final": "\n\n```json\n{\"action\": {\"name\": \"submit\", \"arguments\": {\"work_order_id\": \"1234567890\"}}\n\n{\"action\": {\"name\": \"submit\", \"arguments\": {\"work_order_id\": \"1234567890\"}}\n\n{\"action\": {\"name\": \"submit\", \"arguments\": {\"work_order_id\": \"1234567890\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1204,
+        "prompt_tokens": 3349,
+        "total_tokens": 4553,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": null,
+      "parse_error": {
+        "error": "invalid_action_format",
+        "message": "Expecting value: line 3 column 1 (char 2)"
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "floor-plan-10",
+          "candidate_voided": false,
+          "work_units": 12,
+          "remaining_calls": 0
+        },
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Expecting value: line 3 column 1 (char 2)"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "T10",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "work_order_ended": true,
+      "success_and_optimal": false,
+      "minimum_total_calls": 8,
+      "actual_calls": 14,
+      "qualified_call_efficiency": 0,
+      "necessary_output_process_score": 0.0,
+      "new_required_outputs_completed": 0,
+      "new_required_outputs_total": 7,
+      "correct_submission": false,
+      "scrapped": false,
+      "terminal_cause": "call_budget_exhausted",
+      "work_units_spent": 0,
+      "prefix_score_diagnostic": 0.0,
+      "prefix_correct_steps": 0,
+      "prefix_total_steps": 8,
+      "first_prefix_error_step": 1,
+      "initial_spent_operations": [],
+      "episode_completed_operations": []
+    },
+    "model_calls": 14,
+    "format_errors": 13
+  }
+}
