@@ -1,10 +1,24 @@
 # Held-out evaluation
 
-The published scores below refer to their original frozen inputs. They predate the Floor Plan update with process feedback. For replay use the linked revisions and recorded hashes. See [historical skills](../archives/skills/README.md) and [current coverage](../skills/README.md).
+## December 2026 Qwen3-4B evaluations
+
+[Browse all 27 batches](trajectories/qwen3-4b-20261228/README.md) or download the [case results](trajectories/qwen3-4b-20261228/case-results.csv) and [instance results](trajectories/qwen3-4b-20261228/instance-results.csv). Qwen3-4B answered 12,420 of 39,192 scored cases correctly. The release includes the public episodes for every attempt and the native trajectories for 9,276 multi-select cases.
+
+| Skill writer | Correct | Scored | Planned |
+| --- | ---: | ---: | ---: |
+| [Qwen3-4B](trajectories/qwen3-4b-20261228/4b/README.md) | 3,105 | 12,804 | 12,804 |
+| [Qwen3-8B](trajectories/qwen3-4b-20261228/8b/README.md) | 1,440 | 5,652 | 5,652 |
+| [Qwen3-14B](trajectories/qwen3-4b-20261228/14b/README.md) | 7,875 | 20,736 | 20,736 |
+
+Coverage varies by writer and method. The Qwen3-8B results above include only the cases evaluated in this round.
+
+## Earlier evaluations
+
+The earlier scores below refer to their original frozen inputs. They predate the Floor Plan update with process feedback. For replay use the linked revisions and recorded hashes. See [historical skills](../archives/skills/README.md) and [current coverage](../skills/README.md).
 
 Browse [all 2,268 SkillState L2 held-out trajectories](trajectories/skill_state/4ccf18cfdf/README.md) from the December 17, 2026 run. Qwen3-4B answered 889 cases correctly across 189 instances (39.20%).
 
-## Qwen3-8B skill evaluations
+### Qwen3-8B skill evaluations
 
 Qwen3-4B evaluated four methods on the same 2,304 held-out cases at temperature 0 with hidden feedback. Each method covers 192 instances in 16 environments. The results include all attempts, including format errors.
 
