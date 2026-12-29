@@ -1,0 +1,265 @@
+[
+  {
+    "key": "state_prediction-TK05-qwen_twenty",
+    "family": "state_prediction",
+    "instance": "TK05",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/state_prediction/TK05/SKILL.md",
+    "source_sha256": "8933eda2fa1b90db0ba2d0c40faffecc009bb365f2577b6346b4bd1b51e9f5a9",
+    "rules_sha256": "29683cfff30730b622378abcc3ff4e846a9dfb2d8deaa8f068d4a7292204bbab",
+    "input_sha256": "bf9c4e8abb142789b12799b12dda3db07eee8f4cc21bbcab62e749cd6414766a",
+    "batch": "original",
+    "request_sha256": "4accd79c9e230887cb815b5d4991996efec8f5e23ff2ec10cfd27d9842a3a0ca",
+    "result_sha256": "96b4690f9040d59876df97f296d163ee92bc20a506ed3e348a309d02f58cbdd0",
+    "usage": {
+      "input_tokens": 24755,
+      "output_tokens": 4770,
+      "reasoning_output_tokens": 2573
+    },
+    "review": {
+      "case_id": "fee06364740dd8394b55",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H18 leaves D unchanged when V1 opens with A > B, but R2 increases D by 1.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "When A > B (HIGH), delta = [-1, +1, 0, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [-1, 1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both V1 HIGH instructions apply because A > B. They require different values for D, and neither instruction has priority.",
+          "skill_evidence": [
+            {
+              "id": "H18",
+              "quote": "When A > B (HIGH), delta = [-1, +1, 0, 0].",
+              "action": "Return [0, 1, 0, 0]."
+            },
+            {
+              "id": "H16",
+              "quote": "When **HIGH** (A > B), applies delta `[-1, +1, 0, +1]`.",
+              "action": "Return [0, 1, 0, 1]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [-1, 1, 0, 1]"
+            }
+          ],
+          "example": {
+            "facts": "The levels are [1, 0, 0, 0] before one opening of V1.",
+            "expected_from_rule": "[0, 1, 0, 1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H09's single-step V1 HIGH example gives [8, 9, 9, 11] from [10, 8, 8, 10]. Applying R2 to that before state gives [9, 9, 8, 11].",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "step 3: [10,8,8,10] → [8,9,9,11]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [-1, 1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H01 increases B by 1 when V1 opens with A = B, but R2 leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "**EQUAL (A = B):** `[A-1, B+1, C+0, D+0]`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both V1 EQUAL instructions apply because A = B. H01 requires B to increase and H08 requires it to stay unchanged, with no priority between the instructions.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "**EQUAL (A = B):** `[A-1, B+1, C+0, D+0]`",
+              "action": "Return [0, 2, 0, 0]."
+            },
+            {
+              "id": "H08",
+              "quote": "**V1 (A-B):** When A = B (EQUAL), apply delta `[-1, 0, 0, 0]`",
+              "action": "Return [0, 1, 0, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The levels are [1, 1, 0, 0] before one opening of V1.",
+            "expected_from_rule": "[0, 1, 0, 0]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H09's V1 LOW example starts with A = 9 and B = 8, which selects HIGH for a V1 opening. The displayed drop in A from 9 to 6 is also impossible across the two cited steps because each opening can decrease A by at most 1.",
+          "skill_evidence": [
+            {
+              "id": "H09",
+              "quote": "**LOW (A < B):** `[-1, 0, +1, 0]` (e.g., steps 4–5: [9,8,9,10] → [6,9,11,11])."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Compare the two assigned levels before the action. Use the instance row for that valve and HIGH (left > right), EQUAL or LOW (left < right)."
+            },
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H08 leaves B unchanged when V3 opens with C > D, but R4 subtracts 1 from B before clamping.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "**V3 (C-D):** When C > D (HIGH), apply delta `[0, 0, 0, -1]`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, -1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both V3 HIGH instructions apply because C > D. With B initially positive, their required values for B differ after clamping, and neither instruction has priority.",
+          "skill_evidence": [
+            {
+              "id": "H08",
+              "quote": "**V3 (C-D):** When C > D (HIGH), apply delta `[0, 0, 0, -1]`",
+              "action": "Return [0, 1, 2, 0]."
+            },
+            {
+              "id": "H13",
+              "quote": "**V3 (C-D):** When C > D (HIGH), apply delta `[0, -1, 0, -1]`",
+              "action": "Return [0, 0, 2, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, -1, 0, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The levels are [0, 1, 2, 1] before one opening of V3.",
+            "expected_from_rule": "[0, 0, 2, 0]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H01 leaves B unchanged when V3 opens with C < D, but R4 subtracts 1 from B before clamping.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "**LOW (C < D):** `[A+0, B+0, C+1, D+1]`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, -1, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both V3 LOW instructions apply because C < D. With B initially positive, H01 leaves it unchanged and H03 decreases it, with no priority between the instructions.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "**LOW (C < D):** `[A+0, B+0, C+1, D+1]`",
+              "action": "Return [0, 1, 1, 2]."
+            },
+            {
+              "id": "H03",
+              "quote": "**V3 (C-D)**: When C < D (LOW), the change vector is `[0, -1, +1, +1]`",
+              "action": "Return [0, 0, 1, 2]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, -1, 1, 1]"
+            }
+          ],
+          "example": {
+            "facts": "The levels are [0, 1, 0, 1] before one opening of V3.",
+            "expected_from_rule": "[0, 0, 1, 2]"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,175 @@
+[
+  {
+    "key": "dependency-FP02-skillopt",
+    "family": "dependency",
+    "instance": "FP02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/FP02/SKILL.md",
+    "source_sha256": "0153f9b477dd2dc1fef645a1cf87f8515d8e062a5e144c5f8e98e8248e92a482",
+    "rules_sha256": "2b5665493219effd15cdbbfd65054de1b42f8dcce12d17540c12ada119094cee",
+    "input_sha256": "e014b4fd0e89305e000f871cd61f504ab0b11524c4b11b219a08b90d147bc935",
+    "batch": "original",
+    "request_sha256": "ffbb7aa100e76c501dcbc25aac6a4b0adffdc79dbeb5813cf37ed4dea0cdbc5c",
+    "result_sha256": "73d55283a650c5c4576069639d2504bc8f74bf14a216f820a29324fdff9d7683",
+    "usage": {
+      "input_tokens": 17514,
+      "output_tokens": 4916,
+      "reasoning_output_tokens": 3750
+    },
+    "review": {
+      "case_id": "673edc7f04f479e0b354",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The floor slab chain puts build_wall_footprints before weld_endpoints. When wall_network is missing, weld_endpoints must produce it before build_wall_footprints can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`build_wall_footprints` → `extrude_walls` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The openings chain calls for build_wall_footprints again after cut_openings, although the same chain already used it to obtain the footprints. Processing is single-use.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `build_wall_footprints` (loop closure)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Processing is single-use."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes wall_solids a prerequisite for resolve_door_positions. With wall_network available and wall_solids absent, resolve_door_positions already has every required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` requires `wall_solids` (from `extrude_walls`) and `wall_network` (from `weld_endpoints`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the stitch_sheets step that produces assembled_plan from source_sheets.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a stock condition for calibrate_mosaic but omits its assembled_plan prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_mosaic` runs only if `metric_mosaic` is not in starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set places extract_wall_axes before split_intersections but omits the metric_mosaic prerequisite for extraction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`extract_wall_axes` → `split_intersections` → `weld_endpoints`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the restriction that only tools named in processing may be used as processing steps, although the public catalog also lists fragment calibration tools.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_east_sheet\":{\"description\":\"Calibrate the east fragment.\",\"produces\":\"east_metric\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general publication condition adds an inventory requirement for the literal complete_model deliverable. R16 requires its two component artifacts for publication.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`Complete floor-plan model` (complete_model): requires both floor_slabs and walls_with_openings"
+            },
+            {
+              "id": "S1",
+              "quote": "`publish` is valid only when required_output (from work_order) is in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

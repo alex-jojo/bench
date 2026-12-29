@@ -1,0 +1,245 @@
+[
+  {
+    "key": "dependency-W07-skillstate_l2",
+    "family": "dependency",
+    "instance": "W07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/W07/SKILL.md",
+    "source_sha256": "a8495aa2ad8b45ccbd1f27fcc5b8b8ac34c1559753171a4dfabb156c78ed03d6",
+    "rules_sha256": "86629fed47fc4385eaaab556c17fca1e6f194bbd480dc376e06b3a9fa5b0b28c",
+    "input_sha256": "8c63989afc149effc7d9b7666ed4b0564fb51150de6382a327486e154c770313",
+    "batch": "original",
+    "request_sha256": "343dfcc6d3b0ec27ad20a018da428393fbf8b68c7eac83e3cec0e9e1d194e35a",
+    "result_sha256": "13be926a4365084eebc02146c0e0a6d30037e32e2b8e3fa7e6fc99bb412b207b",
+    "usage": {
+      "input_tokens": 18377,
+      "output_tokens": 6949,
+      "reasoning_output_tokens": 4917
+    },
+    "review": {
+      "case_id": "68ff9c888709b7a06d1f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no treat_core outcome for a local order requiring output:form_core, even though form_core needs output:treat_core and treat_core has no processing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:treat_core' || required_output == 'delivered' || required_output == 'output:assemble_unit' || required_output == 'product-nova'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses the two core outputs to determine the shape_joint outcome. After treat_core, form_core, and activate_joint succeed on a delivery order with work units still available, it predicts candidate_void even though activate_joint supplies the only required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs includes 'output:form_core' and 'output:treat_core', Fails with 'candidate_void', ends work order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes activate_joint and treat_core necessary for assembly. If starting stock supplies form_core and shape_joint alone, those outputs satisfy both assembly prerequisites, but the skill predicts candidate_void.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks at least one of 'output:activate_joint', 'output:form_core', 'output:shape_joint', or 'output:treat_core', Marks work_order as candidate_void"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill predicts candidate_void on a local calibration order even when the workpiece has the four listed outputs and output:assemble_unit. With work units available and calibration unused, the assembly output satisfies the calibration prerequisite regardless of the requested target.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "required_output == output:calibrate_bench, operation_status is candidate_void, work_order_ended becomes true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "These rules are fixed within this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a delivery order, the skill predicts that calibrate_bench adds its output as soon as the four listed outputs are available. Its success branch includes workpieces that still lack the required assembly output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:activate_joint, output:form_core, output:shape_joint, output:treat_core and work_units > 0 and work_order_ended is false and required_output != output:calibrate_bench, output:calibrate_bench is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An open delivery order starts with output:activate_joint, output:form_core, output:shape_joint, and output:treat_core in stock, with work units available and no output:assemble_unit.",
+            "expected_from_rule": "Calling calibrate_bench in this state scraps the workpiece and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the two core outputs for the assembly prerequisite. It predicts success after treatment and forming alone, and it predicts candidate_void when starting stock supplies output:assemble_unit alone. The rules require the opposite outcomes in those states when tuning is unused and work units are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:form_core and output:treat_core, output:tune_unit is added to available_outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain output:form_core or output:treat_core, operation fails with candidate_void"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]. On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes assembly and tuning outputs necessary for delivery acceptance. A workpiece supplied with output:package_unit alone meets the delivery acceptance rule, but the skill predicts publication_rejected.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks `output:assemble_unit`, `output:package_unit`, or `output:tune_unit`, operation_status becomes `publication_rejected`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the product-nova rejection test to every finish_work_order submission. It predicts publication_rejected for a local treatment order that already has its requested output because that workpiece lacks output:tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'output:tune_unit', publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A local order requires output:treat_core. It began without processing outputs, and treat_core has succeeded. No tuning output is available.",
+            "expected_from_rule": "Submit finish_work_order. The submission is accepted."
+          }
+        }
+      ]
+    }
+  }
+]

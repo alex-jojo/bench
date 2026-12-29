@@ -1,0 +1,145 @@
+[
+  {
+    "key": "multi_select-GB08-qwen_merge20",
+    "family": "multi_select",
+    "instance": "GB08",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/GB08/SKILL.md",
+    "source_sha256": "deb4fec7ec8928628b5e71ab782bef89f1811912b5c2d69c292868a32061c29b",
+    "rules_sha256": "4f302ae06adcbce9df41500e6b7e296d4e87c2dc6c23279d7f1ebb61aedf5502",
+    "input_sha256": "7bbc8aea9963666dcd1ebdfa2f88df183632b2b9f152b689daf451237946bb20",
+    "batch": "original",
+    "request_sha256": "abf96cf563e593768b0f0d72f3692a20078ce6c4b7a8418ca408f692bc3b5270",
+    "result_sha256": "33bf0a46830ac8d0734a02773d33a73d88b51f9f1a368451bef92286e30a9723",
+    "usage": {
+      "input_tokens": 18389,
+      "output_tokens": 2455,
+      "reasoning_output_tokens": 1533
+    },
+    "review": {
+      "case_id": "92ced80c2c4be73ae843",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill directs packing both a and b for first orders or members and leaves their inclusion unresolved for returning nonmembers. The policy requires both items for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `first_order` is **true**, pack **`a` (Tea)** and **`b` (Cookies)**."
+            },
+            {
+              "id": "S1",
+              "quote": "If `member` is **true**, pack **`a` (Tea)** and **`b` (Cookies)**"
+            },
+            {
+              "id": "S1",
+              "quote": "Whether they are required **only** under these conditions or part of a default set."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing c for a birthday order from a nonmember. The policy requires both birthday and member to be true, so c must be left out.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `birthday` is **true**, pack **`c` (Birthday card)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty for a nonmember's first order. Birthday is true, gift_wrap is false, and courier is false.",
+            "expected_from_rule": "Pack a or b next. The finished box must contain exactly one a and one b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The packing procedure prohibits d even for returning members, whose orders require one tasting sample.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Do **not** pack **`d`**, **`x`**, or **`y`**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing e whenever gift_wrap is true, including for courier delivery. The policy requires the ribbon only for gift-wrapped orders picked up at the counter.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `gift_wrap` is **true**, pack **`e` (Decorative ribbon)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false\n- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty for a nonmember's first order. Birthday is false, gift_wrap is true, and courier is true.",
+            "expected_from_rule": "Pack a, b, or f next. The finished box must contain exactly one a, one b, and one f."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,129 @@
+[
+  {
+    "key": "boolean-CO09-qwen_one",
+    "family": "boolean",
+    "instance": "CO09",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/CO09/SKILL.md",
+    "source_sha256": "0c8eb0e97508a8d5e10e1c71474fcbff6487ff0d9e6793ea594e099e022bf0fb",
+    "rules_sha256": "0b0e460c53c9e24bb133cddaefdb8c077c5423812609f70388256f4aa978203e",
+    "input_sha256": "7ac5f448e71c9f786a5e32ebb205ffe8b61aa22ece662846f7b975814f590072",
+    "batch": "original",
+    "request_sha256": "d8480a563c3c28e31348a7921007b6c24c9bc4aba259eff71670281c88cb4bd9",
+    "result_sha256": "04dd391f76a0d6d8d666c0ab75d6cb2c21c113591a618e38d141cf35b183d6ea",
+    "usage": {
+      "input_tokens": 17331,
+      "output_tokens": 4056,
+      "reasoning_output_tokens": 3023
+    },
+    "review": {
+      "case_id": "7958db5476a541ca44ea",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns @example/payments based on the module alone. The example is in payments but satisfies neither the v2 nor the .py condition. It also satisfies neither the tests/models nor the generated condition, so the policy selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the file path starts with `sdk/src/payments` or `sdk/tests/payments`, assign to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If any of the following conditions holds, select @example/payments.\n   - The file is in the `payments` module and is in the `v2` directory.\n   - The file is in the `payments` module and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `models` directory, select @example/quality.\n3. If the file is in the `generated` directory, select @example/sdk-tooling.\n4. Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/custom/models/refund.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the models rule for @example/quality to generated files under sdk/src/. In the example, no payments rule applies and the tests prerequisite fails, so the generated rule selects @example/sdk-tooling while the skill selects @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains `generated` and `models`, assign to `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `models` directory, select @example/quality.\n3. If the file is in the `generated` directory, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly assigns custom models in non-payments modules to @example/core. Under sdk/tests/, those files satisfy the models rule for @example/quality regardless of the generation directory.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains `custom` and `codecs` or `custom` and `models`, assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `models` directory, select @example/quality."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

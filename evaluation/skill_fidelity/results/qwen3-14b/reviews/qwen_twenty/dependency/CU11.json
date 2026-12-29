@@ -1,0 +1,589 @@
+[
+  {
+    "key": "dependency-CU11-qwen_twenty",
+    "family": "dependency",
+    "instance": "CU11",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/dependency/CU11/SKILL.md",
+    "source_sha256": "206fd2af37c0e6d89aa8ba7cac04072a977ba1d0cd55b784e44cefaf862c0e74",
+    "rules_sha256": "7793c1e17e7cf620bc0c7796a2270ffd22a3e5ff156738743f43bbbab569fe31",
+    "input_sha256": "4e8a1b5c5d8afb77bf9e312d2de94968231b9dbfafe8ad92013b3895822a1b62",
+    "batch": "original",
+    "request_sha256": "61885a143c3828af64381f9460886e610b3fa152818fecf223cc591efa6339a7",
+    "result_sha256": "a7814567519450e802ee1312808cc198dcd6576eace907608aa99bd5e48bfa82",
+    "usage": {
+      "input_tokens": 24215,
+      "output_tokens": 12617,
+      "reasoning_output_tokens": 8086
+    },
+    "review": {
+      "case_id": "429548de8a7109d38d6d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves PDF as a possible dependency and never establishes that missing pdf_ready blocks Export even when Layout is ready.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R01",
+              "quote": "suggesting these components may be prerequisites for `export_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Layout a necessary input for Export. A supplied pdf_ready satisfies Export's processing prerequisite even if Layout is absent.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R02",
+              "quote": "`export_ready` cannot be installed without first installing `layout_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats an already-ready Layout missing from available_outputs as possible. The convention includes supplied and installed outputs in the current image's output list.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R02",
+              "quote": "The possibility that `layout_ready` was already present but not listed in `available_outputs`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill permits install_font directly when Runtime is ready. This extends permission to a state without Glyph, where the missing prerequisite would void the image.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R04",
+              "quote": "The `install_font` tool can be executed directly if `runtime_ready` is present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Font is the sole target. Runtime is the only supplied output, and sufficient work units remain.",
+            "expected_from_rule": "Install Glyph, then Font, then submit."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill permits installing Glyph independently of Runtime. On a blank image it therefore admits install_glyph even though Runtime is missing and the attempt would void the image.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R06",
+              "quote": "Glyph installation is independent of other components (no prerequisites inferred)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Glyph is the sole target. Starting stock is empty, and sufficient work units remain.",
+            "expected_from_rule": "Install Runtime, then Glyph, then submit."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The asserted independence of Layout from the other listed components admits install_layout while Font is missing. The Font prerequisite excludes that installation.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R06",
+              "quote": "Subsequent installs of `font_ready`, `layout_ready`, and `text_ready` (steps 2–4) did not trigger failures, indicating these components do not depend on Glyph or each other."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "Layout is the sole target. Runtime was supplied, Glyph has just been installed, Font is absent, and sufficient work units remain.",
+            "expected_from_rule": "Install Font, then Layout, then submit."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "These instructions require Runtime or Glyph as antecedents even when Font was supplied. Supplied font_ready satisfies Layout's complete processing prerequisite without either earlier installation.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R07",
+              "quote": "To achieve `layout_ready`, install `runtime_ready`, `glyph_ready`, and `font_ready` before installing `layout_ready`."
+            },
+            {
+              "id": "CU11-R08",
+              "quote": "Installing `layout_ready` requires prior installation of `glyph_ready`, `font_ready`, and `text_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds Text as a mandatory Layout prerequisite. With Font ready and Text absent, install_layout is legal and installing Text adds a call to a Layout-only order.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R08",
+              "quote": "Installing `layout_ready` requires prior installation of `glyph_ready`, `font_ready`, and `text_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exclusive prerequisite list forbids installing Runtime on a blank Layout-only order. Runtime is needed to install Glyph on that image, and Glyph is needed for Font.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R08",
+              "quote": "This skill applies to tasks where `layout_ready` is the sole required output. Install only `glyph`, `font`, and `text` as prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions govern a blank Layout-only order. One requires installing Runtime before Layout and the other excludes Runtime from the allowed prerequisite installations. Neither instruction takes priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R07",
+              "quote": "To achieve `layout_ready`, install `runtime_ready`, `glyph_ready`, and `font_ready` before installing `layout_ready`.",
+              "action": "Install Runtime before Layout."
+            },
+            {
+              "id": "CU11-R08",
+              "quote": "This skill applies to tasks where `layout_ready` is the sole required output. Install only `glyph`, `font`, and `text` as prerequisites.",
+              "action": "Exclude Runtime from prerequisite installations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "Layout is the sole target. Starting stock is empty, and sufficient work units remain.",
+            "expected_from_rule": "Install Runtime, Glyph, Font, and Layout in that order, then submit."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Raster a necessary input for PDF. A ready Layout satisfies PDF's complete processing prerequisite while Raster is absent.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R10",
+              "quote": "`pdf_ready` cannot be installed without first installing `layout_ready` and `raster_ready` (or their equivalents)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill proposes insufficient work units as an explanation even with seven units remaining. A PDF installation attempt costs one unit when a unit is available.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R04",
+              "quote": "Alternative explanations for Step 4’s failure include insufficient work units (though 7 remained) or unlisted prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Preview sequence is scoped to blank images. The full set gives no rule that a supplied screen_ready satisfies Preview's processing prerequisite on a nonblank order.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R11",
+              "quote": "This sequence applies to work orders requiring `preview_ready` when starting from a blank image"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes ready Raster a trigger for a Preview prerequisite error. Raster and Screen can both be supplied, and with Screen ready and work units available, the Preview installation has its required input.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R16",
+              "quote": "Installing `preview_ready` when `raster_ready` is already achieved triggers a `missing_processing_prerequisite` error."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The set leaves Raster as a candidate dependency and never identifies missing raster_ready as the blocker for Print.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R14",
+              "quote": "The missing prerequisite could be a component not installed in this trajectory (e.g., `export`, `raster`, or `pdf`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Print instruction requires installing missing Runtime first even on a Print-only order with Raster supplied. In that state Runtime adds a call because Raster already satisfies Print's processing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R13",
+              "quote": "Install `runtime` first if Print is the target."
+            },
+            {
+              "id": "CU11-R13",
+              "quote": "Installing Print without Runtime would void the image, as Runtime was required here."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Raster skill presents a working sequence and possible subsets. The full set never identifies text_ready as Raster's required input or directs the executor to use a supplied Text output for direct installation.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R15",
+              "quote": "installing the listed components in this order (or a subset) may be necessary"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Screen guidance gives a trajectory-specific sequence and leaves dependencies open elsewhere. It gives no rule that a supplied pdf_ready satisfies Screen's processing prerequisite without reinstalling the earlier components.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R17",
+              "quote": "This skill is provisional and context-specific; further evidence is needed to generalize dependencies."
+            },
+            {
+              "id": "CU11-R18",
+              "quote": "The specific missing prerequisite (e.g., `layout_ready`, `text_ready`, or another component) remains undetermined."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates Runtime and Glyph before Text even when Font is supplied. Font alone satisfies Text's processing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R19",
+              "quote": "To achieve `text_ready`, the components `runtime_ready`, `glyph_ready`, and `font_ready` must be installed in sequence before `install_text` is executed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill permits direct Text installation when Runtime is ready. This extends permission to a state without Font, where the installation would void the image.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R20",
+              "quote": "**Text readiness** can be achieved independently by installing the `install_text` component, provided `runtime_ready` is already present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Text is the sole target. Runtime is the only supplied output, and sufficient work units remain.",
+            "expected_from_rule": "Install Glyph, Font, and Text in that order, then submit."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires immediate submission once Layout is confirmed, including when another requested output remains missing. The rule defers submission until both Layout and Print are ready.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R07",
+              "quote": "Submit immediately after `layout_ready` is confirmed via `submit_installation`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "Layout and Print are requested. Font was the only supplied output. Layout has just been installed, Print is absent, and sufficient work units remain.",
+            "expected_from_rule": "Install Text, Raster, and Print in that order, then submit."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The Layout instruction requires submission now, while the Print instruction bars submission because Print is still missing. Both apply to this order and neither states a priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "CU11-R07",
+              "quote": "Submit immediately after `layout_ready` is confirmed via `submit_installation`.",
+              "action": "Submit immediately."
+            },
+            {
+              "id": "CU11-R13",
+              "quote": "Submit only when all required outputs are explicitly listed in `available_outputs`.",
+              "action": "Defer submission until Print is ready."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "Layout and Print are requested. Font was supplied, Layout has just been installed, and Print is absent.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

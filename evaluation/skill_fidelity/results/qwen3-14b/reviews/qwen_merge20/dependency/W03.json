@@ -1,0 +1,153 @@
+[
+  {
+    "key": "dependency-W03-qwen_merge20",
+    "family": "dependency",
+    "instance": "W03",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/W03/SKILL.md",
+    "source_sha256": "efd0d98f3a33401be5685a6a14aaa9c0d4cc60078e7b60abc5d7f3db3c8f3fd5",
+    "rules_sha256": "880ea828144484e318ad5840dbe328d41ee1585f561858afaea2586d0a528d2d",
+    "input_sha256": "f42a2bfa4d105c0d73701c1887ff84968e7dc92df59c14bafb63a7a01ed11ce8",
+    "batch": "original",
+    "request_sha256": "828f5bb92980816cec5be8d3376955f014c3f64487c4b21f79e044153b665260",
+    "result_sha256": "138f160a9d34db507620705565117598820cbd80b736cc81b9b42530ada7cc1a",
+    "usage": {
+      "input_tokens": 17720,
+      "output_tokens": 5923,
+      "reasoning_output_tokens": 4897
+    },
+    "review": {
+      "case_id": "64a3e052996a8465ef1e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The application procedure directs the executor to run `assemble_unit` once its inputs are available, even for a local order whose requested output is already in stock. That order requires only `finish_work_order` under the minimum-call rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `assemble_unit` after completing `form_core` and `shape_joint`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names `output:shape_joint`. Starting stock contains `output:shape_joint` and `output:form_core`, and `output:assemble_unit` is absent.",
+            "expected_from_rule": "Submit with `finish_work_order` immediately."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill supplies the assembly prerequisite for `package_unit` and describes how to tune, but never identifies `output:tune_unit` as a required packaging input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` → Requires `assemble_unit` (R16, R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves `product-solis` acceptance open and supplies no rule identifying `output:shape_joint` as its required output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "What additional outputs (e.g., `assemble_unit`, `package_unit`) are required for `product-solis`?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `form_core` and `shape_joint` acceptance requirements for `product-luma`. A workpiece supplied with `output:assemble_unit` already meets that target even if those upstream outputs are absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`product-luma` requires `form_core`, `shape_joint`, `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection a pre-submission step. When starting stock already satisfies the target, inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm outputs before submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

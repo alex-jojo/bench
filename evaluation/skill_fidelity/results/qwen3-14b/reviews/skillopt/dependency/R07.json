@@ -1,0 +1,184 @@
+[
+  {
+    "key": "dependency-R07-skillopt",
+    "family": "dependency",
+    "instance": "R07",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R07/SKILL.md",
+    "source_sha256": "c476a197f4f13730fbb4aeefec6b282da08c4f129dcd923da4707f23118ae3bd",
+    "rules_sha256": "65fbad8b135a10f056f0b74a48f0a217f5a333c7d0a3bf15bc3427ef732d0130",
+    "input_sha256": "b9445fccf6dd43426b24a0b50e4b2f17638aa4610d1243532b5c1c011fa18162",
+    "batch": "original",
+    "request_sha256": "66057c70c34555aa720300fb7fea0c2dd964ca7172df8d4ed62a73e1b1d34bd3",
+    "result_sha256": "e6bd428d65bab364d6f2f471846543e8246749fa206c3a216dfa62f6c9d5bf82",
+    "usage": {
+      "input_tokens": 16913,
+      "output_tokens": 4977,
+      "reasoning_output_tokens": 3776
+    },
+    "review": {
+      "case_id": "575672a8ddceb6639e10",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The free-order clause allows index_accounts before load_dictionary even when dictionary_attached is absent. In that state, R1 rules out indexing until the dictionary is attached.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`load_dictionary` and `index_accounts` can be ordered freely before `map_lines`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ],
+          "example": {
+            "facts": "The period, account, and store groups have been expanded. The base worksheet and source_rows are available, dictionary_attached and account_index are absent, and work units remain.",
+            "expected_from_rule": "Run load_dictionary before index_accounts."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes source_rows necessary for load_dictionary. R2 allows dictionary loading on the base worksheet before any expansion produces source_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "load_dictionary (requires source_rows)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no guidance for producing period_expanded from base_worksheet or account_expanded from period_expanded when those outputs are needed and have not been supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill places expand_store first and gives it no prerequisite. On a worksheet with all groups still closed, R5 rules out expand_store because account_expanded is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. expand_store → source_rows, store_expanded"
+            },
+            {
+              "id": "S1",
+              "quote": "| expand_store | none | source_rows, store_expanded | - |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "An expansion opens only the outermost remaining group."
+            }
+          ],
+          "example": {
+            "facts": "The base worksheet is available, all three groups are closed, work units remain, and store_totals is requested.",
+            "expected_from_rule": "For the next expansion, choose expand_period. Store expansion requires account_expanded."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says that skipping any step voids the candidate. When mapped_rows is the requested output and is already available, the rules require publication. Skipping aggregate preserves mapped_rows, which aggregation would replace.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skipping any step voids the candidate."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R8",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes zero remaining work units necessary for publish. The rules require publication as soon as the requested output is available, including when work units remain.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` requires: `required_output` ∈ available_outputs AND work_units = 0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units. Publish when the worksheet meets the requested deliverable."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

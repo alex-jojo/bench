@@ -1,0 +1,169 @@
+[
+  {
+    "key": "boolean-CO06-skillstate_l2",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/CO06/SKILL.md",
+    "source_sha256": "30ea62d49c96be2afe6835021533b942ea5b8add21d1d616099b5dcd6735b945",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "e0dad058548d87344af56b425cd7c8488617a88146ec832bb0426e44c683a07b",
+    "batch": "original",
+    "request_sha256": "f7fdc8efd941bd353519023bfcb23615497d76618a55b68a52f96b12fadd793a",
+    "result_sha256": "3ac1d33ae40757f6b33aba8f8fb60cd5d0088a2ab589097f0a215baded83a340",
+    "usage": {
+      "input_tokens": 17322,
+      "output_tokens": 6286,
+      "reasoning_output_tokens": 4955
+    },
+    "review": {
+      "case_id": "e39be0496180b2e0663c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/quality to eligible test paths based on the absence of three directory names. This selects @example/quality for an orders test in v1/custom/codecs, while the original rule reserves that owner for Python files in the payments module.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**@example/quality** if the path starts with `sdk/tests/` **and** does not contain `generated`, `v2`, or `models`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's first rule selects @example/sdk-tooling for the Python file in the example because it has a v2 directory. The original v2 rule requires sdk/tests/. This path is under sdk/src/, and its module and other directories leave no original condition true, so the default requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**@example/sdk-tooling** if any directory component is `generated`, `v2`, or `models` **and** the filename ends with `.py`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/custom/codecs/dispatch_codec.py",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes .py necessary for @example/sdk-tooling. The original test v2 rule applies to sdk/tests/orders/v2/custom/codecs/dispatch_codec.test.ts because the higher-priority payments Python condition is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**@example/sdk-tooling** if any directory component is `generated`, `v2`, or `models` **and** the filename ends with `.py`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/payments to Python files immediately under the payments module when its first rule fails, as with sdk/src/payments/v1/custom/codecs/refund_codec.py. The original first rule assigns @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**@example/payments** if the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill changes the fallback owner to @example/core. For a source file in orders/v1/custom/codecs, all three conditions in each policy fail, so the rules require @example/payments and the skill selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to **@example/core** if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's claimed adherence to the public conventions is contradicted by its condition structure. It uses c, d, and e twice, and its first and third conditions each use four facts, outside the allowed syntax.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(c OR d OR e AND f)"
+            },
+            {
+              "id": "S1",
+              "quote": "(b AND NOT (c OR d OR e))"
+            },
+            {
+              "id": "S1",
+              "quote": "This policy adheres to the public facts"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            },
+            {
+              "id": "P1",
+              "quote": "Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z)."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

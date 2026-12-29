@@ -1,0 +1,161 @@
+[
+  {
+    "key": "boolean-OD02-skillopt",
+    "family": "boolean",
+    "instance": "OD02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/OD02/SKILL.md",
+    "source_sha256": "ba8ff2611943510ec82aee0a1e80bf11d437477bb992a93f5e496e6bf4702759",
+    "rules_sha256": "0ed2b9eb83866116823987c1b0e51cafd59850e78d098c6388813a21b7469fc9",
+    "input_sha256": "88df683266d9acdf4588b33c114e40a3f6b632a70af275c811199f48a6a00246",
+    "batch": "original",
+    "request_sha256": "bf24931603964794f02d2c0d0d68c477ea1147ded1fdf628bf57cf2339f9909a",
+    "result_sha256": "a9d42d39bc3b092ff0faf91792ebc300b7e50cc2555b5536eda9de846f5b0006",
+    "usage": {
+      "input_tokens": 16206,
+      "output_tokens": 3332,
+      "reasoning_output_tokens": 2185
+    },
+    "review": {
+      "case_id": "fbebe1190af173d4f74d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows either a store-brand item or weekend timing to trigger Free shipping after its first two conditions fail. In the example, weekend timing alone triggers Free shipping in the skill, while all three original conditions fail and the original default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if (e OR f) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off\na AND e -> No promotion\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer orders outside the app on Saturday and buys no store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives the discount priority over Free shipping. Both original triggers match in the example, so the original first-match rule requires Free shipping, while the skill takes its earlier CNY 20 off branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a AND b) → 'CNY 20 off'"
+            },
+            {
+              "id": "S1",
+              "quote": "3. Else if (e OR f) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A member places their first order through the app on Saturday with a CNY 200 merchandise subtotal.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The discount branch substitutes first-order status for the CNY 200 subtotal test. On a weekday, the skill gives CNY 20 off to a member placing a first order below CNY 200 and excludes a returning member at CNY 200, while the original discount condition does the reverse.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes No promotion the fallback. When all six facts are false, it selects No promotion even though the original a AND e branch fails and the original default requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: 'No promotion'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND e -> No promotion\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes app use and the subtotal threshold a trigger for Double points when its discount branch fails. A returning member who orders through the app on a weekday with a CNY 200 subtotal meets that skill trigger, while the original discount branch requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a AND b) → 'CNY 20 off'\n2. Else if (c AND d) → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

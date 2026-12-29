@@ -1,0 +1,205 @@
+[
+  {
+    "key": "state_prediction-R09-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/state_prediction/R09/SKILL.md",
+    "source_sha256": "d775459e45927e4a1d17d8436e2e121f255814fa1ce9e741ff51ceaa8fdd125e",
+    "rules_sha256": "16ba3a74cd2df120fc92f67389a269b19ec8080dbe69c822d25a49c7271821bc",
+    "input_sha256": "85abddc96ad49b228c88861ffd47b6a386b0fa461a109fc8131811ea7d6884f1",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "84f3e35c980e9089de0f9cea1916627874d05aeaaaaa3623e22a1332170ddadb",
+    "result_sha256": "f7595aeb1af7aead063e66868d7fc07e99d7ca2d0bee4a8235d0a95f0ced8390",
+    "usage": {
+      "input_tokens": 17088,
+      "output_tokens": 5800,
+      "reasoning_output_tokens": 4417
+    },
+    "review": {
+      "case_id": "caec837a8eabae4dec83",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket direct-pair rule specifies removing AB for K1 and BE for K3. Their required edits are adding DE and removing BC, respectively.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Direct relationship always triggers removal of the inspection pair's track"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With AB direct, the K1 instruction requires adding DE and the blanket instruction requires removing AB. Both apply to the same press, which selects one exact edit. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB is **direct**: Add DE",
+              "action": "Add DE"
+            },
+            {
+              "id": "S1",
+              "quote": "Direct relationship always triggers removal of the inspection pair's track",
+              "action": "Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "For the pressed button, classify its inspection pair in the pre-action map and apply its listed edit exactly once."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE"
+            }
+          ],
+          "example": {
+            "facts": "AB is the only track before K1 is pressed, so AB is direct and DE is absent.",
+            "expected_from_rule": "Add DE and retain AB."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The edge-case guidance extends K1's AE removal from disconnected AB to indirect AB. In the example, removing AE is an edit the skill lists as possible, while the indirect rule requires adding AB and retaining AE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "K1's AB indirect state may add AB or remove AE depending on initial connectivity"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+DE, indirect=+AB, disconnected=-AE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Only AE and BE are present before K1 is pressed. AB is indirect via E.",
+            "expected_from_rule": "Add AB and retain AE and BE."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill presents an AC addition as an exception for K2 with CD disconnected. AC is the addition selected for indirect CD. In the disconnected example, K2 must add BD and leave AC absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H03 step 6 shows AC added when CD is disconnected, not indirect."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+AC, disconnected=+BD."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The map has no tracks before K2 is pressed, so CD is disconnected.",
+            "expected_from_rule": "Add BD. The resulting map contains only BD."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The multiple-path clause extends K2's BD addition to a connected CD pair. It lists adding BD as an option when CD has multiple routes, but K2 selects AC in the example regardless of which route is considered.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When multiple paths exist (e.g., CD connected via B or E), AC/BD additions depend on which path was used"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=+AC, disconnected=+BD."
+            }
+          ],
+          "example": {
+            "facts": "Only BC, BD, CE, and DE are present before K2 is pressed. CD is indirect via both B and E.",
+            "expected_from_rule": "Add AC and retain BC, BD, CE, and DE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill introduces AE as an alternate removal target for K3 with BE indirect. K3 must target AD for every indirect BE path.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "K3's BE indirect state may remove AD or AE depending on the indirect path"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BC, indirect=-AD, disconnected=+BE."
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

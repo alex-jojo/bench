@@ -1,0 +1,161 @@
+[
+  {
+    "key": "multi_select-GB02-trace2skill",
+    "family": "multi_select",
+    "instance": "GB02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/GB02/SKILL.md",
+    "source_sha256": "9993959ccaf3ec809d273c2a445339881adbdbf791feaf4371150dd54775322e",
+    "rules_sha256": "a6987ceca037d70319a6c4d498219b072b057ff6d3a6d0bf52c4bac9217f99c4",
+    "input_sha256": "00829e96ef2d5f33139e0c54439bfd8849c6e17963500faa50aead56247a471c",
+    "batch": "original",
+    "request_sha256": "3257c5c9d5ec7814c1a359cda11025855d86afc745359b73a01b11e9572da10f",
+    "result_sha256": "befc31f1540cd7e10325999895d63cefe747ec0a0152adbf0b766820358ae0ce",
+    "usage": {
+      "input_tokens": 17319,
+      "output_tokens": 1761,
+      "reasoning_output_tokens": 853
+    },
+    "review": {
+      "case_id": "d0572d5583905532ab45",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires a for first orders and gives no guidance for repeat orders. The policy requires a for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea):** Required when `first_order` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires b for members and first-time customers and leaves repeat orders from nonmembers uncovered. The policy requires b for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Cookies):** Required when `member` is true OR `first_order` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing c for a birthday order from a nonmember. The policy requires both birthday and membership for c, so the box must exclude c in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card):** Required when `birthday` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. birthday=true, member=false, first_order=false, gift_wrap=false, and courier=false.",
+            "expected_from_rule": "Exclude c. Pack one a and one b in either order, then seal."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says d is never required. The policy requires d on a member’s first order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample):** Never required under any conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when member=true and first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires x for members picking up at the counter, where its courier exception does not apply. The policy excludes x for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker):** Required when `member` is true, but excluded when both `member` and `courier` are true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: never"
+            },
+            {
+              "id": "P1",
+              "quote": "courier is true for courier delivery and false for pickup at the counter."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill excludes y for first-order courier deliveries and gives no guidance on y for other profiles. The policy excludes y for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y (Coaster):** Excluded when `first_order` is true AND `courier` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,187 @@
+[
+  {
+    "key": "state_prediction-P06-skillopt",
+    "family": "state_prediction",
+    "instance": "P06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/P06/SKILL.md",
+    "source_sha256": "df36d82637ab9a744d924188152f748b68bc33a29d9b540c7127278cebceafcb",
+    "rules_sha256": "4502e451419592167c3c8f4172bcef638a14543c480d8aff68f1a8e512958255",
+    "input_sha256": "18237dc5b3e269d3cb8948d5a7754a376b230e4522dae6566b1d560edb21d35c",
+    "batch": "original",
+    "request_sha256": "2adf0ca2fc8a1f776ece9d17e73e6307cce920e8f04185a30d6c1767eb1461d1",
+    "result_sha256": "f87794db2f9cf979a5c73b2765c27e819824ef9ff9590221c90839d85096604f",
+    "usage": {
+      "input_tokens": 16582,
+      "output_tokens": 3805,
+      "reasoning_output_tokens": 2662
+    },
+    "review": {
+      "case_id": "9d12cda87e2df61e40c0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g3 click on 0, the skill leaves the clicked cell at 0. The rule flips it to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked = 0**: No changes to cell or neighbors"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g3 click on 1, the skill prescribes right and down neighbor flips. The self stencil leaves all neighbors unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip right (1→0) and down (1→0) neighbors using original values"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on 0, the skill leaves the clicked cell at 0. The rule flips it to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked = 0**: Keep self (0)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Neither g1 branch gives the required flip for an in-bounds lower neighbor. Clicking E requires updating H for either original clicked value.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "P2",
+              "quote": "D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g1\""
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When a g1 clicked cell and its in-bounds right neighbor both start at 0, the skill assigns the neighbor 0. The rule's 00 entry assigns it 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked = 0**: Keep self (0). Set right neighbor to 0 if original value was 0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For a g2 click on 0, the skill gives no update for an in-bounds upper neighbor. Clicking H in that branch requires flipping E.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            },
+            {
+              "id": "P2",
+              "quote": "D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"H\":\"g2\""
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 1, the skill requires no neighbor changes. The rule flips each in-bounds upper and left neighbor.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked = 1**: Flip self (1→0). No neighbor changes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

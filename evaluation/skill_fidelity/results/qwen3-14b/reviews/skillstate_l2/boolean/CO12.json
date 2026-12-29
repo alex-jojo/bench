@@ -1,0 +1,189 @@
+[
+  {
+    "key": "boolean-CO12-skillstate_l2",
+    "family": "boolean",
+    "instance": "CO12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/CO12/SKILL.md",
+    "source_sha256": "4aa4cbb83205117abbf95060835a2824f6447bc8d1d228e37455ef341960ddc9",
+    "rules_sha256": "6f54e6cbeceb12dd859840aff9cab518fc9d69548bb9d1a4ae9b9a317061d330",
+    "input_sha256": "87062fd2e5438d69206e33db0f48a6f4dd4eab113d5c036cd762d2fd975abdd5",
+    "batch": "original",
+    "request_sha256": "7427c9df88a29acca620c87cb65ac22917c814d405368e7302d7e49983e32eca",
+    "result_sha256": "4d9b9e3045904bbcc70b25d6891e123ea07380b94b5175b2c5621214d4c783de",
+    "usage": {
+      "input_tokens": 17255,
+      "output_tokens": 5672,
+      "reasoning_output_tokens": 4338
+    },
+    "review": {
+      "case_id": "6888b3f7fc7641f63f0d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns @example/core to a generated test file even when it has neither a models directory nor a .py extension. The example also misses the payments and quality rules, so the reference selects @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` (fact b) AND contains a directory named `generated` at any depth (fact c), assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "- The file is in both the `generated` and `models` directories.\n   - The file is in the `generated` directory and has a `.py` extension."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/generated/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats a models directory alone as sufficient for @example/core. The reference also requires a generated directory, so this path falls through to @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`models` (fact e) at any depth, assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete CODEOWNERS policy. The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/*/*/generated/models/*       @example/core"
+            },
+            {
+              "id": "R1",
+              "quote": "*                                   @example/sdk-tooling"
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/custom/models/dispatch.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the @example/sdk-tooling fallback to generated Python files that miss its first three conditions. The example reaches that fallback in the skill, but the reference's generated Python rule selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to `@example/sdk-tooling` if the filename ends with `.py` (fact f) and none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/*/*/generated/*/*.py         @example/core"
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/codecs/dispatch_codec.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a tests path in v2 with neither a generated directory nor the payments module, the skill assigns @example/core. The reference's core rule does not match, so its tests-and-v2 rule requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains a directory named `v2` (fact d) OR `models` (fact e) at any depth, assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes payments-module membership sufficient for @example/payments. The reference selects @example/quality when the higher-priority rules fail, and payments-module membership cannot override a matching core rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (fact a), assign to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The decision policy gates its fallback on .py and leaves non-Python paths that miss all three conditions without a prescribed owner. The reference assigns @example/sdk-tooling whenever no earlier rule matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The absence of `@example/quality` in the policy may conflict with unobserved cases where none of the conditions apply"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

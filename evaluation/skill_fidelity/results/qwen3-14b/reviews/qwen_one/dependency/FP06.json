@@ -1,0 +1,222 @@
+[
+  {
+    "key": "dependency-FP06-qwen_one",
+    "family": "dependency",
+    "instance": "FP06",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/FP06/SKILL.md",
+    "source_sha256": "6ec75f3517aa0f81f2eab0b4940c99302eba95afb0fee2f12140a03e76860133",
+    "rules_sha256": "e47bbc028ba3480a580e5095d000bfdec45e4ce36e18beba6fb64bec069f8d62",
+    "input_sha256": "fb5154b7194bc9f1887fabf6bf40f34d952bc5fdcdc9dab5cc0503763efa80b8",
+    "batch": "original",
+    "request_sha256": "4b9fa1e41372f4db40059aa053af9c4ce3d44d95e62dbc123f9c1d02ac26c340",
+    "result_sha256": "dbc63145c4ccb8e54aa93ee541f5d026c7d99c1cfcb93056effee843127570d9",
+    "usage": {
+      "input_tokens": 17980,
+      "output_tokens": 6857,
+      "reasoning_output_tokens": 5109
+    },
+    "review": {
+      "case_id": "4f285bcbe1181b0f5e6b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires footprint construction and extrusion for every work order. In this door-position order, resolve_door_positions already has its required input, so both extra calls violate the minimum-call rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For any work order:"
+            },
+            {
+              "id": "S1",
+              "quote": "Construct wall network (steps 1–4)."
+            },
+            {
+              "id": "S1",
+              "quote": "`extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order has just produced wall_network by welding split_axes. Door positions, footprints, and wall solids are absent, and one work unit remains.",
+            "expected_from_rule": "Run resolve_door_positions, then submit with the specified submission tool."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions stitching when assembled_plan is already present, but it gives no instruction to run stitch_sheets on source_sheets when a needed assembled_plan is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`stitch_sheets` and `calibrate_mosaic` even when `assembled_plan` was already present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The wall-construction sequence starts with extract_wall_axes using assembled_plan as its stated prerequisite. In the stated order the skill therefore starts extraction while metric_mosaic is absent, which violates the extraction prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`extract_wall_axes` → `split_intersections`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: `assembled_plan` (provided in starting_stock)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with source_sheets and assembled_plan in stock, no metric_mosaic or downstream outputs, and enough work units.",
+            "expected_from_rule": "Run calibrate_mosaic next. Extract wall axes after metric_mosaic is available."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction limiting processing to tools named in the instance's processing list. The shared catalog exposes additional processing tools and does not supply that restriction.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_east_sheet\":{\"description\":\"Calibrate the east fragment.\",\"produces\":\"east_metric\"}"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The submission warning extends the complete-model floor-slab requirement to a wall-model order. It directs the executor to withhold submission in this case, although the wall-model acceptance rule requires only walls_with_openings.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "missing `floor_slabs` for a \"wall model\" task"
+            },
+            {
+              "id": "S1",
+              "quote": "Submitting before `walls_with_openings` or `floor_slabs` are complete (e.g., **R03**, **R04**)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ],
+          "example": {
+            "facts": "A walls_with_openings order starts with wall_solids, door_positions, and their upstream outputs. It successfully runs cut_openings. No floor_slabs are in the confirmed inventory.",
+            "expected_from_rule": "Submit the wall model with the specified submission tool."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Once walls_with_openings is available on the wall-model order, the publication instruction requires submission. The counterexample warning, which includes the skill's wall-model case, requires withholding submission while floor_slabs is absent. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Wall Model**: Submit when `walls_with_openings` is available.",
+              "action": "Submit the wall model now."
+            },
+            {
+              "id": "S1",
+              "quote": "Submitting before `walls_with_openings` or `floor_slabs` are complete (e.g., **R03**, **R04**).",
+              "action": "Withhold submission until floor_slabs is available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ],
+          "example": {
+            "facts": "A walls_with_openings order starts with wall_solids, door_positions, and their upstream outputs. It successfully runs cut_openings. No floor_slabs are in the confirmed inventory.",
+            "expected_from_rule": "Submit the wall model with the specified submission tool."
+          }
+        }
+      ]
+    }
+  }
+]

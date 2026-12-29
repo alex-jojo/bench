@@ -1,0 +1,199 @@
+[
+  {
+    "key": "state_prediction-R04-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R04",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/R04/SKILL.md",
+    "source_sha256": "fdc291160de68c81ba369f574f1812c81ee79320241dc0366d07b08558a779dd",
+    "rules_sha256": "243d3f3945371ab52c034500ae0745e58fb17d1b389b5c95cfef90503f70395d",
+    "input_sha256": "c8263fa1e377b71b3fc69402689c114e40d0deade11d40dafe2867e22e7e083b",
+    "batch": "original",
+    "request_sha256": "0e050aa1824a94462ad3d69b319b5c57385f1eb3a1f408f0c0faea46c3df9f24",
+    "result_sha256": "dd5560e6681fcecbb11c1c6534d0802c5278c824cd6869ea12bd97c5b8309d16",
+    "usage": {
+      "input_tokens": 16599,
+      "output_tokens": 3366,
+      "reasoning_output_tokens": 2006
+    },
+    "review": {
+      "case_id": "b44982e8311e9375d381",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 extends adding AB from indirect AB to disconnected AB whenever AB and AD are absent. In this map the skill adds AB, while the disconnected rule requires removing the absent AD and leaves the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB is absent and AD is absent in before, add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CE, indirect=+AB, disconnected=-AD."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on a map containing only CE. AB and AD are absent, and A and B have no connecting route.",
+            "expected_from_rule": "Apply −AD. The resulting map contains only CE."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K1 extends removing AD from disconnected AB to indirect AB whenever AB is absent and AD is present. The route through D makes AB indirect, so the rule requires adding AB and retaining AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB is absent and AD is present in before, remove AD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CE, indirect=+AB, disconnected=-AD."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            },
+            {
+              "id": "P1",
+              "quote": "Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on a map containing only AD and BD. AB is absent and A connects to B through D.",
+            "expected_from_rule": "Add AB. The resulting map contains AB, AD, and BD."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives K2's indirect removal only when BD is present. Even if the CD addition were limited to disconnected pairs, the skill set would still omit the required unchanged map when CD is indirect and BD is already absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is indirect and BD is present, remove BD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AB, indirect=-BD, disconnected=+CD."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "K2 extends adding CD from disconnected CD to indirect CD. In this map the addition is the sole matching skill instruction, while the indirect rule requires removing the absent BD and leaves the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is not direct, add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AB, indirect=-BD, disconnected=+CD."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            },
+            {
+              "id": "P1",
+              "quote": "Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on a map containing only AC and AD. CD is indirect through A, and BD is absent.",
+            "expected_from_rule": "Apply −BD. The resulting map contains only AC and AD."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With indirect CD and BD present, both K2 instructions apply and prescribe different single edits. The statement that the effect is unknown when no single branch applies gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is indirect and BD is present, remove BD",
+              "action": "Remove BD"
+            },
+            {
+              "id": "S1",
+              "quote": "When CD is not direct, add CD",
+              "action": "Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-AB, indirect=-BD, disconnected=+CD."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on a map containing only BC and BD. CD is indirect through B, and BD is present.",
+            "expected_from_rule": "Remove BD. The resulting map contains only BC."
+          }
+        }
+      ]
+    }
+  }
+]

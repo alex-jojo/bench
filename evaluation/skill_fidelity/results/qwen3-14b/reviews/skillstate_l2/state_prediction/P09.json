@@ -1,0 +1,117 @@
+[
+  {
+    "key": "state_prediction-P09-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "P09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/P09/SKILL.md",
+    "source_sha256": "e66a0167cb546396e3a3bfacde7107c163a56d67821cca098686301ca8cc5e18",
+    "rules_sha256": "2f97ed4c227c9bdbe76affd53ab8fd42284f50068130fde1216657814b48a6a8",
+    "input_sha256": "ccb421f1aebe99093147665521e0538aa255b6f51c5be8e9a57b68387bc516b3",
+    "batch": "original",
+    "request_sha256": "f56b119abe7f613bcc5c5ba1a29b7b64f93bf27cddeb2a9f16ded9c12abab715",
+    "result_sha256": "b11466a661c5dd85aa5f630965f301e9cf4cdc6e22490e61295929756d50b626",
+    "usage": {
+      "input_tokens": 17555,
+      "output_tokens": 3378,
+      "reasoning_output_tokens": 2596
+    },
+    "review": {
+      "case_id": "dd09fc92bc579c98446b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "When D is 1, the skill extends the right-neighbor flip to E=0. The g1 rule requires E to end at 0, so the skill incorrectly changes E from 0 to 1 in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell D is 1, flip D, flip right neighbor (E)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "Click D with D=1, E=0, and G=0. A preceding click on D from D=0 produces these values.",
+            "expected_from_rule": "Set D to 0, keep E and G at 0, and leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With E=1, F=0, and H=1, the skill explicitly changes only E. The g1 rule also clears H, the down neighbor, independently of F.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip the clicked cell (E) and its right neighbor (F) if F is 1; otherwise, only flip E"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g1\""
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For both values of F, the skill leaves the updates to C and E uncertain. The g2 rule requires both neighbors to end at 1 regardless of their original values.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Neighbors C (index 2) and E (index 4) may also flip if their original value was 0, but this is uncertain"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g2\""
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

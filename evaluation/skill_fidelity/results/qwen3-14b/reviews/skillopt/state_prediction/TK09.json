@@ -1,0 +1,211 @@
+[
+  {
+    "key": "state_prediction-TK09-skillopt",
+    "family": "state_prediction",
+    "instance": "TK09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/TK09/SKILL.md",
+    "source_sha256": "02db4ede93a8c576faa448807aee215af3cea674bd1c7259dd5f2260c02191d0",
+    "rules_sha256": "f6cd3fa8253fbf273bfeb9a932fb4cb45267f5f4f437eaac0bd5e0b731437046",
+    "input_sha256": "7db9ef72ae7eb21a4ce314c7cf048f9fd55b69280c0b463be7ce0e6379d838e5",
+    "batch": "original",
+    "request_sha256": "16749c4af92a6c2ed2bf4011754bdd1d30c6de224e08314461e0f2b9d2e033e4",
+    "result_sha256": "b8574f681d7f296888caf02683a0c4135350ba47790da55b3a8467276e2a5feb",
+    "usage": {
+      "input_tokens": 17088,
+      "output_tokens": 3534,
+      "reasoning_output_tokens": 2070
+    },
+    "review": {
+      "case_id": "c0da7884224c2f702b86",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires zero deltas outside each valve’s comparison pair. The fixed rows for all three valves include changes outside those pairs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "delta[i] is 0 for unconnected tanks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            },
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, -1, 0]."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 0, 1]."
+            },
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [-1, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 HIGH entry decrements C and leaves D unchanged. The fixed row increments both.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (A > B): [0, -1, -1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "HIGH adds [0, -1, 1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL entry presents a zero vector as a delta for the case. The fixed row decrements C before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "EQUAL (A == B): [0, 0, -1, 0] (failure group) vs [0,0,0,0] (Patch 3)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, 0, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW entry includes two deltas that leave C unchanged, one of which also increments D. The fixed row decrements C and leaves D unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "[0,-1,0,0] (H01), [0,-1,-1,0] (H04), [0,-1,0,+1] (H06)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, -1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH entry includes two deltas that leave D unchanged. The fixed row increments D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH: [0, +1, -1, 0] (failure group) vs [0,+1,-1,+1] (H03) and [0,0,-1,0] (inferred)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "HIGH adds [0, 1, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies a V2 LOW delta that increments C. The fixed row changes only D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V2's LOW case delta [0,0,+1,+1] affects D (index 3)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 0, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern the V3 EQUAL update. The locality constraint requires A and B to stay at 1, while the table requires both to drop to 0. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V3's delta must only modify C (index 2) and D (index 3)",
+              "action": "Keep A and B at 1."
+            },
+            {
+              "id": "S1",
+              "quote": "EQUAL: [-1, -1, +1, 0] (H02) (success group)",
+              "action": "Apply the V3 EQUAL vector, producing [0, 0, 1, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "V3 to C and D."
+            },
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D. Clamp each result at zero."
+            },
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [-1, -1, 1, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [1, 1, 0, 0] and the specified valve is V3. C and D are equal.",
+            "expected_from_rule": "Open only V3 and return [0, 0, 1, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW entry includes a delta that leaves A unchanged. The fixed row decrements A before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW: [0, 0, 0, +1] (failure group) vs [0,0,0,+1] (H01) and [-1,0,0,+1] (H09)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 0, 0, 1]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

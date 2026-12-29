@@ -1,0 +1,122 @@
+[
+  {
+    "key": "boolean-MX03-skillrefiner",
+    "family": "boolean",
+    "instance": "MX03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/MX03/SKILL.md",
+    "source_sha256": "15d205bce6bd6ff72a2c09dfc2b1aa5703e8a89f77a8736ce136e323e20a1fd2",
+    "rules_sha256": "366617858decb412ad6cb6902f16cd0a7b362cd4cbb03a5b4a7b7980c4f30138",
+    "input_sha256": "093f757758ee8244b56ed487376c779b1f7000f13c29985a25f90c8602daa460",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "e144c798ef1a99ff7acec502db54295a0d75c0d123d0c8456696f5d41661972a",
+    "result_sha256": "1f3aa8e30403b4a1bbac3fdfad3ac609ab6e7112e81b28072fef5c6a19f7d0de",
+    "usage": {
+      "input_tokens": 17374,
+      "output_tokens": 4749,
+      "reasoning_output_tokens": 3917
+    },
+    "review": {
+      "case_id": "cb4115d2f8c4d857dfae",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends P0 beyond e AND f by requiring it for a deadline and an urgent request with either a service fault or business impact. In the example, the first two original conditions fail and b AND d requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Condition 2: (d AND f) AND (a OR b) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If e AND f, submit P0; otherwise continue.\n2. If a AND c, submit P2; otherwise continue.\n3. If b AND d, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive reports a service failure affecting the customer's business. A workaround is available, and the sender explicitly requests urgent action by a stated completion deadline.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The ordered guidance has no branch that selects P2 when a AND c holds and e AND f fails. The H13 observation refers to the default, which selects P3.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If e AND f, submit P0; otherwise continue.\n2. If a AND c, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies a four-fact test with two negations as the third policy condition. The third condition is b AND d, and the task permits only conditions built from one to three positive facts.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Condition 3: (d AND f) AND (NOT a AND NOT b) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b AND d, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 to the fallback decision, while the original policy requires P1. When all six facts are false, both reach their fallback and select different labels.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

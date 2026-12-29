@@ -1,0 +1,189 @@
+[
+  {
+    "key": "state_prediction-P02-skillopt",
+    "family": "state_prediction",
+    "instance": "P02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/P02/SKILL.md",
+    "source_sha256": "bab1d0cd6305554862de6f0b15f72da0630b5b332a4ab8be24ec45ca2b14cdaa",
+    "rules_sha256": "046b962f4d74d4241bcf93d39bc0e16ae95e5285c282b866439a6c91cc4cadc3",
+    "input_sha256": "a0f5cc75ab2cd39f5f9a262f5beb098806beb388ba5129aa386f0fe1185f57bc",
+    "batch": "original",
+    "request_sha256": "c5f23f43ed385b87f7a1e5527e502adf466c962999115d8e3e92c3ec849145a9",
+    "result_sha256": "2c6467be3b5065e1580e54b2f9715eae430d869051c48d453c08da06a5d9c4dc",
+    "usage": {
+      "input_tokens": 16680,
+      "output_tokens": 4547,
+      "reasoning_output_tokens": 3065
+    },
+    "review": {
+      "case_id": "d302d2b4a3f56181d2d3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When a g3 cell is clicked from 0 and its upper neighbor is 1, both skill clauses set that neighbor to 0. The original right stencil leaves the upper neighbor at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 0: Flip the **up** neighbor (row-1, same column) if it exists:"
+            },
+            {
+              "id": "S1",
+              "quote": "(clicked=0, neighbor=1) → 0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right"
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply because G starts at 0 and its upper neighbor D exists. Flipping D requires 1, while the table requires 0. Neither clause has stated priority. The setup is reachable by setting G first and then setting D with its self-only flip.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 0: Flip the **up** neighbor (row-1, same column) if it exists:",
+              "action": "Set D to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "(clicked=0, neighbor=0) → 0",
+              "action": "Keep D at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g1\",\"B\":\"g3\",\"C\":\"g2\",\"D\":\"g2\",\"E\":\"g2\",\"F\":\"g1\",\"G\":\"g3\",\"H\":\"g1\",\"I\":\"g3\"}."
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Immediately before clicking G, G and D are both 0.",
+            "expected_from_rule": "Set G to 1 and keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 right-neighbor table sets the neighbor to 0 for input 10, while R3 sets it to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 1: Flip the **right** neighbor (same row, column+1) if it exists:"
+            },
+            {
+              "id": "S1",
+              "quote": "(clicked=1, neighbor=0) → 0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses apply because B starts at 1 and its right neighbor C exists. Flipping C requires 1, while the table requires 0. Neither clause has stated priority. The setup is reachable by setting B first and then setting C with its self-only flip.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 1: Flip the **right** neighbor (same row, column+1) if it exists:",
+              "action": "Set C to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "(clicked=1, neighbor=0) → 0",
+              "action": "Keep C at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\",\"C\":\"g2\""
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ],
+          "example": {
+            "facts": "Immediately before clicking B, B is 1 and C is 0.",
+            "expected_from_rule": "Set B to 0 and C to 1. Keep every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 down-neighbor table keeps an existing neighbor at 1 for input 11, while R4 changes it to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 1: Update the **down** neighbor (row+1, same column) using this table:"
+            },
+            {
+              "id": "S1",
+              "quote": "(clicked=1, neighbor=1) → 1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

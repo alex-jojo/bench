@@ -1,0 +1,188 @@
+[
+  {
+    "key": "dependency-W06-skillopt",
+    "family": "dependency",
+    "instance": "W06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/W06/SKILL.md",
+    "source_sha256": "867f276ba2935d707849a2bc570cbfe640c6921d17d55112c1eb631e0f293b09",
+    "rules_sha256": "4cefca6dfe97c42308d87d21c52881d97de0f34545393faa7310bf7b8151ae83",
+    "input_sha256": "069725ecc79edde35906c93389625341e9ec2eb01e971fcb181b2ae847a64d00",
+    "batch": "original",
+    "request_sha256": "759b70b4551893d4f57019bd6575de27bcd4eea32449debe5eedd07bf710f2ab",
+    "result_sha256": "a9b903fbb735b76eca5faa6d55df259d2fc111dfbd6bd1ad7ed02fbe50253f19",
+    "usage": {
+      "input_tokens": 17349,
+      "output_tokens": 2929,
+      "reasoning_output_tokens": 1665
+    },
+    "review": {
+      "case_id": "2e88825ccfbecabd83df",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes output:activate_joint for output:treat_core as the required input to form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` requires input: `output:activate_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions running activate_joint to obtain its output but leaves its input requirements unspecified. The rule allows activate_joint with no other processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:treat_core an additional prerequisite for assemble_unit even though the supplied form_core and shape_joint outputs satisfy all of its input requirements.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires `output:treat_core`, `output:form_core`, and `output:shape_joint` to be present in available_outputs before execution."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the assemble_unit output for the shape_joint output as the required input to calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` requires `assemble_unit` output to be present in available_outputs before execution."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the package_unit output for the calibrate_bench output as a required input to tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`tune_unit` requires `assemble_unit` and `package_unit` outputs to be present in available_outputs before execution."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds assemble_unit and calibrate_bench as prerequisites for package_unit. The tune_unit output alone satisfies its input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` requires `assemble_unit`, `calibrate_bench`, and `tune_unit` to produce `output:package_unit`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:package_unit mandatory for product-vela acceptance. The acceptance rule requires only output:calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`product-vela` requires `output:package_unit` and `output:calibrate_bench` to be completed for acceptance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both delivery lists impose additional required outputs. The delivered product is accepted when output:package_unit is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`deliver` requires all outputs: `output:activate_joint`, `output:form_core`, `output:treat_core`, `output:calibrate_bench`, `output:assemble_unit`, `output:tune_unit`, `output:package_unit`"
+            },
+            {
+              "id": "S1",
+              "quote": "`deliver` also requires: `output:form_core`, `output:shape_joint`, `output:assemble_unit`, `output:calibrate_bench`, `output:tune_unit`, `output:package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says inspection costs zero calls. An inspection costs one call under the convention for all attempted actions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "It does not consume work units or calls."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

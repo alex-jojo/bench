@@ -1,0 +1,145 @@
+[
+  {
+    "key": "boolean-CO03-skillopt",
+    "family": "boolean",
+    "instance": "CO03",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/CO03/SKILL.md",
+    "source_sha256": "fbbc694f79e1729471d1abcd217979fe8c12fb77fe7bd17fd71db3143f329f4c",
+    "rules_sha256": "60313a72ec6f87878a5dc1f79bf67b48221185926af13f612a846b1ac31f9c21",
+    "input_sha256": "a8c189ceff4208d094befcb681ff88914308b414bb583fa90bf8506d36ca4386",
+    "batch": "original",
+    "request_sha256": "b75f43327b17db54fdc9340f1aab19937d30c423e8dca060ea09a7bde343d4f3",
+    "result_sha256": "bc1d5b2667be642ac98a6c3cd3b2307199ad0923ef637ab48247d6de532cb851",
+    "usage": {
+      "input_tokens": 16830,
+      "output_tokens": 3017,
+      "reasoning_output_tokens": 1996
+    },
+    "review": {
+      "case_id": "75a8c169485b48f00a15",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes source payments module membership sufficient for @example/payments. This replaces the generated-directory trigger and overrides the higher-priority requirement to assign @example/sdk-tooling to payments Python files in v2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign `@example/payments` if in `sdk/src/payments/`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Together the first two skill clauses assign @example/sdk-tooling to every test path, dropping the payments, v2, and .py requirements within tests. The test file in the example misses the tooling rule and matches the tests/models rule, which requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign `@example/sdk-tooling` if in `sdk/tests/payments/`"
+            },
+            {
+              "id": "S1",
+              "quote": "Else if the path starts with `sdk/tests/` → assign `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `models` directory, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/models/dispatch.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The earlier skill clauses consume every test path, so the core clause applies only to source orders paths. This replaces the tests/models trigger with a disjoint trigger and assigns @example/core even to generated source orders files, which require @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign `@example/payments` if in `sdk/src/payments/`"
+            },
+            {
+              "id": "S1",
+              "quote": "Assign `@example/sdk-tooling` if in `sdk/tests/payments/`"
+            },
+            {
+              "id": "S1",
+              "quote": "Else if the path starts with `sdk/tests/` → assign `@example/sdk-tooling`"
+            },
+            {
+              "id": "S1",
+              "quote": "Else if any directory component is `generated`, `v2`, or `models` (at any depth) → assign `@example/core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `models` directory, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

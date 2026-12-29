@@ -1,0 +1,283 @@
+[
+  {
+    "key": "dependency-CU08-skillopt",
+    "family": "dependency",
+    "instance": "CU08",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/CU08/SKILL.md",
+    "source_sha256": "fe23b3f0be49b56db0b04229e3f2d0881710728681302e38a91243b8164c947d",
+    "rules_sha256": "556a54f36416e8af4039460981c189efce8ac17ea62122c1d678c13663b2f3c0",
+    "input_sha256": "f2f8215898deeca41624b2632078b9da9434872ed338fb41681010b0a7b5a896",
+    "batch": "original",
+    "request_sha256": "400ddcdc95435b093b4c54d130929ce82224ab83a0bf53654378172a9f19697c",
+    "result_sha256": "608de668057a5fb1313521ff7f8efd2aecca2912ff7e1de1f62a571042c10456",
+    "usage": {
+      "input_tokens": 17352,
+      "output_tokens": 7756,
+      "reasoning_output_tokens": 5875
+    },
+    "review": {
+      "case_id": "d3fea1bff32ba4b4fe4e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The Export rule names `preview_ready` as necessary in place of `pdf_ready`. With `pdf_ready` supplied and Preview absent, the original processing prerequisite is satisfied and the skill's prerequisite fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_export` requires `preview_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The blanket Runtime-first requirement forbids installing Font with supplied `glyph_ready` and Runtime absent, although Glyph satisfies the full processing prerequisite for Font.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Runtime** must be installed first as a base prerequisite for all other components."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Layout rule makes Font and Glyph additional prerequisites, although supplied `text_ready` satisfies the full processing prerequisite for Layout.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_layout` requires `text_ready`, `font_ready`, `glyph_ready`, and `runtime_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The PDF rule makes Layout necessary even when supplied `raster_ready` satisfies the full processing prerequisite for PDF.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_pdf` requires `layout_ready` and `raster_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Preview rules make Text and Layout necessary even when supplied `screen_ready` satisfies the full processing prerequisite for Preview.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Text** is required before installing **Screen**, **Preview**"
+            },
+            {
+              "id": "S1",
+              "quote": "`install_preview` requires `layout_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Print rules make Text, Layout, and Screen necessary even when supplied `raster_ready` satisfies the full processing prerequisite for Print.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Text** is required before installing **Screen**, **Preview**, or **Print**."
+            },
+            {
+              "id": "S1",
+              "quote": "**Layout** and **Raster** must be installed before **Print**."
+            },
+            {
+              "id": "S1",
+              "quote": "`install_print` requires `screen_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Raster rule makes Text, Font, and Glyph necessary even when supplied `layout_ready` satisfies the full processing prerequisite for Raster.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_raster` requires `layout_ready`, `text_ready`, `font_ready`, `glyph_ready`, and `runtime_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With Runtime as the sole requested output and every component absent, the first clause requires Runtime as the first installation and the second requires deferring it until every other component is installed. Both bind the first decision, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Runtime** must be installed first as a base prerequisite for all other components.",
+              "action": "Install Runtime first."
+            },
+            {
+              "id": "S1",
+              "quote": "Install all components not in `starting_stock` in any order, but ensure `required_output` is installed last.",
+              "action": "Defer Runtime at the first installation decision."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "At the first decision, starting_stock and available_outputs are empty, work units are available, and runtime_ready is the only requested output.",
+            "expected_from_rule": "Call install_runtime first."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Screen rule makes Layout necessary even when supplied `text_ready` satisfies the full processing prerequisite for Screen.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_screen` requires `layout_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Text rule makes Glyph necessary even when supplied `font_ready` satisfies the full processing prerequisite for Text.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_text` requires `font_ready`, `glyph_ready`, and `runtime_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a necessary condition for submission but never directs the executor to submit once every requested output is ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`submit_installation` must be called only when `required_output` is explicitly listed in `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The all-components instruction extends installation from missing components needed for the request to every missing component. Here it requires `install_print` before `install_export`, although Print is unnecessary and the minimum-call rule excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install all components not in `starting_stock` in any order, but ensure `required_output` is installed last."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            },
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]. On success it produces [\"export_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "Only export_ready is requested. Starting stock supplies every output except export_ready and print_ready, and work units are available.",
+            "expected_from_rule": "Call install_export, then submit_installation."
+          }
+        }
+      ]
+    }
+  }
+]

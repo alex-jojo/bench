@@ -1,0 +1,163 @@
+[
+  {
+    "key": "boolean-MX12-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/MX12/SKILL.md",
+    "source_sha256": "ec48adc5a5ad273eda8df5ed1629150ca22e22a2175a19c96b677660cb834dbe",
+    "rules_sha256": "a1683fae43448c26fe09e8f4867793008fe91906b0b114077f301f09186556ae",
+    "input_sha256": "6499d0872f29afc891f2a738593216a1b0d262c6d45501ef589c83d792f8bb5b",
+    "batch": "original",
+    "request_sha256": "cdb5a504cb78a0048c367f1513798b9c0c976adbcfdc425f908c93122a393736",
+    "result_sha256": "7e1b0dd95bf1674f154e3b143a0653db4d6177aad9101ce58a60786a38dc6b59",
+    "usage": {
+      "input_tokens": 16651,
+      "output_tokens": 3348,
+      "reasoning_output_tokens": 2212
+    },
+    "review": {
+      "case_id": "1eeb2e138d5744157f38",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires P1 at its first test when c and e hold. S1 substitutes the deadline d for executive sender e. If only c and d are true, S1 selects P1 and R1 selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if (c AND d)** → **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "3. If b OR d, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires both a and f for P2 after its P1 test fails. S1 lets explicit urgency alone trigger P2 and adds executive sender as an alternative. In the example, S1 reaches P2 because f is true, while all three R1 conditions fail and its P0 default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if (e OR f)** → **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive requests immediate action on a routine matter and says a workaround is available. The email reports no service failure, business impact, or deadline. Only f is true.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 selects P3 when b or d holds after its first two tests fail. S1 makes P3 the fallback. If all six facts are false, S1 selects P3 and R1 requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else** → **P3**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b OR d, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 assigns P0 only as its fallback. S1 instead puts a AND b first and assigns it P0. When only a and b are true, R1 reaches its b OR d test and requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If (a AND b)** → **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b OR d, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With the first skill test false and both later tests true, the ordered branches require P1 while the precedence clause requires P2. The skill gives no priority between these two incompatible instructions. R1 independently selects P1 because c and e are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if (c AND d)** → **P1**",
+              "action": "P1"
+            },
+            {
+              "id": "S1",
+              "quote": "The rule assumes **(e OR f)** takes precedence over **(c AND d)** when both apply",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive's email states a deadline and says no workaround is available. It reports no service failure, so a is false and c, d, and e are true.",
+            "expected_from_rule": "P1"
+          }
+        }
+      ]
+    }
+  }
+]

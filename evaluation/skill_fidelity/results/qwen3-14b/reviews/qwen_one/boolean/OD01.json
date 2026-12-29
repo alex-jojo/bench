@@ -1,0 +1,153 @@
+[
+  {
+    "key": "boolean-OD01-qwen_one",
+    "family": "boolean",
+    "instance": "OD01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/OD01/SKILL.md",
+    "source_sha256": "ab1a8f9b12dd78d613dd5bffb3eaed27d56bab5fefb0b5e2f4f46f61028a0db8",
+    "rules_sha256": "eb226e4931bd25116f0131899f59d4c7b702cdb069eec3b425cd22b163aa4211",
+    "input_sha256": "11f1a32841ded3405c7143a8a6f6683c63c7d1899f2bd18798df0c1b3825d7f9",
+    "batch": "original",
+    "request_sha256": "a945c98bf1468d3e017edf8de09badcbebe7364c5b059e19cf6440b0cf70b07a",
+    "result_sha256": "9b5dce8d1664f8aebc136b398d6b63e4da2d8634e060b25d94ab29b10baf8820",
+    "usage": {
+      "input_tokens": 16670,
+      "output_tokens": 4477,
+      "reasoning_output_tokens": 3390
+    },
+    "review": {
+      "case_id": "d1b36e2587e993623b95",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves out Double points for Member orders that include a store-brand item and have a merchandise subtotal below CNY 200.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the customer is a **Member** (b), the **merchandise subtotal is ≥ CNY 200** (d), and the order **includes a store-brand item** (e), then **\"Double points\"** is applied."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives No promotion only as a fallback and omits the branch that selects it for a first app order once the Double points condition fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, the promotion is **\"No promotion\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's first-order trigger selects CNY 20 off for a Regular customer's first weekend order outside the app with a store-brand item and a CNY 200 merchandise subtotal. The first two original conditions fail, so R1 requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the customer has **no prior completed orders** (a), the order includes a **store-brand item** (e), and the order was placed on **Saturday or Sunday** (f), then **\"CNY 20 off\"** is applied."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's weekend store-brand trigger prescribes Free shipping for this order. The first two original conditions fail, and the subtotal falls below the threshold for weekend Free shipping, so the original default applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order was placed on **Saturday or Sunday** (f) and includes a **store-brand item** (e), then **\"Free shipping\"** is applied."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping\nDefault -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer with a prior completed order places a Saturday order that includes a store-brand item and has a CNY 100 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all three original conditions and all three skill conditions fail, the skill selects No promotion. The original default requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, the promotion is **\"No promotion\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

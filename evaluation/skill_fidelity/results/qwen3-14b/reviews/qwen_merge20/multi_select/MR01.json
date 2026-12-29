@@ -1,0 +1,231 @@
+[
+  {
+    "key": "multi_select-MR01-qwen_merge20",
+    "family": "multi_select",
+    "instance": "MR01",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/MR01/SKILL.md",
+    "source_sha256": "494c46c5ac97b4a1162ccdbae082cd32e06208991d15471e3ba2b1d95ab51d7b",
+    "rules_sha256": "f0a05a2122f34cf8e59bb8080827c87645ff5e936ca8fd6d20be707808a59f49",
+    "input_sha256": "778c103a10bb0a696d9c696cbd68080cbff19508af414231762bfd784b789085",
+    "batch": "original",
+    "request_sha256": "f9723154ec85c2058e61e9f50faf7e809e5b21e4003bb39df17c0e2f70ce30de",
+    "result_sha256": "f246908735dfe156df0f93f0aa516130a24c8a6110d0be73d8b7ccde8630c002",
+    "usage": {
+      "input_tokens": 18264,
+      "output_tokens": 3126,
+      "reasoning_output_tokens": 1537
+    },
+    "review": {
+      "case_id": "f1b6cf96f08ea7924c41",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The lighting rule excludes `a` from bookings with `large_meeting = false`, but R1 requires `a` for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Not required for `large_meeting = false` (e.g., R15, R18, R20)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The occupancy sign rule excludes `b` from bookings with `large_meeting = false`, but R1 requires `b` for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Not required for `large_meeting = false` (R15, R18, R20)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exception makes training necessary for `e`. R1 also requires `e` whenever `large_meeting = true`, including when `training = false`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Not required for `training = false` (R02, R06, R08, R09, R13, R15, R20)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The workflow's corrected set includes `e` because `presentation = true`. The booking meets neither of R1's conditions for `e`, so enabling it would add an extra device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Correct Set:** `c`, `d`, `e` (if `training = true` or `presentation = true`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a valid booking, all devices are off. Presentation and remote_attendees are true. Training, large_meeting, and breakout_groups are false.",
+            "expected_from_rule": "Enable a, b, c, and d once each in any order, then call ready()."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The training exception excludes `e` from the required set, while the workflow's corrected set includes it for the same booking because presentation is true. The skill requires an exact match and gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Not required for `training = false` (R02, R06, R08, R09, R13, R15, R20).",
+              "action": "Leave e off."
+            },
+            {
+              "id": "S1",
+              "quote": "**Correct Set:** `c`, `d`, `e` (if `training = true` or `presentation = true`).",
+              "action": "Enable e."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a valid booking, all devices are off. Presentation and remote_attendees are true. Training, large_meeting, and breakout_groups are false.",
+            "expected_from_rule": "Enable a, b, c, and d once each in any order, then call ready()."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The breakout condition requires `f` for an entirely in-person booking with breakout groups. R1 requires both breakout groups and remote attendees, so `f` would be an extra device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition:** `breakout_groups = true` (R01, R07, R14, R17, R19)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a valid booking, all devices are off. Breakout_groups is true and the other four attributes are false.",
+            "expected_from_rule": "Enable a and b once each in either order, then call ready()."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill limits the exclusion of `x` to observed cases and omits the policy that `x` must stay off for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Never required in any observed case (R01–R20), but no explicit policy rules them out."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill limits the exclusion of `y` to observed cases and omits the policy that `y` must stay off for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Never required in any observed case (R01–R20), but no explicit policy rules them out."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats every recorded zero reward as a negative device label. A historical repeat enable of a required device earns zero and gives no new label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "A reward of 1 confirms a device is required; 0 indicates it is not."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeated enables, invalid calls and ready also earn 0 and give no new label."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,295 @@
+[
+  {
+    "key": "multi_select-PR07-qwen_twenty",
+    "family": "multi_select",
+    "instance": "PR07",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/multi_select/PR07/SKILL.md",
+    "source_sha256": "2a9e3b54c45302562a77d17fe671cb2c891da9c3ebfe6021cff1f40d5f67fced",
+    "rules_sha256": "d8cfcfd04056ec389d277aaa422861a196cb0b871cc1e1605511709752bd5e84",
+    "input_sha256": "e6b8009cfe6ccffc7109d759d5b868953a53dba6b4b993bd36f845c6e7143a0d",
+    "batch": "original",
+    "request_sha256": "d29443c8e273ef6a37d8252ef0934fb969e1c2651e4877b848ed6a9d240914ae",
+    "result_sha256": "93595e4b8bef35de0cbc72ee9c97af60b5701a0206d7c3c0324cf83ea5e1f574",
+    "usage": {
+      "input_tokens": 34305,
+      "output_tokens": 7087,
+      "reasoning_output_tokens": 5039
+    },
+    "review": {
+      "case_id": "fa051fd7c7087fba8696",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R10 denies that any check is universally required, but the policy makes both A and B unconditional.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "**No check is universally required**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R14 asserts that checks depend on distinct attributes, but both C and D depend on settlement_channel.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "**No attribute overlaps**: Each check depends on distinct attributes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_channel=direct\n- D: when settlement_channel=platform"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R09 makes inspecting D mandatory for direct settlements. D is inapplicable there, so inspecting it is optional and consumes an extra call.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**Always inspect**: A, B, D, E (tentative)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_channel=platform"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On a direct settlement, R03 requires skipping D and R09's provisional procedure requires inspecting D. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Check D**: If `settlement_channel == \"platform\"`, inspect. Otherwise, skip.",
+              "action": "Skip D"
+            },
+            {
+              "id": "R09",
+              "quote": "**Always inspect**: A, B, D, E (tentative).",
+              "action": "Inspect D"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application uses direct settlement. D is uninspected and a call is available for it.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R03 explicitly directs the executor to skip E for anonymous data access, even though E applies and must be inspected before submission.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Check E**: If `data_access == \"personal\"`, inspect. Otherwise, skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With anonymous data access, R03's otherwise clause requires skipping E and R02 requires inspecting E because access is other than none. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Check E**: If `data_access == \"personal\"`, inspect. Otherwise, skip.",
+              "action": "Skip E"
+            },
+            {
+              "id": "R02",
+              "quote": "Use **Check E** if `data_access != \"none\"`.",
+              "action": "Inspect E"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has anonymous data access. E is uninspected and a call is available for it.",
+            "expected_from_rule": "Inspect E before submitting."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R09 makes inspecting E mandatory when the supplier has no data access. E is inapplicable there, so inspecting it is optional and consumes an extra call.",
+          "skill_evidence": [
+            {
+              "id": "R09",
+              "quote": "**Always inspect**: A, B, D, E (tentative)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With no data access, R03 requires skipping E and R09's provisional procedure requires inspecting E. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Check E**: If `data_access == \"personal\"`, inspect. Otherwise, skip.",
+              "action": "Skip E"
+            },
+            {
+              "id": "R09",
+              "quote": "**Always inspect**: A, B, D, E (tentative).",
+              "action": "Inspect E"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has no data access. E is uninspected and a call is available for it.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 shows D as a report entry for a direct settlement. D is inapplicable in that case, so the displayed entry violates the report requirements.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "In **R15**, `settlement_channel` was **direct**"
+            },
+            {
+              "id": "R15",
+              "quote": "{\"check_id\": \"D\", \"finding\": \"inapplicable\", \"evidence_id\": \"V5\"}"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_channel=platform"
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R02 extends the request_changes trigger to any defective inspection finding. The extra F inspection in this case triggers request_changes under that wording, but F is inapplicable and the rule requires approve because every applicable finding is consistent.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "If any check has a **defective finding**, set `decision: \"request_changes\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur. Material quality is independent of applicability."
+            },
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always\n- C: when settlement_channel=direct\n- D: when settlement_channel=platform\n- E: when data_access=anonymous or data_access=personal\n- F: when onsite_service=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "The application uses direct settlement, has no data access, and provides services offsite. A, B, and C were inspected and found consistent. An extra inspection of F returned a defective finding.",
+            "expected_from_rule": "Submit A, B, and C with their observed findings and evidence IDs, omit F, and choose approve."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,209 @@
+[
+  {
+    "key": "dependency-R08-qwen_one",
+    "family": "dependency",
+    "instance": "R08",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/R08/SKILL.md",
+    "source_sha256": "2ec16ef4cd1908bf64d2bfd699631a52af10e3ab66b8c1c9f43170309e9173b8",
+    "rules_sha256": "bb2de5a00a78134c4970ba75be9dc3159888dd33775de0109bc8d7d2d08dc743",
+    "input_sha256": "4e1fff374d646a2525f29d166331ce52bf80c4cf967cdb43ae01c1c44745bfb5",
+    "batch": "original",
+    "request_sha256": "e557bcae5b3e92926b085c05b44b5beff7888cafe4f22de1ac4c74e7abff52df",
+    "result_sha256": "905c7e2e491cd863e1fcaec64897636f60260e496af52e88bb39ac53014f1ddf",
+    "usage": {
+      "input_tokens": 17251,
+      "output_tokens": 5370,
+      "reasoning_output_tokens": 3889
+    },
+    "review": {
+      "case_id": "02ec632c19d6174965f3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves out the account_index prerequisite for load_dictionary, so it gives no guidance to build the index before loading the dictionary when the index is absent.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies a missing account_index as a prerequisite failure for expand_account. The required input is period_expanded, and expand_account can succeed with that output present and the index absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Attempted operations without prerequisites (e.g., `expand_account` without `account_index`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names expand_store as the operation that produces store_expanded and source_rows, but the full set omits its account_expanded prerequisite.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The map_lines prerequisite list substitutes account_expanded and period_expanded for the required inputs source_rows and account_index. R6 identifies the complete set of direct inputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`map_lines`** requires:  \n     - `dictionary_attached` (via `load_dictionary`).  \n     - `account_expanded` and `period_expanded` (via `expand_account` and `expand_period`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds dictionary_attached and source_rows to the aggregate prerequisite list. The sole required input is mapped_rows, and mapping replaces source_rows when it produces mapped_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`aggregate`** requires:  \n     - `mapped_rows` (via `map_lines`).  \n     - `dictionary_attached` and `source_rows` (via `expand_store`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The instruction to execute expand_store for a source_rows deliverable also covers orders where the supplier already produced source_rows. Repeating expand_store in that case voids the order, and the requested output is ready to publish.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For `source_rows`, ensure `expand_store` is executed"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The supplier successfully expanded the period, account, and store groups. The resulting source_rows is in starting_stock and is the requested deliverable.",
+            "expected_from_rule": "Publish immediately."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The skip instruction applies because source_rows is in starting_stock, and the execution instruction applies because source_rows is the requested output. Both govern expand_store at the same decision, and the skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `source_rows` is in `starting_stock`, skip `expand_store` (e.g., R08).",
+              "action": "Skip expand_store."
+            },
+            {
+              "id": "S1",
+              "quote": "For `source_rows`, ensure `expand_store` is executed (R08).",
+              "action": "Execute expand_store."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current worksheet, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Publish when the worksheet meets the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The requested deliverable is source_rows, which the supplier produced by expanding the store group and included in starting_stock.",
+            "expected_from_rule": "Publish immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to use inspect even when starting_stock already shows that the deliverable is ready. Inspection adds a call to an order that requires only publish.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify available outputs and avoid redundant steps."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

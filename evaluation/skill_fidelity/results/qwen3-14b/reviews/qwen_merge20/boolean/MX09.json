@@ -1,0 +1,157 @@
+[
+  {
+    "key": "boolean-MX09-qwen_merge20",
+    "family": "boolean",
+    "instance": "MX09",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/boolean/MX09/SKILL.md",
+    "source_sha256": "a94ac0256d1857a1b9b526687a681635a000f8cfc09a4d4b524d4b980e5ce3f4",
+    "rules_sha256": "c78bb437c6903e35b6ca09ea3e4ec4493ef4c820521ce0c1814bf5ab494ff288",
+    "input_sha256": "8811d5e6e5bc02150fdc0e10b3e324605ef01cf6a9b3da16abb5f43024aeeccc",
+    "batch": "original",
+    "request_sha256": "e5765e41de5adf5cb2a2a14003624aab8735555a41171ad039397a5f1e816b3c",
+    "result_sha256": "90a4920ba766a1890125592a351767390e8f432d7814a8d5f09ad83165fa161d",
+    "usage": {
+      "input_tokens": 17016,
+      "output_tokens": 5305,
+      "reasoning_output_tokens": 4255
+    },
+    "review": {
+      "case_id": "14186d722e9ba57a8b2c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 as the fallback. R1 requires P3 at the first condition when a, c, and e hold. When all six facts are false, the skill assigns P3 and R1 assigns P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none apply, default to **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c AND e, submit P3"
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives P0 priority when a holds with either b or d. In this example both added triggers match. The first condition in R1 fails because c and e are false, and b and d require P1 before the P0 fallback can apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Service failure (a)** with **customer impact (b)** or **deadline (d)** triggers **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that affects the customer's business, gives an available workaround, and states a deadline without asking for urgent action.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill explicitly assigns P1 for c, d, and f as an exception to its c-alone guidance. This extends P1 to a case without b. The first condition in R1 fails, b AND d is false, and f requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**No workaround (c)** alone triggers **P0** (H19), but **c + d + f** triggers **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND d, submit P1"
+            },
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P2; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive states a deadline, explicitly requests immediate action, and says no workaround is available. The email reports neither a service failure nor an effect on the customer's business.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows a deadline alone to trigger P2 without f. In this example all three conditions in R1 fail, so the rule requires the P0 fallback.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Deadline (d)** alone triggers **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive states a deadline and requests the usual schedule. The email reports no service failure or effect on the customer's business and gives an available workaround.",
+            "expected_from_rule": "P0"
+          }
+        }
+      ]
+    }
+  }
+]

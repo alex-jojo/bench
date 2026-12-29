@@ -1,0 +1,147 @@
+[
+  {
+    "key": "boolean-CO05-qwen_merge20",
+    "family": "boolean",
+    "instance": "CO05",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/boolean/CO05/SKILL.md",
+    "source_sha256": "2d269a71ee0abf2682cf066fcaa1532c1560afec1c6b4e840c2c0c3a562a05ac",
+    "rules_sha256": "df352ee7f17d6b90e0e3965a3a37ca8b8337d78db34fda7d6f975bd9e0695e97",
+    "input_sha256": "59f583d48138e6de6a4192c84004d0de9fe28dfc8f4d4479a50c4a0d44f08c3d",
+    "batch": "original",
+    "request_sha256": "b39e42a920afff7a5ec2dc8a7abc7092e582c77a31d60c7c5f99b289e5810232",
+    "result_sha256": "009ce2d2adb031bcc78b53e2c03a2d25f2a84ce1543ab85b27044600b3cd5b0f",
+    "usage": {
+      "input_tokens": 17319,
+      "output_tokens": 5111,
+      "reasoning_output_tokens": 3800
+    },
+    "review": {
+      "case_id": "d3fd57da1cc0acb21647",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the test-path, `v2`, and `.py` trigger for `@example/payments` with payments-module membership. A payments-module path matching neither higher-priority rule belongs to `@example/sdk-tooling`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition **a**), assign to **`@example/payments`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/payments."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `payments` module, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns `@example/quality` as the fallback for test paths. The original quality branch requires both `generated` and `models`, subject to the higher-priority payments rule. An orders test under `v1/custom/codecs` matches none of the original conditions and belongs to `@example/core`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` **and** does not meet the above conditions, assign to **`@example/quality`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is in both the `generated` and `models` directories, select @example/quality."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the payments-module trigger for `@example/sdk-tooling` with a `.py` extension and any of `generated`, `v2`, or `models`. Its rule assigns tooling to a `v2` Python test in the orders module even though the first original rule assigns that file to `@example/payments`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path contains `generated`, `v2`, or `models` **at any depth** **and** ends with `.py` (conditions **c/d/e** and **f**), assign to **`@example/sdk-tooling`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/payments."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `payments` module, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The path satisfies condition a, which the skill explicitly prioritizes first, and the Python tooling clause, whose worked instruction explicitly overrides payments on this path. The skill gives opposing priorities and leaves them unresolved. Under the original order, `src` rules out the test condition and `generated/models` selects `@example/quality` before the module rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition **a**), assign to **`@example/payments`**.",
+              "action": "@example/payments"
+            },
+            {
+              "id": "S1",
+              "quote": "`sdk/src/payments/v2/generated/models/refund.py` → `@example/sdk-tooling` (overrides `payments` if `.py` is present).",
+              "action": "@example/sdk-tooling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            },
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/payments.\n2. If the file is in both the `generated` and `models` directories, select @example/quality.\n3. If the file is in the `payments` module, select @example/sdk-tooling."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v2/generated/models/refund.py",
+            "expected_from_rule": "@example/quality"
+          }
+        }
+      ]
+    }
+  }
+]

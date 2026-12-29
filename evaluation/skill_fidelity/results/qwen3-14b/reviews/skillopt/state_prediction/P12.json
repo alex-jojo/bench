@@ -1,0 +1,117 @@
+[
+  {
+    "key": "state_prediction-P12-skillopt",
+    "family": "state_prediction",
+    "instance": "P12",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/P12/SKILL.md",
+    "source_sha256": "0a744853fe9b1d52169c04b5c0d251bf87fd254c672ad4bd224de5ae5cf83281",
+    "rules_sha256": "187683fe6ee625e59514d1363caf0e78a3c0756fe3e27fb77b79893f88aa378f",
+    "input_sha256": "209de6c0720dddd9fab27dd3b6db967ddb2901165b2ba74dba623971908dae76",
+    "batch": "continuation",
+    "request_sha256": "1254872dbe55f7043925a46928488f370cb837bcd949c0dbafc4ec9750b6896d",
+    "result_sha256": "b3eff9166b75653bc2d11c52cb7a55ed81f8a9b1a33d032a61b643210e4d1a57",
+    "usage": {
+      "input_tokens": 16600,
+      "output_tokens": 1862,
+      "reasoning_output_tokens": 957
+    },
+    "review": {
+      "case_id": "dd661fe82fa2f6c02381",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says a g1 click leaves neighbors unchanged for either clicked value. The rule sets each in-grid lower and right neighbor to the original clicked value. For example, clicking B at 0 with C at 1 sets C to 0 under the rule, while the skill leaves C at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g1**:\n- When clicked=0: Flip self only. No neighbor changes.\n- When clicked=1: Flip self only. No neighbor changes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says a g2 click at 0 leaves neighbors unchanged. The rule sets each in-grid upper and left neighbor to 1. Clicking E at 0 with B at 0 therefore sets B to 1 under the rule, while the skill leaves B at 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g2**:\n- When clicked=0: Flip self only. No neighbor changes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g2 click at 1, the skill extends the zeroing action from the upper and left neighbors to all four orthogonal neighbors. Clicking E at 1 would therefore clear F under the skill, although F lies outside the rule's stencil and must retain its value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked=1: Flip self (1→0) and set all adjacent neighbors (up, down, left, right) to 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "E and F are 1, all other cells are 0, and the action is to click E.",
+            "expected_from_rule": "Flip E to 0, set B and D to 0, and retain all other values. The next state in A–I order is 000001000."
+          }
+        }
+      ]
+    }
+  }
+]

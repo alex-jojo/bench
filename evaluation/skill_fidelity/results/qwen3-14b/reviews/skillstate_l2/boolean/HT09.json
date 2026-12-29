@@ -1,0 +1,160 @@
+[
+  {
+    "key": "boolean-HT09-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/HT09/SKILL.md",
+    "source_sha256": "ac9f53693a759ffe58e3a160dc45c29ecec5fe55f126209f8ea7845ef36e86a6",
+    "rules_sha256": "72401142876d1f2a8a78f97968ba094c5bd085963d2a7cf975c36c7e760aaf80",
+    "input_sha256": "d140b4a65377566684f23ba56225d725d96db0191bf50ad1e16b6817844e4a2c",
+    "batch": "original",
+    "request_sha256": "c2859ec443e9fb0aa9268efdb9e210bce0a1bb49c8e184a617f25992c948638b",
+    "result_sha256": "e439ce4b39a2b844b356a374c3b6735da216b4556065ac439e6091ad8dc6142f",
+    "usage": {
+      "input_tokens": 16928,
+      "output_tokens": 4999,
+      "reasoning_output_tokens": 3904
+    },
+    "review": {
+      "case_id": "8a885f4a4583c14232ba",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes late arrival sufficient for Songting Hotel. In the example, both a and f are false, so R1 skips Songting Hotel and requires Yunbo Hotel because c and e are true. S1 selects Songting Hotel first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If d = true (arrival at or after 22:00 on check-in date)** → **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone on a first visit, books three consecutive nights, arrives at 22:00 on the scheduled check-in date, and has a 09:10 meeting the next morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the train-based Qinglan Hotel branch. Once the first two reference conditions fail, the final intercity leg determines whether to apply that branch or proceed to the default. S1 gives no guidance for making that distinction.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b -> Qinglan Hotel\nDefault -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 requires Hechuan Hotel for a returning solo guest who arrives before the cutoff by train. Early arrival and a prior visit make the first two reference conditions false, so the train condition requires Qinglan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If e = false (not first visit) AND f = false (traveling alone)** → **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns Qinglan Hotel to the default. A first-time guest arriving before the cutoff by coach for two nights reaches the default under both policies, and R1 requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default**: **Qinglan Hotel** (applies when none of the above conditions are met)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1's definition places a meeting at exactly 09:00 outside the false case for a. P1 explicitly sets a to false at that time.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a = false** (meeting after 09:00)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "09:00 and 09:10 are false."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

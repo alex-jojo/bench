@@ -1,0 +1,537 @@
+[
+  {
+    "key": "dependency-CU02-skillstate_l2",
+    "family": "dependency",
+    "instance": "CU02",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/CU02/SKILL.md",
+    "source_sha256": "8da7a7555ce2dec1c688572952554ae0d2210ed2acef7a22e2ddacf19873ec66",
+    "rules_sha256": "c398630c706b17998cf627f069ef450681902ab2c3fd641c40e8ae827e5da107",
+    "input_sha256": "ea4cfa8087ce76366b4356cec890be03c8c4636c97648289220ba5c3c9c19218",
+    "batch": "original",
+    "request_sha256": "f416062b1e6c4680dd94303cb21693439b9d1493949db91e9248a3180b708819",
+    "result_sha256": "aba1bcbaa794f51edfc7ac1ef39c27e6e6c835237189fdcdc2bb2c164fcf005a",
+    "usage": {
+      "input_tokens": 18121,
+      "output_tokens": 9371,
+      "reasoning_output_tokens": 4940
+    },
+    "review": {
+      "case_id": "c092b547602aa9ce5ac4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 substitutes layout_ready for pdf_ready as the install_export prerequisite. Layout alone cannot support success, and supplied PDF can satisfy the prerequisite even when layout is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'layout_ready' and does not contain 'export_ready', adds 'export_ready'"
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'layout_ready', sets candidate_voided to true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_font adds font_ready on the requested-font branch even when glyph_ready is missing, which makes the attempt void the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'font_ready' && 'font_ready' not in available_outputs, available_outputs adds 'font_ready'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Font is requested. Starting stock supplies only runtime_ready, and work units and calls are available.",
+            "expected_from_rule": "Install glyph first. An install_font attempt now voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The sole install_font branch covers Font as the direct request. The skill set leaves out installing missing Font as a dependency of Text when glyph_ready is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'font_ready' && 'font_ready' not in available_outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains runtime_ready, adds text_ready to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_glyph adds glyph_ready whenever it is absent, including when the missing runtime prerequisite makes the attempt void the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include 'glyph_ready', Adds 'glyph_ready' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Glyph is requested. The order starts with empty stock and has work units and calls available.",
+            "expected_from_rule": "Install runtime first. An install_glyph attempt now voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_layout adds layout_ready whenever it is absent, including when the missing text prerequisite makes the attempt void the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include layout_ready, add layout_ready to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Layout is requested. Starting stock supplies only font_ready, and work units and calls are available.",
+            "expected_from_rule": "Install text first. An install_layout attempt now voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a direct PDF request, S1 substitutes font_ready and runtime_ready for layout_ready. It predicts success with Font and Runtime while Layout is missing and predicts voiding when Layout is supplied but either substituted input is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "available_outputs contains 'font_ready' && available_outputs contains 'runtime_ready', available_outputs adds 'pdf_ready'"
+            },
+            {
+              "id": "S1",
+              "quote": "available_outputs does not contain 'font_ready' || available_outputs does not contain 'runtime_ready')), work_order_ended becomes true; candidate_voided becomes true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 says install_pdf voids the image whenever PDF is absent from the request. An Export order with layout_ready and without pdf_ready needs a successful install_pdf.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output != 'pdf_ready'"
+            },
+            {
+              "id": "S1",
+              "quote": "work_order_ended becomes true; candidate_voided becomes true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_pdf adds pdf_ready and leaves the order active even when PDF is already ready. The duplicate attempt voids the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'pdf_ready' && available_outputs contains 'font_ready' && available_outputs contains 'runtime_ready', available_outputs adds 'pdf_ready'; remaining_calls decreases by 1; work_units decreases by 1; work_order_ended remains false; candidate_voided remains false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "PDF is requested. Starting stock supplies runtime_ready, font_ready, layout_ready, and pdf_ready. Work units and calls are available.",
+            "expected_from_rule": "Submit with submit_installation. An install_pdf attempt voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_preview adds preview_ready on the requested-preview branch even when screen_ready is missing, which makes the attempt void the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'preview_ready' && 'preview_ready' not in available_outputs, add 'preview_ready' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]. On success it produces [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Preview is requested. Starting stock supplies only layout_ready, and work units and calls are available.",
+            "expected_from_rule": "Install screen first. An install_preview attempt now voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 says an unrequested install_preview attempt voids the image. With screen_ready present, preview_ready absent, and a work unit available, the attempt succeeds mechanically even though it is unnecessary for the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output != 'preview_ready' || 'preview_ready' in available_outputs, set candidate_voided to true; end work_order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]. On success it produces [\"preview_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_print adds print_ready whenever raster_ready is present, including when Print is already ready and the attempt voids the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'raster_ready', adds 'print_ready' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "Print is requested. Starting stock supplies raster_ready and print_ready, and work units and calls are available.",
+            "expected_from_rule": "Submit with submit_installation. An install_print attempt voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 substitutes runtime_ready for glyph_ready as the install_raster prerequisite. Runtime alone leaves Glyph missing, while supplied Glyph satisfies the prerequisite even without Runtime.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains runtime_ready, add raster_ready to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_raster adds raster_ready even when Raster is already ready and the true prerequisite is met. The duplicate attempt voids the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains runtime_ready, add raster_ready to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "Raster is requested. Starting stock supplies runtime_ready, glyph_ready, and raster_ready. Work units and calls are available.",
+            "expected_from_rule": "Submit with submit_installation. An install_raster attempt voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set describes successful install_runtime only on an empty image. It leaves out installing missing Runtime on an image that already has another output, such as a Glyph order supplied with raster_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs is empty and required_output is any component output (export_ready, font_ready, etc.), Adds runtime_ready"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_screen adds screen_ready without voiding whenever layout_ready is present, including when Screen is already ready and the attempt voids the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'layout_ready', installs 'screen_ready' (adds to available_outputs), decrements remaining_calls by 1, decrements work_units by 1, and does not void the image"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "Screen is requested. Starting stock supplies layout_ready and screen_ready, and work units and calls are available.",
+            "expected_from_rule": "Submit with submit_installation. An install_screen attempt voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 substitutes runtime_ready for font_ready as the install_text prerequisite. Runtime alone leaves Font missing, while supplied Font satisfies the prerequisite even without Runtime.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains runtime_ready, adds text_ready to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that install_text adds text_ready even when Text is already ready and the true prerequisite is met. The duplicate attempt voids the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains runtime_ready, adds text_ready to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "Text is requested. Starting stock supplies runtime_ready, font_ready, and text_ready. Work units and calls are available.",
+            "expected_from_rule": "Submit with submit_installation. An install_text attempt voids the image and ends the order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 applies its installation effects even after the work budget is exhausted. In this state it predicts that install_glyph adds glyph_ready and spends a work unit, but the attempt consumes only a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include 'glyph_ready', Adds 'glyph_ready' to available_outputs, decrements remaining_calls by 1, and decrements work_units by 1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "Runtime is requested. Starting with empty stock, install_runtime succeeded and spent the last work unit. Runtime is ready, Glyph is absent, and at least one call remains.",
+            "expected_from_rule": "Submit with submit_installation. An install_glyph attempt consumes a call without adding glyph_ready or spending a work unit."
+          }
+        }
+      ]
+    }
+  }
+]

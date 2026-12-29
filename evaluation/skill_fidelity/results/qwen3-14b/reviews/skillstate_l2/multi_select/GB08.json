@@ -1,0 +1,187 @@
+[
+  {
+    "key": "multi_select-GB08-skillstate_l2",
+    "family": "multi_select",
+    "instance": "GB08",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/GB08/SKILL.md",
+    "source_sha256": "74f53fcbc31b5f3512b9bfd7eec41a61e3a2aed0953278aa30b2cde88bf131b1",
+    "rules_sha256": "4f302ae06adcbce9df41500e6b7e296d4e87c2dc6c23279d7f1ebb61aedf5502",
+    "input_sha256": "7401ed63beb4168255662a8041fa694b5da5b0bfb587570a08df3fe33676942b",
+    "batch": "original",
+    "request_sha256": "fa8eac2604c2fbab93e106650b7a22db761000493e47ab0c6a062124dc85acd8",
+    "result_sha256": "1503296e937f22f37b6eb92e9fb1496fca13604529962f79547a19b231ece8ec",
+    "usage": {
+      "input_tokens": 17405,
+      "output_tokens": 1901,
+      "reasoning_output_tokens": 747
+    },
+    "review": {
+      "case_id": "c939d6ad6a0d127ba34b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 always requires a. The skill gives a sufficient trigger and leaves inclusion unspecified when all five attributes are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include a (Tea) when any of the five attributes (birthday, member, first_order, gift_wrap, courier) are true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for every birthday order. In the example, birthday is true and member is false, so the skill requires c and the complete policy excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if birthday is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has birthday=true and member=false.",
+            "expected_from_rule": "Skip c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says to always skip d. R1 requires d for a returning member, including when gift_wrap=false and the skill's separate inclusion trigger is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always skip. Include if gift_wrap=true and member=true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when member=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The inclusion clause for d uses gift_wrap while dropping the first_order=false restriction. It requires d for the gift-wrapped first order in the example, which the complete policy excludes. The separate skip clause has no stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if gift_wrap=true and member=true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when member=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has member=true, gift_wrap=true, and first_order=true.",
+            "expected_from_rule": "Skip d."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The unconditional skip instruction and the inclusion instruction both apply to d for a gift-wrapped member order. They require incompatible decisions, and the skill states no exception or priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip d."
+            },
+            {
+              "id": "S1",
+              "quote": "Include if gift_wrap=true and member=true.",
+              "action": "Include d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when member=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has member=true, gift_wrap=true, and first_order=false.",
+            "expected_from_rule": "Include d."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires e whenever gift_wrap is true and drops the courier=false restriction. For the gift-wrapped courier order in the example, it requires e and the complete policy excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When gift_wrap is true, Include e"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has gift_wrap=true and courier=true.",
+            "expected_from_rule": "Skip e."
+          }
+        }
+      ]
+    }
+  }
+]

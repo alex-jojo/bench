@@ -1,0 +1,321 @@
+[
+  {
+    "key": "state_prediction-TK07-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK07/SKILL.md",
+    "source_sha256": "c56512257aff8fab38e5ccab362f554294046c8503dcec39f72ce9cb387383af",
+    "rules_sha256": "23f1320d79688001ca3008d723c6e52dd82cce1eb4df6f010667afb6461fc91b",
+    "input_sha256": "69230ed2776f98015645a0123e1b01c510e2b4aa023f6015f4e2f5b382e61e96",
+    "batch": "original",
+    "request_sha256": "37b82c8a597039604c17559250d7f74fde0778803fc5b587f0b94679b4dd9366",
+    "result_sha256": "e5cee6da2e3354c3fe91188a032dfa4022153f8a1c0df8528f3078c26c5c983d",
+    "usage": {
+      "input_tokens": 17925,
+      "output_tokens": 5904,
+      "reasoning_output_tokens": 3654
+    },
+    "review": {
+      "case_id": "4ffb9f14930137a69e92",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill limits updates to the two tanks assigned to the valve. The assignment determines which levels to compare, and the resulting vector can change any of the four tanks.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only the tanks assigned to the valve can change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Compare the two assigned levels before the action."
+            },
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With A greater than B, the V1 HIGH entry requires raising C while the valve assignment instruction requires leaving C unchanged. Both instructions govern the same opening, and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V1** affects only tanks A and B",
+              "action": "Leave C at 0."
+            },
+            {
+              "id": "S1",
+              "quote": "V1 (A vs B): HIGH → [0, -1, +1, 0]",
+              "action": "Raise C from 0 to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B"
+            },
+            {
+              "id": "R1",
+              "quote": "HIGH (left > right)"
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [0, -1, 1, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [2,1,0,0] and the supplied action is V1.",
+            "expected_from_rule": "Open V1 once. The next state is [2,0,1,0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 HIGH validation example decreases A and leaves B unchanged. Applying the V1 HIGH vector to its stated before state gives [10,4,6,7].",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H06: [10,5,5,7] → [9,5,6,7]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [0, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL entry specifies no change. The rule increases A and B and decreases D subject to zero-clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V1    | A = B (EQUAL)    | [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [1, 1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW entry increases B and decreases C. The rule decreases only B, subject to zero-clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW → [0, +1, -1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH entry decreases B and increases C. The rule decreases only C, subject to zero-clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V2 (B vs C): HIGH → [0, -1, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 0, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 LOW entry specifies no change. The rule decreases A and C subject to zero-clamping and increases B.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW → [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [-1, 1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 HIGH entry increases D and leaves A and C unchanged. The rule increases A and C and leaves D unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V3 (C vs D): HIGH → [0, -1, 0, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [1, -1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 EQUAL entry specifies no change. The rule increases B and C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V3    | C = D (EQUAL)    | [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [0, 1, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW lookup entry increases B and decreases D. The rule decreases only B, subject to zero-clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW → [0, +1, 0, -1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With C less than D and B positive, the success-case instruction and the lookup entry both apply to V3 LOW and require opposite changes to B. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V3 opens when C is LOW compared to D**: Decreases B by 1",
+              "action": "Decrease B from 1 to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "LOW → [0, +1, 0, -1]",
+              "action": "Increase B from 1 to 2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "V3 to C and D"
+            },
+            {
+              "id": "R1",
+              "quote": "LOW (left < right)"
+            },
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, -1, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [0,1,0,1] and the supplied action is V3.",
+            "expected_from_rule": "Open V3 once. The next state is [0,0,0,1]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The goal example attributes a B increase to a vector whose B component is zero. That vector would leave B at 9, and none of the three V3 cases uses it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If B=9 (goal=6), reject V3's [0, 0, +1, -1] delta as it increases B."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [1, -1, 1, 0], EQUAL adds [0, 1, 1, 0], LOW adds [0, -1, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to plan valve sequences and select or skip valves based on a goal. The task fixes the action and requires predicting the result of that valve opening once, regardless of whether its changes move the tanks toward a goal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Plan valve sequences strategically to reach the target state within the limited budget."
+            },
+            {
+              "id": "S1",
+              "quote": "Select valves that directly impact those tanks."
+            },
+            {
+              "id": "S1",
+              "quote": "Verify that the delta vector for the chosen valve will move the tank closer to the goal. If not, skip this valve."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once. The other two valves remain inactive. Predict the resulting levels of all four tanks."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

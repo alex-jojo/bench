@@ -1,0 +1,132 @@
+[
+  {
+    "key": "boolean-MX03-qwen_one",
+    "family": "boolean",
+    "instance": "MX03",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/MX03/SKILL.md",
+    "source_sha256": "f79fc2e9013ec051b200b55f9a01e371fc0fe869cd6f1faec45e278ff51574ca",
+    "rules_sha256": "366617858decb412ad6cb6902f16cd0a7b362cd4cbb03a5b4a7b7980c4f30138",
+    "input_sha256": "01366f66391004b1bcb71c84bb89729e9cf3f6690026225df4a9afa3231aaadf",
+    "batch": "original",
+    "request_sha256": "16b74c48b65add250ae35e114bcb85b7a4252fc8b65eed0f4e314d06e8aaadc8",
+    "result_sha256": "05c762686c7f43f4176422b873cfd2be6fa2b033ead9f2b7a843f05b63dc7029",
+    "usage": {
+      "input_tokens": 16560,
+      "output_tokens": 2783,
+      "reasoning_output_tokens": 1879
+    },
+    "review": {
+      "case_id": "303002be41d097197cf9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends P0 to a service failure that blocks the customer and has no workaround. In the example, e AND f is false and a AND c is the first match, so the policy requires P2 and the skill requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Otherwise, if there is a **service failure** (a), **customer blockage** (b), and **no workaround** (c), assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If e AND f, submit P0; otherwise continue.\n2. If a AND c, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that blocks the customer's work, states that no workaround is available, and gives a Friday deadline with no request for urgent or immediate action.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the required P2 branch for a service failure with no workaround when the customer's business is unaffected and the executive-urgency condition is false.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If e AND f, submit P0; otherwise continue.\n2. If a AND c, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When b AND d holds and both earlier policy conditions are false, the deadline triggers P1 in the skill while the policy requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above, check for **deadline** (d), **urgent request** (f), or **executive sender** (e) in that order. Assign **P1** if any are true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b AND d, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With all six facts false, the skill defaults to P3 and the policy defaults to P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to **P3** otherwise."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill defines b as customer blockage. If a fault slows order processing while the customer can still process every order, b is true under the business-impact definition and false under the blockage definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**customer blockage** (b)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

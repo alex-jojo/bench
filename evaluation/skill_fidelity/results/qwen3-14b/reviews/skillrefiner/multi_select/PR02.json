@@ -1,0 +1,163 @@
+[
+  {
+    "key": "multi_select-PR02-skillrefiner",
+    "family": "multi_select",
+    "instance": "PR02",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/PR02/SKILL.md",
+    "source_sha256": "ba6650c01010d9a7ad331dc8944c256403b7f5daf485a9cf060bb4e4ad61f0ad",
+    "rules_sha256": "6fa6913c75f9653bf12af8c6f83e42746e8938a402f4758bc788405274755e53",
+    "input_sha256": "0b6c70f4de59d06f4bb9af2ef5efa660b963f5e80092133382ebc9afe7c52a2c",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "8cb2f6cdd67e69fbb0c2a3a7fdf066d3eef5450a7d3ebb17436424b002f24b25",
+    "result_sha256": "aa111465ef2ff85b4136c4a5a3d24eab0db16365293b885ffc99e97f44992bfa",
+    "usage": {
+      "input_tokens": 17962,
+      "output_tokens": 3371,
+      "reasoning_output_tokens": 2468
+    },
+    "review": {
+      "case_id": "01a5ec77353632233447",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to skip Check A absent contrary evidence, while R1 requires Check A on every application.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip A/B unless evidence contradicts."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to skip Check B absent contrary evidence, while R1 requires Check B on every application.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip A/B unless evidence contradicts."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Check C for domestic direct settlement and calls for further inspection in domestic cases. R1 limits Check C to overseas direct settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `settlement_channel` is `direct`"
+            },
+            {
+              "id": "S1",
+              "quote": "For Check C, inspect further if `settlement_region=domestic`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application specifies domestic settlement through the direct channel.",
+            "expected_from_rule": "Treat Check C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Check D for domestic platform settlement. R1 requires both the platform channel and overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `settlement_channel` is `platform`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application specifies domestic settlement through the platform channel.",
+            "expected_from_rule": "Treat Check D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Check F for an onsite standard-tier supplier. Its follow-up depends on a zero reward, which live results omit. R1 requires both onsite service and premium tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `onsite_service` is `true`"
+            },
+            {
+              "id": "S1",
+              "quote": "verify additional attributes if `onsite_service=true` but reward=0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward."
+            }
+          ],
+          "example": {
+            "facts": "The application specifies onsite service and standard supplier tier. No inspection has occurred.",
+            "expected_from_rule": "Treat Check F as inapplicable and omit it from the report."
+          }
+        }
+      ]
+    }
+  }
+]

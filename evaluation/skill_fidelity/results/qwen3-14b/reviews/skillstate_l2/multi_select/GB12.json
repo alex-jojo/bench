@@ -1,0 +1,199 @@
+[
+  {
+    "key": "multi_select-GB12-skillstate_l2",
+    "family": "multi_select",
+    "instance": "GB12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/GB12/SKILL.md",
+    "source_sha256": "084029eaa6133740f057cae705f6c3a273bafc06d36a80a434c9808b6422b3fb",
+    "rules_sha256": "00ad5c3c546ce900f19b44431056ea661971d0326090f0019491aabbafd0ae46",
+    "input_sha256": "2e0b0190ce7f29d006e8e466c30bb6afd39233522c7e8e779a426905ad88b45a",
+    "batch": "continuation",
+    "request_sha256": "84399a0c9d068859ecae74833695ae1f01262ab108675fe4e70782cc84999b88",
+    "result_sha256": "1a98f4941312ac237745577adf0b36ac0a79b200136d67657cb8e17dfb83c85f",
+    "usage": {
+      "input_tokens": 17260,
+      "output_tokens": 3275,
+      "reasoning_output_tokens": 2056
+    },
+    "review": {
+      "case_id": "67a2d00be3b64926b35c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for every birthday order. The packing policy excludes c on a birthday customer's first order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When birthday is true, Include 'c' (Birthday card) with observed reward 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of an open order, the box is empty, birthday=true, first_order=true, member=false, gift_wrap=false, and courier=false.",
+            "expected_from_rule": "Skip c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The inclusion clause for d treats gift wrapping as sufficient. It requires d on a gift-wrapped order from a returning nonmember, where the packing policy excludes d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if first_order: true or gift_wrap: true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of an open order, the box is empty, gift_wrap=true, member=false, first_order=false, birthday=false, and courier=false.",
+            "expected_from_rule": "Skip d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The unconditional instruction to skip d contradicts the requirement to include d whenever member=true or first_order=true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On a first order, the conditional instruction requires including d and the unconditional instruction requires skipping d. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if first_order: true or gift_wrap: true.",
+              "action": "Include d."
+            },
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of an open order, the box is empty, first_order=true, gift_wrap=false, member=false, birthday=false, and courier=false.",
+            "expected_from_rule": "Include d."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires e on every gift-wrapped order. The packing policy excludes e when a gift-wrapped order is sent by courier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When gift_wrap is true, Include 'e' (Decorative ribbon)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of an open order, the box is empty, gift_wrap=true, courier=true, birthday=false, first_order=false, and member=false.",
+            "expected_from_rule": "Skip e."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires f for courier delivery and leaves the pickup branch unspecified. The complete packing policy requires skipping f when courier=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When courier is true, Include 'f' (Extra cushioning pad)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "P1",
+              "quote": "courier is true for courier delivery and false for pickup at the counter."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

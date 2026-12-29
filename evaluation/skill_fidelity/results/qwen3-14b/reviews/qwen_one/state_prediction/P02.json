@@ -1,0 +1,92 @@
+[
+  {
+    "key": "state_prediction-P02-qwen_one",
+    "family": "state_prediction",
+    "instance": "P02",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/state_prediction/P02/SKILL.md",
+    "source_sha256": "3af0bbc34fca102c8c230abaa88eead7e330d07ab656766eb3d151f52f28bbe4",
+    "rules_sha256": "046b962f4d74d4241bcf93d39bc0e16ae95e5285c282b866439a6c91cc4cadc3",
+    "input_sha256": "59a8c21f566a06920310d59ddf8136f691d1c6ff2d86cb89b652e615bf5cce7b",
+    "batch": "original",
+    "request_sha256": "1731a5623278be48a4f17dd611c708f8902df2cffc4d037abccf7ec41aeced52",
+    "result_sha256": "ef9ff35b44bb503bb93c110250cd9a3c577fdfe22ef85e30543dc0f506b3b564",
+    "usage": {
+      "input_tokens": 17290,
+      "output_tokens": 4108,
+      "reasoning_output_tokens": 3520
+    },
+    "review": {
+      "case_id": "3439d2777c1285e0ec7a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "When a rule table is provided, the executor must read the clicked glyph’s entry. The skill set omits that conditional lookup.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The original rules leave a g1 button’s neighbors unchanged only when the button starts at 0 or its lower neighbor is out of bounds. The skill extends that outcome to every g1 click. Clicking A at 1 would flip only A under the skill, while the original rules also require flipping D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When a **g1** button is clicked, simply flip its value (0→1 or 1→0). Ignore all neighbors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "The supplied action is A. A is a g1 button at 1, and D is directly below it. If A starts at 0, one prior click on A reaches this situation.",
+            "expected_from_rule": "Set A to 0, flip D from its original value, and leave every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

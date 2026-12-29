@@ -1,0 +1,171 @@
+[
+  {
+    "key": "dependency-CU10-trace2skill",
+    "family": "dependency",
+    "instance": "CU10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/CU10/SKILL.md",
+    "source_sha256": "4cb2dc783576df40e35831c3fd1387fc6b13357c45a1f3e3c84aa7ed6232eb2d",
+    "rules_sha256": "b554d1a48e99a797066c74a79aeff31a2dde48768fba537e30da3fcdabfcdc7a",
+    "input_sha256": "96748e39d8baa8715ae19c45e2751299afb79cdfc91c0b33771edcdb8e1855bf",
+    "batch": "original",
+    "request_sha256": "1844374612cd0b78d1d03225135737b42f35d1744e738ab98cdebc0c8af41ce0",
+    "result_sha256": "0b18b124575bbf428417aa670dda8c0f9fd475bbf6c9b698c8154bf31eb8e3d5",
+    "usage": {
+      "input_tokens": 17579,
+      "output_tokens": 5896,
+      "reasoning_output_tokens": 4707
+    },
+    "review": {
+      "case_id": "d906af4c32c16bc15141",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The asserted chain makes Layout and PDF directly dependent in one direction or the other. Layout requires font_ready, and PDF requires raster_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate explicit dependency chains: PDF → layout → raster → font → glyph"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The independence rule treats prerequisites absent from public tool definitions as unnecessary. It permits install_preview in the example because the public description lists no prerequisite and the skill’s suggested layout and raster checks both pass. R6 requires screen_ready before Preview, and P1 rules out installing with that prerequisite missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "does not depend on other components unless explicitly stated in tool definitions."
+            },
+            {
+              "id": "S1",
+              "quote": "Confirm required outputs (e.g., `layout_ready`, `raster_ready`) are available before installing components like `preview_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]. On success it produces [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "P3",
+              "quote": "\"install_preview\":{\"description\":\"Install the locked Preview component on the work image.\",\"produces\":\"preview_ready\"}"
+            }
+          ],
+          "example": {
+            "facts": "A Preview-only order has layout_ready and raster_ready from starting_stock. Inspection confirms both are ready and that screen_ready and preview_ready are absent. Two work units remain.",
+            "expected_from_rule": "Install Screen, then Preview, then submit the installation."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On a Raster-only order with Text and Raster missing, the sequence requires installing Text before Raster, while the reference workflow requires installing Raster directly once inspection confirms it is missing. Both clauses govern the same next installation, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For `raster_ready`: Text → Raster",
+              "action": "install_text before install_raster"
+            },
+            {
+              "id": "S1",
+              "quote": "If not, directly install `install_raster` (no intermediate steps required).",
+              "action": "install_raster immediately"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]. On success it produces [\"raster_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A Raster-only order has font_ready from starting_stock. Inspection confirms that text_ready and raster_ready are absent. Two work units remain.",
+            "expected_from_rule": "Install Text, then Raster, then submit the installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes routine inspection mandatory even when starting stock and successful installations already establish readiness. If starting stock contains every requested output, submission alone meets the minimum-call requirement, while the skill requires an extra call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use the `inspect` tool to verify dependencies for target components before installation."
+            },
+            {
+              "id": "S1",
+              "quote": "Verify each step with `inspect` to confirm output availability in available_outputs."
+            },
+            {
+              "id": "S1",
+              "quote": "Confirm with `inspect` before submission"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

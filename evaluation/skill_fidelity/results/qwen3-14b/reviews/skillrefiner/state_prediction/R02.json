@@ -1,0 +1,155 @@
+[
+  {
+    "key": "state_prediction-R02-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R02",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/state_prediction/R02/SKILL.md",
+    "source_sha256": "ae75081165e19cec69faef57cb187d1489cbd277d8e3c3c16e13d8090651abd1",
+    "rules_sha256": "0eb3f98506a330aaa05b94de626561cd9c9be5da43ecf0ed8558771263724dbe",
+    "input_sha256": "1f8477fbb789769aac876489bb6c1402d14a7012cff3317eeaf0e49ee425e0c9",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "aa32d56d376e613b1c2187903843dbee0660cc208011f9d1f286b319c35d9570",
+    "result_sha256": "a0e3ca134f0152857e99ebda9fbc8355ad41d636e9af5347583803316cbe86c7",
+    "usage": {
+      "input_tokens": 16845,
+      "output_tokens": 3221,
+      "reasoning_output_tokens": 2136
+    },
+    "review": {
+      "case_id": "791afd8fd4fe43e83aac",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's instruction to add AB from indirect AB to disconnected AB outside its named exceptions. In the example, the skill adds AB, while R2 requires removing CE as the sole edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If AB is disconnected (no route)**: Add AB."
+            },
+            {
+              "id": "S1",
+              "quote": "**If AB is indirect (connected via other stations)**: Add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CD, indirect=+AB, disconnected=-CE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "In a fresh K1 case outside the skill's named exceptions, CE is the only pre-press track. A and B are isolated.",
+            "expected_from_rule": "Remove CE, leaving an empty track map."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K2's instruction to add BC from disconnected CD to indirect CD by making it the primary edit there. In the example, the skill directs adding BC, while R3 requires removing AD as the sole edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "K2's edit for indirect CD is inconsistent between removing AD (H01/H03/H12) and adding BC (H06/H14/H19/H20). *Resolution:* Add BC as primary action; AD removal is an unresolved alternative."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AD, disconnected=+BC."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "K2 is pressed with AC and AD as the only tracks. C and D connect through A.",
+            "expected_from_rule": "Remove AD, leaving only AC."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct BE, the skill tells K3 to remove BE. R4 requires removing AE, which leaves BE present.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If BE is direct (track exists)**: Remove BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-AE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's instruction to add BE from disconnected BE to indirect BE by making it the primary edit there. In the example, the skill directs adding BE, while R4 requires adding DE as the sole edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "K3's edit for indirect BE is inconsistent between adding BE (H08/H13) and DE (H01/H06/H12/H14). *Resolution:* Add BE as primary action; DE addition is an unresolved alternative."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-AE, indirect=+DE, disconnected=+BE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed with AB and AE as the only tracks. B and E connect through A.",
+            "expected_from_rule": "Add DE, leaving AB, AE, and DE."
+          }
+        }
+      ]
+    }
+  }
+]

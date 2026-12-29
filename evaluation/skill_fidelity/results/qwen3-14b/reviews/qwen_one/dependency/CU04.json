@@ -1,0 +1,125 @@
+[
+  {
+    "key": "dependency-CU04-qwen_one",
+    "family": "dependency",
+    "instance": "CU04",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/CU04/SKILL.md",
+    "source_sha256": "190f671b562a4b6fad6bcde06c078cc37bfe661195abee97cda1c66d85c690cb",
+    "rules_sha256": "a719c3dfb24964b064e4186860cda4eaf194fc4da387c7e12c0f166945e5f10c",
+    "input_sha256": "0ceb555e3a9313569933214eef13c3ad65d5cd851179fcbe15364c39d993103a",
+    "batch": "original",
+    "request_sha256": "999b0dae150e955932d4f5288092816a50bf6ea575cbabbb9e1432c72028e1ed",
+    "result_sha256": "fd46d46c946839796ee70741a02889e78cc865402e034b3e55886bfe49210f8a",
+    "usage": {
+      "input_tokens": 17326,
+      "output_tokens": 5558,
+      "reasoning_output_tokens": 4828
+    },
+    "review": {
+      "case_id": "7f8cfc1fa6fa11ada695",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires install_runtime followed by install_glyph on every work order. When the only requested output is supplied runtime_ready, the order is ready for submission and installing Runtime again would void the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always begin with `install_runtime`, then `install_glyph`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "The work order requests only runtime_ready, which is in starting_stock.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The sequence puts Font before Screen even when both are requested and Glyph is already ready. Font and Screen each require only Glyph, so either can be installed first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For **Font**, **Text**, or **Screen**, install in sequence: `install_font` → `install_text` → `install_screen` (if needed)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The action plan makes inspection mandatory. If starting_stock already supplies every requested output, immediate submission completes the order in one call, and inspection adds an unnecessary call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify available outputs and ensure prerequisites are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

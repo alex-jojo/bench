@@ -1,0 +1,183 @@
+[
+  {
+    "key": "boolean-MX11-qwen_one",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/MX11/SKILL.md",
+    "source_sha256": "c0640e1b39329e0018fce9fc4bc441b69d7af443f81165b82f4e1ea50e2d7488",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "c260921be94df8d76b3e580f35d49191be5c31ddbf2bfd97db3b3dcc27e1565b",
+    "batch": "original",
+    "request_sha256": "6e265e420791617f0ec6d31c5b8ee9af3fe88cadf9462734846d0a53988767c2",
+    "result_sha256": "13ae5ef509dee0ad75bb915d8bb1aca043a3d633fea80dd12474dac3a254003a",
+    "usage": {
+      "input_tokens": 16706,
+      "output_tokens": 6070,
+      "reasoning_output_tokens": 4485
+    },
+    "review": {
+      "case_id": "a7bdd4902f470dd21fac",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an unavailable workaround and no urgent request for its P3 branch. The original first rule requires P3 when the customer's business is affected and the sender explicitly requests urgent action. It rules out P3 when f is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P3** if **customer's business is affected (b)** and **no workaround is available (c)** with no deadline or urgency"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes executive status or an urgent request for the unavailable-workaround condition. When c and d are true and e and f are false, the first rule fails and the original policy requires P0. Neither of the skill's P0 triggers applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d + e/f → P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs P0 even when c and d hold alongside b and f. In this case the original first rule takes priority, so P3 is the only permitted label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign **P0** if the email contains a **deadline (d)** **and** the sender is an **executive (e)** or explicitly requests **urgent action (f)**. Otherwise"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive asks for immediate restoration by Friday and reports that the outage affects the customer's business and has no workaround. Facts b, c, d, e, and f are true.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an urgent request a P2 trigger. When only f is true, all three original conditions fail and the policy requires P1. The skill's P0 condition also fails in that case, leaving its urgent-request branch to assign P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize **d + e/f → P0**, **f → P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only P1 fallback in the skill is limited to emails with a deadline. When all six facts are false, the original default requires P1 and the full skill set supplies no label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1** as a fallback for ambiguous cases with deadlines but no urgency"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The future guidance assigns P2 as the fallback for an ambiguous deadline case with no executive sender, urgent request, or applicable b + c exception. When only d is true, none of the three original conditions matches and the required fallback is P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For ambiguous cases with **d** but no **e/f**, default to **P2** unless **b + c** applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A deadline by itself leaves the case to the skill's fallback guidance. Both instructions apply and require different labels. The skill gives neither fallback precedence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1** as a fallback for ambiguous cases with deadlines but no urgency",
+              "action": "P1"
+            },
+            {
+              "id": "S1",
+              "quote": "For ambiguous cases with **d** but no **e/f**, default to **P2** unless **b + c** applies.",
+              "action": "P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive asks for a routine documentation update by Friday on the usual schedule. Only d is true.",
+            "expected_from_rule": "P1"
+          }
+        }
+      ]
+    }
+  }
+]

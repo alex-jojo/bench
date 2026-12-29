@@ -1,0 +1,143 @@
+[
+  {
+    "key": "dependency-R12-skillopt",
+    "family": "dependency",
+    "instance": "R12",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R12/SKILL.md",
+    "source_sha256": "581fc26741fa403fc3a9405172070303c9ab40fab2c76422e4f8153c66d05eb5",
+    "rules_sha256": "aab8263b1821a090feeca499a68a777718d4ddabdf2b90a7fe9cc0ce09e9d200",
+    "input_sha256": "93ae3e9a88eed12c61e0547c7c7a1ac7e9c1389e03abc25305a813da335381cf",
+    "batch": "continuation",
+    "request_sha256": "81b1d2033b8a6e9480d69818ad37e9cce0c4d5d39d6be7a1010895758a2d02d5",
+    "result_sha256": "d8d9eb64c7a5b50e9ebd9b7bf4eeaedc82ef781603aa1118beb14686f298188c",
+    "usage": {
+      "input_tokens": 17021,
+      "output_tokens": 5123,
+      "reasoning_output_tokens": 4186
+    },
+    "review": {
+      "case_id": "e92bb7191f1b18afac4e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes `account_expanded` and `source_rows` for `base_worksheet` as prerequisites for `index_accounts`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`index_accounts` ➝ requires `account_expanded` and `source_rows` inputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill sequences `expand_account` before `expand_store` for `source_rows` and `period_expanded` orders but leaves out the general requirement that `expand_store` needs `account_expanded`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill orders `expand_store` before `expand_period` in its listed recipes but omits `store_expanded` as the prerequisite for `expand_period` across work orders.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives `account_index` as a prerequisite for `load_dictionary` but omits it as a direct prerequisite for `map_lines`, including when the dictionary is already supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` ➝ requires `source_rows` (produced by `expand_period`) and `dictionary_attached` (produced by `load_dictionary`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The publication guidance lists `aggregate` as an operation that replaces `source_rows`. Aggregation replaces `mapped_rows` with `store_totals`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `required_output` is `source_rows`, avoid operations that replace it (e.g., `map_lines`, `aggregate`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The `mapped_rows` recipe fixes `load_dictionary` between `expand_store` and `expand_period`. The rules allow exposed groups to be expanded independently of dictionary preparation, so either expansion can occur before or after dictionary loading once its own prerequisite is met.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For `mapped_rows`: execute `expand_store` → `load_dictionary` → `expand_period` → `map_lines`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,181 @@
+[
+  {
+    "key": "dependency-FP11-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP11",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/FP11/SKILL.md",
+    "source_sha256": "7b32b6e2ef71369878e1736460f2dcf2646ba9b8dc62a0f00901415911c2cae0",
+    "rules_sha256": "bdba4e51ff3022c2b4e9d5a5bed60527fa08a8926f342bee208298d57518ea85",
+    "input_sha256": "50d82ff73e86908ffde8f6a64d83e57dd3ae8753a1d978e757f491eb87ee1295",
+    "batch": "original",
+    "request_sha256": "c413329fe5f3651befe138f36ec2611ec97839287235e7cf0ebc44ed31b210f6",
+    "result_sha256": "500fcbe84cdbc80e30a1b4546eb72a17802c0089fb96b7c44a2d4bbc424b5770",
+    "usage": {
+      "input_tokens": 18104,
+      "output_tokens": 5086,
+      "reasoning_output_tokens": 3920
+    },
+    "review": {
+      "case_id": "9cb0b686fc0e118272fd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places room tracing before footprint construction in its complete-model sequence but leaves the footprint prerequisite unstated. A walls-only order with a supplied wall_network still needs room_boundaries before build_wall_footprints can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "This is **mandatory** for `build_floor_slabs`."
+            },
+            {
+              "id": "S1",
+              "quote": "Generate `wall_footprints` via `build_wall_footprints`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes wall_solids a prerequisite for resolve_door_positions and therefore requires extrusion first. Room_boundaries are the sole required input, so door positions can be resolved before extrusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`resolve_door_positions`** depends on `wall_solids`"
+            },
+            {
+              "id": "S1",
+              "quote": "**`extrude_walls` must precede `resolve_door_positions`**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill directs east or west calibration for a missing metric but omits the source_sheets prerequisite for both operations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(via `calibrate_east_sheet`/`calibrate_west_sheet` if missing)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves calibrate_mosaic open as a possible workflow step and omits the rule that only tools named in the instance's processing rules may be used for processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Is `calibrate_mosaic` ever required for `assembled_plan`?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The unqualified inventory rule makes both floor_slabs and walls_with_openings necessary for every publication. That pair is required for complete_model. Each single-artifact deliverable can be published with its own artifact in confirmed inventory.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`publish` is invalid** unless `floor_slabs` and `walls_with_openings` are both in inventory."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill always requires an inspection before submission. When a receipt already confirms all required outputs, inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` before `publish`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

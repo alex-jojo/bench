@@ -1,0 +1,156 @@
+[
+  {
+    "key": "state_prediction-P09-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "P09",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/state_prediction/P09/SKILL.md",
+    "source_sha256": "339c86623364f9ff5b52012364294245e7d01a878eba806458424a5f364f6844",
+    "rules_sha256": "2f97ed4c227c9bdbe76affd53ab8fd42284f50068130fde1216657814b48a6a8",
+    "input_sha256": "3de290912c05af2efa017c2e46c1ac9c4442c0dbb6a27dd7456cb754c30f9e19",
+    "batch": "original",
+    "request_sha256": "985a41c087fa624163600d7fba25703cd6f2a4736a315e396bd2691789501b73",
+    "result_sha256": "9bb656a44147300069871c8ca471ee7357e31f7defa0cb267251a17733f12ce2",
+    "usage": {
+      "input_tokens": 17387,
+      "output_tokens": 3777,
+      "reasoning_output_tokens": 2672
+    },
+    "review": {
+      "case_id": "c6e048f05506a69f97ad",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "When a rule table is provided, the skill gives no instruction to look up the glyph or use the original clicked and neighbor values to read each affected neighbor's final value.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires flipping the clicked g3 cell but leaves neighbor effects unresolved. The self stencil requires every neighbor to stay unchanged for either clicked value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always flip the clicked cell"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g1 clicked at 0, the skill flips the right neighbor, so a right neighbor originally at 0 becomes 1. The rule sets both in-bounds right and down neighbors to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip the **clicked cell** and its **right neighbor** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For g1 clicked at 1, the skill lists tentative alternatives and leaves the update unresolved. The rule requires flipping the clicked cell and setting both in-bounds right and down neighbors to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Behavior when **clicked cell is 1** (e.g., whether to flip only self, right, or down)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For g2 clicked at 0, the skill flips the left neighbor, so a left neighbor originally at 1 becomes 0. The rule sets both in-bounds left and up neighbors to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Flip the **clicked cell** and its **left neighbor** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]"
+            },
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For g2 clicked at 1, the skill leaves the update unresolved. The rule requires flipping the clicked cell and setting both in-bounds left and up neighbors to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Behavior when **clicked cell is 1** (e.g., whether to flip only self or self + left)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

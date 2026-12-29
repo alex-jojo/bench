@@ -1,0 +1,144 @@
+[
+  {
+    "key": "boolean-CO07-skillstate_l2",
+    "family": "boolean",
+    "instance": "CO07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/CO07/SKILL.md",
+    "source_sha256": "ef9de5dc0106483b43fdd4e46a9464adde8956c37e64c27c271fcd654b8512e0",
+    "rules_sha256": "9439a66c34c38210f7711808b08d48d1c950dd1712b137030923a881fe12bb34",
+    "input_sha256": "f92465025d102705ab4a0c6d4d3e62a9db23fcbc449f9bf4d7f9e9f0bb4a7d4c",
+    "batch": "original",
+    "request_sha256": "d4ec05bea8bd3e6e70a9d2a66772dfb3d8dff8dd44d3f88999328ca0f2dbcbca",
+    "result_sha256": "d769cf466f521fb2a55bf35a562c15ae9eeaf0f9664fd0ef1a83d0846b8dda85",
+    "usage": {
+      "input_tokens": 17477,
+      "output_tokens": 4177,
+      "reasoning_output_tokens": 3072
+    },
+    "review": {
+      "case_id": "05d4e402a2be4014f08f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "Condition 3 drops the tests and v2 prerequisites for @example/sdk-tooling. Both earlier skill conditions are false on this generated source file, so the skill selects @example/sdk-tooling where the policy requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `f` (filename ends with `.py`) is true, assign `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.py",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives the payments module rule priority over the tooling rule. It therefore selects @example/core for a payments test in v2 with a .py filename, where the later matching CODEOWNERS line requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The rule prioritizes `a` over other conditions (e.g., `generated` or `.py`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/payments/*/*/*/*             @example/core\n/sdk/tests/*/v2/*/*/*.py            @example/sdk-tooling"
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/custom/models/test_refund.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Condition 2 assigns @example/quality to generated tests that match neither the tooling rule nor the core rule. In that branch, generated requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `b` (path starts with `sdk/tests/`) is true AND (`c` OR `d`) is true (i.e., contains `generated` or `v2` directories), assign `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/*/*/*/generated/*/*            @example/payments"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "No skill condition uses `e` or checks for a `models` directory. The skill set omits `models` as an independent trigger for @example/payments when the tooling and core rules do not match, even when `generated` is absent.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives the fallback to @example/payments. When a path meets neither set of explicit conditions, the reference fallback requires @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Assign `@example/payments` if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

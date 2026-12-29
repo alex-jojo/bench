@@ -1,0 +1,241 @@
+[
+  {
+    "key": "multi_select-GB04-skillstate_l2",
+    "family": "multi_select",
+    "instance": "GB04",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/GB04/SKILL.md",
+    "source_sha256": "275e323abffe0f3583f1e5724162f852b24a6864c714810127007cc63b7647b9",
+    "rules_sha256": "a33ace23bd71583e03515d0b1f6e65050bc4639bc83a84334af1e400b482037e",
+    "input_sha256": "90d3b1fa0b7f50d940adaf9912ad00dcab80e244ec79e053607a8c211a16954f",
+    "batch": "original",
+    "request_sha256": "64bcc868586a6c3832c2498fd8579ad4890e5d46608f090450aed8aa33f654ab",
+    "result_sha256": "65e952441dba97169651543703fe27c2348a7d9b80a7466fc130c029616e60eb",
+    "usage": {
+      "input_tokens": 17447,
+      "output_tokens": 4463,
+      "reasoning_output_tokens": 2967
+    },
+    "review": {
+      "case_id": "ab79ac6f068849fb7eea",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 directs the executor to skip a when gift_wrap is false, although R1 requires a for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When gift_wrap is false, Skip 'a' (Tea)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 treats birthday alone as sufficient to include c. R1 also requires gift_wrap, so its complete policy excludes c from an unwrapped birthday order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When birthday is true, Include c"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has birthday=true and gift_wrap=false.",
+            "expected_from_rule": "Skip c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 extends skipping c to gift-wrapped birthday orders. Its skip instruction gives no condition that excludes those orders, where R1 requires c.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip c, as some birthday cases (e.g., R16) succeeded without it."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has birthday=true and gift_wrap=true.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to the same gift-wrapped birthday order. The cited observation is given as a rationale for skipping c, and S1 supplies no priority between the directives.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When birthday is true, Include c",
+              "action": "Include c."
+            },
+            {
+              "id": "S1",
+              "quote": "Skip c, as some birthday cases (e.g., R16) succeeded without it.",
+              "action": "Skip c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has birthday=true and gift_wrap=true.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes skipping e unconditional, extending it to gift-wrapped pickup orders where R1 requires e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has gift_wrap=true and courier=false.",
+            "expected_from_rule": "Include e."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 makes each of five attributes individually sufficient to include e. All five triggers hold in the example, but courier=true excludes e under R1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if gift_wrap. Include if birthday. Include if first_order. Include if member. Include if courier."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has gift_wrap=true, birthday=true, first_order=true, member=true, and courier=true.",
+            "expected_from_rule": "Skip e."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The unconditional skip and the gift_wrap inclusion both apply to the same gift-wrapped pickup order. S1 describes the decision as unresolved and supplies no priority between the directives.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip e."
+            },
+            {
+              "id": "S1",
+              "quote": "Include if gift_wrap.",
+              "action": "Include e."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has gift_wrap=true and courier=false.",
+            "expected_from_rule": "Include e."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 treats gift_wrap alone as sufficient to include f. R1 also requires courier, so its complete policy excludes f from a gift-wrapped pickup order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When gift_wrap: true, Include 'f' (Extra cushioning pad)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when courier=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The order has gift_wrap=true and courier=false.",
+            "expected_from_rule": "Skip f."
+          }
+        }
+      ]
+    }
+  }
+]

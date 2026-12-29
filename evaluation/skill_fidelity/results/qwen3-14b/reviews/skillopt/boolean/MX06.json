@@ -1,0 +1,173 @@
+[
+  {
+    "key": "boolean-MX06-skillopt",
+    "family": "boolean",
+    "instance": "MX06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/MX06/SKILL.md",
+    "source_sha256": "5a0086547c5c3b576973961af5e42812fd9183af68905f7dd9c7541bc777ad16",
+    "rules_sha256": "7c0ac6fbdf096155b24ce6b2f9c1d04da2eb76e4ea58e6afee671934aaf76195",
+    "input_sha256": "69e03fea6b367b708db8410f2268036fc25c0321927627bac7fcf9b44a974c4a",
+    "batch": "original",
+    "request_sha256": "a383bc7af5e3e3b836eca0951be22295cd94dfd3afcbfbb13dda2e6ee9a3c88d",
+    "result_sha256": "ca50e29f034d7b5e9aa834a2bdc925e252221a8af5e27c27fdb586f28b6d1968",
+    "usage": {
+      "input_tokens": 16354,
+      "output_tokens": 4086,
+      "reasoning_output_tokens": 2780
+    },
+    "review": {
+      "case_id": "a3b3c80c7194ebfbd236",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The policy requires both d and f for P2. The skill selects P2 on e or f when its earlier tests fail. In the example both earlier skill tests fail, so it selects P2 even though no original condition matches and the policy requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if **(e OR f)** (sender is executive OR explicitly requests urgent action) is true → label **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue.\n3. If b, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive explicitly asks for immediate action without stating a deadline. The email reports no service failure or business impact and identifies an available workaround.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies its service-failure rule for P0 before checking for P2. When d and f both hold in the example, the original first condition requires P2, while the skill's first condition requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **(a AND NOT b)** (service failure AND business unaffected) is true → label **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An email reports a service failure and says the customer's business is unaffected. It asks for immediate action and states Friday as the completion deadline.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes business being unaffected necessary for P0. When a and b are true and the first policy condition is false, a requires P0 before the policy reaches the test for b.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **(a AND NOT b)** (service failure AND business unaffected) is true → label **P0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If c AND e OR a, submit P0; otherwise continue.\n3. If b, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a service failure necessary for P0. The policy also requires P0 when c and e are true, a is false, and the first policy condition is false. With no deadline, the skill assigns P2 in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **(a AND NOT b)** (service failure AND business unaffected) is true → label **P0**"
+            },
+            {
+              "id": "S1",
+              "quote": "Else if **(e OR f)** (sender is executive OR explicitly requests urgent action) is true → label **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes d AND c for b as the P1 test. When b is true and a, c, d, e, and f are false, the policy requires P1 and the skill assigns P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if **(d AND c)** (deadline exists AND no workaround) is true → label **P1**"
+            },
+            {
+              "id": "S1",
+              "quote": "Default to **P3** if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b, submit P1; otherwise continue."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

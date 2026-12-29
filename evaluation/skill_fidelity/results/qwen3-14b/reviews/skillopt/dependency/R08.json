@@ -1,0 +1,164 @@
+[
+  {
+    "key": "dependency-R08-skillopt",
+    "family": "dependency",
+    "instance": "R08",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R08/SKILL.md",
+    "source_sha256": "b06cfc5b25d59c215560204bb69bb83433d03f0377158ab39adadd12c2953bb1",
+    "rules_sha256": "bb2de5a00a78134c4970ba75be9dc3159888dd33775de0109bc8d7d2d08dc743",
+    "input_sha256": "ae1bcf70f049aa7dfac5295326dd39e175367b60160b863cf837cfea673ce755",
+    "batch": "original",
+    "request_sha256": "3c4717063e78ade329c7ff2d975e232ba269b157dbdba87367d679577edabb8e",
+    "result_sha256": "fe0bca8bcb9bc77ded0583bd4f9ea20c28a532bf7d4c6407e7a33fee4543955a",
+    "usage": {
+      "input_tokens": 17008,
+      "output_tokens": 6543,
+      "reasoning_output_tokens": 5415
+    },
+    "review": {
+      "case_id": "5239c22c1331dc7aecd0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes source_rows for the base_worksheet prerequisite of index_accounts and consequently places expand_store before indexing. R1 allows indexing on the base worksheet before any expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**index_accounts** requires **source_rows** (via **expand_store** or starting_stock)"
+            },
+            {
+              "id": "S1",
+              "quote": "**expand_store** must precede **map_lines** and **index_accounts**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves out the account_index prerequisite for load_dictionary, including when dictionary_attached itself is the requested output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes load_dictionary mandatory whenever dictionary_attached is absent from starting_stock. In this order, expand_period produces the requested deliverable by itself, so the minimum-call rule excludes loading the dictionary.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**load_dictionary** is mandatory if **dictionary_attached** is not in starting_stock or required by **map_lines**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P3",
+              "quote": "Open an exposed period group on the worksheet."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Publish when the worksheet meets the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "Before the first call, the order requests period_expanded, the base worksheet has an exposed period group and a work unit is available. starting_stock supplies account_index, and period_expanded and dictionary_attached are absent.",
+            "expected_from_rule": "Call expand_period, then publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places expand_account and expand_period before expand_store but omits the period_expanded prerequisite for expand_account. When that output is absent, expand_period must run before expand_account.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_account** and **expand_period** must precede **expand_store**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists source_rows and dictionary_attached for map_lines but omits the separate account_index prerequisite, including when dictionary_attached is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**map_lines** requires **source_rows** (via **expand_store** or starting_stock) and **dictionary_attached** (from **load_dictionary** if not in starting_stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says publication is rejected if any groups remain unprocessed even when required_output is present. R9 directs publication once the requested output is available, so an order requesting period_expanded can publish after that output is produced with an inner group still unopened.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **required_output** is present but unprocessed groups exist, **publish** is rejected with **publication_rejected** status"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "An expansion opens only the outermost remaining group."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

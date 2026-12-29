@@ -1,0 +1,193 @@
+[
+  {
+    "key": "boolean-CO04-skillstate_l2",
+    "family": "boolean",
+    "instance": "CO04",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/CO04/SKILL.md",
+    "source_sha256": "32ede03d7a5457b423119e4084492dcdb85fe04a9b701b5b9406f6fffc496e69",
+    "rules_sha256": "7bce1aa8f72365629c25109a39483870e62d5b4ba442e153452b096f90019856",
+    "input_sha256": "2ac35a413237e1a74ecc683ef62bb38dffdf4b57a1021508dd74dde99ea51d77",
+    "batch": "original",
+    "request_sha256": "732e74f07ff0bb26a70b1b07a44c44d5fb171cbd1d77e5c4b5507f3a57b7c153",
+    "result_sha256": "2b29c4437033c2ef69d4bfae3fdd694bc7ce52cad78b2aef9fc1d72cfc3e9e8a",
+    "usage": {
+      "input_tokens": 17165,
+      "output_tokens": 4396,
+      "reasoning_output_tokens": 2811
+    },
+    "review": {
+      "case_id": "e611aa3e83c75dbf5d03",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/core when all three of its conditions fail. Every such path lacks both `generated` and `models`, so the original core rule cannot match. The original policy assigns @example/sdk-tooling in those cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default** → assign **@example/core**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns @example/payments to every payments-module path, including the example. The original first-match policy selects @example/core before reaching the payments rule because the path contains both required directories and ends in `.py`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (**a**) → assign **@example/payments**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core.\n2. If the file is in the `payments` module, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/generated/models/refund.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns @example/quality to all non-payments test paths, including paths without `v2` and paths covered by the higher-priority core rule. In the example, the core, payments, and quality rules all fail, so the original policy assigns @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if** the path starts with `sdk/tests/` (**b**) → assign **@example/quality**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core.\n2. If the file is in the `payments` module, select @example/payments.\n3. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/quality.\n4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/codecs/test_dispatch_codec.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's tooling branch includes non-test, non-payments Python files whose paths contain both `generated` and `models`. The example reaches that branch and gets @example/sdk-tooling, while the original core rule matches first and precludes the tooling fallback.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Else if** any directory component is `generated`, `v2`, or `models` (**c, d, e**) → assign **@example/sdk-tooling**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims compliance with the fact usage constraint, but `f` occurs zero times across its three decision conditions. The public convention requires one occurrence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The public fact **f** (filename ends with `.py`) is not explicitly used in this policy."
+            },
+            {
+              "id": "S1",
+              "quote": "The current policy adheres to the historical data and fact usage constraints."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

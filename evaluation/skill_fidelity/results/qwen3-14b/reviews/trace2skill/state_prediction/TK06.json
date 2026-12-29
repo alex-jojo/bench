@@ -1,0 +1,305 @@
+[
+  {
+    "key": "state_prediction-TK06-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK06/SKILL.md",
+    "source_sha256": "aebd0257a3dacdbfa9bb5238898daa533736473aa32f098c4eddb755fcf9ab2f",
+    "rules_sha256": "9064330bdc291a63853188d038e71b1d9e4e7238aadec5472e4b716e64fc7c32",
+    "input_sha256": "436fc9a3bd69c2f501b50070d647d4ce76412c8e3c5111cc18d6cddd32df6a6a",
+    "batch": "original",
+    "request_sha256": "9127705f27317ba4a9a018456f070b02cf543d1d9fcc2f276fe4b2241380bc0c",
+    "result_sha256": "ce9429a68a568c4e8ef4aa36048852d58172efdbaf2d837c1517a13d96c9ca4e",
+    "usage": {
+      "input_tokens": 17417,
+      "output_tokens": 5458,
+      "reasoning_output_tokens": 3143
+    },
+    "review": {
+      "case_id": "a4048f5dffaa68e10446",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats the tanks assigned for comparison as the only tanks that can change. V2 EQUAL increases A, although V2 compares B and C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only modify tanks assigned to the active valve (e.g., V2 only affects B and C)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "V2 to B and C"
+            },
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "V2 compares equal levels in B and C. The scope restriction requires A to stay at 1, and the exact EQUAL row requires A to rise to 2. Both instructions apply and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure no tank outside the valve's scope receives a non-zero delta",
+              "action": "Leave A at 1."
+            },
+            {
+              "id": "S1",
+              "quote": "| V2    | B/C EQUAL        | +1| 0 | 0 | 0 |",
+              "action": "Increase A to 2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Before is [1,1,1,1] and the specified valve is V2.",
+            "expected_from_rule": "[2,1,1,1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The reference file's V1 HIGH vector decrements B and leaves C and D unchanged. The original row leaves B unchanged, decrements C, and increments D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- HIGH: [1, -1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A exceeds B, so both V1 HIGH entries apply. They produce different states and the skill gives neither table priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | A/B HIGH (A > B) | +1| 0 | -1| +1 |",
+              "action": "Return [4,2,1,2]."
+            },
+            {
+              "id": "S1",
+              "quote": "- HIGH: [1, -1, 0, 0]",
+              "action": "Return [4,1,2,1]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B"
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            }
+          ],
+          "example": {
+            "facts": "Before is [3,2,2,1] and the specified valve is V1.",
+            "expected_from_rule": "[4,2,1,2]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both delivered tables assign a zero vector to V1 EQUAL. The original vector decrements B and C by one before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | A/B EQUAL        | 0 | 0 | 0 | 0 |"
+            },
+            {
+              "id": "S1",
+              "quote": "- EQUAL: [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, -1, -1, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "Clamp each result at zero."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "V1 is active, A equals B, and no coordinate is constrained by clamping. The general requirement demands a nonzero delta and the exact EQUAL row demands a zero vector. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure non-zero deltas for active valves unless constrained by zero-boundaries",
+              "action": "Apply a vector with at least one nonzero delta."
+            },
+            {
+              "id": "S1",
+              "quote": "| V1    | A/B EQUAL        | 0 | 0 | 0 | 0 |",
+              "action": "Apply the zero vector and return [5,5,2,1]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B"
+            },
+            {
+              "id": "R1",
+              "quote": "Clamp each result at zero."
+            },
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, -1, -1, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Before is [5,5,2,1] and the specified valve is V1.",
+            "expected_from_rule": "[5,4,1,1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The reference file adds one to B for V1 LOW. The original LOW vector changes only A.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- LOW: [-1, 1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A is below B, so both V1 LOW entries apply. They require different resulting levels for B and the skill gives neither table priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | A/B LOW (A < B)  | -1| 0 | 0 | 0 |",
+              "action": "Return [1,3,2,1]."
+            },
+            {
+              "id": "S1",
+              "quote": "- LOW: [-1, 1, 0, 0]",
+              "action": "Return [1,4,2,1]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B"
+            },
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "Before is [2,3,2,1] and the specified valve is V1.",
+            "expected_from_rule": "[1,3,2,1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW row increments C. The original V3 LOW vector leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | C/D LOW (C < D)  | 0 | +1| +1| -1 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, 1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW example has C=3 and D=2, so the HIGH branch applies and yields [11,4,2,3]. The example labels the case LOW and gives [11,4,4,1].",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | C/D LOW (C < D)  | 0 | +1| +1| -1 | [11,3,3,2] → [11,4,4,1] |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Use the instance row for that valve and HIGH (left > right), EQUAL or LOW (left < right)."
+            },
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, 1, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to select a valve based on unmet targets. The task supplies the valve, and only that valve opens.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If A is below target, use V1 (affects A/B)"
+            },
+            {
+              "id": "S1",
+              "quote": "If D needs adjustment, use V3 (affects C/D)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once. The other two valves remain inactive."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

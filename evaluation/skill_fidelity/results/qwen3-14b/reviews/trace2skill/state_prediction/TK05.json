@@ -1,0 +1,259 @@
+[
+  {
+    "key": "state_prediction-TK05-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK05/SKILL.md",
+    "source_sha256": "04fb7867ae89f86d5eed4ce7b5251d50dc229cfc1c7a33722775caf4bbcf87a5",
+    "rules_sha256": "29683cfff30730b622378abcc3ff4e846a9dfb2d8deaa8f068d4a7292204bbab",
+    "input_sha256": "6a24099fa3879003d7c89e1c73d659bfe875bd0cc414ae3bc77763f0ced23527",
+    "batch": "original",
+    "request_sha256": "85bf6320f222899d5860b7eb05bf866a261fc94cdaa4ba282b0dbb7cbecd35cc",
+    "result_sha256": "c465ebe68553a987dad72b027d533fa58cef5a649f08f9e89b6eb7cff4169020",
+    "usage": {
+      "input_tokens": 17818,
+      "output_tokens": 4327,
+      "reasoning_output_tokens": 2532
+    },
+    "review": {
+      "case_id": "2767f92aad0e4b809ace",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The assigned tanks determine the comparison case. The skill also uses the assignment to restrict which tanks can change, although the selected vector applies to all four tanks. For example, V1 HIGH increases D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each valve affects only its designated tanks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [-1, 1, 0, 1]"
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL example starts with A = 6 and B = 3, so its comparison case is HIGH.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **Case: A = B (EQUAL)**  \n  Change vector: [0, 0, 0, 0]  \n  Example: Before [6,3,3,5]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "HIGH (left > right)"
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats a changed level as mandatory. When V1 opens from [0,0,0,0], the EQUAL vector subtracts one from A and clamping restores it to zero, so the valid next state is unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "At least one tank level changed (even if some deltas were zero)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Clamp each result at zero."
+            },
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 0, 0]"
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns a zero vector to every EQUAL case. V1 EQUAL subtracts one from A, V2 EQUAL adds one to C and subtracts one from A and D, and V3 EQUAL adds one to D, all before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL cases:** No change (delta [0,0,0,0] for all valves)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 0, 0]"
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [-1, 0, 1, -1]"
+            },
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [0, 0, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The EQUAL rule requires an unchanged next state, while the unqualified validation checkpoint requires at least one changed level in that same next state. Both apply to V1 with A = B, and the skill gives neither instruction priority nor an exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL cases:** No change (delta [0,0,0,0] for all valves)",
+              "action": "Return all four levels unchanged."
+            },
+            {
+              "id": "S1",
+              "quote": "At least one tank level changed (even if some deltas were zero)",
+              "action": "Require a different level for at least one tank."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Clamp each result at zero."
+            },
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 0, 0, 0]"
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "P1",
+              "quote": "EQUAL when they match"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [0,0,0,0] and the specified action is V1.",
+            "expected_from_rule": "Return [0,0,0,0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 LOW, the skill prescribes +1 to A and −1 to B. The rule prescribes −1 to A and zero to B.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V1 LOW (A < B):** Delta [+1, -1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 HIGH, the skill's vector subtracts one from B. The original vector leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V2 HIGH (B > C):** Delta [0, -1, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 LOW, the skill prescribes +1 to B and −1 to C. The rule prescribes zero to B and +1 to C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V2 LOW (B < C):** Delta [0, +1, -1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [1, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 HIGH, the skill prescribes −1 to C and +1 to D. The rule prescribes zero to C and −1 to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V3 HIGH (C > D):** Delta [0, 0, -1, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, -1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 LOW, the skill prescribes −1 to D. The rule prescribes +1 to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**V3 LOW (C < D):** Delta [0, 0, +1, -1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, -1, 1, 1]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

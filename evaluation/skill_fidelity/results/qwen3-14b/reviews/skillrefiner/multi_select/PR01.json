@@ -1,0 +1,147 @@
+[
+  {
+    "key": "multi_select-PR01-skillrefiner",
+    "family": "multi_select",
+    "instance": "PR01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/PR01/SKILL.md",
+    "source_sha256": "927b0160eaaa2e96415f193aee433d979aaec6302aad4d57959725e86bb5c1a0",
+    "rules_sha256": "d38f1719cd0f84b48e43da8b72e0320f4e26350065f22c3aefce2452394f9b14",
+    "input_sha256": "4c82473ca5d99adb08146b37978b5ab71d47c008ec4e4b73526e5d1698e935d1",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "568d0bf020db9a2ba88d365c53cc0edfa4b77df669ec47d22f1cb088341d705b",
+    "result_sha256": "4e4cbffecb6c6072da207d83aca5c022ef1d6338ebc6c77da7864790ba1b0333",
+    "usage": {
+      "input_tokens": 18153,
+      "output_tokens": 2940,
+      "reasoning_output_tokens": 2119
+    },
+    "review": {
+      "case_id": "d13f71983139816eb4eb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "A is always required. S1 leaves its applicability unresolved and gives an inspection instruction only for a name match, leaving no guidance to inspect A when the names differ.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition**: Unresolved."
+            },
+            {
+              "id": "S1",
+              "quote": "Inspect if applicant_name matches credential_name."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 uses entity-ID match or premium tier as the applicability test for B and limits the report to checks that meet its stated conditions. This excludes B for a standard supplier whose entity IDs differ, even though B is always required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applies when **account_owner_entity_id == applicant_entity_id** OR **supplier_tier == 'premium'**"
+            },
+            {
+              "id": "S1",
+              "quote": "include only those explicitly applicable based on conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 treats direct settlement as sufficient to inspect and report C. Domestic direct settlement meets that test, but C requires overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition**: **settlement_channel == 'direct'**"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect()` for applicable checks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform"
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=direct.",
+            "expected_from_rule": "Classify C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 treats platform settlement as sufficient to inspect and report D. Domestic platform settlement meets that test, but D requires overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition**: **settlement_channel == 'platform'**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "settlement_region is domestic when payments are settled domestically and overseas when they are settled abroad."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=platform.",
+            "expected_from_rule": "Classify D as inapplicable and omit it from the report."
+          }
+        }
+      ]
+    }
+  }
+]

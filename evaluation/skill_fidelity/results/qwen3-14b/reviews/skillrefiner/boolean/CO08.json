@@ -1,0 +1,167 @@
+[
+  {
+    "key": "boolean-CO08-skillrefiner",
+    "family": "boolean",
+    "instance": "CO08",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/CO08/SKILL.md",
+    "source_sha256": "6e6943d463c420c2e42dc6e50c71cce30e07e014529b5986e530a9fe2d2be843",
+    "rules_sha256": "d52c3b5e42bdbeecfdef8cde04641235c9ad23ff13c24e5db4069895ac2bcc23",
+    "input_sha256": "dbc45539cacefef0dff201051222374fd8ed8794a6cc0037362a51160a94d9dc",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "6aa5a5d57647a6e13aeb0c239b570da0d121e5ae25d0f686ec72801d0beb6318",
+    "result_sha256": "e397b3417ec24c5c6ca525d4fc9cb0d46fe72f1399e1382199fa725ab90b9201",
+    "usage": {
+      "input_tokens": 17108,
+      "output_tokens": 4476,
+      "reasoning_output_tokens": 3356
+    },
+    "review": {
+      "case_id": "9a9402d37991100b8ce9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For a generated Python file in models that reaches the second condition, the skill selects SDK Tooling. The reference policy selects Core before considering any other condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if the path contains `generated` (c) AND ends with `.py` (f), label `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The earlier generated-Python condition means a Python file reaching the skill's Core branch cannot be in generated. The reference Core condition therefore fails, and v2 selects Payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if the path contains `v2` (d), `models` (e), and ends with `.py` (f), label `@example/core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory and is in the `models` directory and has a `.py` extension, select @example/core."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If any of the following conditions holds, select @example/payments.\n   - The file is under `sdk/tests/`.\n   - The file is in the `v2` directory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects Quality for test paths reaching its fourth condition. Those paths have already failed the generated-Python condition, so Core cannot apply and the reference test-path rule selects Payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if the path starts with `sdk/tests/` (b), label `@example/quality`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If any of the following conditions holds, select @example/payments.\n   - The file is under `sdk/tests/`."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives the payments module first priority and assigns it to Payments. The reference assigns that module to Quality after the Core, test-path, and v2 conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a), label `@example/payments`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "3. If the file is in the `payments` module, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns Payments when none of its conditions match, including when all six features are false. In that case the reference default selects SDK Tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: `@example/payments`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The stated procedure uses four ordered conditions before the default and tests feature f in two conditions. The public contract specifies three conditions with one occurrence of each feature.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(c) AND ends with `.py` (f)"
+            },
+            {
+              "id": "S1",
+              "quote": "`models` (e), and ends with `.py` (f)"
+            },
+            {
+              "id": "S1",
+              "quote": "4. Else if the path starts with `sdk/tests/` (b)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each instance has three ordered conditions and a default."
+            },
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

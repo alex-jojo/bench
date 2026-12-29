@@ -1,0 +1,225 @@
+[
+  {
+    "key": "multi_select-OL01-trace2skill",
+    "family": "multi_select",
+    "instance": "OL01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/OL01/SKILL.md",
+    "source_sha256": "777c07fa9e1bdd812c460b1ba981c83b669b92bad9f29dedcd4e511e0c60d840",
+    "rules_sha256": "57ef9dce21ccd7e784b6da6fc8219b853f4d52e3457ab80492688d43bc1e7eb2",
+    "input_sha256": "62a7052c7bc3bca78cf1c73e1282192a0524810f896a648c63be694ea615fbaa",
+    "batch": "original",
+    "request_sha256": "24f354837a25f30587a11501b590f8501c561c12564746e126f7061efdf8c8a7",
+    "result_sha256": "a7032f36db1c4b361eab94591d2376a06698cb9e977c99297f07a5d5d2a71887",
+    "usage": {
+      "input_tokens": 17615,
+      "output_tokens": 4563,
+      "reasoning_output_tokens": 3135
+    },
+    "review": {
+      "case_id": "a7dfc414613b41003b26",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes cohort training or a cross-city move a prerequisite for adding a. R1 requires a even when both attributes are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if *cohort_training* = true or *cross_city_move* = true"
+            },
+            {
+              "id": "S1",
+              "quote": "Add sections only when conditions are explicitly met"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every profile. In the example, cross_city_move=true makes b inapplicable even though cohort_training=true, and P1 excludes extra sections.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Onboarding contact)**: Always required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when cohort_training=true and cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate section earns zero credit."
+            }
+          ],
+          "example": {
+            "facts": "A valid work order has cohort_training=true, cross_city_move=true, company_equipment=false, support_requested=false, and normally_remote=false.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for every profile. In the example, neither of R1’s two triggers holds, so c would be an extra section.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Training schedule)**: Always required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when normally_remote=true or cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate section earns zero credit."
+            }
+          ],
+          "example": {
+            "facts": "A valid work order has cohort_training=true, normally_remote=false, cross_city_move=false, company_equipment=false, and support_requested=false.",
+            "expected_from_rule": "Omit c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires d when the company will issue equipment. R1 requires d when the company will issue no equipment and the employee is staying in the same city.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Equipment handover)**: Required if *company_equipment* = true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when company_equipment=false and cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires e when relocation support was requested. R1 requires e when no relocation support was requested and the employee is staying in the same city.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Relocation support)**: Required if *support_requested* = true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false and support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires f for a normally remote employee even when the company issues no equipment. R1 excludes f in that case and requires it whenever normally_remote=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Remote access)**: Required if *normally_remote* = true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when company_equipment=true or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an explicit request for x a prerequisite. A standard letter request with cohort_training=true requires x under R1 even if the request does not ask for the referral award.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Referral award)**: Never required unless explicitly stated in the request"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when cohort_training=true or cross_city_move=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Prepare and submit the onboarding letter for the employee in the work order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an explicit request for y a prerequisite. A standard letter request with normally_remote=false requires y under R1 even if the request does not ask for the anniversary benefit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y (Anniversary benefit)**: Never required unless explicitly stated in the request"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when support_requested=true or normally_remote=false"
+            },
+            {
+              "id": "P1",
+              "quote": "Prepare and submit the onboarding letter for the employee in the work order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires adding d before e when both apply. P1 permits either order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add sections in order of policy dependency (e.g., d before e if both applicable)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Section order is unrestricted."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

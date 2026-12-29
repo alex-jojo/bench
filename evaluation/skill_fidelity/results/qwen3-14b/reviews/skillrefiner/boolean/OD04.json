@@ -1,0 +1,199 @@
+[
+  {
+    "key": "boolean-OD04-skillrefiner",
+    "family": "boolean",
+    "instance": "OD04",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/OD04/SKILL.md",
+    "source_sha256": "beefd2577967a7a67edf986140f58e8b2f8d8e3940b570cef90769170aa6ff16",
+    "rules_sha256": "3dc8a4864fe0f72d693641ef36356cd1c1589d9ac8faec4a50390b5cacafb01d",
+    "input_sha256": "aab90481f78514129e0b99f56058908dff1e500f9dd7648dd9da2e9ed40b6d4a",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "85cec72f059ff4114811707585afb43dad02c06d6f9ff4798babcd7bb6e51db9",
+    "result_sha256": "0d6acddfb11e4dfe95a8d8d0f2d844de325393ff38e572ea62ea807b9818a762",
+    "usage": {
+      "input_tokens": 16539,
+      "output_tokens": 4260,
+      "reasoning_output_tokens": 2926
+    },
+    "review": {
+      "case_id": "83a3dda731e1044b154c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The Free shipping clause substitutes app placement for the weekend requirement. For a first app order on a weekday with a subtotal below CNY 200, no membership, and no store-brand item, the skill selects Free shipping and the original policy selects CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(a AND c) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion to its fallback. The original policy requires No promotion when c and d hold and the Free shipping condition fails. With all six facts false, the skill selects No promotion and the original policy selects CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Default: 'No promotion'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d -> No promotion"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H05 statement classifies the given facts as a default case. On those facts, the original c AND d condition determines No promotion, and the skill's own d AND f condition is also true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the default applies when all three conditions are false (c, d, e, f true but a, b false)"
+            },
+            {
+              "id": "S1",
+              "quote": "(d AND f) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping\nc AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Double points clause requires both membership and a store-brand item. When the first two original conditions fail, either fact suffices. A returning member's weekday order outside the app with no store-brand item receives Double points under the original policy and falls to No promotion under the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(b AND e) → 'Double points'"
+            },
+            {
+              "id": "S1",
+              "quote": "### Default: 'No promotion'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting Double points first removes the priority of the original No promotion branch. In the example, b AND e makes the skill select Double points, while c AND d is the first true original condition and requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The first true condition determines the promotion."
+            },
+            {
+              "id": "S1",
+              "quote": "Condition 1: (b AND e) → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping\nc AND d -> No promotion\nb OR e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A returning member places a weekday app order with a merchandise subtotal of CNY 200 and a store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H15 statement attributes Double points to an order with a, c, and d true. A weekend order with those facts receives Free shipping, and a weekday order with those facts receives No promotion. Neither case permits Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(a AND c AND d) triggers 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping\nc AND d -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a subtotal-and-weekend trigger for the CNY 20 off fallback. A returning regular customer's weekend app order at CNY 200 with no store-brand item receives CNY 20 off under the skill and No promotion under the original policy.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(d AND f) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d -> No promotion"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

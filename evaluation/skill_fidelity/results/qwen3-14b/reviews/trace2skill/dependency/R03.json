@@ -1,0 +1,121 @@
+[
+  {
+    "key": "dependency-R03-trace2skill",
+    "family": "dependency",
+    "instance": "R03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/R03/SKILL.md",
+    "source_sha256": "ebf634602de26baccc6443a624da02711fde02f488e255eb392cf8f1b4b8b65e",
+    "rules_sha256": "ccc807a25b7018f10b4b3608672750e31a63709301a506dbd57d8563419c104e",
+    "input_sha256": "d73bb6f906b982a1fcbfe0b8da6e25326dc9f409816137e433e9edd68364e49a",
+    "batch": "original",
+    "request_sha256": "6bea00b0690f74dc88496ac1d2b9244125bb74eb63ffd40976c0bce73a7ac1de",
+    "result_sha256": "980807bde5c7196e28f155e76cc4bfff3fb6dc8f9a4e23800ba531da824e8d22",
+    "usage": {
+      "input_tokens": 17088,
+      "output_tokens": 7676,
+      "reasoning_output_tokens": 7013
+    },
+    "review": {
+      "case_id": "b26f2b34920ffb29096c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The critical sequence puts dictionary loading and indexing before group expansion. An exposed store group can be expanded as soon as the base worksheet is available, even when the dictionary and index still need to be prepared.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Load dictionary first**"
+            },
+            {
+              "id": "S1",
+              "quote": "2. **Index accounts next**"
+            },
+            {
+              "id": "S1",
+              "quote": "3. **Expand groups strategically**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes publication conditional on upstream outputs still being available. When mapping and aggregation produce the requested store_totals, they consume source_rows and mapped_rows in turn. The rule requires publication in that state, while both skill checks block it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `mapped_rows` and `store_totals` are available before `publish`"
+            },
+            {
+              "id": "S1",
+              "quote": "then call `publish` after verifying `source_rows` is available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an initial inspection even when starting_stock already supplies the requested output. Direct publication completes that order in one call, so the inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm initial state contains required prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

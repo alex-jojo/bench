@@ -1,0 +1,329 @@
+[
+  {
+    "key": "boolean-MX09-trace2skill",
+    "family": "boolean",
+    "instance": "MX09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/MX09/SKILL.md",
+    "source_sha256": "ed61ca6bb29c56688e606c3fc256bd47fe7c65216e7532c1b5e84e522f5c38d8",
+    "rules_sha256": "c78bb437c6903e35b6ca09ea3e4ec4493ef4c820521ce0c1814bf5ab494ff288",
+    "input_sha256": "c1f7e9336c51201a426ec9ceb2f62474522a214c7f6edf3f6e0beb177c53a407",
+    "batch": "original",
+    "request_sha256": "8e3db16691f85042d6d13759e39a67a01a66164e799af633690a9c65c4d3b7c2",
+    "result_sha256": "5e4f9a9a20cdcb09706b6291d687ebb93f407fc218106e97ccfadf71016772f3",
+    "usage": {
+      "input_tokens": 17494,
+      "output_tokens": 6843,
+      "reasoning_output_tokens": 4142
+    },
+    "review": {
+      "case_id": "5bd09cc9b5561a4bdfba",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first condition substitutes customer business impact for executive sender and assigns P0. When all four facts a, b, c, and e hold, both first conditions match, and R1 requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 1 (P0)**: (a AND b AND c)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The ordered P1 condition substitutes explicit urgency for customer business impact. With a deadline and urgency, no business impact, and neither first condition matching, the skill's second condition requires P1. R1 skips its second condition and requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 2 (P1)**: (d AND f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND d, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If f, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional deadline instruction triggers Condition 2 and its P1 action without customer business impact. In this email the first condition fails under both texts, and R1 skips its second and third conditions and requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Deadlines trigger Condition 2 unconditionally."
+            },
+            {
+              "id": "S1",
+              "quote": "**Condition 2 (P1)**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue.\n3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive requests routine work by Friday on the usual schedule. No service failure or customer business impact is reported, and a workaround is available.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The P1 exception directs P1 whenever its listed facts hold, including when the first reference condition has priority. Here the exception matches and the skill's P0 exclusion blocks P0 because f is false. R1 selects P3 before reaching the business-impact and deadline condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When e (executive sender) AND b (business impact) AND d (deadline) are true, but f (urgent request) is false (e.g., 'follow usual schedule'), classify as P1."
+            },
+            {
+              "id": "S1",
+              "quote": "Presence of c=false (workaround available) OR f=false (non-urgent request) blocks P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that blocks the customer's work and has no workaround. The executive gives a completion deadline and asks to follow the usual schedule.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With no first-condition match, the ordered condition requires P1 for d and f. The separate priority pattern requires P2 for those same facts. The skill gives no precedence between these two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 2 (P1)**: (d AND f) → Deadline and explicit urgency request",
+              "action": "Submit P1"
+            },
+            {
+              "id": "S1",
+              "quote": "When both deadline (d) and urgency (f) are explicitly stated, classify as P2 regardless of other factors.",
+              "action": "Submit P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports customer business impact, sets a completion deadline, and explicitly asks for immediate action. No service failure is reported.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The ordered P2 condition substitutes executive sender for explicit urgency. An executive's routine email with every other fact false reaches the skill's P2 condition and R1's P0 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 3 (P2)**: (e) → Executive sender"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The deadline-plus-urgency pattern preserves the urgency-triggered P2 action but overrides earlier conditions. In this email the skill requires P2 regardless of business impact, while R1 reaches the business-impact and deadline condition first and requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When both deadline (d) and urgency (f) are explicitly stated, classify as P2 regardless of other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue.\n3. If f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports business impact from a delayed delivery without reporting a service failure, gives a completion deadline, and explicitly requests immediate action.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both sets of ordered conditions reach their default. The skill requires P3 and R1 requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default (P3)**: No conditions match"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The P0 exclusion makes both c and f necessary for P0. The reference default is reachable with a workaround available and no urgent request. For example, with c, d, and f false, all three reference conditions fail and P0 is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Presence of c=false (workaround available) OR f=false (non-urgent request) blocks P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue.\n3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The ordered first condition requires P0 when a, b, and c hold, while the P0 exclusion forbids it when f is false. Both apply here. The usual-schedule instruction expressly preserves higher-priority conditions, and the skill gives no precedence that resolves the competing P0 instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 1 (P0)**: (a AND b AND c) → Service failure, business impact, and no workaround",
+              "action": "Submit P0"
+            },
+            {
+              "id": "S1",
+              "quote": "Presence of c=false (workaround available) OR f=false (non-urgent request) blocks P0, even with a deadline or business impact.",
+              "action": "Exclude P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c AND e, submit P3; otherwise continue.\n2. If b AND d, submit P1; otherwise continue.\n3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that affects the customer's business and has no workaround. The sender gives no deadline and asks to follow the usual schedule.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The parenthetical definition counts any explicit date or time statement as d=1. An email that says the outage began at 09:00 and gives no completion deadline has d=1 under that wording and d=0 under P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "d=1 when present (any explicit date/time statement)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

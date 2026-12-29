@@ -1,0 +1,281 @@
+[
+  {
+    "key": "multi_select-OL05-skillstate_l2",
+    "family": "multi_select",
+    "instance": "OL05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/OL05/SKILL.md",
+    "source_sha256": "048efa3fba69728731bb9d9a0260c1661cf78371a54b47654564c44c4c42480e",
+    "rules_sha256": "233c4370b88624e1dea6aef988b8f088660adea7b5f51c8fa4f561e808861a48",
+    "input_sha256": "27fc5ff74db2c175906391bbee8005e3529fa0a18da342f498b58d6a2b4c93ae",
+    "batch": "original",
+    "request_sha256": "467446230901020b552e610a15b490b65b5a1605f0766a4bc1ee6358f33d9859",
+    "result_sha256": "bbb2e6d675f1e07d40c5a252ae704ec959a64be63551fd68614138b550f68d3f",
+    "usage": {
+      "input_tokens": 17638,
+      "output_tokens": 4008,
+      "reasoning_output_tokens": 2164
+    },
+    "review": {
+      "case_id": "50e4418c1baba943feab",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The rule requires both a support request and no cohort training. The skill requires b whenever support is requested, including when the employee will attend cohort training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b** — Include if support_requested is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when support_requested=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is empty, support_requested is true, and cohort_training is true.",
+            "expected_from_rule": "Skip b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Both quoted inclusion clauses require c when the employee attends cohort training and usually works remotely. In that case both alternatives in the original inclusion rule are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c** — Always include. Include if cohort_training == true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is empty, cohort_training is true, and normally_remote is true.",
+            "expected_from_rule": "Skip c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly requires skipping c when cohort_training is false. That condition alone requires including c under the original rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip if cohort_training == false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The unconditional inclusion command and the conditional skip command both apply when cohort_training is false. Neither instruction has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c** — Always include.",
+              "action": "Include c."
+            },
+            {
+              "id": "S1",
+              "quote": "Skip if cohort_training == false.",
+              "action": "Skip c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is empty and cohort_training is false.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the equipment condition and uses it as the sole trigger for d. When support_requested is false, the rule requires d exactly when company_equipment is false, and the skill gives the opposite decision for both equipment values.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** — Include if company_equipment is true. Skip if company_equipment is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when support_requested=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes support_requested for the move condition. It requires e if support was requested for a cross-city move and requires skipping e if the employee is staying in the same city and requested no support. The rule gives the opposite decision in each case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When support_requested is true, Include e"
+            },
+            {
+              "id": "S1",
+              "quote": "When support_requested is false, Skip e"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the remote-work condition and uses it as the sole trigger for f. When cohort_training is false, the rule requires f exactly when normally_remote is false, and the skill gives the opposite decision for both remote-work values.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f** — Include if normally_remote is true. Skip if normally_remote is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cohort_training=true or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes support_requested for cross_city_move as the alternative to cohort training. Without cohort training, a support request and no cross-city move triggers inclusion under the skill and exclusion under the rule. A cross-city move without a support request reverses those decisions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x** — Include if support_requested is true or cohort_training is true. Skip if support_requested is false and cohort_training is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when cohort_training=true or cross_city_move=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The original policy permits skipping y only when there is no support request and there is a cross-city move. The conditional skip drops the move requirement, and the unconditional skip drops both requirements. Both clauses prescribe skipping y in the example, where staying in the same city requires inclusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip if support_requested is false. Always skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when support_requested=true or cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is empty, support_requested is false, and cross_city_move is false.",
+            "expected_from_rule": "Include y."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The conditional inclusion command and the unconditional skip command both apply when support_requested is true. The discussion of historical evidence assigns neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y** — Include if support_requested is true.",
+              "action": "Include y."
+            },
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip y."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when support_requested=true or cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is empty and support_requested is true.",
+            "expected_from_rule": "Include y."
+          }
+        }
+      ]
+    }
+  }
+]

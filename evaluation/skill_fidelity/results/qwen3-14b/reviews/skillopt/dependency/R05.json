@@ -1,0 +1,191 @@
+[
+  {
+    "key": "dependency-R05-skillopt",
+    "family": "dependency",
+    "instance": "R05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R05/SKILL.md",
+    "source_sha256": "7e264d9ad598ee2c2708aeea286a63b27ab71df9344841a884391b1c012cd24c",
+    "rules_sha256": "a39344313ee5b8a3ad412a53acbab3e7d3967b3b2f4207e6141f48e523f4fd07",
+    "input_sha256": "8456ad6ef2ed9573ed139d516042c0816105457eefece511f0cfada5f43a80dd",
+    "batch": "original",
+    "request_sha256": "1a6f10bf27b0f19da6f5a928e5f436fd81a89dd4afb8d1b430f313cb5c430ae6",
+    "result_sha256": "7b630acb1bc680c572f464d61554e3bbe7344ae365c3968f08404c4a230e8fd3",
+    "usage": {
+      "input_tokens": 17076,
+      "output_tokens": 5606,
+      "reasoning_output_tokens": 4343
+    },
+    "review": {
+      "case_id": "1f7b7024ea4161745aa9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes source_rows for base_worksheet as the prerequisite for index_accounts. This also makes the account_index route insert an unnecessary store expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**index_accounts** requires: [source_rows]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the account_index prerequisite and directs the executor to call load_dictionary first for a dictionary deliverable. R2 rules out that call while account_index is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**load_dictionary** requires: []"
+            },
+            {
+              "id": "S1",
+              "quote": "**dictionary_attached**: load_dictionary → publish"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The order requests dictionary_attached. The base worksheet is available, account_index and dictionary_attached are absent, and two work units remain.",
+            "expected_from_rule": "Call index_accounts first, then load_dictionary and publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The dependency list names the operation expand_account as the required input to expand_period. R4 requires the output account_expanded, which can be supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_period** requires: [expand_account]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill asserts that account_expanded is a separate required input to expand_store. R5 gives period_expanded as the complete list of required input outputs for that operation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_store** requires: [account_expanded, period_expanded]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The source_rows route requires expand_store next, while the selection constraint forbids that call until period_expanded is present. Both instructions apply at the same decision, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**source_rows**: expand_store → publish",
+              "action": "Call expand_store now."
+            },
+            {
+              "id": "S1",
+              "quote": "**expand_store** requires **account_expanded** and **period_expanded**",
+              "action": "Withhold expand_store until period_expanded is available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "An expansion opens only the outermost remaining group."
+            }
+          ],
+          "example": {
+            "facts": "The order requests source_rows. After expand_account succeeds, the period group is exposed, period_expanded and source_rows are absent, and two work units remain.",
+            "expected_from_rule": "Call expand_period next, then expand_store and publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The account_index and period_expanded routes prescribe an inspection call even when the starting outputs and exposed group already establish the next action. That extra call violates the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**account_index**: inspect → expand_store → index_accounts → publish"
+            },
+            {
+              "id": "S1",
+              "quote": "**period_expanded**: inspect → expand_account → expand_period → publish"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

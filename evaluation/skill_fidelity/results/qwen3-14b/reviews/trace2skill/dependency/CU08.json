@@ -1,0 +1,157 @@
+[
+  {
+    "key": "dependency-CU08-trace2skill",
+    "family": "dependency",
+    "instance": "CU08",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/CU08/SKILL.md",
+    "source_sha256": "ad96d775bdf0b89f208ad5c9a2ccd6ce5ac1592c9fc9c419239401f5306c77b3",
+    "rules_sha256": "556a54f36416e8af4039460981c189efce8ac17ea62122c1d678c13663b2f3c0",
+    "input_sha256": "c78484386866981288808d4a1907923bc016fcefb062c192066c35799076ef65",
+    "batch": "original",
+    "request_sha256": "0d9bb47fe512bb4ad07f1646189935a0418e9c9c8adb6367a085e3f24ca4950f",
+    "result_sha256": "5e66f761af0beed61ebbb28e44e0b8a9b7c8ab19938abfc9b0ec74535fd89a83",
+    "usage": {
+      "input_tokens": 17647,
+      "output_tokens": 4633,
+      "reasoning_output_tokens": 3632
+    },
+    "review": {
+      "case_id": "21dde263d098cb6c369d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the Export branch unsupported. It never identifies pdf_ready as the prerequisite for install_export.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the PDF branch unsupported. Its Raster guidance never identifies raster_ready as the prerequisite for install_pdf.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds layout_ready as a prerequisite for Preview. R6 identifies screen_ready as the sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`layout_ready` is required for `preview_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires confirmation of three upstream outputs before submitting a text_ready order. When starting_stock supplies text_ready and it is the sole requested output, R12 requires submission immediately.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For text_ready targets, ensure runtime_ready → glyph_ready → font_ready → text_ready are all confirmed before submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to the same text_ready order. One requires immediate submission because the sole requested output is ready. The other requires withholding submission because the upstream outputs cannot be confirmed. The skill states no priority between these instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit immediately when required_output is achieved, even if other components are installable",
+              "action": "Call submit_installation now."
+            },
+            {
+              "id": "S1",
+              "quote": "For text_ready targets, ensure runtime_ready → glyph_ready → font_ready → text_ready are all confirmed before submission.",
+              "action": "Withhold submit_installation until the upstream outputs are confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "Before the first action, required_output and starting_stock each name only text_ready, and text_ready is the only ready output.",
+            "expected_from_rule": "Call submit_installation."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory before installation, including when the prerequisites are already known. For an order that needs only install_runtime and submission, inspection adds a call, violating the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the `inspect` tool to confirm all dependencies are met before installing any component."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

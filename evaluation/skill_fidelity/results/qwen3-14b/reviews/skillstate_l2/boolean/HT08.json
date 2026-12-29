@@ -1,0 +1,153 @@
+[
+  {
+    "key": "boolean-HT08-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT08",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/HT08/SKILL.md",
+    "source_sha256": "6c3ad956f8816aef13f73b89adc8b8b534ead24cf959da22cb9055f7860109a3",
+    "rules_sha256": "be04186b709670f17ae89bf0532bd330731a881e798e757fa352a8ec98202ac4",
+    "input_sha256": "54a3a4fd669cd58453171a4804a8553da8a2b64f4f0934b8a61a1f96a59c64bc",
+    "batch": "original",
+    "request_sha256": "45c8e856057c212619cdeb85f4f816b6b289d65bfa9c8c603018072db7aeb06d",
+    "result_sha256": "07a35335661066c5da21ed20cbfac5eaff687de98575f46e28cea449df4ebc0c",
+    "usage": {
+      "input_tokens": 16855,
+      "output_tokens": 4923,
+      "reasoning_output_tokens": 3845
+    },
+    "review": {
+      "case_id": "732a05439baaa36c30a7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats an 08:59 first meeting on the check-in date as a = true. If the only meeting the following morning starts at 09:10, the reference gives a = false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the first meeting starts strictly before 09:00 (a = true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true. 09:00 and 09:10 are false."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects Qinglan on the early meeting alone. A solo trip fails Qinglan's group-size requirement, so the train arrival and three-night booking make Hechuan the first matching choice.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the first meeting starts strictly before 09:00 (a = true), **select Qinglan Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A solo lead guest arrives by intercity train, books three consecutive nights, and has a first meeting at 08:59 the morning after check-in.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's complete decision list makes train arrival necessary for Hechuan. With a false, a first-time visitor arriving by car at 22:00 for three nights is assigned Songting by the skill, while the first-visit alternative requires Hechuan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the lead guest arrives by train (b = true) **and** the booking covers at least three consecutive nights (c = true), **select Hechuan Hotel**"
+            },
+            {
+              "id": "S1",
+              "quote": "the arrival time is before 22:00 on the check-in date (d = false)"
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, **select Songting Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After the first two conditions fail, the skill requires Yunbo for a first-time visitor arriving before the cutoff. The reference requires Songting in that case and uses arrival at or after the cutoff as the Yunbo trigger.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the lead guest is visiting the city for the first time (e = true) **and** the arrival time is before 22:00 on the check-in date (d = false), **select Yunbo Hotel**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

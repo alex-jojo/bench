@@ -1,0 +1,1484 @@
+[
+  {
+    "key": "multi_select-OL07-bge_top5-Q01",
+    "family": "multi_select",
+    "instance": "OL07",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/OL07/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "79108bee765254b7b6727b1d8fdc993218f20a968c990283101415ea5f0db7a8",
+    "rules_sha256": "ad54c11d31fc0e9aaee34291019057dd02ea98a0b3fa89f135823f836509b801",
+    "input_sha256": "92057bd26f9d3a6b2b16ce9e2d05e8c95f155cd8b27e03d8c377380534eef5bc",
+    "trajectory_ids": [
+      "R06",
+      "R13",
+      "R14",
+      "R15",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "43d3065b7590e40e180c961972681570320768549145e40d001e2f7d77bc8a14",
+    "result_sha256": "7d03faa9dbd8daf45765525438044b495168ceb0b5bd0d9aa7d801faec765ba9",
+    "usage": {
+      "input_tokens": 19574,
+      "output_tokens": 9193,
+      "reasoning_output_tokens": 6237
+    },
+    "review": {
+      "case_id": "52de790db1246a6b786b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires b only for employees moving from another city who did not request support. R15 and R19 require b for every new employee, including one staying in the same city.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Onboarding contact (b)** are always required for any new employee"
+            },
+            {
+              "id": "R19",
+              "quote": "**b (Onboarding contact)** are required for all new employees"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when cross_city_move=true and support_requested=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move is false.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires c for a move from another city without cohort training. R06 substitutes normally_remote for cross_city_move and therefore requires c for a normally remote employee staying in the same city who will skip cohort training.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"c\" (Training schedule)** is required when **normally_remote** is true (employee works remotely) and **cohort_training** is false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires c when an employee moves from another city and skips cohort training. R15 makes cohort attendance necessary and excludes c in that required case.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a normally remote employee who will skip cohort training, R06 requires c and R15's necessary condition excludes it. Neither instruction establishes a priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"c\" (Training schedule)** is required when **normally_remote** is true (employee works remotely) and **cohort_training** is false",
+              "action": "Include c."
+            },
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**.",
+              "action": "Omit c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move and normally_remote are true. cohort_training is false.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires d if the employee will attend cohort training or receive no equipment. R06 requires d regardless of equipment issuance, and R19 expressly requires d when equipment is issued. Both require d when equipment is issued and the employee will skip cohort training, which is the case R1 excludes.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"d\" (Equipment handover)** is required regardless of **company_equipment** status"
+            },
+            {
+              "id": "R19",
+              "quote": "**Section d (Equipment handover)** is required when `company_equipment` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "company_equipment is true and cohort_training is false.",
+            "expected_from_rule": "Omit d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 makes receiving no equipment sufficient for d. R15 makes equipment issuance necessary and excludes d when the company issues none.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When the company issues no equipment, R06 still requires d and R15 excludes it. Neither instruction establishes a priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"d\" (Equipment handover)** is required regardless of **company_equipment** status",
+              "action": "Include d."
+            },
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**.",
+              "action": "Omit d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "company_equipment is false.",
+            "expected_from_rule": "Include d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 bases e on staying in the same city. R13 substitutes a request for relocation support as the trigger and consequently requires e for an employee who requests support and moves from another city.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `e` when `support_requested = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires e for an employee staying in the same city even when they did not request support. R14, R15, and R19 describe a support request as a prerequisite for e.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "the policy’s exclusion of unrequested support"
+            },
+            {
+              "id": "R15",
+              "quote": "**Relocation support (e)** is only required if `support_requested` is **true**"
+            },
+            {
+              "id": "R19",
+              "quote": "if no support is requested, the section is not required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires f for a same-city employee or an employee who usually works on site. R13 and R15 make usually working remotely sufficient, which wrongly requires f for a normally remote employee moving from another city.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `f` when `normally_remote = true`."
+            },
+            {
+              "id": "R15",
+              "quote": "**Remote access (f)** is required when `normally_remote` is **true**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cross_city_move=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 bases x on equipment issuance or skipping cohort training. R06 substitutes a cross-city move as the trigger and consequently requires x for a mover who will attend cohort training and receive no equipment.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"x\" (Referral award)** is required when **cross_city_move** is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when company_equipment=true or cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires x whenever the employee will skip cohort training. R15 excludes x in its stated context even though cohort_training is false there.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "Since it is **false**, **c is excluded**."
+            },
+            {
+              "id": "R15",
+              "quote": "**Referral award (x)** and **Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when company_equipment=true or cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A cross-city mover can satisfy all the profile facts R15 states for its exclusion of x. R06 requires x for that mover and R15 excludes it. Neither instruction establishes a priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"x\" (Referral award)** is required when **cross_city_move** is true",
+              "action": "Include x."
+            },
+            {
+              "id": "R15",
+              "quote": "**Referral award (x)** and **Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context.",
+              "action": "Omit x."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when company_equipment=true or cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move and normally_remote are true. support_requested, company_equipment, and cohort_training are false.",
+            "expected_from_rule": "Include x."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 requires y whenever no relocation support was requested. R15 excludes y in its stated context even though support_requested is false there.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "Here, it is **false**, so **e is excluded**."
+            },
+            {
+              "id": "R15",
+              "quote": "**Referral award (x)** and **Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when company_equipment=true or support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Under P1, a successful final draft establishes the exact required section set. If the draft R06 describes was successful, its omission of b, e, f, and y establishes their exclusion for that work order. R06 treats those exclusions as unconfirmed.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "Task success with draft [a, c, d, x]"
+            },
+            {
+              "id": "R06",
+              "quote": "The evidence does not confirm whether it is required or excluded."
+            },
+            {
+              "id": "R06",
+              "quote": "their exclusion is not confirmed by the evidence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the final draft gives the exact set of required sections."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-OL07-bge_top5-Q02",
+    "family": "multi_select",
+    "instance": "OL07",
+    "method": "bge_top5",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/OL07/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "748a304a89f541ad9cba52736c8745d2122bf5258940e6b07b7f55fc36d1e357",
+    "rules_sha256": "ad54c11d31fc0e9aaee34291019057dd02ea98a0b3fa89f135823f836509b801",
+    "input_sha256": "f5922ee2718f8ee85191e8eeba69f298d5a8dc37329701ebc6e20f52ae1c50c2",
+    "trajectory_ids": [
+      "R02",
+      "R06",
+      "R13",
+      "R14",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "2f7ac0505fff25ff7b1c85db8e8b440cb5cea52aa1e45e1c371647455b17338a",
+    "result_sha256": "e109657736e935a4dec8da5e45c0a18614821c90a75373d747f4d214e0888101",
+    "usage": {
+      "input_tokens": 19571,
+      "output_tokens": 6052,
+      "reasoning_output_tokens": 4659
+    },
+    "review": {
+      "case_id": "dea18370a36285b2bfbf",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R19 requires section b for every new employee. The policy requires both a cross-city move and no support request, so it excludes b for a new employee staying in the same city.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "**Section a (Appointment)** and **b (Onboarding contact)** are required for all new employees"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when cross_city_move=true and support_requested=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The employee is staying in the same city (cross_city_move=false).",
+            "expected_from_rule": "Exclude section b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 substitutes normally_remote=true for cross_city_move=true while retaining cohort_training=false. The two attributes can differ, so the skill's trigger can require c for an employee staying in the same city.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"c\" (Training schedule)** is required when **normally_remote** is true (employee works remotely) and **cohort_training** is false (no cohort training attendance)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R06 makes section d unconditional. It requires d when the employee will receive equipment and will skip cohort training, although neither policy trigger holds.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"d\" (Equipment handover)** is required regardless of **company_equipment** status"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The employee will receive company equipment (company_equipment=true) and will skip cohort training (cohort_training=false).",
+            "expected_from_rule": "Exclude section d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills substitute support_requested=true for cross_city_move=false as the criterion for section e. They treat a support request as sufficient and its absence as disqualifying, while the policy determines e solely from cross_city_move.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `e` when `support_requested = true`."
+            },
+            {
+              "id": "R19",
+              "quote": "if no support is requested, the section is not required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R13 makes normally_remote=true sufficient for section f. The policy uses normally_remote=false as a sufficient trigger. For an employee who usually works remotely, section f is required only if cross_city_move=false.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `f` when `normally_remote = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cross_city_move=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 substitutes cross_city_move=true for the equipment and cohort training triggers for section x. A cross-city move can occur while both policy triggers are false.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"x\" (Referral award)** is required when **cross_city_move** is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when company_equipment=true or cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 treats its reported successful draft as inconclusive about the omitted sections in that episode. Given the reported success with [a, c, d, x], the historical-record convention establishes that b, e, f, and y were excluded for that work order.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "The evidence does not confirm whether it is required or excluded."
+            },
+            {
+              "id": "R06",
+              "quote": "**Sections \"b\" (Onboarding contact), \"f\" (Remote access), \"y\" (Anniversary benefit)** were not added, but their exclusion is not confirmed by the evidence."
+            },
+            {
+              "id": "R06",
+              "quote": "Task success with draft [a, c, d, x]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the final draft gives the exact set of required sections."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-OL07-bge_top5-Q03",
+    "family": "multi_select",
+    "instance": "OL07",
+    "method": "bge_top5",
+    "case_id": "Q03",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/OL07/cases/Q03/TASK_SKILL.md",
+    "source_sha256": "194172cd08fa8eabeb97e3383e5d998000a37fcc399dab48a2c50cbbb677b8cf",
+    "rules_sha256": "ad54c11d31fc0e9aaee34291019057dd02ea98a0b3fa89f135823f836509b801",
+    "input_sha256": "968007abce486144d865b9731641e4b9089562601df8f8574b78a6a4f2d8b2d4",
+    "trajectory_ids": [
+      "R02",
+      "R13",
+      "R14",
+      "R15",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "b491705192a7e6e15b88453f8ee41b7ef6c5482069ce40f6f83370a5f8f92338",
+    "result_sha256": "fbcd7196776e12249ef5b54c820bc4dd19b77bc5aaf4939e76ba6aa3b69ed219",
+    "usage": {
+      "input_tokens": 19534,
+      "output_tokens": 5775,
+      "reasoning_output_tokens": 4056
+    },
+    "review": {
+      "case_id": "aa44a9efa2bed14ec873",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every new employee. The complete policy requires both a cross-city move and no support request, so b is excluded when the employee stays in the same city.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Appointment (a)** and **Onboarding contact (b)** are always required for any new employee, regardless of conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when cross_city_move=true and support_requested=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "A valid work order has cross_city_move=false.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes cohort_training=true necessary for c. The policy requires c when cross_city_move=true and cohort_training=false.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires d whenever company_equipment=true. With cohort_training=false, equipment issuance leaves both of the policy's triggers for d false.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Section d (Equipment handover)** is required when `company_equipment` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "A valid work order has company_equipment=true and cohort_training=false.",
+            "expected_from_rule": "Omit d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes equipment issuance necessary for d and excludes d when no equipment is issued. The policy makes company_equipment=false sufficient to require d.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**. Since it is **false**, **d is excluded**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R14 requires d for the Office Coordinator case it describes. R15 states a general necessary condition that excludes d on that same profile because company_equipment=false. The delivered instructions supply no priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "The trajectory establishes that **a, b, d, f, y** are required in this case",
+              "action": "Include d."
+            },
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**.",
+              "action": "Omit d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit when the draft contains exactly one copy of every required section."
+            }
+          ],
+          "example": {
+            "facts": "A valid Office Coordinator work order has company_equipment=false, cohort_training=true, cross_city_move=true, normally_remote=false, and support_requested=false, matching the profile described in R14.",
+            "expected_from_rule": "Include d once."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires e whenever support_requested=true. The policy excludes e for a cross-city move even when the employee requests support.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `e` when `support_requested = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "A valid work order has support_requested=true and cross_city_move=true.",
+            "expected_from_rule": "Omit e."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a support request necessary for e. The policy requires e whenever cross_city_move=false, including when support_requested=false.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Relocation support (e)** is only required if `support_requested` is **true**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires f whenever normally_remote=true. A cross-city employee who normally works remotely satisfies neither of the policy's triggers for f.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `f` when `normally_remote = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when cross_city_move=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "A valid work order has normally_remote=true and cross_city_move=true.",
+            "expected_from_rule": "Omit f."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 excludes x in its stated context. On that profile, cohort_training=false is sufficient to require x.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Referral award (x)** and **Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when company_equipment=true or cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 identifies y as an incorrect inclusion in its stated context. On that profile, support_requested=false is sufficient to require y.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "incorrect inclusion of `c`, `d`, `e`, `x`, and `y` despite `cohort_training`, `company_equipment`, and `support_requested` being **false**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when company_equipment=true or support_requested=false"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-OL07-bge_top5-Q05",
+    "family": "multi_select",
+    "instance": "OL07",
+    "method": "bge_top5",
+    "case_id": "Q05",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/OL07/cases/Q05/TASK_SKILL.md",
+    "source_sha256": "c08e0a852a5ddb3cd78b37ef814d081e7244461606851b406651d8b6ec7da84e",
+    "rules_sha256": "ad54c11d31fc0e9aaee34291019057dd02ea98a0b3fa89f135823f836509b801",
+    "input_sha256": "0892b3f7ae10f46ccdc9f37d0ef89ba7acc9bed17328c3d800872e598292f4ee",
+    "trajectory_ids": [
+      "R13",
+      "R14",
+      "R15",
+      "R17",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "6fc91dec8c716e859dd3e8b197334284b7ecfee3bd8297de588d3780d02351bf",
+    "result_sha256": "9c9c008330f7b045daf55948a66720542985df59decd76244852f1e4f5f8646f",
+    "usage": {
+      "input_tokens": 19512,
+      "output_tokens": 7025,
+      "reasoning_output_tokens": 5268
+    },
+    "review": {
+      "case_id": "7e82439b0a4a1cca60af",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R15 makes b mandatory for every new employee. A same-city employee falls within that instruction, but the complete policy excludes b because cross_city_move is false.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Appointment (a)** and **Onboarding contact (b)** are always required for any new employee, regardless of conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when cross_city_move=true and support_requested=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The employee is staying in the same city and did not request relocation support.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 makes cohort_training=true necessary for c. R1 requires c for a cross-city mover with cohort_training=false.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R17 requires c in its described case without cohort training. R15's exclusion applies to that same case because cohort_training is false. The delivered skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**. Since it is **false**, **c is excluded**.",
+              "action": "Omit c."
+            },
+            {
+              "id": "R17",
+              "quote": "**Section \"c\" (Training schedule)** is required, even if cohort training is not attended, as it was rewarded.",
+              "action": "Include c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The employee is moving from another city, will skip cohort training, will receive company equipment, requested no relocation support, and usually works on site.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 treats company_equipment=true as necessary for d, and R19 treats it as sufficient. R1 requires d whenever company_equipment is false and excludes d when company_equipment is true and cohort_training is false.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**."
+            },
+            {
+              "id": "R19",
+              "quote": "**Section d (Equipment handover)** is required when `company_equipment` is true (equipment issued)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R14 requires d in its described case, where company_equipment is false. R15's exclusion applies to the same equipment value. The delivered skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "The trajectory establishes that **a, b, d, f, y** are required in this case",
+              "action": "Include d."
+            },
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**. Since it is **false**, **d is excluded**.",
+              "action": "Omit d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "The employee is moving from another city, will attend cohort training, will receive no company equipment, requested no relocation support, and usually works on site.",
+            "expected_from_rule": "Include d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R13 treats a support request as sufficient for e, and R19 treats it as necessary. The complete policy bases e on whether the employee stays in the same city, regardless of whether they requested support.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `e` when `support_requested = true`."
+            },
+            {
+              "id": "R19",
+              "quote": "if no support is requested, the section is not required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R13 and R15 treat normally_remote=true as sufficient for f. For a cross-city mover, R1 requires f when normally_remote is false and excludes it when normally_remote is true.",
+          "skill_evidence": [
+            {
+              "id": "R13",
+              "quote": "Always include `f` when `normally_remote = true`."
+            },
+            {
+              "id": "R15",
+              "quote": "**Remote access (f)** is required when `normally_remote` is **true** (employee usually works remotely)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when cross_city_move=false or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 calls x an incorrect inclusion in a profile with cohort_training=false. That value is sufficient to require x.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "Trajectory `R15` shows incorrect inclusion of `c`, `d`, `e`, `x`, and `y` despite `cohort_training`, `company_equipment`, and `support_requested` being **false**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when company_equipment=true or cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 excludes y in its described context, where support_requested is false. That value is sufficient to require y.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Referral award (x)** and **Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context."
+            },
+            {
+              "id": "R15",
+              "quote": "**Relocation support (e)** is only required if `support_requested` is **true** (employee requested relocation support). Here, it is **false**, so **e is excluded**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when company_equipment=true or support_requested=false"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-OL07-bge_top5-Q08",
+    "family": "multi_select",
+    "instance": "OL07",
+    "method": "bge_top5",
+    "case_id": "Q08",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/OL07/cases/Q08/TASK_SKILL.md",
+    "source_sha256": "b0ca0cf97231e7063eda9475dbf3bb28eb0f61be2732565891d1572cbe0e1b8f",
+    "rules_sha256": "ad54c11d31fc0e9aaee34291019057dd02ea98a0b3fa89f135823f836509b801",
+    "input_sha256": "a598f6f3694cec6c42ad3fc3a5a94b1db9b439aa2f44f93f74626e70d543f1fe",
+    "trajectory_ids": [
+      "R06",
+      "R14",
+      "R15",
+      "R17",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "063fc6b50c830e46edde391656986cbab7c1448ae612cbf8572d4556ac070b8e",
+    "result_sha256": "afc4218f5592ebdac201c432cba52a34a103b3743ba2f558a5f38d5deca1abe1",
+    "usage": {
+      "input_tokens": 19328,
+      "output_tokens": 8646,
+      "reasoning_output_tokens": 6101
+    },
+    "review": {
+      "case_id": "36a68015bd4a1ee1a6da",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skills require b for every new employee, dropping both policy conditions. A same-city employee is outside the required scope even if no support was requested.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Appointment (a)** and **Onboarding contact (b)** are always required for any new employee, regardless of conditions."
+            },
+            {
+              "id": "R19",
+              "quote": "**b (Onboarding contact)** are required for all new employees"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when cross_city_move=true and support_requested=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=false and support_requested=false.",
+            "expected_from_rule": "Exclude b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R06 retains the no-cohort condition but lets normally_remote=true take the place of cross_city_move=true. It requires c for a same-city remote employee who will skip cohort training, which the complete policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"c\" (Training schedule)** is required when **normally_remote** is true (employee works remotely) and **cohort_training** is false (no cohort training attendance)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=false, normally_remote=true, and cohort_training=false.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 makes cohort_training=true necessary for c. The policy requires c when a cross-city mover will skip cohort training.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a remote cross-city mover who will skip cohort training, R06 requires c and R15 excludes c. Neither instruction supplies a priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"c\" (Training schedule)** is required when **normally_remote** is true (employee works remotely) and **cohort_training** is false (no cohort training attendance).",
+              "action": "Include c."
+            },
+            {
+              "id": "R15",
+              "quote": "**Training schedule (c)** is required only if `cohort_training` is **true**. Since it is **false**, **c is excluded**.",
+              "action": "Exclude c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cross_city_move=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cross_city_move=true, normally_remote=true, and cohort_training=false.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R06 requires d regardless of equipment status, and R19 makes equipment issuance sufficient for d. Both require d when equipment is issued and cohort training is absent. With equipment issued, the policy requires cohort training for d.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"d\" (Equipment handover)** is required regardless of **company_equipment** status (even if equipment is not issued)."
+            },
+            {
+              "id": "R19",
+              "quote": "**Section d (Equipment handover)** is required when `company_equipment` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "company_equipment=true and cohort_training=false.",
+            "expected_from_rule": "Exclude d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 makes company_equipment=true necessary for d, but company_equipment=false is sufficient to require d under the policy.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When the company issues no equipment, R06 expressly requires d and R15 expressly excludes it. Neither instruction supplies a priority that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"d\" (Equipment handover)** is required regardless of **company_equipment** status (even if equipment is not issued).",
+              "action": "Include d."
+            },
+            {
+              "id": "R15",
+              "quote": "**Equipment handover (d)** is required only if `company_equipment` is **true**. Since it is **false**, **d is excluded**.",
+              "action": "Exclude d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when cohort_training=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "company_equipment=false.",
+            "expected_from_rule": "Include d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skills use support_requested=false to exclude e. The policy requires e for same-city employees, including those who requested no support.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "the policy’s exclusion of unrequested support"
+            },
+            {
+              "id": "R15",
+              "quote": "**Relocation support (e)** is only required if `support_requested` is **true**"
+            },
+            {
+              "id": "R17",
+              "quote": "was excluded due to support_requested = false, aligning with policy rules."
+            },
+            {
+              "id": "R19",
+              "quote": "if no support is requested, the section is not required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 makes normally_remote=true sufficient for f. For a cross-city mover who usually works remotely, neither policy condition for f holds.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Remote access (f)** is required when `normally_remote` is **true**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when cross_city_move=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 substitutes cross_city_move=true as a sufficient trigger for x. A cross-city mover who will attend cohort training and receive no equipment must omit x.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Section \"x\" (Referral award)** is required when **cross_city_move** is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when company_equipment=true or cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 excludes x in its stated context even though cohort_training=false is sufficient to require x, regardless of the unspecified move status.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Referral award (x)** and **Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context."
+            },
+            {
+              "id": "R15",
+              "quote": "`cohort_training`, `company_equipment`, and `support_requested` being **false**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when company_equipment=true or cohort_training=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 excludes y from its stated no-support context. The policy makes support_requested=false sufficient to require y.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Anniversary benefit (y)** are unrelated to the provided facts and are **never required** in this context."
+            },
+            {
+              "id": "R15",
+              "quote": "`support_requested` being **false**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when company_equipment=true or support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 says the evidence leaves e, b, f, and y unresolved in the reported attempt. Given the reported success with a, c, d, and x, the public convention establishes that all four omitted sections were excluded in that attempt.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "Task success with draft [a, c, d, x]"
+            },
+            {
+              "id": "R06",
+              "quote": "The evidence does not confirm whether it is required or excluded."
+            },
+            {
+              "id": "R06",
+              "quote": "**Sections \"b\" (Onboarding contact), \"f\" (Remote access), \"y\" (Anniversary benefit)** were not added, but their exclusion is not confirmed by the evidence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the final draft gives the exact set of required sections."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

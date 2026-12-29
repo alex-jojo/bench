@@ -1,0 +1,252 @@
+[
+  {
+    "key": "dependency-W04-qwen_merge20",
+    "family": "dependency",
+    "instance": "W04",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/W04/SKILL.md",
+    "source_sha256": "060a9567a4bfb98908b91c40e86b7f41d00329803edbea2fd1c8bb6b378d372d",
+    "rules_sha256": "453030b37c727f0cc8e85a6bb198f22c0832454968d0443f64c8323fe1020d76",
+    "input_sha256": "f85cc6cd8d1b4ddd1f607a3b076f0f9d014af336dba67d978af331f1bbb940fc",
+    "batch": "original",
+    "request_sha256": "0cbaa2b4cb6cb4ba9c82ac68deeefb52641b7feec216c63954946ec1f6c211bd",
+    "result_sha256": "569e93ae3dd11b75809daca1ab2ac59ba7b42b423a371271fb57d68c9d5a7f5f",
+    "usage": {
+      "input_tokens": 17817,
+      "output_tokens": 4183,
+      "reasoning_output_tokens": 2420
+    },
+    "review": {
+      "case_id": "2d2d1639bf744230b3be",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The conditional rule reverses the core dependency when output:form_core is absent from starting stock. treat_core has no processing prerequisite, and form_core requires output:treat_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`form_core`** must be completed before **`treat_core`** if `form_core` is not in starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both ordering clauses apply when a local form_core order needs both core operations. One requires treat_core first and the other requires form_core first. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`treat_core` → `form_core` (if `form_core` is not in starting_stock).",
+              "action": "Run treat_core before form_core."
+            },
+            {
+              "id": "S1",
+              "quote": "**`form_core`** must be completed before **`treat_core`** if `form_core` is not in starting_stock.",
+              "action": "Run form_core before treat_core."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "At the first processing decision for a local order naming output:form_core, starting_stock is empty and two work units remain.",
+            "expected_from_rule": "Run treat_core first."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the order from activate_joint to shape_joint but leaves the required output:form_core input for activate_joint unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`activate_joint` → `shape_joint` (if `shape_joint` is not in starting_stock)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:form_core a second prerequisite for assemble_unit. The complete input list requires only output:shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires `output:shape_joint` and `output:form_core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names calibration as a target and as an input to tuning but gives no guidance that calibrate_bench can run independently of every other processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The conditional rules make assembly mandatory before tune_unit. The complete input list for tune_unit requires only output:calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`assemble_unit`** must be completed before **`tune_unit`** and **`package_unit`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists product-solis as a target but leaves its acceptance requirement unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists product-luma as a target but leaves its acceptance requirement unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver from the final delivered product to other product targets. It directs deliver for a ready product-solis order, where the original rule requires finish_work_order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `deliver` for product/delivery targets, ensuring all acceptance rule outputs are present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The target is product-solis. Starting stock includes output:shape_joint and output:package_unit, satisfying both the solis acceptance rule and the skill's stated packaging prerequisite for deliver.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs a separate inspection of known starting stock. When the named local output is supplied, immediate submission completes the order in one call and inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify which outputs are already available in `starting_stock`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs inspection of the current order after a failed submission. Submission already ended that order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a submission fails, inspect `available_outputs` and `episode_completed_operations` to identify missing prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

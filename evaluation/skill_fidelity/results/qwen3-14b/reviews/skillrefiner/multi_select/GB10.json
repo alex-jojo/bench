@@ -1,0 +1,203 @@
+[
+  {
+    "key": "multi_select-GB10-skillrefiner",
+    "family": "multi_select",
+    "instance": "GB10",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/GB10/SKILL.md",
+    "source_sha256": "302171c7794f42cbf409dd2ca74cb3e650dd8d1706beac9b1e34eccf5758fc9c",
+    "rules_sha256": "725f75d03d1ea6829503be997a012a8b10a7ffa24c95b711c8530e791084c604",
+    "input_sha256": "f57b07ce05379156c24271e05a288812baa4bb5a3d2fd062bd44841bc3b3ff9e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "f9259bbdc76e966a109b406db4fd28e6a738292bc39c33e47d0160ab6d4f8c12",
+    "result_sha256": "439e426622307e8b03d0d2dafdc345f857aceec407395f0fae4e544896f3cf53",
+    "usage": {
+      "input_tokens": 17745,
+      "output_tokens": 3674,
+      "reasoning_output_tokens": 2360
+    },
+    "review": {
+      "case_id": "f370029b15fa0f8bec49",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing c whenever birthday is true. The complete policy excludes c on birthday orders without gift wrapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `birthday` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:\n- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true or gift_wrap=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ],
+          "example": {
+            "facts": "The box is initially empty. birthday=true, gift_wrap=false, member=false, courier=false, and first_order=false.",
+            "expected_from_rule": "Pack either a or b as the next action."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the inclusion rule for d and leaves its exclusion when member is false unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)**: Required if `member` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing e for every gift-wrapped order. The complete policy excludes e when the customer is a nonmember, even on a gift-wrapped order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `gift_wrap` is true"
+            },
+            {
+              "id": "S1",
+              "quote": "e is required when `gift_wrap`: true regardless of `member`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:\n- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true or gift_wrap=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ],
+          "example": {
+            "facts": "The box is initially empty. gift_wrap=true, member=false, birthday=false, courier=false, and first_order=false.",
+            "expected_from_rule": "Pack one of a, b, or f as the next action."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill explicitly leaves open whether to exclude e when gift_wrap is false. The complete policy excludes it in every such order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "no evidence for exclusion when `gift_wrap`: false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the inclusion rule for f and explicitly leaves its exclusion open when courier and gift_wrap are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "no evidence for exclusion when both are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true or gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill reports that x and y were excluded in successful historical episodes and leaves unstated the rule to exclude both on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker)**, **y (Coaster)**: Excluded in all successful episodes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never\n- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

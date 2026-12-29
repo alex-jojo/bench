@@ -1,0 +1,137 @@
+[
+  {
+    "key": "boolean-OD12-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/OD12/SKILL.md",
+    "source_sha256": "32b39694c2b89a6396e37c3612e7c9c7b5743f5f27e33bba9b5bfa18e17b0e57",
+    "rules_sha256": "fa28d01df6a60cf2379ea354ae1655f3283a9a3fa91b999e308e360bac581dc5",
+    "input_sha256": "642ceb506b28682b3bb0929f804125b470bfeb15976ed00078f331aab00849f0",
+    "batch": "original",
+    "request_sha256": "4b4e0567466531178021b8c5a523637f437f98bdf6f1e01fc93cdbf8c7ca60e2",
+    "result_sha256": "3da329b2b4de954fcc1567b300410c2edb86e67dc7bd5c61200b74621edc9ab5",
+    "usage": {
+      "input_tokens": 16616,
+      "output_tokens": 3417,
+      "reasoning_output_tokens": 2447
+    },
+    "review": {
+      "case_id": "e8b0f63dccab8bd2acab",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The Double points condition substitutes app ordering for the CNY 200 subtotal threshold, changing which first orders containing a store-brand item qualify.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **a (first order) AND c (placed via app) AND e (includes store-brand item)** are all true → **\"Double points\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting membership first extends CNY 20 off to orders where the original first condition requires Double points. Both Double points predicates are true in the example, so the priority change determines the difference.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the first true condition; apply the default if none are true."
+            },
+            {
+              "id": "S1",
+              "quote": "1. **Condition 1**: If **b (Membership is \"Member\")** is true → **\"CNY 20 off\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item."
+            }
+          ],
+          "example": {
+            "facts": "A Member with zero prior completed orders places an app order that includes a store-brand item. The merchandise subtotal before discounts and excluding shipping is CNY 200.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's complete decision policy makes membership necessary for CNY 20 off. The original policy also requires CNY 20 off for weekend orders by regular customers whenever the first condition is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Condition 1**: If **b (Membership is \"Member\")** is true → **\"CNY 20 off\"**"
+            },
+            {
+              "id": "S1",
+              "quote": "4. **Default**: If none of the above apply → **\"No promotion\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Free shipping condition replaces app ordering with a subtotal threshold and weekend placement. Under the original policy, app ordering selects Free shipping once both earlier conditions fail. A weekend order always matches one of those earlier conditions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **d (subtotal ≥ CNY 200) AND f (placed on weekend)** are both true → **\"Free shipping\"**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR f -> CNY 20 off\nc -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

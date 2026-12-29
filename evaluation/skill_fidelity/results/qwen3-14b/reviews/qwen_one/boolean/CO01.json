@@ -1,0 +1,117 @@
+[
+  {
+    "key": "boolean-CO01-qwen_one",
+    "family": "boolean",
+    "instance": "CO01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/CO01/SKILL.md",
+    "source_sha256": "461e753d6f9bd4a317ed2ce353e2742577a9ffac8ff3a9e21bd9c1f19f8a1080",
+    "rules_sha256": "20fb579b6c7fc248bb511bb5a4af049fca5b9a20bba683209318037fea8c6a84",
+    "input_sha256": "4b450ef538774441a1c637e850782aee1f5801c6ce94969877b39b7cacb1f872",
+    "batch": "original",
+    "request_sha256": "e006a914beb48a269570a4c24fe568e7426d55555d491181e6bfa1af0e10b150",
+    "result_sha256": "900cb5881afc7badfbfeb196a36480af72d939f37b136b0ded741d0bdc52bc99",
+    "usage": {
+      "input_tokens": 17267,
+      "output_tokens": 4433,
+      "reasoning_output_tokens": 3540
+    },
+    "review": {
+      "case_id": "07fd491a668706db6eab",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The payments condition substitutes `custom` for the independently varying `.py` requirement. It assigns payments to TypeScript files in the payments module with `custom` and routes Python files in that module with `generated` to other teams.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` **and** contains the directory component `custom`, the file belongs to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and has a `.py` extension, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The quality condition substitutes `generated` for the independently varying `v2` requirement. Among orders tests, the skill assigns quality to `v1` paths with `generated` and assigns core to `v2` paths with `custom`, which the original rule assigns to quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` **and** contains the directory component `generated`, the file belongs to `@example/quality`."
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, assign the file to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is under `sdk/tests/` and is in the `v2` directory, select @example/quality."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The core fallback drops the sdk-tooling exception. The example matches none of the skill conditions, so the skill assigns core. The original policy selects sdk-tooling because both directory components match and neither higher-priority condition applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, assign the file to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/payments.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/quality.\n3. If the file is in both the `generated` and `models` directories, select @example/sdk-tooling.\n4. Otherwise, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.ts",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        }
+      ]
+    }
+  }
+]

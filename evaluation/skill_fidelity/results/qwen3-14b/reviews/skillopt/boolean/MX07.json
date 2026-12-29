@@ -1,0 +1,205 @@
+[
+  {
+    "key": "boolean-MX07-skillopt",
+    "family": "boolean",
+    "instance": "MX07",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/MX07/SKILL.md",
+    "source_sha256": "32999d98d3f5798a5b8d8f381550180eaea40df3dc1e13f55fd7fec771e5a5fd",
+    "rules_sha256": "1cabfe1476308cb320a47811edbe9a070e17c726ccbdd0091e1db19cdf2866c4",
+    "input_sha256": "a475bf439bbba0c5775e21cf6ec5a28eda3750b453eb7a1819da69810ba4282d",
+    "batch": "original",
+    "request_sha256": "83433a595a6261278b2ddfeab7c0ff851cb320993138578f112a3f235607ee19",
+    "result_sha256": "6093659745dd03c0332db779fccb333888bbb00cb0ac03df1a387897ad1a1e6d",
+    "usage": {
+      "input_tokens": 16598,
+      "output_tokens": 3710,
+      "reasoning_output_tokens": 2179
+    },
+    "review": {
+      "case_id": "e323f52f3c83bd3b9337",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When a, b, and c all hold, the original first condition requires P2. The skill's first condition requires P0 because a holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If **a = service failure** → Label **P0** (highest urgency)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the service-failure requirement from the P2 condition. In the example, its first four conditions are false and b and c select P2. All three original conditions are false, so the original policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "5. If **c = no workaround** AND **b = customer business affected** → Label **P2**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2"
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports that routine work affects the customer's business and has no workaround. The email reports no service failure, states no deadline, and makes no urgent request.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When d and e hold and the earlier conditions in both texts are false, the original policy requires P3 and the skill requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. If **d = deadline stated** AND **e = sender is executive** → Label **P1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If d AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill puts b AND f ahead of d AND e, extending the P0 rule to cases where the original deadline-and-executive condition takes priority. In the example, the original first condition is false and its second condition requires P3. The skill's first condition is false and its second condition requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(b AND f) → P0 overrides H14's (d AND e) → P1."
+            },
+            {
+              "id": "S1",
+              "quote": "Evaluate conditions in strict order (1 → 2 → 3 → 4 → 5). The first true condition determines the label."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If d AND e, submit P3; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive explicitly requests immediate action by a stated deadline on work that affects the customer's business. The email reports no service failure.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes customer business impact necessary for an urgent request to trigger P0. With a, b, and d false and e and f true, the original policy requires P0, while the skill requires P1 through its executive fallback.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. If **b = customer business affected** AND **f = urgent request** → Label **P0**"
+            },
+            {
+              "id": "S1",
+              "quote": "4. If **e = sender is executive** → Label **P1** (fallback for e-only cases)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With all six facts false, both texts reach their default. The original policy requires P1 and the skill requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: **P3** if none of the above apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes a five-condition structure and asserts that each fact occurs once, although its own conditions use b and e twice. The public task convention specifies three conditions with one occurrence per fact.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each of the six facts (a-f) appears exactly once across the five conditions."
+            },
+            {
+              "id": "S1",
+              "quote": "e (executive) in conditions 3 and 4; b (customer affected) in conditions 2 and 5."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each instance has three ordered conditions and a default."
+            },
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,154 @@
+[
+  {
+    "key": "dependency-FP09-skillopt",
+    "family": "dependency",
+    "instance": "FP09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/FP09/SKILL.md",
+    "source_sha256": "f578342df57cb2afca511f248a9d0549f56196f5cc6a8e6093a4d92c44dcf544",
+    "rules_sha256": "36477b3d6ec61c0c34aedfa315f7452c9ff9a2c82599043fe1c7a7e084e90605",
+    "input_sha256": "b8c85807deca21084c4988c14a8f5ef2eadc7234b9b30d8a4b29f967b6684035",
+    "batch": "original",
+    "request_sha256": "c5b343e741238ca1bbd091c58066e18cc05039533c31e9ff8be9e8abb0b5c053",
+    "result_sha256": "6eccc023901fa5cc92bd597235527379790308b8d042f2b60817613f2218d4a0",
+    "usage": {
+      "input_tokens": 17707,
+      "output_tokens": 6398,
+      "reasoning_output_tokens": 5391
+    },
+    "review": {
+      "case_id": "aad38b935261201e5c77",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists `trace_rooms` and `build_wall_footprints` on separate branches and leaves out the `room_boundaries` input that must be available before `build_wall_footprints`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires `extrude_walls` to precede `resolve_door_positions`. When `wall_network` and `wall_footprints` are available and both operations are needed, either operation can run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "extrude_walls → resolve_door_positions → cut_openings"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits `source_sheets` as the required input for both sheet calibrations.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires east calibration before west calibration. With `source_sheets` available and both metrics missing, either calibration can run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "calibrate_east_sheet → calibrate_west_sheet → stitch_sheets (if east/west metrics missing)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes missing metrics a necessary condition for needing `stitch_sheets`. After both calibrations succeed, `stitch_sheets` is required if `extract_wall_axes` is needed and `assembled_plan` is still missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`stitch_sheets` only required if east/west metrics are missing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the instance-specific restriction that processing tools must be named in the instance's processing list, even though the shared catalog also exposes `calibrate_mosaic`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

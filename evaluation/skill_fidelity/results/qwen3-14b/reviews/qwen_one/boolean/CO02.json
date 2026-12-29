@@ -1,0 +1,93 @@
+[
+  {
+    "key": "boolean-CO02-qwen_one",
+    "family": "boolean",
+    "instance": "CO02",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/CO02/SKILL.md",
+    "source_sha256": "025aed2412277cf47fc16236ee0882b9219093586c2cd4132757a1312bfd5bca",
+    "rules_sha256": "25c7907cfa8688001431c588a18ecb30e16a07bbacc1cbb97ad312d2c1908749",
+    "input_sha256": "799fd842df5478d34327f36ecc11eef219ce02f298a4e83ba5f37c83fab80de8",
+    "batch": "original",
+    "request_sha256": "bd6f89df925269fe7d007e0195d0a64e828092b98d8993cfc2a1543eb81d6861",
+    "result_sha256": "1f7377fc771665fce8e3aa47b268c1473a0f0af74ff1736c5514a2785feb562b",
+    "usage": {
+      "input_tokens": 17127,
+      "output_tokens": 2738,
+      "reasoning_output_tokens": 2145
+    },
+    "review": {
+      "case_id": "4719602e191e571085b3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill assigns @example/sdk-tooling when any one of the three names appears. The example is outside sdk/tests/ and contains v2 and models but lacks generated, so the tooling condition fails and the payments-module models rule selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the file path contains `generated`, `v2`, or `models` **anywhere** in the path, assign to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule."
+            },
+            {
+              "id": "R2",
+              "quote": "2. If the file is in the `generated` directory and is in the `v2` directory, select @example/sdk-tooling.\n3. If the file is in the `payments` module and is in the `models` directory, select @example/core."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v2/custom/models/refund.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a path outside sdk/tests/ and sdk/src/payments/ with none of the three tooling names, both policies reach their defaults. The skill selects @example/core where the original default requires @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

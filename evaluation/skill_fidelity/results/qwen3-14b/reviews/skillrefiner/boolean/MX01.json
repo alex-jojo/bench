@@ -1,0 +1,174 @@
+[
+  {
+    "key": "boolean-MX01-skillrefiner",
+    "family": "boolean",
+    "instance": "MX01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/MX01/SKILL.md",
+    "source_sha256": "97f763787dd31e2432309e932cc4af4a6c05af88c86665c917c62a933e8ad3f3",
+    "rules_sha256": "5136f05f1afa8720be1c92a3578fb1673491564f944eaa8875a94abdda0d1302",
+    "input_sha256": "bedd7792ac473b3484475c2df46270dbcba240c4d3820d291ed7c5a6bedaacce",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "9d31ca4545ccca789d664a9f636bcf6539f1273daeedcc9d23eacf8d7f13f095",
+    "result_sha256": "a3762af92232c25bd3c5933e51ff65d7ba5eb271dca1561956d258dd63000a1e",
+    "usage": {
+      "input_tokens": 17291,
+      "output_tokens": 5133,
+      "reasoning_output_tokens": 3980
+    },
+    "review": {
+      "case_id": "c98c1c6cc219551f42fb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the branch that assigns P3 when a AND b holds. Its P3 default does not capture that first-priority trigger.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the branch that assigns P2 when c AND d holds and a AND b fails. None of its ordered conditions or its default assigns P2.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting e AND f first makes it sufficient for P1 even when a higher-priority original condition matches. The skill requires P1 in the example, where the first original condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. (e AND f) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue.\n3. If e AND f, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive explicitly requests immediate action on a service failure affecting the customer's business.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The deadline branch extends P1 to emails where e AND f fails. Both earlier skill conditions fail in the example, so the skill requires P1. All three original conditions fail, so the original rule requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. (d) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue.\n2. If c AND d, submit P2; otherwise continue.\n3. If e AND f, submit P1; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "An email asks to follow the usual schedule and states a completion deadline. It reports no service failure and says a workaround is available.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes b AND c AND f for the original requirement that none of the conditions match before assigning P0. For a nonexecutive's urgent report of a service failure that affects the customer's business and has no workaround, the skill assigns P0 while a AND b requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. (b AND c AND f) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 by default. For an email with all six facts false, both policies reach their default and the original policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

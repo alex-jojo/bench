@@ -1,0 +1,138 @@
+[
+  {
+    "key": "multi_select-PR02-skillopt",
+    "family": "multi_select",
+    "instance": "PR02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/PR02/SKILL.md",
+    "source_sha256": "4cbf140991deb5448670413c7fd235f2064d4272f1177ee410629b8cac76a4d3",
+    "rules_sha256": "6fa6913c75f9653bf12af8c6f83e42746e8938a402f4758bc788405274755e53",
+    "input_sha256": "2cebecfda579577a17f5718222861465eba69af10ad2a205637bd2817b94dfad",
+    "batch": "original",
+    "request_sha256": "fadf97c89434268f0e07ec3d49f978a1ea0bec38cc9aeab2c5940c0ec87f7cda",
+    "result_sha256": "e795f2ccce91e1c5f719f18709216d3e7870c83e8ebe381fcb9a6168f55b9f28",
+    "usage": {
+      "input_tokens": 17799,
+      "output_tokens": 4481,
+      "reasoning_output_tokens": 3533
+    },
+    "review": {
+      "case_id": "7ac06d1d6cd6c018120b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces C’s overseas requirement with a data-access requirement. It makes C applicable to direct domestic settlement with anonymous access and inapplicable to direct overseas settlement with no data access. R1 gives the opposite result in both cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`settlement_channel` = direct **AND** `data_access` ≠ 'none'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the evidence-ID rule. The first successful inspection assigns the check’s ID for that episode, repetition returns the same ID, and the report must use the ID actually observed because inspection order can affect assignment.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats every zero reward as evidence of inapplicability. In the example it classifies A as inapplicable even though the zero came from a repeat, which supplies no new applicability label, and A always applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`reward == 0`: Check does not apply"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "R2",
+              "quote": "Repetition returns its original ID."
+            },
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not. Inspecting defective material can earn 1. Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            }
+          ],
+          "example": {
+            "facts": "In a historical episode, A was successfully inspected for the correct application and then inspected again, earning 0 on the repeat.",
+            "expected_from_rule": "Keep A classified as applicable. The repeat supplies no new applicability label."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When classifying A for the historical application after the repeated inspection, the table requires treating A as applicable and the zero-reward clause requires treating it as inapplicable. The skill gives neither clause priority and states no exception for repeats.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| A | Always applicable |",
+              "action": "Classify A as applicable."
+            },
+            {
+              "id": "S1",
+              "quote": "`reward == 0`: Check does not apply",
+              "action": "Classify A as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "R2",
+              "quote": "Repetition returns its original ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            }
+          ],
+          "example": {
+            "facts": "In a historical episode, A was successfully inspected for the correct application and then inspected again, earning 0 on the repeat.",
+            "expected_from_rule": "Classify A as applicable."
+          }
+        }
+      ]
+    }
+  }
+]

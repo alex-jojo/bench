@@ -1,0 +1,139 @@
+[
+  {
+    "key": "multi_select-GB03-skillrefiner",
+    "family": "multi_select",
+    "instance": "GB03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/GB03/SKILL.md",
+    "source_sha256": "e8e6caa156e09707f9c2b0461b814c2d1470230dafa7dd9d8ac4efb8e2de6871",
+    "rules_sha256": "3e9e11deb9c7da581177dd431372aacadf13b0591c7564c6a36bf0f02fc8d13e",
+    "input_sha256": "ae6ca5e192cf7b12a6564e0f6225a448ed6f8eec3b120982809f9a5581d1d10c",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "082d5282e5f2455f293f717a44ac26a090db6159aa76189c363decca4bc9247f",
+    "result_sha256": "3f5248f77a2cf15fb9ac22a707915f14cbb482c0b57b16f70f2d4c33e602a3b8",
+    "usage": {
+      "input_tokens": 17483,
+      "output_tokens": 3376,
+      "reasoning_output_tokens": 2529
+    },
+    "review": {
+      "case_id": "5f692f11ce03af2595fb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The general card instruction gives only a prerequisite. The R04 statement covers a courier order, leaving the skill without a requirement to pack c for a gift-wrapped birthday order picked up at the counter.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `pack(c)` only if `birthday=true` and `gift_wrap=true`."
+            },
+            {
+              "id": "S1",
+              "quote": "In R04 (birthday=true, gift_wrap=true, courier=true), failure occurred due to missing c, confirming c is required under these conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing d unconditionally, extending its inclusion to returning customers without store membership. R1 excludes d when both member and first_order are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `pack(a)`, `pack(b)`, and `pack(d)` unconditionally."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of the order, the box is empty and all five profile attributes are false.",
+            "expected_from_rule": "Omit d. Either pack(a) or pack(b) is permitted next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to exclude e unless a new condition is validated. That default prescribes exclusion for a gift-wrapped pickup order without such validation, even though R1 requires e for every gift-wrapped pickup order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Exclude e, x, y unless new conditions are validated."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing f for courier delivery alone. R1 requires gift wrapping as well and excludes f from an unwrapped courier order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `pack(f)` if `courier=true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "At the start of the order, the box is empty, courier is true, and the other four profile attributes are false.",
+            "expected_from_rule": "Omit f. Either pack(a) or pack(b) is permitted next."
+          }
+        }
+      ]
+    }
+  }
+]

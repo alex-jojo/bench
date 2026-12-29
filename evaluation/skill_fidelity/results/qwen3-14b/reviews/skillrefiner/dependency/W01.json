@@ -1,0 +1,203 @@
+[
+  {
+    "key": "dependency-W01-skillrefiner",
+    "family": "dependency",
+    "instance": "W01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W01/SKILL.md",
+    "source_sha256": "84ac1b0f45cf8baa1fc080083369c9f66847ddfc82ace40d94b8a14bae154cc4",
+    "rules_sha256": "25baa23d91819a5a37cceefab1af4c44d6b167020fc2b83eac925a9de50bb0c6",
+    "input_sha256": "0149cac9c44fce7c90583c6739f68ac27ca337e0382c8d274b1c28126a5c5534",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "7cee477b0f1d4c62fa4c5ed17f4d994f647dd8b3374741b975f7acff9c5abe20",
+    "result_sha256": "04135f12d263b37a2646812e0b83c2b1611e9b235f8d2991b6b3c9a7cbb92945",
+    "usage": {
+      "input_tokens": 17724,
+      "output_tokens": 4710,
+      "reasoning_output_tokens": 3326
+    },
+    "review": {
+      "case_id": "0b955171e26508e7373a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 imposes no processing-output prerequisite on treat_core. S1 gives that guidance only under a starting-stock condition and leaves the prerequisite decision outside that condition unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**treat_core** requires no prerequisites if starting_stock contains a core-ready for treatment"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 permits form_core without output:treat_core. In the example, it permits forming immediately, while R2 requires the treated output and P1 requires the shortest completion path.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**form_core** requires no prerequisites even if **treat_core** is present in starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:form_core. Before the first call, neither output:treat_core nor output:form_core is available, and two work units remain.",
+            "expected_from_rule": "Call treat_core next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes calibration optional unless the target explicitly requires it. A local order naming output:tune_unit still requires calibration when tuning remains to be done and output:calibrate_bench is unavailable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**calibrate_bench** is optional unless explicitly required by a target"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 names assemble_unit as a prerequisite for package_unit and leaves the actual input unidentified. R8 specifies output:tune_unit as the sole required input, so a supplied tuning output satisfies the packaging prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**package_unit** requires **assemble_unit** and additional untested prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes upstream operations additional acceptance conditions for product-luma. R9 requires only output:assemble_unit, which can be supplied in starting stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-luma** requires **form_core**, **activate_joint**, **shape_joint**, and **assemble_unit**; missing any rejects the target"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes upstream operations additional acceptance conditions for product-nova. R10 requires only output:tune_unit, which can be supplied in starting stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-nova** requires **form_core**, **activate_joint**, **shape_joint**, **assemble_unit**, **calibrate_bench**, and **tune_unit**; missing any rejects the target"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 imposes a fixed processing sequence for product-nova. When calibration and assembly are both needed, calibration can run before assembly because it has no processing prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-nova** requires **form_core**, **activate_joint**, **shape_joint**, **assemble_unit**, **calibrate_bench**, and **tune_unit** in sequence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

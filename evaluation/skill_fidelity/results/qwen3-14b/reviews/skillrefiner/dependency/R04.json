@@ -1,0 +1,139 @@
+[
+  {
+    "key": "dependency-R04-skillrefiner",
+    "family": "dependency",
+    "instance": "R04",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/R04/SKILL.md",
+    "source_sha256": "9d233f4757aae932c19627929011c97a4a8631307e199b3d8a46bbf077fd8e24",
+    "rules_sha256": "3aa862bc0dfa26fa26f9f145fbede8ac9ea231e711e7d4dc2364c929dfbdd6ff",
+    "input_sha256": "4f54656d6e17ee1f728c9264f4c6cd9d5f4557a14bbef0af3775271614127c8b",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "1e37ff6d5596d958204579d7dddb978c2f6ec078ec2afddf89d23a3e848efd15",
+    "result_sha256": "f486ff81b59af013148aa9e5f83aa1faadb7f1097aa4e6bc59443c106890dd9d",
+    "usage": {
+      "input_tokens": 17450,
+      "output_tokens": 4956,
+      "reasoning_output_tokens": 4119
+    },
+    "review": {
+      "case_id": "03ebde0d253c8e6c72cd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes source_rows necessary for index_accounts. The operation can build the index directly from base_worksheet before any expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: `source_rows` available (via `expand_period`) and `account_index` not in starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 says expand_account fails without account_index and treats the two expansion operations as independent. The required input is store_expanded. The worksheet can reach that state by running expand_store from base_worksheet before indexing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_account**: Fails if `account_index` is missing"
+            },
+            {
+              "id": "S1",
+              "quote": "**expand_account vs. expand_store independence**: Confirmed"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 describes when the period group is ready to open but omits account_expanded from the expand_period dependency, leaving the preceding account expansion out of the guidance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: Exposed period group and `source_rows` not in starting_stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 lists source_rows and dictionary_attached as prerequisites for map_lines and omits the required account_index input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: `source_rows` and `dictionary_attached` available."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes dictionary_attached mandatory for every publication. When period_expanded is the requested output, the worksheet can be published after the expansion sequence alone.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Publication**: Requires:\n  - `dictionary_attached`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output. An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

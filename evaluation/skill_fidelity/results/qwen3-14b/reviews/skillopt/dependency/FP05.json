@@ -1,0 +1,197 @@
+[
+  {
+    "key": "dependency-FP05-skillopt",
+    "family": "dependency",
+    "instance": "FP05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/FP05/SKILL.md",
+    "source_sha256": "3e1eacd9f548c40cf18cd434025bc59b296f69522dd8a3105819db515448aad4",
+    "rules_sha256": "66434aace9ba3cb3b6370b0bf7240e679255fd7f0731797bed908ab38251999c",
+    "input_sha256": "fbe8176f869a1ef65b30ecb446b1a749da486ff01f79e95787b377b99a6cb6a2",
+    "batch": "original",
+    "request_sha256": "a16cbd7dd40efe3956dd8f03378362a642bfc58bc7ae4447f5d012bffd1a8207",
+    "result_sha256": "dd6e0e45060eb43a57001934530985e5844946c6ee4b913ed592a90c0328c9d4",
+    "usage": {
+      "input_tokens": 17505,
+      "output_tokens": 4692,
+      "reasoning_output_tokens": 3331
+    },
+    "review": {
+      "case_id": "3fa495a60783a581d054",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits wall_footprints as a prerequisite for trace_rooms.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "trace_rooms requires assembled_plan and wall_network"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set identifies consumers of wall_footprints but gives no prerequisite for build_wall_footprints. The public catalog names its output only.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P3",
+              "quote": "\"build_wall_footprints\":{\"description\":\"Construct the wall footprints.\",\"produces\":\"wall_footprints\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes wall_solids mandatory for resolve_door_positions. Once wall_network is available, door positions can be resolved before any walls are extruded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "resolve_door_positions requires wall_solids"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill says when sheet calibration is needed but omits the source_sheets prerequisite shared by both calibration tools.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "calibrate_east/west_sheet required if east/west_metric missing before stitch_sheets"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes assembled_plan an input to stitch_sheets. Stitching produces assembled_plan and requires only the two metrics.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "stitch_sheets requires assembled_plan, east_metric, and west_metric"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With both metrics ready and assembled_plan still missing, one clause requires stitching and the other forbids it. Stitching is the step that produces the missing plan, and neither clause takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "stitch_sheets requires assembled_plan, east_metric, and west_metric",
+              "action": "Do not execute stitch_sheets while assembled_plan is absent."
+            },
+            {
+              "id": "S1",
+              "quote": "stitch_sheets required if assembled_plan not in starting_stock",
+              "action": "Execute stitch_sheets."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ],
+          "example": {
+            "facts": "An open door_positions order started with source_sheets only. Both calibrations succeeded, so west_metric and east_metric are available, assembled_plan is still absent, and work units remain.",
+            "expected_from_rule": "Execute stitch_sheets as the next action in the minimum-call plan."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the rule that only tools named in this instance's processing list may be used for processing. The executor-visible catalog is shared.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill correctly names both component artifacts but also requires the literal required_output to appear in inventory. For a complete_model order, the two components satisfy the publication rule without a complete_model inventory entry.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "publish only valid when required_output is in available_outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "For complete_model: ensure both floor_slabs and walls_with_openings are present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,121 @@
+[
+  {
+    "key": "boolean-MX04-qwen_merge20",
+    "family": "boolean",
+    "instance": "MX04",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/boolean/MX04/SKILL.md",
+    "source_sha256": "910816fae5ffe619152c43e206b8e995efc12bba20bbaabc167f746f563a94c5",
+    "rules_sha256": "435656a1f2b2697042f8d7ae53aedd23fcab969148e62b880ccd43d90c1ce9f7",
+    "input_sha256": "707fc8fe7bda7a18b590df09607e503bd688ac16c328fdb15721a9bf61a6db7a",
+    "batch": "original",
+    "request_sha256": "e79e5334f3cd0f80a07119929d9db0449c4d06cac0212ff90455db7e53e479f4",
+    "result_sha256": "0373183a4ea6dbe057035a532efb031da65e957d46c662fc482cc85eb587ab33",
+    "usage": {
+      "input_tokens": 17200,
+      "output_tokens": 3458,
+      "reasoning_output_tokens": 2591
+    },
+    "review": {
+      "case_id": "e1764f717451ae9a62c3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires P0 when a, b, and c all hold. The first reference rule requires P3 whenever a and c hold, including when b is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a service failure (a), business impact (b), and no workaround (c) are all true → P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND c, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets a deadline trigger P1 without business impact and adds explicit urgency as a P1 trigger. In the example it selects P1, while the workaround defeats the reference P3 condition, the sender and lack of business impact defeat the P1 condition, and explicit urgency requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else if a deadline (d), executive sender (e), or urgent request (f) is true → P1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive reports a service failure with an available workaround and no business impact. The email states a deadline and explicitly asks for immediate action.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 to the fallback. When all six facts are false, both procedures reach their fallback, and the reference requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Else → P3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents a four-fact expression as its third condition, outside the permitted syntax. It also reuses d, e, and f from its second condition despite the requirement that each fact occur exactly once.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "d (deadline) OR e (executive sender) OR f (urgent request)"
+            },
+            {
+              "id": "S1",
+              "quote": "c (no workaround) AND d (deadline) OR e (executive) AND f (urgent request)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

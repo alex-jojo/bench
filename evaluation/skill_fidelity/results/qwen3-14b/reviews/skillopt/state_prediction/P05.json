@@ -1,0 +1,117 @@
+[
+  {
+    "key": "state_prediction-P05-skillopt",
+    "family": "state_prediction",
+    "instance": "P05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/P05/SKILL.md",
+    "source_sha256": "1d8f85b1418b19705cd62bbabd9615f75a871da82761d0ad989ae066056a2ae3",
+    "rules_sha256": "2526039f3618ac7eef08c51f9020f0a586c7cedbd272915bcd65fc80de9a00df",
+    "input_sha256": "748e1adb31cf161d186f2e4e22d4f1d35d9c15f0c46e4965e70a2d0afdd78d81",
+    "batch": "original",
+    "request_sha256": "94981d5026241034acbaa835fd38ee9ea61297df1c7f14df533eb02eedbe3985",
+    "result_sha256": "75bf1b8b269ca06eccc5440da30f1e93f5c95087a6285eff031ba044f3b739d6",
+    "usage": {
+      "input_tokens": 16579,
+      "output_tokens": 2752,
+      "reasoning_output_tokens": 1828
+    },
+    "review": {
+      "case_id": "0564626357d36ce512db",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 table gives the wrong right-neighbor value for two input pairs. For (clicked, neighbor) = (0, 1), the rule gives 0 and the skill gives 1. For (1, 0), the rule gives 1 and the skill gives 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "neighbor_table_00_01_10_11 = [1,1,0,0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no down-neighbor update for a g1 click on a 0 with an in-grid down neighbor. The rule sets that neighbor to 1 if its original value is 0 and to 0 if its original value is 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 1: Set down neighbor to 1 (regardless of original value)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g1 click on a 1, the skill extends setting the down neighbor to 1 from neighbors originally at 0 to neighbors originally at 1. With B and E both at 1, the skill sets E to 1 and the rule requires E to become 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked value is 1: Set down neighbor to 1 (regardless of original value)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g2\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g3\",\"E\":\"g3\",\"F\":\"g1\",\"G\":\"g2\",\"H\":\"g1\",\"I\":\"g3\"}."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click B when B and its in-grid down neighbor E both have original value 1.",
+            "expected_from_rule": "Flip B to 0, set E to 0, and leave every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

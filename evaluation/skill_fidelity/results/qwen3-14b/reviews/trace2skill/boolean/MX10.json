@@ -1,0 +1,219 @@
+[
+  {
+    "key": "boolean-MX10-trace2skill",
+    "family": "boolean",
+    "instance": "MX10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/MX10/SKILL.md",
+    "source_sha256": "b688633760fa1ff0290a1280077e877f0e113c4ba856bc7168ac889b696e0699",
+    "rules_sha256": "6af48c73d3b8806d912d60366bc6894889661a2e7b5697823a59bc9353f2a5ca",
+    "input_sha256": "20f70aa9c1d1f3eafab8e69c3bda27198524ea4a43426f57955c5b3c32f10dd3",
+    "batch": "original",
+    "request_sha256": "a1b72485babc291acc668c50503b1e8f8bc23d8c86f9623e701ee3a4afcdaa22",
+    "result_sha256": "e4bc3bdf9704fca9aa739d8f3ed4b4d6fecfe9d543f1f71013f6992a214796f2",
+    "usage": {
+      "input_tokens": 17745,
+      "output_tokens": 5829,
+      "reasoning_output_tokens": 4213
+    },
+    "review": {
+      "case_id": "b072883be4632f34f59e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes an urgent request for a service failure in the P0 trigger. A service failure with a deadline and a request to follow the usual schedule requires P0 under R1, while the skill's P0 trigger fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: If (f AND d) is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND d, submit P0"
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes c=true a bar to P0. A service failure with a deadline and no available workaround still requires P0 under the first rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Workaround availability (c=true) or service normalcy (a=false) blocks P0 classification"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both constraints apply when f and d are true and a is false. One expressly makes f and d sufficient even with other facts false, while the other blocks P0 when a is false. The skill gives neither constraint priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(f AND d) alone triggers P0 even if other factors are false",
+              "action": "Submit P0."
+            },
+            {
+              "id": "S1",
+              "quote": "service normalcy (a=false) blocks P0 classification",
+              "action": "Do not submit P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "If c OR f, submit P3; otherwise continue."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive requests immediate completion of an administrative task by a stated deadline. An alternative is available, service is normal, and the customer's business is unaffected. Only d and f are true.",
+            "expected_from_rule": "Submit P3."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the business-impact requirement from the executive-sender rule. In this example its higher conditions fail and it requires P2. R1's three conditions all fail, so P1 is the only permitted label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(e) triggers P2 only if higher conditions fail"
+            },
+            {
+              "id": "S1",
+              "quote": "When (d AND e) is true and (a OR f) is false → Classify as P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P1."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "An executive requests a routine report by a stated deadline and asks to follow the usual schedule. Service is normal, the customer's business is unaffected, and another way to obtain the report is available. Only d and e are true.",
+            "expected_from_rule": "Submit P1."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires P1 when a, b, and c are true and its P0 condition fails. With no deadline, an affected customer's service failure and explicitly unavailable workaround activate R1's P3 branch via c, regardless of urgency, provided the sender is a nonexecutive.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(a AND b AND c) triggers P1 only if (f AND d) is false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If c OR f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 by default. An email with all six facts false reaches both defaults, and R1 requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: Assign **P3** if none of the above conditions match."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The parenthetical reverses the meaning of c. For an email stating that a workaround is available, this restatement gives c=true and the public definition gives c=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Workaround availability (c=true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds an explicit-statement requirement to c. An email reporting that the only two ways to process an order are the primary service and failover, and that both are offline, establishes c=true under the public definition. The skill's explicit-statement test gives c=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Fact c (no workaround) is only true when email explicitly states no workaround exists."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

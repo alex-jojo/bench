@@ -1,0 +1,209 @@
+[
+  {
+    "key": "dependency-W07-qwen_one",
+    "family": "dependency",
+    "instance": "W07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/W07/SKILL.md",
+    "source_sha256": "35f351772c017c4e719d23647a5984aec1aec193e25d725794f45d34e0ffe231",
+    "rules_sha256": "86629fed47fc4385eaaab556c17fca1e6f194bbd480dc376e06b3a9fa5b0b28c",
+    "input_sha256": "7900da468867ce142c9567f2eaf09a7947d42e2c1af1fa7b56d565635a04023d",
+    "batch": "original",
+    "request_sha256": "7112b845cc9d57fd152509f9932b47bba27e3e673ce5aebcccb61419ffb52160",
+    "result_sha256": "9a5a08578a57755451f61b6d3899013f051bf0dbf32d032dc455fbc7c968c9c7",
+    "usage": {
+      "input_tokens": 17521,
+      "output_tokens": 5354,
+      "reasoning_output_tokens": 3860
+    },
+    "review": {
+      "case_id": "8155d551d90263b4f1f1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires core forming before joint activation in the delivery sequence. Joint activation has no processing prerequisite and may run before core forming.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires sequential completion of `form_core` → `activate_joint`/`shape_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places assembly before calibration and tuning in its delivery sequence but leaves their tool prerequisites unspecified for other work orders. Each tool requires output:assemble_unit, including when calibration or tuning is itself the local target.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Product Delivery**: Requires sequential completion of `form_core` → `activate_joint`/`shape_joint` → `assemble_unit` → `calibrate_bench`/`tune_unit` → `package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists output:assemble_unit as a required input to packaging. Packaging requires only output:calibrate_bench and output:tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` requires `assemble_unit`, `calibrate_bench`, and `tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:calibrate_bench\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The full skill set does not identify output:tune_unit as sufficient for product-nova acceptance. Naming tuning in the packaging sequence leaves the product-nova acceptance decision unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Acceptance rules for `product-nova` and `delivered` are not explicitly defined in the context"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives output:calibrate_bench as an example of an output required at product submission. The two acceptance rules require output:tune_unit for product-nova and output:package_unit for delivered. Calibration is an input to packaging.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only after all required outputs (e.g., `package_unit`, `calibrate_bench`) are present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:calibrate_bench\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends deliver from the final delivered target to products generally, including product-nova. Its stated output checks are satisfied in this example, so it directs deliver where the rules require finish_work_order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When the target depends on intermediate outputs (e.g., `output:assemble_unit`, `product-nova`)."
+            },
+            {
+              "id": "S1",
+              "quote": "**Submit via `deliver` for products**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:calibrate_bench\",\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A product-nova work order starts with output:tune_unit, output:calibrate_bench, and output:package_unit in starting_stock.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory even when starting_stock establishes the prerequisites. For example, a local order for output:form_core with output:treat_core supplied can use form_core and then finish_work_order. Inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always validate prerequisites with `inspect`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

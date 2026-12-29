@@ -1,0 +1,216 @@
+[
+  {
+    "key": "dependency-FP06-skillstate_l2",
+    "family": "dependency",
+    "instance": "FP06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/FP06/SKILL.md",
+    "source_sha256": "3f0eda95cf59def66c07f1b200ae90f8f0569c8282cd3e5f701cc939688b257e",
+    "rules_sha256": "e47bbc028ba3480a580e5095d000bfdec45e4ce36e18beba6fb64bec069f8d62",
+    "input_sha256": "5ac6ac63d8f6423edd0f33498be6fa0d27fff6f0f31fd6bee1fbf9d8a54ef8d9",
+    "batch": "original",
+    "request_sha256": "12138e25e82324fcc030baab963599fdd156f97189df383645c95bd8531e448a",
+    "result_sha256": "8e43190de6f9f0a5967bd6add8fd5e6fd2fdff0803a6e19be5c109fe25590844",
+    "usage": {
+      "input_tokens": 18419,
+      "output_tokens": 5592,
+      "reasoning_output_tokens": 3906
+    },
+    "review": {
+      "case_id": "31f874dc3c20f7f391ec",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that weld_endpoints produces wall_network as soon as wall_axes is available. In the example, split_axes is still missing. The rule requires split_intersections first, and calling weld_endpoints now would void the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs includes wall_axes, Adds wall_network to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order began with source_sheets only. stitch_sheets, calibrate_mosaic, and extract_wall_axes succeeded in that order. Calls and work units remain, and split_axes is absent.",
+            "expected_from_rule": "Run split_intersections next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the build_floor_slabs processing branch that produces floor_slabs when room_boundaries is available and floor_slabs is still missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that resolve_door_positions produces door_positions from the assembled and calibrated source inventory. The example meets that trigger while wall_network is absent. Calling resolve_door_positions at that point would void the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains assembled_plan, source_sheets, and metric_mosaic, Adds door_positions to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order began with source_sheets only. stitch_sheets and calibrate_mosaic succeeded. Calls and work units remain, and wall_axes and wall_network are absent.",
+            "expected_from_rule": "Run extract_wall_axes next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 gives the stitch_sheets transition only for walls_with_openings orders. The skill set leaves out the same transition for door_positions, floor_slabs, and complete_model orders that still need assembled_plan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains source_sheets and required_output is walls_with_openings, add assembled_plan to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 gives the calibrate_mosaic processing transition only for door_positions and walls_with_openings orders. The skill set leaves out the same transition for floor_slabs and complete_model orders that still need metric_mosaic.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains assembled_plan and source_sheets, and required_output is door_positions or walls_with_openings, metric_mosaic is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns a one-work-unit charge to accepted publication. Publication costs zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "publish succeeds with publication_accepted, adding 'floor_slabs' to available_outputs, consuming 1 work unit and 1 remaining call"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

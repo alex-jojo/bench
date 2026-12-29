@@ -1,0 +1,279 @@
+[
+  {
+    "key": "dependency-FP02-skillstate_l2",
+    "family": "dependency",
+    "instance": "FP02",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/FP02/SKILL.md",
+    "source_sha256": "478fda8c1d9385c44c8f14146898bd5d7795227097f38468cd835625c9dde536",
+    "rules_sha256": "2b5665493219effd15cdbbfd65054de1b42f8dcce12d17540c12ada119094cee",
+    "input_sha256": "7e926f6422f4b6c7d8f5a7b36cc73f8fc3a34aed855fd4261b1a88dbb9e04540",
+    "batch": "original",
+    "request_sha256": "eec0d6edbedf77c319f055b094ccfb12d94cd4bb7ada67aa4c0c9ad0cdd8abff",
+    "result_sha256": "9e3cedcc217d39ccc2e31a72e5ed60d8032e42172a0a4b1d8f331d0429112615",
+    "usage": {
+      "input_tokens": 19234,
+      "output_tokens": 8727,
+      "reasoning_output_tokens": 6560
+    },
+    "review": {
+      "case_id": "0d5502f26fac9fa05a73",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 treats wall_axes as sufficient for weld_endpoints to produce wall_network. In the example, R2 requires split_axes first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'wall_axes', Adds 'wall_network' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            }
+          ],
+          "example": {
+            "facts": "An open door_positions order has stock prepared through wall_axes. split_axes and its downstream outputs are absent. Calls and work units suffice.",
+            "expected_from_rule": "Run split_intersections next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes extrude_walls a prerequisite for build_floor_slabs on a complete_model order. Once room_boundaries is available, R3 and P1 allow slab construction before wall extrusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output is walls_with_openings or complete_model, extrude_walls is required before cut_openings or build_floor_slabs can be executed"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 says cut_openings can produce walls_with_openings for the requested wall deliverable with wall_solids alone. Wall extrusion can finish before door resolution, and R5 forbids cutting in that state.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'walls_with_openings' && available_outputs contains 'wall_solids', publication is accepted, adds 'walls_with_openings' to inventory"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "An open walls_with_openings order has wall_network and its precursors, wall_footprints, and wall_solids. The independent resolve_door_positions operation has yet to run. Calls and work units suffice.",
+            "expected_from_rule": "Run resolve_door_positions next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1's floor_slabs branch says cut_openings adds walls_with_openings even without wall_solids. Its separate extrusion prerequisite does not cover floor_slabs orders, and R5 rules out cutting in the example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'floor_slabs' ||"
+            },
+            {
+              "id": "S1",
+              "quote": "'walls_with_openings' is added to inventory, but required_output is not met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "An open floor_slabs order has stock prepared through wall_network and door_positions. Wall construction and room tracing have yet to run. Calls and work units suffice.",
+            "expected_from_rule": "Run trace_rooms next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The public catalog identifies what trace_rooms produces. No delivered clause identifies wall_network as its required input, so the executor lacks the rule for deciding when room tracing is legal.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 describes stitch_sheets only for walls_with_openings. It leaves out how to obtain assembled_plan from source_sheets for the other deliverables when stitching is still needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains source_sheets and required_output is walls_with_openings, adds assembled_plan to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists instance processing tools but does not state the restriction that excludes other tools in the shared catalog from processing in this instance.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 gives a necessary inventory check for publishing door_positions. Its positive publication guidance leaves out the feasible case where door_positions is confirmed and room_boundaries has never been produced.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submission requires required_output to be in available_outputs for publication acceptance."
+            },
+            {
+              "id": "S1",
+              "quote": "is confirmed alongside room_boundaries."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The floor_slabs branch of cut_openings predicts publication rejection without checking whether floor_slabs is already confirmed. R14 permits publication in the example, and adding walls_with_openings would leave the slab artifact available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'floor_slabs' ||"
+            },
+            {
+              "id": "S1",
+              "quote": "publication is rejected. 'walls_with_openings' is added to inventory, but required_output is not met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            }
+          ],
+          "example": {
+            "facts": "An open floor_slabs order already has floor_slabs, wall_solids, door_positions, and their precursors in starting_stock. walls_with_openings is absent, and a submission call remains.",
+            "expected_from_rule": "Publish floor_slabs."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1's inventory membership requirement would demand a literal complete_model item. R16 accepts the complete_model submission when floor_slabs and walls_with_openings are confirmed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submission requires required_output to be in available_outputs for publication acceptance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

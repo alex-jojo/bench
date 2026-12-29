@@ -1,0 +1,131 @@
+[
+  {
+    "key": "multi_select-MR07-skillrefiner",
+    "family": "multi_select",
+    "instance": "MR07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/MR07/SKILL.md",
+    "source_sha256": "52078b902749c67ab3f5205f9aa962005eefd2922208285f386d369063f5e4b3",
+    "rules_sha256": "e396ed435b93412191d8b3d9513cd6bf3e726aa5f0e565674ad54aec9d8c63f6",
+    "input_sha256": "1398de62319d01b2615ef7781552a03147f9b21674c8383f1646f5e0b8b178c0",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "5d455d34fa43cae0425b2c481406f8b4e86d3a867c5d08f554369e83702e328c",
+    "result_sha256": "efaeabf9e729f99495b455be0a373dff16a10d22fa5de28af7bff3d61b5b4443",
+    "usage": {
+      "input_tokens": 17638,
+      "output_tokens": 2587,
+      "reasoning_output_tokens": 1882
+    },
+    "review": {
+      "case_id": "4fdc6a4cc4b3a2b544b7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes a and b when large_meeting and training are both false, although the policy requires both devices for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Excluded when both `large_meeting=false` and `training=false`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires enabling e for a presentation even when training and large_meeting are both false. Neither policy trigger for e holds in that case, so enabling it would add an extra device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `presentation=true` or `training=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a booking, all devices are off. presentation=true and the other four profile attributes are false.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves e unresolved when presentation and training are both false. It omits the requirement to enable e in that branch when large_meeting is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Unresolved when both are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill limits its exclusion of x and y to tested conditions. It gives no instruction to exclude them for every booking, as the instance-wide policy requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Excluded under all tested conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never\n- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

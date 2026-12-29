@@ -1,0 +1,115 @@
+[
+  {
+    "key": "multi_select-MR02-skillrefiner",
+    "family": "multi_select",
+    "instance": "MR02",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/MR02/SKILL.md",
+    "source_sha256": "0bf0fbe1f50a689c583cbcd8f1c0a224f111c78feec802cf4523e7a1f9d9ef13",
+    "rules_sha256": "9586483ad001a5a62eb7fa9bea657871e9fa6ca27200b0a3cbea64638c7a07a4",
+    "input_sha256": "20c7c2da3f7197ec52b4a0965c638ba170bebef07fd13574029b4040ccbccddc",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "de3b1b4ab1e8fb8b438d652b9a748765c2f30e5a59a097628127be02aa63da42",
+    "result_sha256": "1889d0a13e473d4fe658c2a8d825ce134b4090af2234e73eb65519cb0703a328",
+    "usage": {
+      "input_tokens": 17534,
+      "output_tokens": 1752,
+      "reasoning_output_tokens": 1105
+    },
+    "review": {
+      "case_id": "ceed45df72d300f1ed24",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires b for every booking. The skill supplies a sufficient trigger for b and leaves its requirement unstated when large_meeting and training are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Door occupancy sign):** Required if `large_meeting=true` or `training=true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "R1 requires e whenever large_meeting is true. The skill supplies a sufficient trigger for e and leaves its requirement unstated for large meetings with neither breakout groups nor training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Lectern amplification):** Required if `large_meeting=true` **and** (`breakout_groups=true` or `training=true`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires enabling f whenever breakout_groups is true. In the example, the breakout groups are entirely in person, so R1 excludes f and enabling it would add an extra device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Shared whiteboard link):** Required if `breakout_groups=true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a booking, all devices are off. breakout_groups=true, remote_attendees=false, presentation=false, large_meeting=false, and training=false.",
+            "expected_from_rule": "Enable a and b once each, in either order, then call ready."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,187 @@
+[
+  {
+    "key": "multi_select-MR03-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR03",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/MR03/SKILL.md",
+    "source_sha256": "9f1231fa7d6e9d46b92c51c2839290c90873eecfb8198ae7f5c283e7b7452543",
+    "rules_sha256": "45453efb1b813356a7dad1a38289857c50beaa63f255ea01903f70c06de1b7ef",
+    "input_sha256": "0515dc8163e1b5287c52aaa2ee92c062de71c36c9123a93bcc5101e7f34f1aca",
+    "batch": "original",
+    "request_sha256": "82b16f69e43edf41587f4becf4f0bfcce80914cb0727132cbdf8ba55b2341a61",
+    "result_sha256": "d23864766f5fde9f48f91c4a86b20b28b413cb4f96c1118170125bbd1913268e",
+    "usage": {
+      "input_tokens": 17365,
+      "output_tokens": 2144,
+      "reasoning_output_tokens": 1034
+    },
+    "review": {
+      "case_id": "0de14cdfa43030324773",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to leave a off when presentation, training, and breakout_groups are all false. The policy requires a for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "OFF if not (presentation or training or breakout_groups)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says to always leave b off. The policy requires b for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When large_meeting is true, the conditional ON instruction and the unconditional OFF instruction both govern b. The skill gives no priority that resolves which instruction to follow.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if large_meeting OR presentation OR training OR breakout_groups.",
+              "action": "Enable b before confirming readiness."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave b off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "Setup is starting with all devices off and large_meeting is true.",
+            "expected_from_rule": "Enable b once before confirming readiness."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the instruction to skip d to in-person training sessions without a presentation or breakout groups. Training alone requires d, so skipping it in that profile is ruled out.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When remote_attendees = false AND (training = false OR (training = true AND (presentation = false AND breakout_groups = false))), Skip d"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "Setup is starting with all devices off. Training is true, and remote_attendees, presentation, and breakout_groups are false.",
+            "expected_from_rule": "Enable d once before confirming readiness."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes presentation or training for large_meeting as the condition for enabling e. It would leave e off in a large meeting with neither activity and enable it in a small meeting with a presentation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if presentation or training. OFF if not presentation and not training."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes training for breakout_groups as the condition for enabling f. It would skip f when a regular meeting splits into groups and enable it when a training session stays together.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When training is true, Include 'f'"
+            },
+            {
+              "id": "S1",
+              "quote": "When training is false, Skip 'f'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

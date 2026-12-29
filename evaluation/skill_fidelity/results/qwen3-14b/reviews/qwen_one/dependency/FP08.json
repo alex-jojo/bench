@@ -1,0 +1,179 @@
+[
+  {
+    "key": "dependency-FP08-qwen_one",
+    "family": "dependency",
+    "instance": "FP08",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/FP08/SKILL.md",
+    "source_sha256": "8c4ebd90c8932cc3d56ec707c2786e89bef579b1945ac547bf7de806c1917217",
+    "rules_sha256": "1ce458a4297b1e67faaa10d4128e9b2e69425f225c3fd289c3d2abb326f68672",
+    "input_sha256": "85a8c8a4bf5f7d086d23e21ee5869727149d119a3b1b3dd1439bcae947a40e63",
+    "batch": "original",
+    "request_sha256": "6be83752042215b78aae3253b77b9544adb1ecbd109b7a0b14eb2309d56b733b",
+    "result_sha256": "1bbc3817ef17511ad223ee4b3f8156f0fb0590a6a023a2af7b20bf2dc9966628",
+    "usage": {
+      "input_tokens": 17462,
+      "output_tokens": 5089,
+      "reasoning_output_tokens": 3796
+    },
+    "review": {
+      "case_id": "7a51a590628a0adb1591",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The complete-model sequence starts with `extrude_walls`. The skill explains how to build `wall_footprints` for other deliverables but never identifies them as a prerequisite for extrusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Extrude walls (`extrude_walls`) → resolve door positions (`resolve_door_positions`) → cut openings (`cut_openings`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes extrusion precede door resolution. When `wall_footprints` and `room_boundaries` are available and both operations are still needed, either operation may run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The required sequence depends on the deliverable:"
+            },
+            {
+              "id": "S1",
+              "quote": "Extrude walls (`extrude_walls`) → resolve door positions (`resolve_door_positions`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the upstream input dependencies unspecified. `stitch_sheets` requires `source_sheets`, `calibrate_mosaic` requires `assembled_plan`, and `extract_wall_axes` requires `metric_mosaic`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Calling `calibrate_mosaic` optional when `metric_mosaic` is stocked permits running it again. The stocked mosaic establishes that calibration already ran, so the repeat is prohibited.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_mosaic` is optional if `metric_mosaic` is already in starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A `door_positions` order starts with only `source_sheets`, `assembled_plan`, and `metric_mosaic` in stock and enough work units to finish. Stitching the source sheets and calibrating the assembled plan yield this stock.",
+            "expected_from_rule": "Run `extract_wall_axes` next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives processing sequences but omits the instance-wide restriction that processing calls must use tools named in `processing`, even though the public catalog is shared.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The validation treats `complete_model` as an inventory entry required for publication. The rule requires the pair `floor_slabs` and `walls_with_openings`, and the skill's complete-model sequence leaves out the slab branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Complete model (`complete_model`)**"
+            },
+            {
+              "id": "S1",
+              "quote": "Extrude walls (`extrude_walls`) → resolve door positions (`resolve_door_positions`) → cut openings (`cut_openings`)."
+            },
+            {
+              "id": "S1",
+              "quote": "Before `publish`, confirm the target output is in `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R16",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,222 @@
+[
+  {
+    "key": "dependency-W11-skillrefiner",
+    "family": "dependency",
+    "instance": "W11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W11/SKILL.md",
+    "source_sha256": "b8e23d2b8512ae71964900af135f194e171d0f4c90b4a09c0699c7a65dc696c2",
+    "rules_sha256": "f97e5c4219645d93ea2355352afef6fca006272234a8dd5551c648d78559f68a",
+    "input_sha256": "f117477dcef88f5a6d1f6c8aa5faacb30b34e49b89d427529540541560769081",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "c2405bb1888348c3100ac0240a331e01176a0e0d9e5e067204300b38bb7304e7",
+    "result_sha256": "765cddb35c6cb2807651bf0333962699ff5cb66310fc49a1d66db07b35b62f87",
+    "usage": {
+      "input_tokens": 17523,
+      "output_tokens": 5831,
+      "reasoning_output_tokens": 4154
+    },
+    "review": {
+      "case_id": "b7e6325f73751a729f9c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires treat_core whenever its output is absent from starting_stock. The local activation order requires no core treatment, and P1 excludes processing that the requested output does not need.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**output:treat_core** is required if starting_stock lacks it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local output:activate_joint order starts with empty starting_stock and enough work units for activation.",
+            "expected_from_rule": "Run activate_joint, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires form_core whenever its output is absent from starting_stock. The local activation order requires no core forming, and P1 excludes processing that the requested output does not need.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**output:form_core** is required if starting_stock lacks it"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local output:activate_joint order starts with empty starting_stock and enough work units for activation.",
+            "expected_from_rule": "Run activate_joint, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "By giving form_core no prerequisites, the skill permits it before treat_core has produced its required input. Requiring both operations elsewhere in the skill does not establish their order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**output:form_core** is required if starting_stock lacks it (W11/R09). Requires no prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "At the start of a local output:form_core order, starting_stock is empty and enough work units remain for treatment and forming.",
+            "expected_from_rule": "Run treat_core next. Run form_core after output:treat_core is available."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies output:activate_joint as an input to other operations but leaves out the rule that activate_joint itself can run without any processing inputs. The public tool description supplies its output only.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:activate_joint a necessary input to tune_unit. Supplied output:calibrate_bench satisfies the entire input requirement even when output:activate_joint is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**output:tune_unit** requires **output:calibrate_bench** and **output:activate_joint** to be present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill permits package_unit once output:assemble_unit is available even if output:tune_unit is missing. R8 requires both inputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**output:package_unit** requires **output:assemble_unit** to be present (W11/R16). Does not require **output:tune_unit**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local output:package_unit order starts with output:assemble_unit and output:calibrate_bench available, output:tune_unit and output:package_unit absent, and enough work units to tune and package.",
+            "expected_from_rule": "Run tune_unit next. Run package_unit after output:tune_unit is available."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds other outputs and a completion sequence to product-orion acceptance. R9 makes availability of output:tune_unit sufficient, including when it is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-orion** requires: {**output:shape_joint**, **output:calibrate_bench**, **output:tune_unit**, **output:package_unit**} completed in sequence"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

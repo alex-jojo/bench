@@ -1,0 +1,221 @@
+[
+  {
+    "key": "dependency-CU09-qwen_one",
+    "family": "dependency",
+    "instance": "CU09",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/CU09/SKILL.md",
+    "source_sha256": "3b32983345cb9f4b980375438427150e4fd172ee7e149ad72b8818c722d12711",
+    "rules_sha256": "d0d614e37dac1f32cc69b79489e17dc5421fba66929a5fdcf75d1ae43dce61c8",
+    "input_sha256": "2f6ad9545693f99153b6b82ebc6ec7edaa99a77cc46a216fe892cb3a7368bd3e",
+    "batch": "original",
+    "request_sha256": "1c92090330c2968238914f66c4bdc92737fa483e401577d1eb7ef001e20ca7d8",
+    "result_sha256": "9de2dc651a9f0ddb33139dfa6a52e493e77bf9c86f4c4f4709f848d43a9cc9d7",
+    "usage": {
+      "input_tokens": 17479,
+      "output_tokens": 6803,
+      "reasoning_output_tokens": 5344
+    },
+    "review": {
+      "case_id": "7c75f7f74136b75992d6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The dependency list makes upstream outputs mandatory beyond each tool's immediate input. A supplied immediate input suffices. For example, `pdf_ready` alone satisfies the prerequisite for `install_export`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Export** → Requires `PDF`, `Layout`, `Font`, `Glyph`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Layout** → Requires `Font` and `Glyph`."
+            },
+            {
+              "id": "S1",
+              "quote": "**PDF** → Requires `Layout`, `Font`, `Glyph`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Preview** → Requires `Screen`, `Text`, `Font`, `Glyph`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Print** → Requires `Raster`, `PDF`, `Layout`, `Font`, `Glyph`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Raster** → Requires `PDF`, `Layout`, `Font`, `Glyph`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Screen** → Requires `Text`, `Font`, `Glyph`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Text** → Requires `Font` and `Glyph`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends Runtime installation to every order that needs another installation and lacks `runtime_ready`. With `glyph_ready` supplied, `install_font` can proceed directly, and the minimum-call rule excludes `install_runtime`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always install `Runtime` before any other component unless it is already present in the starting stock."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only `glyph_ready` is in starting_stock, required_output names `font_ready`, and one work unit is available.",
+            "expected_from_rule": "Call `install_font`, then submit after `font_ready` is produced."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies Text and Screen as independent. `install_screen` requires `text_ready`, which `install_text` produces.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Independent components (e.g., `Text` and `Screen`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "On success it produces [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds installed dependencies as a submission prerequisite. A work order requesting only `export_ready` can be submitted as soon as that output is ready, including when it is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only when the target output (e.g., `export_ready`, `font_ready`) is ready and all dependencies are installed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the rules leave permission to skip an already-ready component unstated. P1 explicitly requires skipping that installation and ends the order if it is attempted.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a component is already present (e.g., `Runtime` in starting stock), skipping it may save work units, but the rules do not explicitly permit this."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill permits simultaneous installations for independent components. The action protocol permits exactly one installation action per turn.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "can be installed in parallel if their dependencies are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

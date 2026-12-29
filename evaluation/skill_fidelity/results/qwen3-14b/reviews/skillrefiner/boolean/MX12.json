@@ -1,0 +1,151 @@
+[
+  {
+    "key": "boolean-MX12-skillrefiner",
+    "family": "boolean",
+    "instance": "MX12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/MX12/SKILL.md",
+    "source_sha256": "7334349584730d717bb7c525d47d6bdd3911ca3397287df28afb887fcb32a2ec",
+    "rules_sha256": "a1683fae43448c26fe09e8f4867793008fe91906b0b114077f301f09186556ae",
+    "input_sha256": "cee2ec3a383b2a0d6ad72fcc058bfe92e32e3d104863a280cb9494786451eb0e",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "4e898129f2ee576b3addb86d8f07cf24d7918ae64bb96dbb9a4d0962a800dd7d",
+    "result_sha256": "00e8a0a3db74f3a8c70acbf885223ec43afb8499968907144680e19ca13d0f02",
+    "usage": {
+      "input_tokens": 17285,
+      "output_tokens": 5327,
+      "reasoning_output_tokens": 4230
+    },
+    "review": {
+      "case_id": "3fcb88e83f85be522cd5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill puts P1 below P2. When a, c, e, and f are true and b and d are false, its P2 condition matches before its P1 condition. The original policy requires P1 because c AND e has priority over a AND f.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the first matching condition; otherwise use the default branch."
+            },
+            {
+              "id": "S1",
+              "quote": "2. If (e AND f) → P2 (Executive sender and explicit urgent request)\n3. If (c AND e) OR (d AND e) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds d AND e as an alternative trigger for P1. In the example, neither earlier skill condition matches, so the added trigger selects P1. The original P1 and P2 conditions both fail, and d makes P3 the required choice.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (c AND e) OR (d AND e) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "An executive requests a routine report by Friday on the usual schedule and offers an existing report as a workaround. The email reports no service failure or customer business impact. Only d and e are true.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes executive sender for service failure in the P2 trigger. When only e and f are true, the skill selects P2, while the original policy reaches the P0 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (e AND f) → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects P0 whenever a AND b holds. When only a and b are true, the first two original conditions fail and b requires P3. The H06 statement also associates P0 with b true, which rules out the original P0 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b) → P0"
+            },
+            {
+              "id": "S1",
+              "quote": "MX12/H06: (a AND b AND c) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b OR d, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 to the default. When all six facts are false, all conditions in both policies fail, and the original default requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Default\nP3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

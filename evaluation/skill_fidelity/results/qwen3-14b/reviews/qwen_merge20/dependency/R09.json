@@ -1,0 +1,204 @@
+[
+  {
+    "key": "dependency-R09-qwen_merge20",
+    "family": "dependency",
+    "instance": "R09",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/R09/SKILL.md",
+    "source_sha256": "fc024bc3dbdc53c7d4a1535890dfcf0b59084904363feb18cacb1ffb1898318f",
+    "rules_sha256": "19380edfe4e7049871fc282614ace5fea8ebeec7efe201c6456a771b37c559dc",
+    "input_sha256": "a320efec6b61b7656e02c99f15b4f252a8a5f8ab1bafd28e486bb88b12c4efe1",
+    "batch": "original",
+    "request_sha256": "7ca63ed85d3bf3970a451fb7674b7cf46890dcc1d71d2795f806c54360a5bba9",
+    "result_sha256": "a6e716a6149492223fb342c97aae0307053b83a890db9bdeb4a7861e3a1aeda1",
+    "usage": {
+      "input_tokens": 17974,
+      "output_tokens": 6683,
+      "reasoning_output_tokens": 5318
+    },
+    "review": {
+      "case_id": "0fe1745aa2075c18d1b1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no positive instruction to build a missing account_index with index_accounts from base_worksheet.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The dictionary rule directs load_dictionary whenever dictionary_attached is missing, including when account_index is also missing. R2 requires account_index before that call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `dictionary_attached`    | Use `load_dictionary` if missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            }
+          ],
+          "example": {
+            "facts": "The order requests dictionary_attached. The worksheet has base_worksheet and lacks both account_index and dictionary_attached.",
+            "expected_from_rule": "Call index_accounts before load_dictionary."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The period rule directs expand_period even when store_expanded is missing. R4 requires expand_store to produce store_expanded first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `period_expanded`        | Use `expand_period` if missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            }
+          ],
+          "example": {
+            "facts": "The order requests period_expanded. The worksheet has base_worksheet and lacks both store_expanded and period_expanded.",
+            "expected_from_rule": "Call expand_store before expand_period."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The account rule directs expand_account even when period_expanded is missing. R5 requires expand_period to produce period_expanded first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `account_expanded`       | Use `expand_account` if missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "The order requests account_expanded. The worksheet has store_expanded from a successful expand_store call. The period and account groups are still closed.",
+            "expected_from_rule": "Call expand_period before expand_account."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves output reuse open and omits both replacement effects. Mapping removes source_rows, and aggregation removes mapped_rows.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Can `source_rows` be reused for multiple operations (e.g., `map_lines` and `aggregate`) without overwriting?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection even when starting_stock already lists the requested output. Direct publication meets that order in one call, so inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify if the deliverable is already present in `starting_stock`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill charges one work unit for every action other than inspection. Publication costs zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`inspect` is free (no work units), but **every other action consumes 1 work unit**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

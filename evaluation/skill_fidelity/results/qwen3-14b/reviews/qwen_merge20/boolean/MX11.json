@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-MX11-qwen_merge20",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/boolean/MX11/SKILL.md",
+    "source_sha256": "a2108f0ac3bcc30ddfb2d1969ee7f7c46d3341455a45e6e03d0a58874bdd84bf",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "4e9969d3fc7eee33cfbbe46f9e7845f4633484899c02ea5dbaf67363994bbf41",
+    "batch": "original",
+    "request_sha256": "810b141838bffb574beb036955538cbeeef6e09bc6bfb59d1d7bfb5989834c9c",
+    "result_sha256": "95d08e2f8610a1fad94ca064e2ab36777c3f1a8664818a60fd97011a8cff67b9",
+    "usage": {
+      "input_tokens": 17089,
+      "output_tokens": 4168,
+      "reasoning_output_tokens": 3071
+    },
+    "review": {
+      "case_id": "8ba18d4d543636b24feb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The first skill condition assigns P0 if any of a, b, or c is true. The reference requires c AND d for P0 and gives b AND f priority over it. In the example, c alone makes the skill assign P0, while the missing deadline rules out P0 and executive status selects P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The **first true condition** determines the priority."
+            },
+            {
+              "id": "S1",
+              "quote": "**a (service failure)** OR **b (business impact)** OR **c (no workaround)** is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports that no workaround is available for a nonessential feature, with no business impact and no stated deadline.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With a, b, and c false and d and e true, the skill assigns P1. Both earlier reference conditions fail, so e requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "or there is a deadline (d) from an executive (e), assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes an urgent request for the reference P2 trigger. When f alone is true, the skill reaches its P2 condition and the reference reaches its P1 default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the sender explicitly asks for urgent action, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 by default. With all six facts false, both procedures reach their defaults, and the reference requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **none** of the above conditions are true, assign **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The stated second condition combines two conjunctions and repeats b and c from the first condition. The public task structure excludes that form and requires each fact to occur exactly once.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (service failure)** OR **b (business impact)** OR **c (no workaround)** is **true**."
+            },
+            {
+              "id": "S1",
+              "quote": "**(b AND c) OR (d AND e)** is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            },
+            {
+              "id": "P1",
+              "quote": "Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

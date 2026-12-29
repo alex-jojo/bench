@@ -1,0 +1,197 @@
+[
+  {
+    "key": "dependency-FP04-skillrefiner",
+    "family": "dependency",
+    "instance": "FP04",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/FP04/SKILL.md",
+    "source_sha256": "18f5bf9d40838f9d1170ec41196d36863cb6280455a64d5e37a7251a81d0f55a",
+    "rules_sha256": "4d321aae22a5c7507b0d4a6083d71e317164903432887cf4f63cbee0cc473082",
+    "input_sha256": "452c19153ecc4f9f829c2f6363b24b631e190f8555ba1e240cd7ab77748b9740",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "1e7b84a60fa36ab276bff22c122de9735fbb8129393c5756e1544ac19cef7b80",
+    "result_sha256": "7aed2d4a6c0e3d1545c16c6b6bc9b0b7795aaca8596f677d1ae702420a28ca5c",
+    "usage": {
+      "input_tokens": 17926,
+      "output_tokens": 4254,
+      "reasoning_output_tokens": 2841
+    },
+    "review": {
+      "case_id": "c6fff21d1a5e521abe06",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies the output of `split_intersections` but omits its `wall_axes` prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`split_intersections` (producing `split_axes`) is required for `weld_endpoints`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires `extrude_walls` whenever starting stock lacks `wall_solids`, extending that step to a floor slab order. Once `floor_slabs` is available, R14 and P1 require publication without further processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `wall_solids` is not in starting_stock, `extrude_walls` must be executed"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A `floor_slabs` work order starts with `room_boundaries` and all its upstream outputs, with `wall_solids` absent. With one work unit available, `build_floor_slabs` succeeds and adds `floor_slabs` to inventory.",
+            "expected_from_rule": "Submit `floor_slabs` using `publish`."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names `build_wall_footprints` as the producer of `wall_footprints` but omits the `wall_network` prerequisite for building them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`extrude_walls` requires `wall_footprints` (from `build_wall_footprints`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `wall_solids` a prerequisite for `resolve_door_positions`, although R8 lists `room_boundaries` as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` requires `wall_solids`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the need for `room_boundaries` conditional and leaves possible substitutes unresolved. R8 identifies `room_boundaries` as a mandatory input, whether supplied in starting stock or produced during the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` may require `room_boundaries` unless present in starting_stock"
+            },
+            {
+              "id": "S1",
+              "quote": "Whether `wall_network` or `wall_footprints` can substitute for `room_boundaries` in `resolve_door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the processing chain that produces `wall_axes` from `source_sheets` through `stitch_sheets`, `calibrate_mosaic`, and `extract_wall_axes`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]. On success it produces [\"wall_axes\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction that only tools named in the instance's processing list may be used as processing steps, even though the public tool catalog is shared across instances.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the public task/tool interface for the current work order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names `walls_with_openings` as an input to `complete_model` but omits the acceptance rule for publishing `walls_with_openings` as its own deliverable.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

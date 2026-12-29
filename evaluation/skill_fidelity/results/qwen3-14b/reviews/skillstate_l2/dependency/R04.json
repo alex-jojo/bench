@@ -1,0 +1,136 @@
+[
+  {
+    "key": "dependency-R04-skillstate_l2",
+    "family": "dependency",
+    "instance": "R04",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/R04/SKILL.md",
+    "source_sha256": "cc407f70704c5ddaa20df18eb6ff0c74f88387a688ba34746a44e08c38197304",
+    "rules_sha256": "3aa862bc0dfa26fa26f9f145fbede8ac9ea231e711e7d4dc2364c929dfbdd6ff",
+    "input_sha256": "f5a829501a03ff7d58f1063c166dfb87259b1840ab11c85348957d3fd8405f81",
+    "batch": "original",
+    "request_sha256": "38c4d48393d369ea7afeea36532ad0a05446c96eaadc7b9297bf6e3a00c363b6",
+    "result_sha256": "c9e5f4ec83edfc9cb2a88bf6fbd5ccdfcd79d6982a2dc5bb7b149349e1f6ea84",
+    "usage": {
+      "input_tokens": 17447,
+      "output_tokens": 5939,
+      "reasoning_output_tokens": 4958
+    },
+    "review": {
+      "case_id": "b33a777de28011793efb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats expand_account as successful on the base worksheet before expand_store has run. R4 requires store_expanded, so calling expand_account at that point voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'account_expanded' and 'base_worksheet' is in available_outputs, Adds 'account_expanded' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is account_expanded. Only base_worksheet is available, the store group is exposed, and enough calls and work units remain.",
+            "expected_from_rule": "Call expand_store next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats source_rows as sufficient for map_lines to succeed. The expansion sequence can produce source_rows before dictionary preparation, but R6 requires both account_index and dictionary_attached before mapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs includes 'source_rows', operation_status becomes 'processing_completed', 'source_rows' is removed from available_outputs, 'mapped_rows' is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]. On success it produces [\"dictionary_attached\"]."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is mapped_rows. Starting with only base_worksheet, expand_store, expand_account, and expand_period have run in that order. Source_rows is available, account_index and dictionary_attached are absent, and enough resources remain.",
+            "expected_from_rule": "Call index_accounts next, then load_dictionary before map_lines."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill omits aggregate. The visible convention describes what aggregation replaces, while R7 specifies that mapped_rows is its entire required input set.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

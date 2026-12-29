@@ -1,0 +1,151 @@
+[
+  {
+    "key": "boolean-MX06-skillrefiner",
+    "family": "boolean",
+    "instance": "MX06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/MX06/SKILL.md",
+    "source_sha256": "4bac93510b12178b85f29bc1e31636e1547ad5327a7376f21cf849ae0e880b47",
+    "rules_sha256": "7c0ac6fbdf096155b24ce6b2f9c1d04da2eb76e4ea58e6afee671934aaf76195",
+    "input_sha256": "90b9b6f448ea8c72f1a19b8ea748f34a1016469ea1a37171f7bdfe1618f6810d",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "1ec189154f2dfbcb6642bc7f19d7ba0a5ecb3a2407ea36a73a07d64f911b1c07",
+    "result_sha256": "d48048f89dacb46c33662bbd2f80bd3f5dc6e0025db62fe651f1b11cd0763007",
+    "usage": {
+      "input_tokens": 17306,
+      "output_tokens": 3366,
+      "reasoning_output_tokens": 2345
+    },
+    "review": {
+      "case_id": "d457a3cb10d427ca76d7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets its P0 and P1 branches run before P2, extending their reach past the mandatory d AND f branch. In the example, the skill requires P0 because a AND f matches first, while R1 requires P2 before any later condition is tested.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. (a AND f) → P0\n2. (e AND b) → P1\n3. (c OR d) → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An email reports a service failure, explicitly asks for immediate action, and sets a completion deadline.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes c or d sufficient for P2 when its earlier conditions fail, dropping the requirement that a deadline and an explicit urgency request both be present. In the example, the skill requires P2 on d alone. All three original conditions fail, so R1 requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. (c OR d) → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P3."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "Only d is true. A routine email gives a Friday completion deadline and asks the recipient to follow the usual schedule.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a AND f necessary for P0 because this is its only P0 branch. Once d AND f fails, R1 requires P0 when either a or c AND e holds. With only a true, R1 requires P0 and the skill requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. (a AND f) → P0\n2. (e AND b) → P1\n3. (c OR d) → P2\n4. Default → P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If d AND f, submit P2; otherwise continue.\n2. If c AND e OR a, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "AND takes precedence over OR."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an executive sender necessary for P1. R1 requires P1 whenever b is true and its first two conditions fail, regardless of the sender. With only b true, R1 requires P1 and the skill requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. (e AND b) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b, submit P1; otherwise continue."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

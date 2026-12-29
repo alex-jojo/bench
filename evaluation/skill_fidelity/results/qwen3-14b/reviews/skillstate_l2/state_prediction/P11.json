@@ -1,0 +1,145 @@
+[
+  {
+    "key": "state_prediction-P11-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/P11/SKILL.md",
+    "source_sha256": "169dbd2e958ad807eabbe786cc13113120e2d9f856d0163c4ee8f8d19b6cef55",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "90cae992317fd549661991455372ddc5d97a9bae2bc06385b6d0d2c5d3ac46a9",
+    "batch": "original",
+    "request_sha256": "39faa157a4e24c0c534bd063bb801f69fe7b50f752aca3016eb02e44194c4015",
+    "result_sha256": "94eaddf41073d5dc06a38fb7459089b906327d907136433b7dd591e84f4b252c",
+    "usage": {
+      "input_tokens": 17300,
+      "output_tokens": 3751,
+      "reasoning_output_tokens": 2715
+    },
+    "review": {
+      "case_id": "b594e78fb3e2a597ea3b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 requires flipping B whenever A is 1. When A and B are both 1, R3 sets B to 1, so the skill extends the flip to a case where B must stay unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip clicked cell (index 0) and neighbor B (index 1)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g3\""
+            }
+          ],
+          "example": {
+            "facts": "A and its right neighbor B are both 1 immediately before clicking A.",
+            "expected_from_rule": "A becomes 0, B stays 1, and all other cells stay unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When B and its down neighbor E are both 0, S1 explicitly keeps E at 0. R4 requires both cells to become 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 0, flip the clicked cell (position 1) to 1, leaving all other cells unchanged"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "When B and E are both 1, the skill leaves E's update uncertain. R4 requires E to become 0, and the delivered skill set gives no definite instruction for that update.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "possibly flip the cell at position 4 (E) if its original value was 1, but this is not consistently observed in the data"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 prescribes flipping I for either value of F. Under R4, I flips only when its original value equals F's. With F at 0 and I at 1, the skill flips I to 0 while R4 keeps I at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip clicked cell (F) and its down neighbor (I)"
+            },
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 0, flip clicked cell (F) and its down neighbor (I)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "F is 0 and its down neighbor I is 1 immediately before clicking F.",
+            "expected_from_rule": "F becomes 1, I stays 1, and all other cells stay unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

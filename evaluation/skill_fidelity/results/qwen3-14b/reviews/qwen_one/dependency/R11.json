@@ -1,0 +1,149 @@
+[
+  {
+    "key": "dependency-R11-qwen_one",
+    "family": "dependency",
+    "instance": "R11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/R11/SKILL.md",
+    "source_sha256": "44ebcd19e0bfbb6db8b467fff3df3a21ee4d66517b05e352b7be602f45285ac0",
+    "rules_sha256": "b83a94d04382d0d698de4f14aeaddfa896b8aed934b6b044c58654b3eb54585e",
+    "input_sha256": "fb2f2cc7d84b2b5907cb4d8987a075cd729df66bfe51927dda7192849928b56d",
+    "batch": "original",
+    "request_sha256": "7761c2fd6f461148c09d76b1acf6347b34cc48efdb4069553fed9993b79d2f14",
+    "result_sha256": "8b3d155590c80814b0e21eb0a0edb7b416c1d51def7dfe2a30655473efa39e0e",
+    "usage": {
+      "input_tokens": 17299,
+      "output_tokens": 4257,
+      "reasoning_output_tokens": 3295
+    },
+    "review": {
+      "case_id": "ecfc432093e030914308",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The account_index entry requires dictionary_attached in starting_stock. The prerequisite is checked when index_accounts runs, so a dictionary attached by load_dictionary during the order also qualifies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "requires `dictionary_attached` in starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires load_dictionary first whenever dictionary_attached is missing. In the example, expand_account can produce the deliverable immediately, so loading the dictionary adds a call excluded by the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If missing, `load_dictionary` must be applied first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output. An exposed group can be expanded independently of dictionary preparation."
+            }
+          ],
+          "example": {
+            "facts": "An unprocessed worksheet has an exposed account group and enough work units for expand_account. Neither dictionary_attached nor account_expanded is present, and required_output is account_expanded.",
+            "expected_from_rule": "Call expand_account, then publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats dictionary_attached as a prerequisite for expand_store. An exposed store group can be expanded once account_expanded is available, regardless of dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Avoid applying tools with missing prerequisites (e.g., `expand_store` without `dictionary_attached` or `account_expanded`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The period_expanded guidance names expand_period but leaves out the requirement to establish store_expanded first when it is missing. The sequence given for source_rows does not state that prerequisite for expand_period.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`period_expanded`**: Apply `expand_period` directly."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The store_totals sequence calls map_lines without explaining that source_rows must already be available. The skill gives a separate sequence for producing source_rows but never identifies it as a dependency of map_lines.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`store_totals`**: Apply `index_accounts` → `map_lines` → `aggregate`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

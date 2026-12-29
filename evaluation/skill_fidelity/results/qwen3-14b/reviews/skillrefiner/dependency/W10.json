@@ -1,0 +1,256 @@
+[
+  {
+    "key": "dependency-W10-skillrefiner",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W10/SKILL.md",
+    "source_sha256": "f6d241b991f5f63d71b03de3578b1b4bf484cdb8442266caf133cf6e15df9964",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "f66fc260b19d3cf512e4544c8780bf6c7462ff5d89c0bccaaa52138c5a8ed4c2",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "fc2f0825c2ae63179248dd54390149bad12c4f3156c5413167e34ab95d75604a",
+    "result_sha256": "ce44a844d60897d9cf7f1143fc5d80d7ef77190ea36494fee8e676a3372d0a80",
+    "usage": {
+      "input_tokens": 17639,
+      "output_tokens": 5707,
+      "reasoning_output_tokens": 3966
+    },
+    "review": {
+      "case_id": "e04ab7b2ba00d39a2571",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions supplied and accepted output:treat_core but omits that treat_core can produce it without any processing input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places form_core before assemble_unit but leaves out the input needed to run form_core when output:form_core is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill explains where output:activate_joint is used but omits that activate_joint can produce it without any processing input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds output:shape_joint and output:activate_joint as assembly prerequisites. Assembly requires only output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit**: Fails without output:form_core, output:shape_joint, or output:activate_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires running form_core before assembly even when output:form_core is already supplied. In this case assembly is ready and the minimum-call rule excludes the extra processing call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "form_core must be executed explicitly for assemble_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:assemble_unit. Starting stock contains output:form_core, assembly output is absent, and one work unit is available.",
+            "expected_from_rule": "Run assemble_unit, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill permits calibrate_bench before assemble_unit. When both outputs are missing and assembly is ready, calibration is prohibited until assemble_unit supplies its required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "calibrate_bench may precede/precede assemble_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:calibrate_bench. Starting stock contains output:form_core and output:shape_joint. Assembly and calibration outputs are absent, and two work units are available.",
+            "expected_from_rule": "Run assemble_unit, then calibrate_bench, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places calibration before tuning but leaves tuning's prerequisites unresolved. It omits that output:calibrate_bench is the sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "must precede tune_unit"
+            },
+            {
+              "id": "S1",
+              "quote": "**Unresolved**: tune_unit prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds formed-core and shaped-joint outputs and imposes a minimum of three outputs for product-luma. An available output:assemble_unit alone meets acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Must include: output:form_core, output:assemble_unit, and at least one additional output"
+            },
+            {
+              "id": "S1",
+              "quote": "**output:shape_joint**: Required for assemble_unit (W10/R09) and product-luma"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires five outputs for product-vela. An available output:calibrate_bench alone meets acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-vela**: Requires 5 outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes three outputs mandatory in delivery starting stock. A delivery order supplied with output:package_unit alone already meets acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Starting_stock must include: output:treat_core, output:shape_joint, output:activate_joint"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires calibration and tuning outputs to be present at delivery. The delivery acceptance rule requires only output:package_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All outputs must be present: output:calibrate_bench, output:tune_unit, output:package_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

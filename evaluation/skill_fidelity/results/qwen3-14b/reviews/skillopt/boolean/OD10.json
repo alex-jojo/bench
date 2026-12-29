@@ -1,0 +1,145 @@
+[
+  {
+    "key": "boolean-OD10-skillopt",
+    "family": "boolean",
+    "instance": "OD10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/OD10/SKILL.md",
+    "source_sha256": "b1b61ed64321421fede5cad7975bcdeb1138ff055362b78fa3d955239985c696",
+    "rules_sha256": "b989ce40fb1719276594b65451cf9e8f2de532667327eb675725f79be790f28b",
+    "input_sha256": "da1fb7b69dfa24883aac1ce22dcd8199e4c7f76275b9dffec1519a7b6cf13e43",
+    "batch": "original",
+    "request_sha256": "d9d9458c51a94b8218c15bd07e89f89cae42f50f1de8ef08a72318bf4156ab91",
+    "result_sha256": "5ff7b7f31b8f4aa2494afcfb1f628990081acd1765569fffda5fb41d8c6824dc",
+    "usage": {
+      "input_tokens": 16273,
+      "output_tokens": 2378,
+      "reasoning_output_tokens": 1395
+    },
+    "review": {
+      "case_id": "3a742ac2427dcc3d02ba",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the first-order Member requirement for CNY 20 off with a returning-customer app trigger. For a returning customer who orders through the app with a qualifying subtotal, the skill requires CNY 20 off and the original rules require No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a = true) → label 'Double points'\n2. Else if (c = true AND d = true) → label 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes No promotion its fallback. When all six facts are false, every condition in both lists fails and the original default requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "4. Else → label 'No promotion'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion\ne -> Free shipping\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds a weekend order as a sufficient trigger for Free shipping after its first two conditions fail. In this case both fail and the weekend disjunct requires Free shipping. The original discount condition fails because the customer is returning, and the weekend condition then requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a = true) → label 'Double points'\n2. Else if (c = true AND d = true) → label 'CNY 20 off'\n3. Else if (e = true OR f = true) → label 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion\ne -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A returning customer places an order outside the app on Saturday with no store-brand item.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the Double points default with a first-priority trigger for every first order. A first-order Member with a qualifying subtotal receives Double points under the skill, while the original first condition requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a = true) → label 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition. If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

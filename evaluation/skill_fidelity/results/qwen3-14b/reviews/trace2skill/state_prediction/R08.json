@@ -1,0 +1,229 @@
+[
+  {
+    "key": "state_prediction-R08-trace2skill",
+    "family": "state_prediction",
+    "instance": "R08",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/R08/SKILL.md",
+    "source_sha256": "99ee90c7836dff225bea5632590fa7056fbb61694e813b332e2254d2a0c1e98a",
+    "rules_sha256": "b8b0bef7d20bdebf98328adca4f02a959aaef7f5b0928fa51a656dd7f9e4b4d1",
+    "input_sha256": "9ca61fe6ca176509aabbd867051af071463737277dfc06f8e71eb660af2a06d2",
+    "batch": "original",
+    "request_sha256": "7588c346cfca595ea903998bf8a540c04b5ed37f3704dac01ee087db0a6f76b2",
+    "result_sha256": "cca8c35dd074e3524d2dbb263a37800906d6756f40accdf4e820537b56711095",
+    "usage": {
+      "input_tokens": 17002,
+      "output_tokens": 4911,
+      "reasoning_output_tokens": 3422
+    },
+    "review": {
+      "case_id": "b7eb9741317f7c02cc17",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes matching the inspection pair a prerequisite for the edit. The conventions use the pair to select the relationship and allow the listed edit to target any track.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify the target track matches the inspection pair before applying the edit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The inspection pair selects the relationship. The edit can target any track on the map."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When AB is direct, the skill tells K1 to remove AB. R2 requires removing BD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- K1 (AB):\n  - Direct → Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's Add AB edit from indirect pairs to disconnected pairs. With only AD present, AB is disconnected, so K1 must add CE and retain AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Indirect/Disconnected → Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD, indirect=+AB, disconnected=+CE."
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains only AD. Press K1.",
+            "expected_from_rule": "Add CE. The resulting map contains AD and CE."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When CD is direct, the targeting rule confines K2's edit to CD while the direct branch requires adding AC. No executor-visible priority gives either instruction precedence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each button press must modify **only** the track specified in `inspection_pairs` (e.g., K1 → AB, K2 → CD, K3 → BE).",
+              "action": "Confine the edit to CD."
+            },
+            {
+              "id": "S1",
+              "quote": "| K2     | direct           | Add track    | AC           |",
+              "action": "Add AC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains only CD. Press K2.",
+            "expected_from_rule": "Add AC. The resulting map contains AC and CD."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When CD is indirect, the skill calls for adding a track from C or D to a disconnected station. R3 requires removing BC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Indirect → Add track connecting C/D to closest disconnected station"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When CD is disconnected, the skill tells K2 to add CD. R3 requires adding DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K2     | disconnected     | Add track    | CD           |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When BE is indirect, the skill calls for adding a track with B or E as an endpoint. R4 requires adding CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Indirect → Add track connecting B/E to closest disconnected station"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+CD"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When BE is disconnected, the state-independent targeting rule confines K3's edit to BE while the disconnected branch requires removing AD. No executor-visible priority gives either instruction precedence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The same button must always target its assigned track, regardless of the pre-press state.",
+              "action": "Confine the edit to BE."
+            },
+            {
+              "id": "S1",
+              "quote": "| K3     | disconnected     | Remove track | AD           |",
+              "action": "Remove AD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+CD, disconnected=-AD."
+            }
+          ],
+          "example": {
+            "facts": "The pre-press map contains only AD. Press K3.",
+            "expected_from_rule": "Remove AD. The resulting map has no tracks."
+          }
+        }
+      ]
+    }
+  }
+]

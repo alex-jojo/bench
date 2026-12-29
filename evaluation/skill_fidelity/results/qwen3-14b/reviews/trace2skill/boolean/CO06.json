@@ -1,0 +1,109 @@
+[
+  {
+    "key": "boolean-CO06-trace2skill",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/CO06/SKILL.md",
+    "source_sha256": "da96650f95b3d20c239f394ca91f2e880270b215ecee9f220130edd3b13b1d02",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "51740fdc50fd782a2b49634ad19183dd0bcf7e8896b41f8cfad23d8393821248",
+    "batch": "original",
+    "request_sha256": "a3912960de59dee9c11f5ea21347f2401e53bb912764527a1af7658d5acbc45e",
+    "result_sha256": "98b151934ebbdcc63a0eef95e767828eeab1e70faed308dbdc9ef12badb23c17",
+    "usage": {
+      "input_tokens": 17463,
+      "output_tokens": 2432,
+      "reasoning_output_tokens": 1734
+    },
+    "review": {
+      "case_id": "d987c960706690028927",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/payments to Python files in the payments module. The first reference rule requires @example/quality for those files.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, assign `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a v2 test outside the payments module, the skill requires @example/quality. The payments rule does not apply, so the reference policy requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` (but not under `payments/`), assign `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/sdk-tooling to generated or models Python files under sdk/src/ outside the payments module. Neither higher-priority reference rule applies there, so generated or models requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory component is `generated`, `v2`, or `models` (at any depth) AND the filename ends with `.py`, assign `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When neither policy's conditional branches match, the skill defaults to @example/core and the reference policy defaults to @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to `@example/core` if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/payments."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

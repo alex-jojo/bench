@@ -1,0 +1,119 @@
+[
+  {
+    "key": "state_prediction-TK12-qwen_twenty",
+    "family": "state_prediction",
+    "instance": "TK12",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/state_prediction/TK12/SKILL.md",
+    "source_sha256": "9ea0730f0a566a65d2ae65a047ddf7e9f1ca871ed4bc2fc3941cef05f8064f7f",
+    "rules_sha256": "5c885ce2eb725ee9d849cbc2a818c0316dcf377533259333552817e35da72d03",
+    "input_sha256": "b4d115ece6dbd6bf4005c5e5a80ef81a8ed789a127fa6c6663e7a707eef307d7",
+    "batch": "continuation",
+    "request_sha256": "fe9d5a817b6eb512af01d0c23c11ae1fd61aaf84ca033361437caba20af3ab29",
+    "result_sha256": "403d7b4b49b76d4734c8cfd6037b45adb5a8a4eabb0d580e10e0705e3c9a6a12",
+    "usage": {
+      "input_tokens": 25669,
+      "output_tokens": 2291,
+      "reasoning_output_tokens": 1431
+    },
+    "review": {
+      "case_id": "70ee0f4c034faaeb73e5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H07 rules out a fixed delta for V2 HIGH. R3 fixes the delta at [1, -1, 0, -1] whenever V2 opens with B > C, so C stays unchanged.",
+          "skill_evidence": [
+            {
+              "id": "H07",
+              "quote": "Trajectory H07 steps 1 and 5 rule out a consistent delta for V2-HIGH."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [1, -1, 0, -1]"
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, each valve has a fixed four-tank change for each comparison case."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H15 leaves D unchanged in the V2 LOW branch. R3 subtracts 1 from D, which changes the resulting level whenever D starts above zero.",
+          "skill_evidence": [
+            {
+              "id": "H15",
+              "quote": "If V2 is LOW, apply `[0, 0, +1, 0]`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 1, -1]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to the same V2 opening because B < C. With D starting at 4, H01 yields D = 3 and H15 yields D = 4. Neither instruction has a stated priority or an exception that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "When B is **LOW** compared to C (B < C), the change vector is `[0, 0, 1, -1]`.",
+              "action": "Apply [0, 0, 1, -1], yielding [6, 6, 10, 3]."
+            },
+            {
+              "id": "H15",
+              "quote": "If V2 is LOW, apply `[0, 0, +1, 0]`.",
+              "action": "Apply [0, 0, 1, 0], yielding [6, 6, 10, 4]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D. Clamp each result at zero."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 1, -1]."
+            }
+          ],
+          "example": {
+            "facts": "The before state is [6, 6, 9, 4] in [A, B, C, D] order. The specified valve is V2, and B = 6 < C = 9.",
+            "expected_from_rule": "Apply the V2 LOW vector [0, 0, 1, -1]. The resulting state is [6, 6, 10, 3]."
+          }
+        }
+      ]
+    }
+  }
+]

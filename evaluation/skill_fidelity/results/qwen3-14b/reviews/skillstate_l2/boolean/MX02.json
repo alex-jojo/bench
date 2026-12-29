@@ -1,0 +1,121 @@
+[
+  {
+    "key": "boolean-MX02-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX02",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/MX02/SKILL.md",
+    "source_sha256": "999939acaee0a4c5b8dd54090f86ddba004787336b4bb4a338fa0817a5224c61",
+    "rules_sha256": "db98f5cc3872ab7deedffa7d6dc63f0a5a230a4a7d366f3ad66dce5a8be4ad1a",
+    "input_sha256": "8fbfb4571d56b054ce74cde5dbf7ebd72044e69d01958226fe5af4c26330b6df",
+    "batch": "original",
+    "request_sha256": "3d3a4981561b61303d2f5346bebd93313e2f42f6ded9c01323114fb56f8bafba",
+    "result_sha256": "e962430f72cb591b8e3e74cddb1b866bf75092aa08790aeacbd0c5ccead4c465",
+    "usage": {
+      "input_tokens": 16936,
+      "output_tokens": 2912,
+      "reasoning_output_tokens": 2161
+    },
+    "review": {
+      "case_id": "28361406dfde9caeadc8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first test for P0 is c AND d. The skill substitutes a AND b, so it can select P0 when the required test is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: If the email reports a **service failure** **and** the customer's business is affected (**a AND b**)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original rule selects P1 when c AND d is false and a AND e is true. The skill uses c AND d to select P1 after its first test fails, even though c AND d requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: If there is **no workaround available** **and** a **deadline** is specified (**c AND d**)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "2. If a AND e, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original rule selects P3 when b AND f is true and the first two tests fail. The skill makes P3 the default, which excludes every case with f true because the e OR f test already matches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(**e OR f**)."
+            },
+            {
+              "id": "S1",
+              "quote": "**Default**: **P3** (if none of the above conditions are met)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "P2 is the original default. The skill instead selects P2 on e OR f after its first two tests fail. For example, when only a and e are true, that test selects P2 while the original rule selects P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P2**: If the sender is an **executive** **or** explicitly requests **urgent action** (**e OR f**)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND e, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

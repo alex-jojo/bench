@@ -1,0 +1,194 @@
+[
+  {
+    "key": "dependency-FP10-skillopt",
+    "family": "dependency",
+    "instance": "FP10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/FP10/SKILL.md",
+    "source_sha256": "2cac3bbe09651c9563e833ebdcb6ddb7642097234cc529c3687066f167a0fe9d",
+    "rules_sha256": "19f8aad1005e94abf82cd0a03aa6285a9e90fbcb88166e6d646955672a9580b2",
+    "input_sha256": "905b16ee6e63178d2561f9e2a33c9a3e841a69756703a38d0e7abb30c4a1e77d",
+    "batch": "original",
+    "request_sha256": "8b71c84d22a89856497ec5635043f582af4d30879a73cbf6fa17e217512e7b94",
+    "result_sha256": "68dd7ca1c0d38d5137c37a986ac50ccf23bf91d39b0073f6f3dccf60606b7ef0",
+    "usage": {
+      "input_tokens": 17559,
+      "output_tokens": 4746,
+      "reasoning_output_tokens": 3335
+    },
+    "review": {
+      "case_id": "2587b09194f42c8b1d6e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The table presents `trace_rooms` as runnable without inputs. It therefore allows the tool in the example, where R6 requires `wall_network` and P1 forbids processing with a missing input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `trace_rooms` | - | `room_boundaries` | - |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A `floor_slabs` order starts with only `source_sheets` in `starting_stock` and enough work units to complete the order.",
+            "expected_from_rule": "Run `stitch_sheets` first in a minimum-call sequence. `trace_rooms` becomes eligible once `wall_network` is available."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The table presents `build_wall_footprints` as runnable without inputs. It therefore allows the tool in the example, where R7 requires `room_boundaries` and P1 forbids processing with a missing input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `build_wall_footprints` | - | `wall_footprints` | - |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A `walls_with_openings` order starts with only `source_sheets` in `starting_stock` and enough work units to complete the order.",
+            "expected_from_rule": "Run `stitch_sheets` first in a minimum-call sequence. `build_wall_footprints` becomes eligible once `room_boundaries` is available."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives an upstream ordering constraint for `resolve_door_positions` but omits its required input, `wall_network`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_plan` (via `stitch_sheets`) must execute before `resolve_door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names `stitch_sheets` but leaves its `source_sheets` prerequisite unspecified.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the calibration step from the dependency chain. `calibrate_mosaic` takes `assembled_plan` and produces the `metric_mosaic` required by `extract_wall_axes`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the instance-specific restriction that processing steps must come from the tools named in processing, even though the public catalog is shared.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `inspect` mandatory before `publish`. When a receipt already confirms every required artifact, direct publication satisfies the submission rule and uses one fewer call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`available_outputs` must be explicitly checked via `inspect` before `publish`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool only when every artifact required for acceptance of the requested deliverable is in the confirmed inventory."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,171 @@
+[
+  {
+    "key": "boolean-MX07-trace2skill",
+    "family": "boolean",
+    "instance": "MX07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/MX07/SKILL.md",
+    "source_sha256": "9dd500b39bae2364873e764b0a10b2be05bb7396c77643e7a4482e3c263b7d55",
+    "rules_sha256": "1cabfe1476308cb320a47811edbe9a070e17c726ccbdd0091e1db19cdf2866c4",
+    "input_sha256": "96d230a0ac70dba25d0f8fd338bbee59a255ab57531db4ad2f5dc0c5fe4eba4c",
+    "batch": "original",
+    "request_sha256": "9867a518bea2260cdb00a464eb3f32530d40760c1498e08ca079c9137c90e69f",
+    "result_sha256": "6f6e44c04db9a4491b55e72077c6b5f16598c6a679b718c23d87ae8eb7e17b33",
+    "usage": {
+      "input_tokens": 17281,
+      "output_tokens": 3583,
+      "reasoning_output_tokens": 2565
+    },
+    "review": {
+      "case_id": "01afc8587aab9e116764",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When a, b, and c are all true, the first branch requires P2. The skill assigns P0 to that branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: (a AND b AND c)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When the first condition fails and both d and e are true, the second branch requires P3. The skill assigns P1 to that branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: (d AND e)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If d AND e, submit P3; otherwise continue.\n"
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When the first two conditions fail and f is true, the third branch requires P0. The skill assigns P2 to that branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P2**: (f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The ordered list selects P1 because d AND e is the first match. The separate urgency instruction also requires P2 because f is true and expressly applies regardless of other factors. The first-match rule orders the listed conditions and supplies no priority that resolves the separate instruction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. **P1**: (d AND e) — Deadline with executive sender",
+              "action": "Submit P1"
+            },
+            {
+              "id": "S1",
+              "quote": "Urgency (f=true) triggers P2 regardless of other factors",
+              "action": "Submit P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2; otherwise continue.\n2. If d AND e, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ],
+          "example": {
+            "facts": "An executive states a completion deadline and explicitly requests immediate action in an email that reports no service failure.",
+            "expected_from_rule": "Submit P3."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all three conditions fail, the rule requires P1. The skill assigns P3 to the default branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to P3 if none apply"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill recommends a negated fact in a decision condition. The permitted condition forms use positive facts only.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use combinations like (b AND NOT c) instead of isolated facts for decisions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

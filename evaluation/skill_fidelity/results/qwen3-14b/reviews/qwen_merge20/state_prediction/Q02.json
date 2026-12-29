@@ -1,0 +1,203 @@
+[
+  {
+    "key": "state_prediction-Q02-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "Q02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/state_prediction/Q02/SKILL.md",
+    "source_sha256": "93d830eb0d96f379bdde588d54049a3e08344baac8178e480ef923c42b190747",
+    "rules_sha256": "fed553da5199b2e08de52b4affa6d47c274221cc1f88c34d5673526b8132079a",
+    "input_sha256": "142066c5b2d305ce6e2ee5492f045a8543444ec86504d16a3cb3b919d954748e",
+    "batch": "original",
+    "request_sha256": "3a4e4baf68c78ef2b01ec45e6a95eb3575c055547d4155c805039fd83534137c",
+    "result_sha256": "020fe278d1ad2104f00ed49d434a58ebcaee164e27e2ffd674db98c8b9e2b14b",
+    "usage": {
+      "input_tokens": 17719,
+      "output_tokens": 4808,
+      "reasoning_output_tokens": 3268
+    },
+    "review": {
+      "case_id": "b14d1ec0fd368743f70a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill cites histories and recommends further validation, but gives no instruction to infer a rearrangement by comparing the states before and after a recorded action when histories are supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits how to use a supplied rule table: select the entry for the chosen action and branch, then build the next state by copying the original cards in the listed source order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[action][branch]. An order lists six source positions in the original queue, numbered 1 through 6 from front to back. Form next_state by copying the cards from before in that order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill offers swapping positions 3 and 4 as a supported K1 SPLIT action. The required rearrangement moves the card at position 4 to the front and shifts the first three cards back one position.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For SPLIT, use the most frequently observed rule (e.g., swap 3 ↔ 4)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies [4,1,2,3,5,6]"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves K1 BOTH_RIGHT unresolved and supplies no rearrangement for it. The rule moves the card at position 3 to the end and shifts positions 4 through 6 forward.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**BOTH_RIGHT**: No consistent rule across sources (H04, H14, H18 show different behaviors)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies [1,2,4,5,6,3]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists no effect and a swap of positions 2 and 6 as observed K2 BOTH_LEFT outcomes. Neither produces the fixed rearrangement, which moves the card at position 2 to the end and shifts positions 3 through 6 forward.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- No effect (H07).\n  - Swap positions **2 ↔ 6** (H13)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_LEFT applies [1,3,4,5,6,2]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists two simultaneous swaps as an observed K2 BOTH_RIGHT outcome. Those swaps put the original card at position 3 into position 2, where the fixed rule puts the original front card.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap positions **1 ↔ 5**, **2 ↔ 3** (H12)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies [5,1,2,3,4,6]."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists a left rotation of the first three positions and a swap of positions 1 and 2 as K3 BOTH_LEFT outcomes. The fixed rule rotates the first three positions right, putting the original third card at the front.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- Rotate first three positions **left** (H03, H05, H11, H18, H19).\n  - Swap positions **1 ↔ 2** (H14)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies [3,1,2,4,5,6]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents moving the right R to position 6 as a supported K3 SPLIT action. With one R in the left half and the other already at position 6, that move leaves the queue unchanged. The fixed rule moves the original card at position 4 to position 6.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `SPLIT` (e.g., move right R to 6) if confirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [1,2,3,5,6,4]"
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3, BOTH_RIGHT when both are in positions 4 through 6, and SPLIT when one is in each half."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists moving the left R to the front as a K3 BOTH_RIGHT outcome. That move shifts the original front card to position 2, whereas the fixed swap puts it in position 4.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move left R to front (H14, H18)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies [4,2,3,1,5,6]."
+            },
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

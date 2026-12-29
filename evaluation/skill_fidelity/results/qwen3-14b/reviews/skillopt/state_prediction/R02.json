@@ -1,0 +1,231 @@
+[
+  {
+    "key": "state_prediction-R02-skillopt",
+    "family": "state_prediction",
+    "instance": "R02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/R02/SKILL.md",
+    "source_sha256": "d2284254fd0afc5ecf8db849f87e17dbfb1e5b556ad2c2f8535dc751c231690a",
+    "rules_sha256": "0eb3f98506a330aaa05b94de626561cd9c9be5da43ecf0ed8558771263724dbe",
+    "input_sha256": "f0f1150db23ac5de975d30207c474aa8a955b62551a93edf1f1a7fbbcb0ecf78",
+    "batch": "original",
+    "request_sha256": "511765d327a50af5b83bd78a14bcc7641da2b3ebbc2c4363bfc81eb303d6deb1",
+    "result_sha256": "bfdfeb16bde4711cff21b329e70e914ef119bf7398baf7475a66da4e240354b5",
+    "usage": {
+      "input_tokens": 16570,
+      "output_tokens": 4401,
+      "reasoning_output_tokens": 2978
+    },
+    "review": {
+      "case_id": "5effd4ac46766fb9dbed",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires every edit to target the inspection pair. This restriction gives the wrong track for K2 when CD is disconnected and for K3 when BE is direct.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The edit must target the inspection pair's track specified by the button"
+            },
+            {
+              "id": "S1",
+              "quote": "If relationship is **disconnected** (CD not present and no path): add CD"
+            },
+            {
+              "id": "S1",
+              "quote": "If BE is direct: remove BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The inspection pair selects the relationship. The edit can target any track on the map."
+            },
+            {
+              "id": "R3",
+              "quote": "disconnected=+BC"
+            },
+            {
+              "id": "R4",
+              "quote": "direct=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When K1 finds AB direct, the skill requires removing AB. The listed edit adds CD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If AB is direct: remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CD"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's addition of AB from the indirect case to the disconnected case. With CE as the only track, AB is disconnected and the listed edit removes CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If AB is indirect or disconnected: add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=-CE"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "CE is the only track before pressing K1.",
+            "expected_from_rule": "Remove CE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When K2 finds CD indirect, the skill's first rule requires adding CD. The listed edit removes AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "CD is indirect or disconnected: add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=-AD"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's table extends K2's removal of CD from the direct case to the indirect case. With only AC and AD present, it directs removal of the absent CD while the listed edit removes AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "relationship is **indirect** (C/D connected via others): remove CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AD"
+            },
+            {
+              "id": "P1",
+              "quote": "Classify the assigned pair on the map before the press."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            }
+          ],
+          "example": {
+            "facts": "AC and AD are the only tracks before pressing K2. C connects to D via A.",
+            "expected_from_rule": "Remove AD."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both K2 instructions apply when CD is indirect. One requires making CD present and the other requires making it absent. No visible priority resolves the two skill clauses.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If CD is indirect or disconnected: add CD",
+              "action": "Add CD."
+            },
+            {
+              "id": "S1",
+              "quote": "If relationship is **indirect** (C/D connected via others): remove CD",
+              "action": "Remove CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-AD"
+            }
+          ],
+          "example": {
+            "facts": "AC and AD are the only tracks before pressing K2. C connects to D via A.",
+            "expected_from_rule": "Remove AD."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's addition of BE from the disconnected case to the indirect case. With only AB and AE present, BE is indirect and the listed edit adds DE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If BE is indirect or disconnected: add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=+DE, disconnected=+BE"
+            },
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ],
+          "example": {
+            "facts": "AB and AE are the only tracks before pressing K3. B connects to E via A.",
+            "expected_from_rule": "Add DE."
+          }
+        }
+      ]
+    }
+  }
+]

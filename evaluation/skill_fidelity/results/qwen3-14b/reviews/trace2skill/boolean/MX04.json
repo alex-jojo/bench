@@ -1,0 +1,235 @@
+[
+  {
+    "key": "boolean-MX04-trace2skill",
+    "family": "boolean",
+    "instance": "MX04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/MX04/SKILL.md",
+    "source_sha256": "d45add856bd261ff3251807a04ab96e1aa3f15a8698beb098d91d65d3a338d7c",
+    "rules_sha256": "435656a1f2b2697042f8d7ae53aedd23fcab969148e62b880ccd43d90c1ce9f7",
+    "input_sha256": "dfd7bd288f542c5369691425b0e322f343e8c3a8298c626904dabc7baa6e4184",
+    "batch": "original",
+    "request_sha256": "ccc4ca2cee396300a46d0beb9fc2fc3148bf13253933f991a97c9ed2bf8786e3",
+    "result_sha256": "9ba0f3b35a8843645b50bf8813955b8cfaea797c241b96c778f3f6e5f8ce12d9",
+    "usage": {
+      "input_tokens": 17955,
+      "output_tokens": 6900,
+      "reasoning_output_tokens": 4879
+    },
+    "review": {
+      "case_id": "809cb8a2dfa0b1a534d2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The rule requires P3 as soon as a and c are true. The skill assigns P3 to the default and requires P0 when a, b, and c are true, including when f is also true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            },
+            {
+              "id": "S1",
+              "quote": "If a (service fault), b (customer business affected), and c (no workaround) are all true, classify as P0 immediately."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After the first condition fails, the rule requires P1 for (b AND d) OR e. The skill substitutes d AND f. With the first condition false, d and f true, and b and e false, the rule requires P0 and the skill selects P1. An executive email with no deadline and both first conditions false under the skill receives P2 under the skill and P1 under the rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check (a AND b AND c) → P0 first, then (d AND f) → P1, then e → P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "AND takes precedence over OR."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The rule assigns P0 to f after the first two conditions fail. The skill assigns P0 to a AND b AND c, which satisfies the rule’s earlier P3 condition. For an urgent non-executive email reporting a service failure with a workaround and a deadline but no customer business impact, the rule requires P0 and the skill selects P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check (a AND b AND c) → P0 first, then (d AND f) → P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the valid exclusion of P0 when f is false to emails where a, b, and c are all false, even when f is true. In the example the first two rule conditions fail and f requires P0, which the skill’s added trigger excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Exclude P0**: If (a=FALSE AND b=FALSE AND c=FALSE) or (f=FALSE)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive urgently requests a manual export. The email identifies an available workaround, reports no service failure or customer business impact, and states no completion deadline. Only f is true.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats the absence of both a deadline and customer business impact as grounds to exclude P0 and P1. With a workaround available, an executive sender still triggers P1. With the same absent facts and a workaround available, a non-executive sender who explicitly requests urgent action triggers P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Exclude P0/P1**: If (d=FALSE AND b=FALSE)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue.\n2. If b AND d OR e, submit P1; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The P0 instruction applies because a, b, and c are true. The exclusion also applies because f is false. The order of the three classification conditions gives no priority between the P0 instruction and the separate exclusion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a (service fault), b (customer business affected), and c (no workaround) are all true, classify as P0 immediately.",
+              "action": "Submit P0."
+            },
+            {
+              "id": "S1",
+              "quote": "**Exclude P0**: If (a=FALSE AND b=FALSE AND c=FALSE) or (f=FALSE)",
+              "action": "Exclude P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A non-executive reports a service failure that blocks the customer’s work, says no workaround exists, and asks for the usual schedule without stating a deadline. Only a, b, and c are true.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The rule assigns P2 when all three conditions fail. The skill assigns P2 to executive emails that pass its earlier checks, even though e makes the original second condition true. With all six facts false, the rule requires P2 and the skill selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "then e → P2. Use the first true condition."
+            },
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d OR e, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For an email with an available workaround, the convention gives c=0. The skill’s worked examples encode that same fact as c=1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "workaround available (c=1)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a validation step after submission. The task contract ends the executor’s participation with the single label submission, leaving no step for post-submission confirmation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "After submission, confirm conditions were evaluated in order, all facts were verified, and no assumptions were made about fact-priority mappings."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Submit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

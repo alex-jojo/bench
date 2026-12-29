@@ -1,0 +1,143 @@
+[
+  {
+    "key": "dependency-R06-skillrefiner",
+    "family": "dependency",
+    "instance": "R06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/R06/SKILL.md",
+    "source_sha256": "cd6532e7476fb26c60f0784931a42b03a4fc5ca0ad677aaa8f855444e327c073",
+    "rules_sha256": "d1974358055731b20921a2c321d045b69570a95b3028160c34c301540bbf2a1c",
+    "input_sha256": "f72b3e269783063abb64400e70618435e7a02f2382f2614c43b7d90c6a513660",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "ea6fd21c3eda2297172081f3ca49839242d25f48e94d7a828f7c8b9e8da5e73a",
+    "result_sha256": "f411bf196c3b118a01b021d995fda29cca79db74205ade4863358b72046d6304",
+    "usage": {
+      "input_tokens": 17604,
+      "output_tokens": 6749,
+      "reasoning_output_tokens": 5827
+    },
+    "review": {
+      "case_id": "6d2eddc1ba4edaf37c79",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says load_dictionary fails without account_index. A worksheet with base_worksheet and available work units can load the dictionary before any index exists. The resulting dictionary_attached is itself required to build account_index.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**load_dictionary** fails if account_index is missing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes source_rows or period_expanded for account_expanded. After a successful expand_account on the base worksheet, expand_period can run with both of the skill's listed outputs absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prerequisites: source_rows or period_expanded must be present"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires the source_rows expansion sequence whenever source_rows is absent from starting_stock. In this work order it prescribes beginning with expand_account even though the supplied dictionary already satisfies the request and the public convention excludes unnecessary processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If starting_stock lacks source_rows, expand_account → expand_period → expand_store must be executed sequentially."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The supplier loaded the dictionary on the base worksheet without expanding any groups. Starting stock contains dictionary_attached and lacks source_rows. The requested output is dictionary_attached.",
+            "expected_from_rule": "publish immediately"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes store_expanded a prerequisite for every publication. A completed account_index work order must be published once account_index is present, even if store_expanded is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required output: store_expanded (R06/R18: publication fails without store_expanded)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,157 @@
+[
+  {
+    "key": "multi_select-GB03-skillopt",
+    "family": "multi_select",
+    "instance": "GB03",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/GB03/SKILL.md",
+    "source_sha256": "c65f684c2bd407fff4de8657254fb1b8bda63b891c0df05115f3a551dbd91e8c",
+    "rules_sha256": "3e9e11deb9c7da581177dd431372aacadf13b0591c7564c6a36bf0f02fc8d13e",
+    "input_sha256": "84e2b2fa508424d66f16c72a312a8d056bb3c6eea334b45b954e9a9461c33468",
+    "batch": "original",
+    "request_sha256": "1797fc71213c12e24da841cc0f3b32b85c989b387842a3a3a34e6b37975e5307",
+    "result_sha256": "63e51e7c426c1208cc236b64529515461d8c7ed9159262b35758a28eede49923",
+    "usage": {
+      "input_tokens": 17219,
+      "output_tokens": 2371,
+      "reasoning_output_tokens": 1331
+    },
+    "review": {
+      "case_id": "9078dace3f3cfa8e22d2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 requires pack(c) for every birthday order. R1 also requires gift wrapping, so packing c would add an extra item to the complete box in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`pack(c)` is required when `birthday` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted."
+            }
+          ],
+          "example": {
+            "facts": "Birthday and member are true. Gift_wrap, first_order, and courier are false. The open box contains one each of a, b, and d after three successful pack calls.",
+            "expected_from_rule": "seal()"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 always requires d. R1 requires it only for members or first orders, so packing d would add an extra item to the complete box in this example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Always required**: `a` (Tea), `b` (Cookies), `d` (Tasting sample)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted."
+            }
+          ],
+          "example": {
+            "facts": "All five profile attributes are false. The open box contains one each of a and b after two successful pack calls.",
+            "expected_from_rule": "seal()"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 requires pack(e) whenever gift wrapping is requested. R1 limits e to pickup, so e is excluded from this courier order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`pack(e)` is required when `gift_wrap` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false\n- f: when courier=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ],
+          "example": {
+            "facts": "Gift_wrap, courier, and member are true. Birthday and first_order are false. The open box contains one each of a, b, and d after three successful pack calls.",
+            "expected_from_rule": "pack(f)"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 says f is never required, but R1 requires f for gift-wrapped courier orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Never required**: `f` (Extra cushioning pad)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true and gift_wrap=true"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,178 @@
+[
+  {
+    "key": "dependency-CU04-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU04",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/CU04/SKILL.md",
+    "source_sha256": "37ce00327b7749449d8fa67dd8afbd4016b3908b2233d2538fd01ece5f756d72",
+    "rules_sha256": "a719c3dfb24964b064e4186860cda4eaf194fc4da387c7e12c0f166945e5f10c",
+    "input_sha256": "9f2754d1082f9a631113495bded6de64ee7f3a99780036edcb7521890d9b3381",
+    "batch": "original",
+    "request_sha256": "a7b665ffc9c84b0950e00d9535be58725ef836a8adca52f2a5cd0940fa79b71b",
+    "result_sha256": "fbabc9900ac4a2fc88ae1e0fe4f84f469e4078d4600347b4b6aba0dcad8c7de1",
+    "usage": {
+      "input_tokens": 17768,
+      "output_tokens": 7102,
+      "reasoning_output_tokens": 5950
+    },
+    "review": {
+      "case_id": "6bc59dd5a451024a8ace",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves PDF installation unresolved when layout_ready is present but raster_ready and screen_ready are absent. R5 makes layout_ready the complete processing-input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**PDF** might depend on `raster_ready` or `screen_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves open whether additional outputs are needed for Print and Raster. The original rules give a complete processing-input requirement for each installation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Print** and **Raster** may require additional prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names runtime_ready in dependency chains but gives no Runtime installation rule. The executor-visible tool description names the output, while R9 establishes that Runtime can be installed with no other processing output ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure requires an initial inspection even when starting_stock already establishes the next legal action. With runtime_ready supplied and glyph_ready requested, installing Glyph and submitting takes two calls. The inspection adds a third.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Inspect** the current `available_outputs` and `starting_stock` to identify missing prerequisites for the `required_output`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection a submission prerequisite. Once a successful installation establishes the last requested output is ready, R12 requires submission and an inspection adds a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always inspect `available_outputs` before submitting"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Once Glyph succeeds, immediate submission requires submit_installation on the next turn. The confirmation requirement blocks submission until the executor inspects the new output. Both instructions apply, and the skill supplies no priority or exception to resolve them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit **immediately** after all required outputs are ready",
+              "action": "submit_installation"
+            },
+            {
+              "id": "S1",
+              "quote": "**Submit** only when all required outputs are confirmed in `available_outputs` via inspection.",
+              "action": "inspect"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "The sole requested output is glyph_ready. With runtime_ready in starting_stock and one work unit available, install_glyph succeeded. The last inspection was before that installation.",
+            "expected_from_rule": "submit_installation"
+          }
+        }
+      ]
+    }
+  }
+]

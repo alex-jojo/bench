@@ -1,0 +1,209 @@
+[
+  {
+    "key": "multi_select-MR04-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR04",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/MR04/SKILL.md",
+    "source_sha256": "4ff4df939933f6dd0d2566761643944254dded695faffbbbf2226e21c5236334",
+    "rules_sha256": "c2d9d884413da5d207de5c04f656c0ea212c25016a12e516ca832e759e03b452",
+    "input_sha256": "f99176e097f8c53835aa12376c7be3999ab99bc4794b616b4ad16c86ddf4442d",
+    "batch": "original",
+    "request_sha256": "2f2adab3bf89d4f761b42008d889882f8e4eae20ae7a74b6ed4ba98b2d63087f",
+    "result_sha256": "41773526239b74d0940239e2014c8d13902cc887ec26bf91b6545a4a48c37a96",
+    "usage": {
+      "input_tokens": 17072,
+      "output_tokens": 2661,
+      "reasoning_output_tokens": 1395
+    },
+    "review": {
+      "case_id": "5b20fd49e3ef58812b18",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs b to be OFF when training, large_meeting, breakout_groups, and remote_attendees are all false. That profile is feasible, and the policy requires b ON for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "OFF if NOT (training OR large_meeting OR breakout_groups OR remote_attendees)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional OFF instruction for c extends to bookings with both presentation and remote_attendees true, where the policy requires c ON.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true and remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "presentation=true and remote_attendees=true. The other three attributes are false.",
+            "expected_from_rule": "c must be ON when the room is ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both c instructions apply when presentation and remote_attendees are true. They require opposite final states, and no executor-visible priority resolves them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if presentation and remote_attendees.",
+              "action": "Enable c."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave c off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true and remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "presentation=true and remote_attendees=true. The other three attributes are false.",
+            "expected_from_rule": "c must be ON when the room is ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the remote_attendees restriction on skipping d. It prescribes skipping d whenever training is false, including when remote_attendees is true and the policy requires d ON.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When training: false, Skip d"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "remote_attendees=true. The other four attributes, including training, are false.",
+            "expected_from_rule": "d must be ON when the room is ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The unconditional OFF instruction for e extends to bookings with large_meeting=true, where the policy requires e ON.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "large_meeting=true. The other four attributes are false.",
+            "expected_from_rule": "e must be ON when the room is ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both e instructions apply when large_meeting is true. They require opposite final states, and no executor-visible priority resolves them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if large_meeting.",
+              "action": "Enable e."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave e off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "large_meeting=true. The other four attributes are false.",
+            "expected_from_rule": "e must be ON when the room is ready."
+          }
+        }
+      ]
+    }
+  }
+]

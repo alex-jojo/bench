@@ -1,0 +1,207 @@
+[
+  {
+    "key": "state_prediction-P11-skillopt",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/P11/SKILL.md",
+    "source_sha256": "3f863a7a8b65ef70b7b17ce470ef5fd981cd38445ca6b4e661ab0b77be94592d",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "66f1a31f65f7e341f7a640783e6e99053c5a922fa195be9fafd91f62249117a2",
+    "batch": "original",
+    "request_sha256": "2b1207856bd262c4e87fa0b5598db75fd0213621cde6c079136825f8225dc3dc",
+    "result_sha256": "76198dedec0fd0680c87fb5e2cf6f0114021cee6b5078c65272f526599bb4145",
+    "usage": {
+      "input_tokens": 16806,
+      "output_tokens": 5909,
+      "reasoning_output_tokens": 4277
+    },
+    "review": {
+      "case_id": "4123845fcce2abb33527",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends g2 neighbor updates to the left or right and claims position-dependent stencil exceptions. The self stencil excludes every neighbor. When E and D are both 0, both of the skill's left-neighbor instructions set D to 1 after a click on E.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked = 0: Flip self and left neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "When clicked = 1: Flip self and right neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "Exceptions exist for position-dependent stencils"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g2\",\"E\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E=0 and its left neighbor D=0. Their g2 self flips allow the two values to be set independently before the click.",
+            "expected_from_rule": "Set E to 1 and keep every other cell unchanged, including D at 0."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill supplies one universal lookup in place of the glyph-specific tables. At (1, 0), it gives 1 while the g2 and g1 tables give 0. At (1, 1), it gives 0 while the g3 table gives 1. The g3 instruction to flip the right neighbor also gives 0 in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For all glyphs, neighbor updates depend on (clicked, neighbor) values:\n  - (0, 0) → 1\n  - (0, 1) → 1\n  - (1, 0) → 1\n  - (1, 1) → 0"
+            },
+            {
+              "id": "S1",
+              "quote": "When clicked = 1: Flip self and right neighbor (if exists). Use `neighbor_table_00_01_10_11` for (1, neighbor) to update right neighbor (e.g., B in H13 step 1)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R2",
+              "quote": "neighbor_table_00_01_10_11=[0, 1, 0, 1]"
+            },
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[0, 0, 1, 1]"
+            },
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both g2 instructions apply when E is 0 and its left neighbor D is 1. Flipping D sets it to 0, while the lookup entry for (0, 1) sets it to 1. Both instructions are specific to g2, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked = 0: Flip self and left neighbor (if exists).",
+              "action": "Set D to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `neighbor_table_00_01_10_11` for (0, neighbor) to update left neighbor.",
+              "action": "Set D to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Flip means 0 becomes 1 and 1 becomes 0."
+            },
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g2\",\"E\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click E when E=0 and its left neighbor D=1. Their g2 self flips allow the two values to be set independently before the click.",
+            "expected_from_rule": "Set E to 1 and keep every other cell unchanged, including D at 1."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g3 self-only instruction for a clicked value of 0 leaves the right neighbor unchanged. The right stencil and the first two table entries require setting that neighbor to 0 whenever it exists, including when its original value is 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked = 0: Flip self only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For both clicked values, the skill leaves the g1 stencil unspecified. Its step-specific examples supply no general instruction to update the cell directly below a g1 button whenever that cell is in bounds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "for (0, neighbor) to update unspecified neighbors"
+            },
+            {
+              "id": "S1",
+              "quote": "for (1, neighbor) to update unspecified neighbors"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The stencil names the affected neighbors."
+            },
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

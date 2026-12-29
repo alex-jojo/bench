@@ -1,0 +1,128 @@
+[
+  {
+    "key": "multi_select-PR12-skillopt",
+    "family": "multi_select",
+    "instance": "PR12",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/PR12/SKILL.md",
+    "source_sha256": "4c8a0ff85dff4df79064f041157983785e2785230aa637a1f9fb2223838fca56",
+    "rules_sha256": "913305c92690edccfab340c058044b887229d27a10aeae83fe128b4dc36222f6",
+    "input_sha256": "6c46a65a7404a0119b37269d47f04a85924d404ba67386a7572052d30b11cdda",
+    "batch": "continuation",
+    "request_sha256": "d94f7048fd584135444ab35495e1f640ec66e3ee606d2b862c893f8166c54cce",
+    "result_sha256": "33d7e747eb1455d1fb4d68b0a89d0a06fba8c5ca8ac73b947956c26dd973c1a9",
+    "usage": {
+      "input_tokens": 17752,
+      "output_tokens": 3198,
+      "reasoning_output_tokens": 2377
+    },
+    "review": {
+      "case_id": "853c2dabf531c654a621",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes no data access for domestic settlement. It excludes domestic direct settlements with anonymous or personal data access and includes overseas direct settlements with no data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**C**: `settlement_channel == 'direct'` **and** `data_access == 'none'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes personal data access for domestic settlement. It excludes domestic platform settlements with no or anonymous data access and includes overseas platform settlements with personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**D**: `settlement_channel == 'platform'` **and** `data_access == 'personal'`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits when evidence IDs are issued, their reuse on repeated inspections, and their potential variation with inspection order. The task convention supplies the requirement to report the observed IDs from the current episode.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats any zero reward as confirmation of inapplicability. That inference applies only to the first valid inspection for the correct application. A repeat inspection of A also earns zero, while A remains applicable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Reward=0 confirms inapplicability"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            },
+            {
+              "id": "R1",
+              "quote": "A: always"
+            }
+          ],
+          "example": {
+            "facts": "In a historical episode, A was successfully inspected for the correct application, then inspected again in the same episode. The repeat earned reward 0.",
+            "expected_from_rule": "Keep A applicable and disregard the repeat reward when determining applicability."
+          }
+        }
+      ]
+    }
+  }
+]

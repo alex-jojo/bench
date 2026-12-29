@@ -1,0 +1,308 @@
+[
+  {
+    "key": "dependency-FP01-trace2skill",
+    "family": "dependency",
+    "instance": "FP01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/FP01/SKILL.md",
+    "source_sha256": "3ebc5de11ddcd052229830d2522081eb75d83a42ba28750566bfae1e8da3ebeb",
+    "rules_sha256": "7d52aa7ab21d6206162abdb03bc1cc79c51faa6ecb24a72bf947a8f2364a3cf1",
+    "input_sha256": "1fe46c4663ad5fb3e3ce8bbae3adc022ff91314b5261973e69dd586105d42fef",
+    "batch": "floor_plan_replacement",
+    "request_sha256": "87748d22b9f84a17d53349c88cb2e12d2b4c6fd3f85f67ac91a4811bbfb25a7f",
+    "result_sha256": "e5c4ebbf49eda43345e1ac8fc877a520b5a2810fe561c75340602d020cd996dc",
+    "usage": {
+      "input_tokens": 17833,
+      "output_tokens": 6097,
+      "reasoning_output_tokens": 3813
+    },
+    "review": {
+      "case_id": "ff89fe64d6e67feebc8f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The door integration sequence makes cut_openings a prerequisite for trace_rooms. With wall_network available, trace_rooms can run before any door processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` → `cut_openings` → `trace_rooms`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies the wall_network producer but leaves out wall_network as a required input to both build_wall_footprints and resolve_door_positions.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The structural sequence places extrude_walls before resolve_door_positions as a dependency. A door_positions order with wall_network available can resolve the doors directly.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The calibration guidance checks for existing metric outputs but omits the source_sheets input required by both fragment calibration tools.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The fragment calibration sequence prescribes east before west when both fragments need calibration. Both tools depend on source_sheets, so either order is legal and uses the same number of calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Calibrate fragments only if missing: `calibrate_east_sheet` → `calibrate_west_sheet`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The first-step instruction prescribes stitch_sheets even when neither metric output is available. Stitching is needed for this order, but attempting it before both calibrations violates its input requirements.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute `stitch_sheets` first to combine east/west fragments into an assembled plan."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with only source_sheets and enough work units to complete the order.",
+            "expected_from_rule": "Start with either calibrate_east_sheet or calibrate_west_sheet."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the start of the same order, the stock instruction prohibits redundant stitching because assembled_plan is available, while the first-step instruction requires stitching. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Avoid redundant operations like extrude_walls or stitch_sheets if their outputs are already available.",
+              "action": "Skip stitch_sheets."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute `stitch_sheets` first to combine east/west fragments into an assembled plan.",
+              "action": "Run stitch_sheets as the first processing step."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            },
+            {
+              "id": "R9",
+              "quote": "On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with source_sheets, west_metric, east_metric, and assembled_plan from prior preparation. Wall axes and later outputs are missing, and sufficient work units remain.",
+            "expected_from_rule": "Start with extract_wall_axes."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the instance processing allowlist. Its direction to follow the public interface leaves out the distinction between tools in the shared catalog and tools named in this instance's processing rules.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The shared publication checklist imposes both structural outputs on every deliverable. The door_positions order requires only door_positions, and each single-output structural order requires only its own output. The two structural outputs are jointly required for complete_model.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Before `publish`:\n1. Confirm availability of: `walls_with_openings`, `floor_slabs`, `room_boundaries`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes zero remaining work units a publication prerequisite. An order with its required outputs confirmed can publish with work units left.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Before `publish`:\n1. Confirm availability of: `walls_with_openings`, `floor_slabs`, `room_boundaries`\n2. Verify zero remaining work units"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool only when every artifact required for acceptance of the requested deliverable is in the confirmed inventory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspect calls to validate processing inputs and confirm readiness to publish even when the current inventory is already confirmed. Those calls violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the inspect tool to validate required inputs before committing calls."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm all required outputs are present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

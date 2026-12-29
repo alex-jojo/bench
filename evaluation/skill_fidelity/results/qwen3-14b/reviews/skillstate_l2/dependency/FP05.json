@@ -1,0 +1,132 @@
+[
+  {
+    "key": "dependency-FP05-skillstate_l2",
+    "family": "dependency",
+    "instance": "FP05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/FP05/SKILL.md",
+    "source_sha256": "58178569b2e5440acb3476770b3369bcbbdc1d20ec78927860eec3ecf1e8567e",
+    "rules_sha256": "66434aace9ba3cb3b6370b0bf7240e679255fd7f0731797bed908ab38251999c",
+    "input_sha256": "e2e33ee7962dec292078f39bfb4cc0ad98927afab48376d5306854f34bc76666",
+    "batch": "original",
+    "request_sha256": "1da2021ba5a4a7782d69b4d67dd8a5fbbc539ecea71bef30ec1d26cc4c35b227",
+    "result_sha256": "1485a40af8b13747fd526744ab8e4583ea4ebd32f842a553b284969b1faf7337",
+    "usage": {
+      "input_tokens": 18833,
+      "output_tokens": 5112,
+      "reasoning_output_tokens": 4160
+    },
+    "review": {
+      "case_id": "c3812259d7b68ded8690",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives publication outcomes under cut_openings but omits the processing rule that cut_openings requires wall_solids and door_positions and produces walls_with_openings.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The trace_rooms clause says the action adds room_boundaries immediately after welding in this floor_slabs order. R6 requires wall_footprints, which have yet to be built. Processing with that input missing voids the order under P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output IN ['floor_slabs','complete_model'] AND available_outputs INCLUDES 'assembled_plan' AND available_outputs INCLUDES 'wall_axes' AND available_outputs INCLUDES 'wall_network', add 'room_boundaries' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A floor_slabs order starts with split_axes and its upstream outputs, including assembled_plan and wall_axes. It has just run weld_endpoints successfully, still has enough resources to finish, and has yet to build wall_footprints.",
+            "expected_from_rule": "Use build_wall_footprints as the next call in the minimum-call sequence."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The sole calibrate_west_sheet branch covers inventories that already contain east_metric. The skill set leaves the legal west-first branch unsupported when source_sheets is available and neither sheet has been calibrated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains east_metric and source_sheets, add west_metric to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The two inventory-membership clauses predict rejection when the complete_model label is absent. R17 permits publication once floor_slabs and walls_with_openings are present, with no separate complete_model inventory entry required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output is not present in available_outputs, Publish operation fails with publication_rejected."
+            },
+            {
+              "id": "S1",
+              "quote": "When required_output is absent from available_outputs, publish fails with publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

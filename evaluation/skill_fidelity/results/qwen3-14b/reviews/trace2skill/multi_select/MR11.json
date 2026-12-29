@@ -1,0 +1,137 @@
+[
+  {
+    "key": "multi_select-MR11-trace2skill",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/MR11/SKILL.md",
+    "source_sha256": "c7f1adf40e5b178ea46fae8c022f7e876157a8494f4c3467af267a13e6ddc807",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "5813dd8db406febdc6b728ae1f29eba562667fd86bc9a521c7e0dc5809f64fff",
+    "batch": "original",
+    "request_sha256": "b4923d5488ad610d2d9649c836b5f7deda00e96b65b8c420c34687c0b3360c51",
+    "result_sha256": "4fba15588a75baa20e01a6367ce96f19f11ce8a2cb519625ab83f520804c658a",
+    "usage": {
+      "input_tokens": 17416,
+      "output_tokens": 2356,
+      "reasoning_output_tokens": 1501
+    },
+    "review": {
+      "case_id": "471b9f5b59e4d614d1be",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to enable the projector when a presentation is planned and everyone will attend in person. The original rule requires the projector for every presentation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Enable Projector (c) and Video conferencing terminal (d) when presentation=true and remote_attendees=true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to enable the video conferencing terminal when someone will join remotely and no presentation is planned. The original rule requires the terminal whenever anyone joins remotely.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check if presentation=true and remote_attendees=true: if both true, enable c (Projector) and d (Video conferencing terminal)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes training a prerequisite for lectern amplification. The original rule requires it for a large regular meeting whose attendees stay together.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Lectern amplification (e) requires both training=true and large_meeting=true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires lectern amplification for a large training session even when attendees split into breakout groups. The original rule requires breakout_groups=false, and the task contract excludes extra devices.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| training=true + large_meeting=true     | e                  |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off. Enable one device at a time."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices. Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "training=true, large_meeting=true, breakout_groups=true, presentation=false, and remote_attendees=false. Devices a, b, and f have each been enabled once and the room is still open.",
+            "expected_from_rule": "Leave e off and call ready() with exactly a, b, and f on."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,181 @@
+[
+  {
+    "key": "multi_select-PR12-trace2skill",
+    "family": "multi_select",
+    "instance": "PR12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/PR12/SKILL.md",
+    "source_sha256": "6538eedf2116cf72b46d542aff7f07c775ad370674bbd84277b72a6aebe1919d",
+    "rules_sha256": "913305c92690edccfab340c058044b887229d27a10aeae83fe128b4dc36222f6",
+    "input_sha256": "07fc2fef7cf384d9d0b0c48df43f54dd78764624531f85c5f6d37e934fd09256",
+    "batch": "original",
+    "request_sha256": "74d09a9bc856f79a6143b6c2ae223bba0ceda4f308f63a37401ab48a1061b665",
+    "result_sha256": "5c185b727b13981ce324fed205ab7ef0fb3abb00569c5cbde44c9582f744dc24",
+    "usage": {
+      "input_tokens": 19250,
+      "output_tokens": 3870,
+      "reasoning_output_tokens": 2767
+    },
+    "review": {
+      "case_id": "385c620bd3c2b7508730",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes B's applicability depend on whether the entity IDs match. B is required for every application, including when the IDs differ.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Unresolved – depends on entity ID match"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the domestic settlement requirement and directs the executor to treat C as applicable for overseas direct settlement. Including C would add an inapplicable check to the report.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel=direct`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The application's settlement_region is overseas and its settlement_channel is direct.",
+            "expected_from_rule": "Omit C from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the domestic settlement requirement and directs the executor to treat D as applicable for overseas platform settlement. Including D would add an inapplicable check to the report.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel=platform`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The application's settlement_region is overseas and its settlement_channel is platform.",
+            "expected_from_rule": "Omit D from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a trigger for E when data access is personal and omits the separate required branch for anonymous data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `data_access=personal`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the premium tier requirement for F. Its stated exception does not apply to an onsite standard-tier supplier with anonymous data access, so the skill directs the executor to treat F as applicable and include it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `onsite_service=true` (excluded when `data_access=none`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The application has onsite_service=true, supplier_tier=standard, and data_access=anonymous.",
+            "expected_from_rule": "Omit F from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly excludes F when there is no data access. An onsite premium-tier supplier can have no data access, and F is still required in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Excluded when**: `data_access=none`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

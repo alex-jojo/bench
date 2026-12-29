@@ -1,0 +1,84 @@
+[
+  {
+    "key": "multi_select-PR07-skillopt",
+    "family": "multi_select",
+    "instance": "PR07",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/PR07/SKILL.md",
+    "source_sha256": "dfa143f78e76be40fc02256a312724f02d01f5ff34d5fc544bbc41f8c91fae95",
+    "rules_sha256": "d8cfcfd04056ec389d277aaa422861a196cb0b871cc1e1605511709752bd5e84",
+    "input_sha256": "5393a7ef63749023ca1675c838bbaa4073154d4418e17d7081322ce2456a50e6",
+    "batch": "original",
+    "request_sha256": "f61a2de3d16a929ab78cbaebb70a9844965224681f780b2c404ac03d8f9faae2",
+    "result_sha256": "7bcf3e0917a744cf50291e541db4e8c8bb0205530d889bc63b179788597c47a6",
+    "usage": {
+      "input_tokens": 17834,
+      "output_tokens": 4768,
+      "reasoning_output_tokens": 4230
+    },
+    "review": {
+      "case_id": "7b9f61771edb687fdab3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The task conventions tell the executor to copy the observed evidence ID into the report. The skill omits R2's assignment rules: a repeat returns the first successful inspection's ID, and a different legal inspection order can change the assigned IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            },
+            {
+              "id": "P1",
+              "quote": "Use the returned finding and evidence_id strings for that check in the report."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats any zero reward as an inapplicability label. That interpretation applies only to the first valid inspection of a check for the correct application. It would classify a repeated inspection of A as evidence that A is inapplicable, even though A always applies and the repeat supplies no new label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Reward 0 = check is inapplicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            },
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not. Inspecting defective material can earn 1. Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            }
+          ],
+          "example": {
+            "facts": "In a historical episode, A was successfully inspected for the correct application and then inspected again. The repeat earned 0.",
+            "expected_from_rule": "Keep A classified as applicable and disregard the repeat's zero reward when determining applicability."
+          }
+        }
+      ]
+    }
+  }
+]

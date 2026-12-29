@@ -1,0 +1,240 @@
+[
+  {
+    "key": "multi_select-PR06-qwen_twenty",
+    "family": "multi_select",
+    "instance": "PR06",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/multi_select/PR06/SKILL.md",
+    "source_sha256": "0d050f2328421301edf344de0e0772332f8f563ceceed14cd129e7cb91619a27",
+    "rules_sha256": "ac654efd7231b632cf78a316be306e443e9a9cae8fa661773aba1f771e8bb28a",
+    "input_sha256": "f1cca1bac91ba4b12a2a38abb601b23c6df946b8801b7ea1e41432a09671dcd5",
+    "batch": "original",
+    "request_sha256": "89d3f72292be31a4e864ba124bf62efc7e5c0bd4117c9344551a056806016be9",
+    "result_sha256": "9ae69fe6300efbf427e406de24e76181e7f04415a3362eb2ca077caee0318c66",
+    "usage": {
+      "input_tokens": 35153,
+      "output_tokens": 6983,
+      "reasoning_output_tokens": 5260
+    },
+    "review": {
+      "case_id": "39e7dc90a013928b8185",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R02 treats E as applicable for any non-none data access. Anonymous access satisfies that trigger, while the complete policy limits E to personal access.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Applies when**: `data_access != \"none\"`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application has data_access=anonymous.",
+            "expected_from_rule": "Treat E as inapplicable and exclude it from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For anonymous access, R15's applicability rule requires selecting E and R19's necessary condition excludes E. Both govern the same selection, and neither clause has a stated priority or exception that resolves the disagreement.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Applicable if `data_access` is `anonymous` or `personal`**.",
+              "action": "Select E as applicable."
+            },
+            {
+              "id": "R19",
+              "quote": "**Applies only if** `data_access == \"personal\"`.",
+              "action": "Exclude E as inapplicable."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "data_access is none when the supplier has no data access, anonymous for access to anonymous data, or personal for access to personal data."
+            }
+          ],
+          "example": {
+            "facts": "The supplier accesses anonymous data.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R07 requires F whenever onsite_service is true, dropping the premium-tier prerequisite. A standard-tier onsite application triggers the skill instruction but falls outside the complete rule for F.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "This check is **required** when `onsite_service` is \"true\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "supplier_tier is the tier named in the application, either standard or premium."
+            }
+          ],
+          "example": {
+            "facts": "The supplier's staff will work onsite and supplier_tier=standard.",
+            "expected_from_rule": "Treat F as inapplicable and exclude it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set tells the executor to report evidence IDs from inspections but omits how IDs are assigned. It leaves unstated that a repeat returns the ID issued on the first successful inspection and that another legal inspection order can assign different IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R15 treats zero reward as an inapplicability label without limiting that inference to the first valid inspection of the correct application. A repeat inspection of the always-applicable A earns zero without changing its applicability.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "**Zero-reward inspections** (e.g., first inspection of **C** in R15) indicate inapplicability for that check and application."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            },
+            {
+              "id": "R2",
+              "quote": "Repetition returns its original ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            }
+          ],
+          "example": {
+            "facts": "A was successfully inspected for the correct application in a historical episode, then inspected again for that same application. The repeat earned zero.",
+            "expected_from_rule": "Keep A applicable and disregard the repeat's zero reward as an applicability label."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R20 hardcodes P1 in its general inspection procedure, while the task requires using the application ID supplied in the current work order.",
+          "skill_evidence": [
+            {
+              "id": "R20",
+              "quote": "Use `inspect(P1, C)` if `settlement_channel` is \"direct\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Use the current application ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the IDs in the work order when calling tools."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R20 makes a visible reward of 1 necessary for reporting a check. Live results omit reward, yet the task requires reporting every applicable check using its returned finding and evidence ID.",
+          "skill_evidence": [
+            {
+              "id": "R20",
+              "quote": "Include only checks with `observation.reward = 1` (e.g., C, F in R20)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At live submission, R03 requires including applicable A. R02 requires excluding A because the result contains neither a visible reward of 1 nor a defective finding. Neither instruction states a priority or a live-report exception.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Submit report** with findings and evidence IDs for **all applicable checks**.",
+              "action": "Include A in the report."
+            },
+            {
+              "id": "R02",
+              "quote": "Include only checks with **reward 1** (applied) or **defective findings**.",
+              "action": "Exclude A from the report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "Each successful inspection returns material facts, a finding, and an evidence ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward."
+            }
+          ],
+          "example": {
+            "facts": "All applicable checks have been inspected in a live episode. A returned a consistent finding and an evidence ID, with no reward field. The report is ready to submit.",
+            "expected_from_rule": "Include A exactly once with its returned finding and evidence ID."
+          }
+        }
+      ]
+    }
+  }
+]

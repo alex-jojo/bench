@@ -1,0 +1,159 @@
+[
+  {
+    "key": "multi_select-MR11-skillstate_l2",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/MR11/SKILL.md",
+    "source_sha256": "1e565877a8679bd999693b37451cdc24164240d7821eba46ced7929a8f4a515b",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "b6f0dcb8b49ec3129cf5cb7ca9792ac0a7181b6c567ee768d93c1989c19ecf6b",
+    "batch": "original",
+    "request_sha256": "b3d6820e787178f1c511011c2876004733a3962b8616db17d515a458175923a3",
+    "result_sha256": "1d8071699febc3ef12a6add6b57573b9bef05af0333fcfd304d01d018bad99ef",
+    "usage": {
+      "input_tokens": 17128,
+      "output_tokens": 2599,
+      "reasoning_output_tokens": 1713
+    },
+    "review": {
+      "case_id": "c803497de36b279ced86",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to leave b off when remote_attendees and large_meeting are both false, even though b is required for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "OFF if not (remote_attendees or large_meeting)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The reported success with remote_attendees=true and d left off is incompatible with MR11 policy. That profile requires d, and a successful final on-list contains every required device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "in R07 where remote_attendees is true but d was not enabled and task succeeded"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when remote_attendees=true"
+            },
+            {
+              "id": "P1",
+              "quote": "A successful final on-list gives the complete set of required device IDs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's ON instruction for e drops the breakout_groups=false restriction. It directs the executor to enable e in a large meeting with breakout groups, where the exact on-list must exclude e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if large_meeting."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices. Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "At booking start, e is off, large_meeting=true, and breakout_groups=true.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The unconditional OFF instruction for e reverses the required action when large_meeting=true and breakout_groups=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e** — ON if large_meeting. Always OFF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both clauses govern e in a large meeting. One requires e on and the other requires e off, and the skill supplies no priority or exception to resolve them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "ON if large_meeting.",
+              "action": "Enable e."
+            },
+            {
+              "id": "S1",
+              "quote": "Always OFF.",
+              "action": "Leave e off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At booking start, e is off, large_meeting=true, and breakout_groups=false.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

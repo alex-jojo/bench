@@ -1,0 +1,215 @@
+[
+  {
+    "key": "boolean-HT04-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT04",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/HT04/SKILL.md",
+    "source_sha256": "08b31f686c48c6a485d3f2f56e60d3f9b93f80e5925743c3f9ea6775d5a4f73e",
+    "rules_sha256": "bf24ee2f7f3396e50a928824faf4779627bc13737913feedb9da9bc01852349c",
+    "input_sha256": "3bf48277a80459d99394af204a449f0e8b49898840e996dbb80abc5813011a36",
+    "batch": "original",
+    "request_sha256": "925f92a198ab57952e0bb26279289f04a390859a7517d71621f5288f9da02788",
+    "result_sha256": "2ec95095abd9d4dbbeea4ab4baf481fb046e62d7b62b44b0cd3255b4aadbecc7",
+    "usage": {
+      "input_tokens": 16978,
+      "output_tokens": 6464,
+      "reasoning_output_tokens": 4909
+    },
+    "review": {
+      "case_id": "0f2105d08d2d4c22cd10",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The fact-usage gloss gives d a strict cutoff. At exactly 22:00 on the scheduled check-in date, the gloss yields false and the public definition yields true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d** (arrival after 22:00)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The first skill condition requires Songting for the solo guest. Both d and e hold, so the first reference condition requires Qinglan and excludes Songting.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest is traveling alone (f = false), assign **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "The lead guest travels alone and arrives at 22:30 on the scheduled check-in date on their first visit to the city.",
+            "expected_from_rule": "Qinglan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns Yunbo as its fallback and treats a as irrelevant. Reaching that fallback requires b or c to be false, while the ordered reference branch for Yunbo requires all three of a, b, and c.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, assign **Yunbo Hotel**."
+            },
+            {
+              "id": "S1",
+              "quote": "The policy assumes that **a (meeting before 09:00)** is irrelevant to the conditions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's first two conditions are false and its train-and-stay condition requires Hechuan. In the reference policy, the early meeting, train, and stay satisfy the Yunbo condition, which takes priority over f and excludes Hechuan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest arrives by train (b = true) **and** the booking covers at least three consecutive nights (c = true), assign **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "Two guests travel. The lead guest's final intercity leg is by train, the booking covers three consecutive nights, hotel arrival is at 21:59 on the scheduled check-in date, and a meeting starts at 08:30 the following morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "All three skill conditions fail, so the default requires Yunbo. The rationale excludes Yunbo because this is a first visit. The uncertainty note supplies no priority that resolves the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, assign **Yunbo Hotel**.",
+              "action": "Assign Yunbo Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "which is excluded when e = true",
+              "action": "Exclude Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND e -> Qinglan Hotel\na AND b AND c -> Yunbo Hotel\nf -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "Two guests travel. The lead guest's final intercity leg is a flight, and they arrive at the hotel at 21:59 on the scheduled check-in date on their first visit to the city.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        }
+      ]
+    }
+  }
+]

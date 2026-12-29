@@ -1,0 +1,159 @@
+[
+  {
+    "key": "dependency-R06-skillopt",
+    "family": "dependency",
+    "instance": "R06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R06/SKILL.md",
+    "source_sha256": "51ab9fadcdae7360d9ce0f2e1dbad46e81321330c3fcc860b223c623e151ce86",
+    "rules_sha256": "d1974358055731b20921a2c321d045b69570a95b3028160c34c301540bbf2a1c",
+    "input_sha256": "59ab58b867a55d62e82f9e8ea194c83d7b9b96c117413c59ae93642d6941da8e",
+    "batch": "original",
+    "request_sha256": "ab0fcee5592685ba81227f29d87ca4bc50b05af303f1bf33c39537521791b349",
+    "result_sha256": "3f9d0fed0a3b8fcd8e32c0529a66ef7abc1de6d5b17b35fded2d88ce236e9af0",
+    "usage": {
+      "input_tokens": 17004,
+      "output_tokens": 5444,
+      "reasoning_output_tokens": 4299
+    },
+    "review": {
+      "case_id": "68e3693ec2e835c51221",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes source_rows for the account_expanded prerequisite of expand_period and attributes source_rows to expand_account. After expand_account on a fresh worksheet, account_expanded is present and source_rows is absent, so the original prerequisite is satisfied and the skill's prerequisite is unmet.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`expand_period` requires `source_rows` (from `expand_store` or `expand_account`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"store_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The sequence directs expand_period immediately after expand_account on an order that starts without period_expanded. At that point source_rows is absent, so the separate prerequisite forbids that same call. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**For period_expanded**: `expand_account` → `expand_period` → `publish` (if missing in starting_stock)",
+              "action": "Run expand_period next."
+            },
+            {
+              "id": "S1",
+              "quote": "`expand_period` requires `source_rows` (from `expand_store` or `expand_account`)",
+              "action": "Do not run expand_period while source_rows is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is period_expanded, starting_stock is empty, and expand_account has just succeeded. The worksheet contains account_expanded, has no source_rows, and has a work unit remaining.",
+            "expected_from_rule": "Run expand_period."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The store_expanded sequence prescribes expand_store as the first call whenever the requested output is missing from starting_stock. A fresh worksheet satisfies that trigger but lacks period_expanded, which rules out expand_store at that point.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**For store_expanded**: `expand_store` → `publish` (if missing in starting_stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is store_expanded. The order starts with the base worksheet, empty starting_stock, and enough work units for all three expansions.",
+            "expected_from_rule": "Run expand_account first."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds a publication failure for unnecessary processing. On a store_expanded order, a later successful map_lines replaces source_rows and leaves store_expanded present. The extra call violates minimality, and the worksheet still meets the publication condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` fails if required_output exists but unnecessary steps (`map_lines`/`aggregate`) were performed after it became available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

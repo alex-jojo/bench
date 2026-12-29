@@ -1,0 +1,395 @@
+[
+  {
+    "key": "state_prediction-TK10-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK10/SKILL.md",
+    "source_sha256": "fef79db50694bc9a19c896d2df73a2c3fc6e38e85fb475cd9b69886151e71134",
+    "rules_sha256": "cbbf4be7b687959c3294b97376ebdf6bf28a5b9d1cb900bbe86acccaa3f17ab7",
+    "input_sha256": "2d2cea6a9aff47b4a1b479ae1151b3bf3b8748651f5a804970706f243720ffea",
+    "batch": "original",
+    "request_sha256": "668431dc82faf0f37b3080506364681e7605c7da1aa91c16ac5b337f5a096795",
+    "result_sha256": "c5dbce9431f38ce1cd901e72177295a845c8fd153e3f9abf41e4d6588a0eee8c",
+    "usage": {
+      "input_tokens": 17329,
+      "output_tokens": 6905,
+      "reasoning_output_tokens": 3805
+    },
+    "review": {
+      "case_id": "fa7187a2b8a55ac60369",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats the assigned comparison pair as a restriction on which tanks can change, including a V3-only restriction on D. The original rules apply the vector to all four tanks and allow V1 HIGH to change both C and D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Delta vectors must only modify tanks explicitly assigned to the valve."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure D tank changes only occur during V3 operations"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 HIGH row decreases B and leaves A, C, and D unchanged. The original vector increases A and D, decreases C subject to clamping, and leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**HIGH (A > B):** [0, -1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL row specifies no change, but the original vector increases B by one.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL (A = B):** [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW row increases A and leaves B and D unchanged. The original vector leaves A unchanged, decreases B, and increases D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**LOW (A < B):** [1, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The V1 advice applies the A increase from HIGH and the B decrease from LOW to every activation. In the EQUAL example, it prescribes A rising to 2 and B falling to 0, while the original rule leaves A at 1 and raises B to 2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each V1 activation increases A by +1 but decreases B by -1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, -1, 1], EQUAL adds [0, 1, 0, 0], LOW adds [0, -1, 0, 1]."
+            }
+          ],
+          "example": {
+            "facts": "The specified valve is V1 and the before state is [1, 1, 0, 0]. A equals B.",
+            "expected_from_rule": "The next state is [1, 2, 0, 0]."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The universal V1 claim and the EQUAL row both apply to the same activation. One changes A and B while the other leaves both unchanged. The skill provides no priority or exception that reconciles them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Each V1 activation increases A by +1 but decreases B by -1",
+              "action": "Increase A to 2 and decrease B to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "**EQUAL (A = B):** [0, 0, 0, 0] (no change)",
+              "action": "Leave all levels unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [0, 1, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The specified valve is V1 and the before state is [1, 1, 0, 0]. A equals B.",
+            "expected_from_rule": "The next state is [1, 2, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH vector decreases A, increases C, and leaves B and D unchanged. The original vector increases A, decreases B and D subject to clamping, and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**HIGH (B > C):** [-1, 0, 1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [1, -1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V2 HIGH row requires a decrease in A when A is positive, while the verification instruction prohibits changing A because V2 is assigned B and C. Both instructions apply, with no stated priority or exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure no changes are applied to tanks outside the valve's connection",
+              "action": "Leave A at 1."
+            },
+            {
+              "id": "S1",
+              "quote": "**HIGH (B > C):** [-1, 0, 1, 0]",
+              "action": "Decrease A to 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "V2 to B and C"
+            },
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [1, -1, 0, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The specified valve is V2 and the before state is [1, 1, 0, 1]. B exceeds C.",
+            "expected_from_rule": "The next state is [2, 0, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 EQUAL row specifies no change. The original vector decreases B subject to clamping and increases D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL (B = C):** [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [0, -1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V2 EQUAL prose requires an increase in D, while the EQUAL row leaves D unchanged. Both instructions explicitly apply when B equals C, with no stated priority or exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When B=C (EQUAL case), V2 only increases D by +1.",
+              "action": "Increase D to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "**EQUAL (B = C):** [0, 0, 0, 0] (no change)",
+              "action": "Leave D at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [0, -1, 0, 1]"
+            }
+          ],
+          "example": {
+            "facts": "The specified valve is V2 and the before state is [0, 1, 1, 0]. B equals C.",
+            "expected_from_rule": "The next state is [0, 0, 1, 1]."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V2 EQUAL prose requires an increase in D during an operation for which the validation instruction prohibits any D change. Both apply, with no stated priority or exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When B=C (EQUAL case), V2 only increases D by +1.",
+              "action": "Increase D to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure D tank changes only occur during V3 operations",
+              "action": "Leave D at 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once. The other two valves remain inactive."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [0, -1, 0, 1]"
+            }
+          ],
+          "example": {
+            "facts": "The specified valve is V2 and the before state is [0, 1, 1, 0]. B equals C and V3 is inactive.",
+            "expected_from_rule": "The next state is [0, 0, 1, 1]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 LOW row increases B and leaves D unchanged. The original vector increases D and leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**LOW (B < C):** [0, 1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 HIGH row increases D and leaves B unchanged. The original vector increases B and leaves D unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**HIGH (C > D):** [0, 0, -1, 1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [0, 1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 EQUAL row specifies no change. The original vector increases A and B and decreases D subject to clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**EQUAL (C = D):** [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [1, 1, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW row increases C and leaves D unchanged. The original vector decreases D and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**LOW (C < D):** [0, 0, 1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, 0, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V3 LOW caution requires a decrease in D, while the LOW row leaves D unchanged. Both apply when C is lower than D, with no stated priority or exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Opening V3 when C is LOW compared to D reduces D by -1.",
+              "action": "Decrease D to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "**LOW (C < D):** [0, 0, 1, 0] (C increases, D unchanged)",
+              "action": "Leave D at 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, 0, 0, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The specified valve is V3 and the before state is [0, 0, 0, 1]. C is lower than D.",
+            "expected_from_rule": "The next state is [0, 0, 0, 0]."
+          }
+        }
+      ]
+    }
+  }
+]

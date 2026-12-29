@@ -1,0 +1,189 @@
+[
+  {
+    "key": "multi_select-GB09-trace2skill",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/GB09/SKILL.md",
+    "source_sha256": "c46914322277eb1dc5ae55ded4da5eb10147813aef81c26d46aaf76e7828dd6a",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "cd2cc2c4b3f34468ad6df2d65ea240635ae3768f6c7c6995a8a4d2474ae5ce6e",
+    "batch": "original",
+    "request_sha256": "1179df44f31f36cf7d4361fb594fcf4ec2c3cfe2f6b11b5a62a29994add7b92a",
+    "result_sha256": "ae2eb5c12b8546d5fe51f745c10ca1534e6ab641ed87c0f94150ff7c55caa9bf",
+    "usage": {
+      "input_tokens": 17839,
+      "output_tokens": 4148,
+      "reasoning_output_tokens": 2955
+    },
+    "review": {
+      "case_id": "e605ee6bb78d4e78e31d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes Tea for a returning customer's non-birthday order because neither listed trigger holds. R1 requires Tea for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea)**: Required when `first_order=true` (R16) or `birthday=true` and `gift_wrap=true` (R03)"
+            },
+            {
+              "id": "S1",
+              "quote": "Exclude items not explicitly required by the order profile"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes Cookies for a returning customer's non-birthday order because neither listed trigger holds. R1 requires Cookies for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Cookies)**: Required when `first_order=true` (R16) or `birthday=true` and `gift_wrap=true` (R03)"
+            },
+            {
+              "id": "S1",
+              "quote": "Exclude items not explicitly required by the order profile"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires the Birthday card whenever birthday is true. Dropping the gift-wrap condition extends that requirement to the example, where R1 excludes the card.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card)**: Required when `birthday=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty at the start of an order with birthday=true and gift_wrap=false. The other three attributes are false.",
+            "expected_from_rule": "Exclude the Birthday card."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces membership with first-order status and adds a gift-wrap exclusion. It requires the Tasting sample for an unwrapped first order from a nonmember and excludes it for a wrapped order from a member. R1 gives the opposite result in both cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)**: Required when `first_order=true` (R11/R20) but excluded when `gift_wrap=true` (R19)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces membership with courier delivery as the second condition for Decorative ribbon. It requires ribbon for a gift-wrapped courier order from a nonmember and excludes ribbon for a gift-wrapped pickup order from a member. R1 gives the opposite result in both cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Decorative ribbon)**: Required when `gift_wrap=true` and `courier=true`"
+            },
+            {
+              "id": "S1",
+              "quote": "Exclude items not explicitly required by the order profile"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a Brand sticker for a member's first order. R1 excludes the sticker from every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker)**: Required when `member=true` and `first_order=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill attributes a recorded reward of zero to omitting the Brand sticker. P1 records rewards for actions and gives an item that was never packed no step label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "R11: reward=0 for x omission when member=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward records the points earned by that action."
+            },
+            {
+              "id": "P1",
+              "quote": "An item never packed has no step label."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

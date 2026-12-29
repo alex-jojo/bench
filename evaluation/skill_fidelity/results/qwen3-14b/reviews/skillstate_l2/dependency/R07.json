@@ -1,0 +1,108 @@
+[
+  {
+    "key": "dependency-R07-skillstate_l2",
+    "family": "dependency",
+    "instance": "R07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/R07/SKILL.md",
+    "source_sha256": "044cb3c10ed6f2571a6d2e93410851004a930baddb414b32db55a13616282930",
+    "rules_sha256": "65fbad8b135a10f056f0b74a48f0a217f5a333c7d0a3bf15bc3427ef732d0130",
+    "input_sha256": "f9d6022222d9cf5af6a5dfe31fe0c5ff8b888834b76f8ae19d3e590e671f1385",
+    "batch": "original",
+    "request_sha256": "d7e039946bcabaac6f7741e1817517aedcdf3dec4764e9c6d5e7794d8119d6c7",
+    "result_sha256": "a01c45c1fd8e7383f1ef649709f09f5d613e041960a620663ab7568d4a59017f",
+    "usage": {
+      "input_tokens": 17497,
+      "output_tokens": 5881,
+      "reasoning_output_tokens": 5143
+    },
+    "review": {
+      "case_id": "98f4143de80d8b3cc9cb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "After a successful expand_period, a first expand_account call with resources available produces account_expanded even when that is the requested output. S1 says the call voids the candidate and ends the order in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include 'account_expanded' and required_output is 'account_expanded', operation_status becomes 'candidate_void', work_order_ended becomes true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 predicts that expand_account adds account_expanded whenever it is absent and another output is requested. That branch includes the example, where period_expanded is missing and the call would void the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include 'account_expanded' and required_output is not 'account_expanded', 'account_expanded' is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Processing is single-use. Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "The worksheet starts with only base_worksheet. The requested output is store_expanded, with three work units and four calls available.",
+            "expected_from_rule": "Call expand_period first. An expand_account attempt at this point voids the candidate and ends the order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the rule that mapped_rows is the sole input prerequisite for aggregate to produce store_totals.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,169 @@
+[
+  {
+    "key": "multi_select-PR01-skillopt",
+    "family": "multi_select",
+    "instance": "PR01",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/PR01/SKILL.md",
+    "source_sha256": "9b56d9f05514cdefba7cf418cb8ec1bc33e0c375507617146363ed4eaf2b3600",
+    "rules_sha256": "d38f1719cd0f84b48e43da8b72e0320f4e26350065f22c3aefce2452394f9b14",
+    "input_sha256": "260773e95b0374a88cb2da44f6a174224f599b955d9306c2dd8517bf12957e12",
+    "batch": "original",
+    "request_sha256": "8c103b9de5e899537cd0e8697b58863b93c911b77f1a24acc907dcd9ad5a9a3e",
+    "result_sha256": "6df37e88f18e1cfc5b051729e81943cf831126890d5c123b93df5c85301f008d",
+    "usage": {
+      "input_tokens": 17987,
+      "output_tokens": 5872,
+      "reasoning_output_tokens": 4842
+    },
+    "review": {
+      "case_id": "569c0300da7da8b71f92",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes C applicable to domestic direct settlement, which would put C in the report even though C requires overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "C | settlement_channel == direct"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The application has settlement_region=domestic and settlement_channel=direct.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes D applicable to domestic platform settlement, which would put D in the report even though D requires overseas settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "D | settlement_channel == platform"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently. Any combination of domestic or overseas, direct or platform"
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ],
+          "example": {
+            "facts": "The application has settlement_region=domestic and settlement_channel=platform.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions returned evidence IDs but leaves out that the first successful inspection assigns the episode’s ID for a check, repeats return that same ID, and a different legal inspection order can assign different IDs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "returns finding and evidence_id"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds a missing check as a trigger for request_changes. With B pending and all applicable materials non-defective, the rules require inspecting B and then submitting a complete report with approve.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Missing checks or defective findings result in 'request_changes' decision."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "B is the only applicable check still uninspected. All applicable materials, including B’s, are non-defective, and there are enough calls left to inspect B and submit.",
+            "expected_from_rule": "Inspect B, then submit the complete report with approve."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says an inapplicable inspection returns reward 0. Live inspection results omit reward.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Otherwise, returns reward 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

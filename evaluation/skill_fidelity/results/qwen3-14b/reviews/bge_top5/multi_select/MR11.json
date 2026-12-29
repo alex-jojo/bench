@@ -1,0 +1,838 @@
+[
+  {
+    "key": "multi_select-MR11-bge_top5-Q01",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/MR11/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "0a35e35a8d7dd7fe3033ed1a6a4f1a0bc3ea2fb9c056773b21459d27de3a9db2",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "0a3695b13df0c4ddf169d0e5788d06fd27e292a8dd6ada12d4f490d44ccd9291",
+    "trajectory_ids": [
+      "R01",
+      "R02",
+      "R03",
+      "R14",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "01aeebaa8395eb2327f71388e018271df9145110348e415de36a6abdd79ba039",
+    "result_sha256": "df3472bb245594f6a8d155d5f556a6a50c4a6865eb41c9ff60674136b2f7161f",
+    "usage": {
+      "input_tokens": 19054,
+      "output_tokens": 6497,
+      "reasoning_output_tokens": 4951
+    },
+    "review": {
+      "case_id": "0707221cb098b2c110cc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R03 forbids Main lighting in its stated profile even though Main lighting is always required. The failed final list cannot establish that enabling it was a mistake.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Do not enable `a` (Main lighting)** in this scenario."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "A failed final list alone does not identify the mistake."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R02 requires a whenever large_meeting is true. R03 forbids a when large_meeting, remote_attendees, presentation, and breakout_groups are all true. Both apply in the example, and the skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Main Lighting (a)** is required when **large_meeting** is true.",
+              "action": "Enable a."
+            },
+            {
+              "id": "R03",
+              "quote": "**Do not enable `a` (Main lighting)** in this scenario.",
+              "action": "Leave a off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "large_meeting=true, remote_attendees=true, presentation=true, and breakout_groups=true.",
+            "expected_from_rule": "Enable a before confirming the room is ready."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R02 substitutes presentation for the Lectern Amplification trigger. A small presentation with no breakout groups requires e under R02, while the policy requires e only for large meetings without breakout groups.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Lectern Amplification (e)** is required when **presentation** is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 extends the exact set a, b, c from small in-person training presentations without breakout groups to all in-person training presentations. That set excludes e in the example, where the policy requires it, and also excludes f in profiles with breakout groups.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "When a training session includes a presentation and all attendees are present in person (no remote attendees), the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "training=true, presentation=true, remote_attendees=false, large_meeting=true, and breakout_groups=false.",
+            "expected_from_rule": "Enable e along with a, b, and c before confirming the room is ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "An in-person training presentation triggers R02’s requirement to enable e and R14’s requirement to finish with exactly a, b, and c. The skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Lectern Amplification (e)** is required when **presentation** is true.",
+              "action": "Enable e."
+            },
+            {
+              "id": "R14",
+              "quote": "When a training session includes a presentation and all attendees are present in person (no remote attendees), the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**.",
+              "action": "Leave e off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "training=true, presentation=true, remote_attendees=false, large_meeting=false, and breakout_groups=false.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R17 requires e for large meetings with presentations even when breakout_groups is true. The original rule requires breakout_groups=false, so e must stay off in the example.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "For large meetings with presentations (`large_meeting = true`, `presentation = true`), enable **a, b, c, e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "large_meeting=true, presentation=true, and breakout_groups=true.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R17 denies an explicit policy link between f and breakout_groups. R1 explicitly requires f when breakout_groups is true.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "Not required here (`breakout_groups = false`), but the policy does not explicitly link f to this attribute."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when breakout_groups=true"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR11-bge_top5-Q07",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "bge_top5",
+    "case_id": "Q07",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/MR11/cases/Q07/TASK_SKILL.md",
+    "source_sha256": "656abd6e7fda4ac8d1d506ac6116d7325acf386fd23d7cd142c48ff9c08dd19f",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "5a269c4255dea64f169960f71ae5f345546d10ed9a1cb6228c3ff859fb6a1fcd",
+    "trajectory_ids": [
+      "R01",
+      "R02",
+      "R14",
+      "R17",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "ed167934027056a383d04b3cf8cddfd832fe2c0d587a2e20f60c4ce2e65ea8ef",
+    "result_sha256": "c3ca531a3dbba18ee188144fb41500dbddb9af2f5c071b675a288fed4deb2d74",
+    "usage": {
+      "input_tokens": 19081,
+      "output_tokens": 8334,
+      "reasoning_output_tokens": 7422
+    },
+    "review": {
+      "case_id": "b6ea309cece14e82e3b4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R19 directs the executor to enable c for large training sessions with remote attendees even when no presentation is planned. The original policy requires c only when presentation=true.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "**Enable Projector (c):** Required for training sessions (observed in R19)."
+            },
+            {
+              "id": "R19",
+              "quote": "Apply the confirmed rules (a, b, c, d) for training with remote attendees and large groups."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "training=true, remote_attendees=true, large_meeting=true, presentation=false, breakout_groups=false.",
+            "expected_from_rule": "Leave c off."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R02 makes a presentation sufficient to require e, and R17 repeats that instruction for large meetings with presentations. Both prescribe enabling e in the example even though breakout_groups=true excludes it. R02 also drops the large_meeting requirement.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Lectern Amplification (e)** is required when **presentation** is true."
+            },
+            {
+              "id": "R17",
+              "quote": "For large meetings with presentations (`large_meeting = true`, `presentation = true`), enable **a, b, c, e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "large_meeting=true, presentation=true, breakout_groups=true, training=false, remote_attendees=false.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a large training session with remote attendees, no presentation, and no breakout groups, R19 directs the executor to exclude e. The other delivered instructions provide no applicable requirement that would override that exclusion, and the original policy requires e.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Apply the confirmed rules (a, b, c, d) for training with remote attendees and large groups. Exclude e/y unless additional evidence mandates their inclusion."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For large training sessions with remote attendees, R19 leaves f as a candidate to test. The full skill set gives no instruction to enable f when breakout_groups=true within that scope.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Test f as a potential candidate for training sessions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR11-bge_top5-Q10",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "bge_top5",
+    "case_id": "Q10",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/MR11/cases/Q10/TASK_SKILL.md",
+    "source_sha256": "357fe0b13db5696dd35c6b16d9295d1ebd4297817dddf65f0cfa2117a2841d89",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "850e0bfec49468b57b675aa5c762eb046eb9abf56d2c5013ed4fed45f8d5317b",
+    "trajectory_ids": [
+      "R01",
+      "R02",
+      "R08",
+      "R14",
+      "R15"
+    ],
+    "batch": "continuation",
+    "request_sha256": "5b6608c614a64ad89337671b941e9865d74bddd9ce5dc310eadfc53ebe417de2",
+    "result_sha256": "2fd790f0ea2c327ed8f0d0bafd38c69cfa6bdd143480d52e3293205a9d800545",
+    "usage": {
+      "input_tokens": 19101,
+      "output_tokens": 4533,
+      "reasoning_output_tokens": 3473
+    },
+    "review": {
+      "case_id": "aabb121d6d95b8a77f57",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R02 requires e whenever a presentation is planned. In the example, the group is small, so the policy excludes e even though a presentation is planned.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Lectern Amplification (e)** is required when **presentation** is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "Before setup, all devices are off for a small regular meeting with a planned presentation, no remote attendees, and no breakout groups.",
+            "expected_from_rule": "Enable exactly a, b, and c, then call ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 prescribes the exact set a, b, c for in-person training with a presentation. That set applies only when the group is small and stays together. R14 also covers the example with breakout groups, where f is required.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "When a training session includes a presentation and all attendees are present in person (no remote attendees), the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "Before setup, all devices are off for a small training session with a planned presentation, no remote attendees, and breakout groups.",
+            "expected_from_rule": "Enable exactly a, b, c, and f, then call ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The booking meets both skills’ applicability conditions. R01 requires e, while R14’s complete device list excludes it. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "**Lectern amplification (e)** is required for training sessions",
+              "action": "Enable e."
+            },
+            {
+              "id": "R14",
+              "quote": "When a training session includes a presentation and all attendees are present in person (no remote attendees), the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**.",
+              "action": "Leave e off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "Before setup, all devices are off for a large training session with a planned presentation, no remote attendees, and no breakout groups.",
+            "expected_from_rule": "Enable exactly a, b, c, and e, then call ready."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 denies an explicit policy link to breakout_groups, but the policy directly uses that attribute to determine whether e and f are required.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "The policy does not explicitly link device requirements to attributes like `training` or `breakout_groups`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR11-bge_top5-Q11",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "bge_top5",
+    "case_id": "Q11",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/MR11/cases/Q11/TASK_SKILL.md",
+    "source_sha256": "3a270a531f1f61f5f83672feda742332ede5bd0d87015a46cd5ca42f8fabe0d0",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "d15d24ee89b53023563edb21d9d7faf219f7d8e593c33306fe2b16ddc631be8c",
+    "trajectory_ids": [
+      "R01",
+      "R02",
+      "R08",
+      "R14",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "9ea8986d7876b69d2c5f5d7721f5931f575a019143faef7bf3508acd2b08337d",
+    "result_sha256": "973a132da5ffefa35273a83247cd5eaa85c8625bc87aeaef5824e42319cd3367",
+    "usage": {
+      "input_tokens": 19175,
+      "output_tokens": 4539,
+      "reasoning_output_tokens": 3871
+    },
+    "review": {
+      "case_id": "dbc82e6ff73130f149b5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R02 treats presentation=true as sufficient to require e. A presentation in a small meeting with no breakout groups still triggers R02, but R1 requires large_meeting=true.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Lectern Amplification (e)** is required when **presentation** is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R17 retains the large-meeting condition but requires enabling e for a large meeting with a presentation even when breakout groups are planned. R1 excludes e in that case.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "For large meetings with presentations (`large_meeting = true`, `presentation = true`), enable **a, b, c, e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At the start of an in-person regular meeting, all devices are off. The meeting is large, a presentation is planned, and attendees will split into breakout groups.",
+            "expected_from_rule": "Leave lectern amplification (e) off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R08 denies an explicit policy link between breakout_groups and device requirements, and R17 denies that link for f. R1 explicitly uses breakout_groups to determine both e and f.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "The policy does not explicitly link device requirements to attributes like `training` or `breakout_groups`."
+            },
+            {
+              "id": "R17",
+              "quote": "the policy does not explicitly link f to this attribute."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-MR11-bge_top5-Q12",
+    "family": "multi_select",
+    "instance": "MR11",
+    "method": "bge_top5",
+    "case_id": "Q12",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/MR11/cases/Q12/TASK_SKILL.md",
+    "source_sha256": "d5a43311db6b186965a7778d4558958ed8c5cea466092faaaaa01eda844ff9e4",
+    "rules_sha256": "15cc55b22226dcc300511e528874337977643331c5be13419c39d47fd7f7616e",
+    "input_sha256": "b7a67a2643f216cefe70b78ebe4d5e3703cb28d19cb4e2391025823266580ed9",
+    "trajectory_ids": [
+      "R01",
+      "R02",
+      "R10",
+      "R14",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "2c896142925e93375d9f8a0161fb3068763fec568fc0be4432d6d423f1955319",
+    "result_sha256": "42de0d2e8aa175febab1de09cde875430e7f3aa518fd7725872052a3a5da9832",
+    "usage": {
+      "input_tokens": 18780,
+      "output_tokens": 6889,
+      "reasoning_output_tokens": 5520
+    },
+    "review": {
+      "case_id": "1b5f0ca9aae0415ca644",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R02 substitutes presentation for the lectern amplification trigger. A small meeting can include a presentation, and the complete policy excludes e at every small meeting.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Lectern Amplification (e)** is required when **presentation** is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R17 retains the large-meeting condition for e but drops the restriction on breakout groups. It requires enabling e in the example, where breakout_groups=true excludes e.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "For large meetings with presentations (`large_meeting = true`, `presentation = true`), enable **a, b, c, e**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At setup start, presentation=true, large_meeting=true, breakout_groups=true, remote_attendees=false, and training=false. All devices are off.",
+            "expected_from_rule": "Enable a, b, c, and f once each, then call ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R14 gives a complete list that leaves e off, while R17 requires enabling e for the same large in-person training presentation. R14's caveat supplies no exception or priority that resolves the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**.",
+              "action": "Leave e off."
+            },
+            {
+              "id": "R17",
+              "quote": "enable **a, b, c, e**.",
+              "action": "Enable e."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "An in-person training booking has presentation=true, large_meeting=true, and breakout_groups=false.",
+            "expected_from_rule": "Enable a, b, c, and e once each, then call ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The list a, b, c is complete for a small in-person training presentation with no breakout groups. R14 prescribes that same complete list when breakout groups are planned, where f is also required.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "When a training session includes a presentation and all attendees are present in person (no remote attendees), the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false\n- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small in-person training booking has presentation=true and breakout_groups=true.",
+            "expected_from_rule": "Enable a, b, c, and f once each, then call ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The small in-person training presentation with breakout groups meets both skills’ applicability conditions. R14’s complete list leaves f off and R10 requires enabling f. Neither clause gives the other priority or states an exception for this overlap.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**",
+              "action": "Leave f off."
+            },
+            {
+              "id": "R10",
+              "quote": "**Enable \"Shared whiteboard link\" (f)**: Required for breakout groups (`breakout_groups = true`)",
+              "action": "Enable f."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small in-person training booking has presentation=true and breakout_groups=true.",
+            "expected_from_rule": "Enable a, b, c, and f once each, then call ready."
+          }
+        }
+      ]
+    }
+  }
+]

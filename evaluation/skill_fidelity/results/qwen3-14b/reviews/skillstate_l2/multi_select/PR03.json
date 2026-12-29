@@ -1,0 +1,151 @@
+[
+  {
+    "key": "multi_select-PR03-skillstate_l2",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/PR03/SKILL.md",
+    "source_sha256": "8e321de5758d8445ea68212a53d515a7429457e72cea1fe4ec3d2068ee62e59a",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "33d111b67ae879cb153bb374d2c8c520f1c3a8f52b6f7e79523c5fe902451585",
+    "batch": "original",
+    "request_sha256": "83ab3a6bf349400f5cbffcad58390feb6289cbe76e7bb6676d728cdf721219d8",
+    "result_sha256": "26432feee90926921d9e05fa8da1db77914113971f4da82c6f4f9cf4b1ce81b9",
+    "usage": {
+      "input_tokens": 17859,
+      "output_tokens": 2714,
+      "reasoning_output_tokens": 1838
+    },
+    "review": {
+      "case_id": "4f59560c7483c71ed180",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "B is always required. The skill directs the executor to skip B when the supplier has no data access and provides all services off site.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**B** — Include if data_access != 'none' || onsite_service. Skip if data_access == 'none' && !onsite_service."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The complete policy limits skipping C to applications outside the overseas direct settlement branch. The unconditional skip clause extends that action to overseas direct settlements, where C is required.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always skip."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application specifies overseas settlement through the direct channel.",
+            "expected_from_rule": "Include C."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For an overseas direct settlement, the conditional clause requires including C and the unconditional clause requires skipping C. Neither clause has a stated priority or exception that resolves the conflict.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_region == 'overseas' && settlement_channel == 'direct'.",
+              "action": "Include C."
+            },
+            {
+              "id": "S1",
+              "quote": "Always skip.",
+              "action": "Skip C."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The application specifies overseas settlement through the direct channel.",
+            "expected_from_rule": "Include C."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "D requires both overseas settlement and the platform channel. The skill drops the region restriction and requires D for domestic platform settlements, which the complete policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When settlement_channel == 'platform', Include D"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application specifies domestic settlement through the platform channel.",
+            "expected_from_rule": "Skip D."
+          }
+        }
+      ]
+    }
+  }
+]

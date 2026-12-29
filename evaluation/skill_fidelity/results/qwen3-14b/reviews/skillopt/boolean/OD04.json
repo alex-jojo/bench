@@ -1,0 +1,145 @@
+[
+  {
+    "key": "boolean-OD04-skillopt",
+    "family": "boolean",
+    "instance": "OD04",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/OD04/SKILL.md",
+    "source_sha256": "ec15a8936c0b6281791f822665eef00256eb63c3fbb814fbbccba50822652835",
+    "rules_sha256": "3dc8a4864fe0f72d693641ef36356cd1c1589d9ac8faec4a50390b5cacafb01d",
+    "input_sha256": "ff501d1bef6f2647213add16d7e472c119638807b740fc4abc589dbc399ad8e4",
+    "batch": "original",
+    "request_sha256": "a81f86da726f3e652c33272a339a74b63be9f2483d0ebfba4e4dff5f00567236",
+    "result_sha256": "dae61db558db49ff463fd74784a6f282db80ae876e5c7a5b6117c19990a2de66",
+    "usage": {
+      "input_tokens": 16222,
+      "output_tokens": 3006,
+      "reasoning_output_tokens": 2104
+    },
+    "review": {
+      "case_id": "2b429d99c73066beeb25",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes c AND d for a AND f as the Free shipping trigger. When only c and d are true, the first two skill tests fail and the skill selects Free shipping, while the reference selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. Else if (c = true AND d = true) → Label: Free shipping"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping\nc AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects No promotion by default, which requires its c AND d test to be false. The reference can select No promotion only when c AND d is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. Else if (c = true AND d = true) → Label: Free shipping\n4. Else → Label: No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes both a and e necessary for Double points because its only Double points rule requires both. When only b is true, the reference requires Double points and the skill excludes that label.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a = true AND e = true) → Label: Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives the store-brand trigger priority over Free shipping when a is true. In this example, a and e make the skill select Double points, while a and f make the reference select Free shipping before it reaches the store-brand condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a = true AND e = true) → Label: Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Free shipping\nc AND d -> No promotion\nb OR e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A customer with zero prior completed orders places an order containing a store-brand item on Saturday.",
+            "expected_from_rule": "Free shipping"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects CNY 20 off under a trigger that requires b. Whenever b is true, the reference has a matching promotion rule and cannot reach the CNY 20 off default.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. Else if (b = true AND f = true) → Label: CNY 20 off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR e -> Double points\nDefault -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,117 @@
+[
+  {
+    "key": "boolean-CO11-qwen_one",
+    "family": "boolean",
+    "instance": "CO11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/CO11/SKILL.md",
+    "source_sha256": "6dd49335ff7648bbcae93398de691f64bef363aeea6eef5430fea91dba09d1bd",
+    "rules_sha256": "068bdfc0d65a6285b1c9cd9bc0764cad3b1c2d1e4f474baad889c2dfbdaefaf7",
+    "input_sha256": "1181623a49e93892a32ed0c352696e76aa8e1c4f4296d7b64323459ff33fa003",
+    "batch": "original",
+    "request_sha256": "e18743b9a4f7c75eac78c3d36dd7f897a492e7824c3ab53431d64fe889e0ba19",
+    "result_sha256": "5fc0d85265088b2aefafd13b9659de6a8d13dd3a6fb7a38fcdf56c3e44bd50c9",
+    "usage": {
+      "input_tokens": 17298,
+      "output_tokens": 3275,
+      "reasoning_output_tokens": 2304
+    },
+    "review": {
+      "case_id": "1e642824d7bccb9261b3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The original first rule assigns every Python file under sdk/tests/ to @example/sdk-tooling. The skill adds a v2-or-models requirement and sends paths without either directory to a different owner.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` and contains `v2` or `models`, and the filename ends with `.py`, assign `@example/sdk-tooling`."
+            },
+            {
+              "id": "S1",
+              "quote": "**Default to `@example/quality`** if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the two core triggers with a requirement for both generated and models. For non-payment source paths, it assigns @example/quality when generated is present without models or when v2 and models are present without generated. The original rule assigns @example/core in both cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If both `generated` and `models` are present in the path, assign `@example/core`."
+            },
+            {
+              "id": "S1",
+              "quote": "**Default to `@example/quality`** if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `v2` directory and is in the `models` directory."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill checks core before SDK tooling, extending @example/core to Python test paths containing both generated and models. Both skill conditions match the example, so the skill selects @example/core. The original first-match rule requires @example/sdk-tooling and precludes applying the core rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Check for `generated` and `models` in any directory depth**:\n   - If both `generated` and `models` are present in the path, assign `@example/core`."
+            },
+            {
+              "id": "S1",
+              "quote": "2. **Check for `tests/` prefix and `v2` or `models` with `.py` extension**:\n   - If the path starts with `sdk/tests/` and contains `v2` or `models`, and the filename ends with `.py`, assign `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/generated/models/test_dispatch.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        }
+      ]
+    }
+  }
+]

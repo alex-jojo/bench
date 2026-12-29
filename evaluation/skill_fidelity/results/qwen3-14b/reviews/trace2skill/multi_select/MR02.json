@@ -1,0 +1,217 @@
+[
+  {
+    "key": "multi_select-MR02-trace2skill",
+    "family": "multi_select",
+    "instance": "MR02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/MR02/SKILL.md",
+    "source_sha256": "cf288fe0997e9be9e5133250f090d83a07dbbba739e66324088460260eb61118",
+    "rules_sha256": "9586483ad001a5a62eb7fa9bea657871e9fa6ca27200b0a3cbea64638c7a07a4",
+    "input_sha256": "c3b49a6df7fbf8f249a93996153d3db8313a27ba2a05930e23ff35ac42b5074d",
+    "batch": "original",
+    "request_sha256": "fb1ce61ab9faeb83574ee2f02fddb3cae7186cc8255211c248909491952a5add",
+    "result_sha256": "9abff882775216747d3629b87df6ff06540053f6ccf84c1eee517ffda968c5ec",
+    "usage": {
+      "input_tokens": 17703,
+      "output_tokens": 4759,
+      "reasoning_output_tokens": 3394
+    },
+    "review": {
+      "case_id": "a2e68e6532cd887b8ea8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces a with decorative lights for a large meeting with remote attendees. The operating policy requires a for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required unless `large_meeting` is true (use decorative lights (y) instead)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives b only a large-meeting trigger and bars enabling devices without a matching condition. This excludes b from small meetings, where the operating policy still requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Door occupancy sign)**: Required if `large_meeting` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure no devices are enabled without matching attribute conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c for training alone. The exhaustive operating policy excludes c when no presentation is planned.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Projector)**: Required if `presentation` is true or `training` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "Training is true, the other four attributes are false, and all devices are off.",
+            "expected_from_rule": "Enable a and b once each, then call ready()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes presentation or training for the large-meeting trigger for e. It requires e at a small presentation and excludes it at a large meeting with neither presentation nor training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Lectern amplification)**: Required if `presentation` is true or `training` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure no devices are enabled without matching attribute conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires f for breakout groups even when everyone attends in person. The operating policy also requires remote attendees and excludes f in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**breakout_groups = true**  \n- Enable `f` (Shared whiteboard link)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "Breakout groups is true, the other four attributes are false, and all devices are off.",
+            "expected_from_rule": "Enable a and b once each, then call ready()."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds training with remote attendees as a sufficient trigger for f. The operating policy requires breakout groups for f, so it excludes f when the attendees stay together.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Shared whiteboard link)**: Required if `breakout_groups` is true or (training=true AND remote_attendees=true)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "Training and remote attendees are true, the other three attributes are false, and all devices are off.",
+            "expected_from_rule": "Enable a, b, and d once each, then call ready()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires y for large meetings even though the operating policy excludes y from every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**y (Decorative lights)**: Required if `large_meeting` is true (replaces main lighting a)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires checking the reward after each enable_device call in the current booking, but live results omit that field.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify each enable_device call's reward:"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

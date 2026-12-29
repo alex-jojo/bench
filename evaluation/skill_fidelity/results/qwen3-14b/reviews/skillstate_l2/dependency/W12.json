@@ -1,0 +1,213 @@
+[
+  {
+    "key": "dependency-W12-skillstate_l2",
+    "family": "dependency",
+    "instance": "W12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/W12/SKILL.md",
+    "source_sha256": "145043c0643b4bd097520bb70a6a07311691849e49c538b0a188739f596e5ee9",
+    "rules_sha256": "f1a7802deccb40397d8d8826d35177a7871793e7c421c22e05333b8cd647db24",
+    "input_sha256": "05045f60569e9d9ea5d5ca3b9702799cb7721bf2ba91b2518eefb7ab30c4050c",
+    "batch": "continuation",
+    "request_sha256": "6b04ee7f2d314f325c6addc2f8c130f5fc396efa105b26b7ec8e3cd8da7da768",
+    "result_sha256": "476b21a52618c7e2c0ae3b8f09137a1e12568a29cf136ebd233e1b815cfad6de",
+    "usage": {
+      "input_tokens": 18286,
+      "output_tokens": 7590,
+      "reasoning_output_tokens": 5921
+    },
+    "review": {
+      "case_id": "86657e3d58ae36f1eaa5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives an activation effect only when the order directly names output:activate_joint. It leaves that effect unknown on an order for output:shape_joint that lacks the activation output, even though activate_joint supplies the required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:activate_joint' && available_outputs does not include 'output:activate_joint' && remaining_calls > 0 && work_units > 0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Both success branches for calibrate_bench use output:treat_core as the input trigger. That output belongs to a separate dependency chain. After treat_core alone, a calibration attempt scraps the workpiece because output:shape_joint is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:treat_core and required_output is output:calibrate_bench, Adds output:calibrate_bench to available_outputs"
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:treat_core but required_output is not output:calibrate_bench, Adds output:calibrate_bench to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts successful tuning after activation while the target is absent from starting stock. This admits tuning before calibration has produced the required input. In the example, the skill's assembly-based failure branch does not apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:activate_joint and required_output is not present in starting_stock, output:tune_unit is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A local order for output:tune_unit starts with empty stock. Only activate_joint has completed, and four calls and three work units remain.",
+            "expected_from_rule": "Run shape_joint next. Attempting tune_unit now scraps the workpiece and ends the order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts successful packaging once assembly and calibration are available, allowing packaging before tuning produces its required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:assemble_unit' and 'output:calibrate_bench', output:package_unit is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]. On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A local order for output:package_unit has output:assemble_unit in starting stock. Activation, shaping, and calibration have completed. Tuning is absent, and three calls and two work units remain.",
+            "expected_from_rule": "Run tune_unit next. Attempting package_unit now scraps the workpiece and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill applies one assembly-and-packaging gate to every finish_work_order submission. It rejects a product-orion order with assembly and tuning but no packaging, and it rejects a local treatment order whose named output is already available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:assemble_unit' and 'output:package_unit', operation_status becomes 'publication_accepted'"
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks 'output:assemble_unit' or 'output:package_unit', operation_status becomes 'publication_rejected'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-HT09-qwen_one",
+    "family": "boolean",
+    "instance": "HT09",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/HT09/SKILL.md",
+    "source_sha256": "80eb28c156edc74e9746ce3e70d0fa161cb1962a906c0b7ae06e886db1f57010",
+    "rules_sha256": "72401142876d1f2a8a78f97968ba094c5bd085963d2a7cf975c36c7e760aaf80",
+    "input_sha256": "53244784ed32f371b4185ed765d5ea599af342d0da753e373c296be82be89b28",
+    "batch": "original",
+    "request_sha256": "7aae3283e91c513f5d1652c3a167c2c9b7cfde3f5726059afe58fc9a19b0142d",
+    "result_sha256": "c36af85787b112e38698e59a2685446bd3d94ff1121bf294c1b97d2d58614102",
+    "usage": {
+      "input_tokens": 16855,
+      "output_tokens": 4222,
+      "reasoning_output_tokens": 3061
+    },
+    "review": {
+      "case_id": "a026177c813049753591",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes an early meeting sufficient for Songting Hotel and drops the late-arrival requirement. In the example, the first skill condition requires Songting Hotel. The original Songting and Yunbo conditions are false, and the train leg requires Qinglan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest's first meeting starts before 09:00 on the day after check-in (a = true)** → **Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel\nb -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "A returning lead guest takes a train on the final intercity leg, reaches the hotel at 19:30 on check-in day, and has their first meeting at 08:30 the next morning.",
+            "expected_from_rule": "Qinglan Hotel"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the Songting Hotel branch for a trip with at least two people and a late arrival when no meeting starts before 09:00. Its only Songting condition requires an early meeting.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest's first meeting starts before 09:00 on the day after check-in (a = true)** → **Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes group size for first-visit status in the Yunbo Hotel condition. A returning group staying three consecutive nights with a pre-cutoff arrival, no early meeting, and a flight as its final intercity leg gets Yunbo Hotel under the skill and Hechuan Hotel under the original rules.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If at least two people are on the trip (f = true) AND the stay is at least three consecutive nights (c = true)** → **Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel\nb -> Qinglan Hotel\nDefault -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes first-visit status and late arrival for the train-leg trigger for Qinglan Hotel. For a solo first-time visitor arriving at 22:30 after a flight, with a two-night stay and no early meeting, the skill requires Qinglan Hotel and the original rules require Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest is visiting the city for the first time (e = true) AND arrives at or after 22:00 on the check-in date (d = true)** → **Qinglan Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND (a OR f) -> Songting Hotel\nc AND e -> Yunbo Hotel\nb -> Qinglan Hotel\nDefault -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts feature a to the lead guest's first meeting. If another traveler has an itinerary meeting at 08:30 the morning after check-in and the lead guest's first meeting starts at 09:10, the reference definition gives a = true and the skill's definition gives a = false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the lead guest's first meeting starts before 09:00 on the day after check-in (a = true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true. 09:00 and 09:10 are false."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

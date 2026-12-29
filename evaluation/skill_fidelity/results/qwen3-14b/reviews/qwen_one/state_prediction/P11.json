@@ -1,0 +1,125 @@
+[
+  {
+    "key": "state_prediction-P11-qwen_one",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/state_prediction/P11/SKILL.md",
+    "source_sha256": "e7de9217d61a15f144ab42bd50dd56fa7b61ae6c12e347bdde6cf798a0a3ba25",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "66f4cfc16b968b8510ed114abc70fe1e2484871369b0c433778078cae1ed5754",
+    "batch": "original",
+    "request_sha256": "5f496bf3efdb17d5d5358fc4623de43ca3443fdf699c3dc9c1ba6ca8ffbb47b7",
+    "result_sha256": "4d5dad8a31ec336818847dead63d49b20ba56637fc51818d0b5ba9cc3bc9ce0d",
+    "usage": {
+      "input_tokens": 17101,
+      "output_tokens": 2646,
+      "reasoning_output_tokens": 1469
+    },
+    "review": {
+      "case_id": "87efd7fe6f91a66b2e52",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires every neighbor of a clicked g3 cell to retain its value. The rule sets an in-bounds right neighbor to the original clicked value. Clicking A at 0 with B at 1 therefore sets B to 0, while the skill keeps B at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g2** and **g3**: Flip only the clicked cell."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g3\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g2\",\"E\":\"g2\",\"F\":\"g1\",\"G\":\"g1\",\"H\":\"g3\",\"I\":\"g3\"}."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "For a g1 click at 0, the rule flips an in-bounds lower neighbor only if that neighbor starts at 0. The skill also requires a flip when the neighbor starts at 1, so it sets I to 0 in the example where the rule keeps I at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the clicked cell is **0**, flip it to **1** and also flip the **cell directly below** it (if it exists within the board boundaries)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g3\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g2\",\"E\":\"g2\",\"F\":\"g1\",\"G\":\"g1\",\"H\":\"g3\",\"I\":\"g3\"}."
+            },
+            {
+              "id": "P1",
+              "quote": "Check whether the clicked cell is 0 or 1 before the click."
+            }
+          ],
+          "example": {
+            "facts": "Click F, a g1 cell at 0. Its in-bounds lower neighbor I is at 1.",
+            "expected_from_rule": "F becomes 1, I stays at 1, and all other cells retain their values."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click at 1, the skill requires every other cell to retain its value. The rule sets an in-bounds lower neighbor to 0. With F and I both initially at 1, clicking F sets I to 0 under the rule and leaves I at 1 under the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the clicked cell is **1**, flip it to **0** and leave other cells unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip, stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g3\",\"B\":\"g1\",\"C\":\"g2\",\"D\":\"g2\",\"E\":\"g2\",\"F\":\"g1\",\"G\":\"g1\",\"H\":\"g3\",\"I\":\"g3\"}."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

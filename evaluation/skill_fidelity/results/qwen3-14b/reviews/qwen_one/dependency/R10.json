@@ -1,0 +1,251 @@
+[
+  {
+    "key": "dependency-R10-qwen_one",
+    "family": "dependency",
+    "instance": "R10",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/R10/SKILL.md",
+    "source_sha256": "f13cbd86f8f0ef0f60e812417f1e7ed65aef9a363c7798502bcd12b72edf45df",
+    "rules_sha256": "c293ba3875ad1943c2b2e19a5dc811afcc99b0713f9058dc18ebddde687cef8c",
+    "input_sha256": "65f887d7a92447a5e56bcf1f21cf87de4f0be1bf85842457f434f06e59a25a9d",
+    "batch": "original",
+    "request_sha256": "3b6278d1c086e9e80a45e3c4019d5d144d9094327268ec83745c9919f39bf049",
+    "result_sha256": "1062d469fedb448725c84624c6d21b01ce7c5b860ba238152fe9278c05a1b374",
+    "usage": {
+      "input_tokens": 17409,
+      "output_tokens": 7971,
+      "reasoning_output_tokens": 6109
+    },
+    "review": {
+      "case_id": "64b2e36e151ae47119b9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The application requires loading a missing dictionary on every work order, including a period expansion whose sole prerequisite is already supplied. The minimum-call policy permits only the processing needed for the deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `dictionary_attached` is present (load if missing)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The order requests period_expanded, starting_stock supplies store_expanded, dictionary_attached is absent, and one work unit remains.",
+            "expected_from_rule": "Call expand_period, then publish."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a new store_expanded order with neither output supplied, the first clause requires expand_store as the first processing call. The numbered application instead requires loading the dictionary before expansion. Both clauses apply at that decision, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the required output is `store_expanded`, `period_expanded`, `account_expanded`, or `source_rows`, **always expand_store** first.",
+              "action": "expand_store"
+            },
+            {
+              "id": "S1",
+              "quote": "2. Ensure `dictionary_attached` is present (load if missing).  \n3. Expand `store`, then `period`, then `account`.",
+              "action": "load_dictionary"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            }
+          ],
+          "example": {
+            "facts": "A new order requests store_expanded, the base worksheet is present, starting_stock is empty, and one work unit remains.",
+            "expected_from_rule": "Call expand_store, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the full expansion sequence to an order that requires only period_expanded. It prescribes expand_account after the requested output is available, when the minimum-call policy requires publication.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "To achieve `period_expanded` or `account_expanded`, **expand_store → expand_period → expand_account**."
+            },
+            {
+              "id": "S1",
+              "quote": "Expand `store`, then `period`, then `account`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The order requests period_expanded. With store_expanded supplied, expand_period has just succeeded. Account expansion has never been performed, and a work unit remains.",
+            "expected_from_rule": "Publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never states that a successful expand_account produces source_rows alongside account_expanded. Its source_rows example cites a trajectory without stating that production rule, and the public tool description names only account_expanded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Example: R02 (period_expanded), R03 (account_expanded), R08 (source_rows)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P3",
+              "quote": "\"expand_account\":{\"description\":\"Open an exposed account group on the worksheet.\",\"produces\":\"account_expanded\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims that some orders require indexing before account expansion. Account expansion requires period_expanded, and indexing requires dictionary_attached. Once those prerequisites are available, either order of the two operations is legal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "some tasks (e.g., R05) required `index_accounts` before `expand_account`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill names account_expanded as a required input to map_lines. The exhaustive input list requires source_rows, account_index, and dictionary_attached. Producing account_expanded alongside source_rows during expansion does not make it a mapping prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` requires **both** `account_index` and `account_expanded`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The application prescribes mapping even when source_rows is the requested deliverable. In that case the rules require publication, and mapping would consume the requested output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Run `index_accounts`, then `map_lines`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current worksheet, including supplied outputs."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows."
+            },
+            {
+              "id": "P1",
+              "quote": "Publish when the worksheet meets the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The order requests source_rows. Starting stock supplies store_expanded, period_expanded, dictionary_attached, and account_index. Expand_account has just produced source_rows, and a work unit remains.",
+            "expected_from_rule": "Publish."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims that publication can be premature even when the requested output is present. The publication rule makes the presence of that output sufficient on an active order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Publishing too early (e.g., R18, R19) can reject the worksheet even if required outputs are present."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

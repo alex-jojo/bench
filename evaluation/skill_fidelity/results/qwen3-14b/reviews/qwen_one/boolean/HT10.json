@@ -1,0 +1,121 @@
+[
+  {
+    "key": "boolean-HT10-qwen_one",
+    "family": "boolean",
+    "instance": "HT10",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/HT10/SKILL.md",
+    "source_sha256": "32389ca71cc4de6f1114001a242ec47bf7767c2c250faa6dbb57beb6e35b56c5",
+    "rules_sha256": "b0b1131055931ca611f593c62960b9cc892ade32c68b1ea01c7c325194deaf7e",
+    "input_sha256": "fc37b941a0c6c42e49e4a46762164aa93b10988ce474c21f35c13951fa076b4b",
+    "batch": "original",
+    "request_sha256": "09eddfa9e2887c49b2edd5e92d68602e43cbd927f6654e05bdf25f8729142e2a",
+    "result_sha256": "7eeecca22e427282a6e5857f64725f5ed0e4e90fe742bbbee87a9016d5c7d30c",
+    "usage": {
+      "input_tokens": 16773,
+      "output_tokens": 4186,
+      "reasoning_output_tokens": 3247
+    },
+    "review": {
+      "case_id": "cf453b0c6767ac28bf1d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For a solo first-time train traveler with no early meeting, a two-night stay, and a 21:00 check-in-day arrival, the skill selects Qinglan Hotel by default. R1 requires Yunbo Hotel because b and e hold even though f is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Yunbo Hotel** is selected if the lead guest arrives by **train (high-speed or conventional)** and there are **at least two travelers (including the lead guest)**."
+            },
+            {
+              "id": "S1",
+              "quote": "**Qinglan Hotel** is the **default** when none of the above conditions apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND (e OR f) -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Hechuan Hotel clause substitutes late arrival for the early meeting prerequisite. With a nontrain arrival, three consecutive nights, a 22:00 check-in-day arrival, and no early meeting, the skill selects Hechuan Hotel and R1 selects Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Hechuan Hotel** is selected if the stay includes **at least three consecutive nights** and the **hotel arrival is at or after 22:00** on the check-in date."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND c -> Hechuan Hotel\nd -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Songting Hotel clause substitutes an early first meeting and a first visit for late arrival. For a first-time guest who flies in, stays two nights, arrives at 21:00 on the check-in date, and has a first meeting at 08:30 the next morning, the skill selects Songting Hotel and R1 selects Qinglan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Songting Hotel** is selected if the **first meeting is before 09:00** on the morning after check-in **and** it is the **lead guest's first visit**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d -> Songting Hotel\nDefault -> Qinglan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the priority of Songting Hotel and Hechuan Hotel. On a first visit by air with three consecutive nights, a 22:00 check-in-day arrival, and a first meeting at 08:30 the next morning, both hotels' conditions match in both texts. The first-match convention selects Songting Hotel from the skill's order and Hechuan Hotel from R1's order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **Songting Hotel** is selected"
+            },
+            {
+              "id": "S1",
+              "quote": "- **Hechuan Hotel** is selected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND c -> Hechuan Hotel\nd -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

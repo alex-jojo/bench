@@ -1,0 +1,163 @@
+[
+  {
+    "key": "boolean-OD01-trace2skill",
+    "family": "boolean",
+    "instance": "OD01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/OD01/SKILL.md",
+    "source_sha256": "37e945971159f9fd4cf61aa28ab3ce94e111385a498b9f35fba7617cd844e56b",
+    "rules_sha256": "eb226e4931bd25116f0131899f59d4c7b702cdb069eec3b425cd22b163aa4211",
+    "input_sha256": "bf921be6813a6e3e7aace6e461f2f4249d05079910cc0d1ec8ead8083c9c80d7",
+    "batch": "original",
+    "request_sha256": "2144ae4a294710050373595ea01839ed42710abfa73025f505eda62a86adffb6",
+    "result_sha256": "4904f2e3baee55d9dd2ad4def39c4ff64b50df2ef569ca8977aee922b5b0c4e6",
+    "usage": {
+      "input_tokens": 17010,
+      "output_tokens": 5079,
+      "reasoning_output_tokens": 3830
+    },
+    "review": {
+      "case_id": "c0e78fccd0001793a1e2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes first-order status for the store-brand requirement in the Double points condition. When only a and b are true, both skill orders select Double points even though the reference's sole Double points condition is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 1: (a AND b) → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the conditional No promotion rule with a CNY 20 off rule using a different trigger. When only a, c, and d are true, both skill orders select CNY 20 off, while the reference skips its first condition and selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 2: (c AND d) → \"CNY 20 off\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows either a store-brand item or a weekend order to trigger Free shipping. In this Saturday example, the earlier conditions in both skill orders fail and f triggers Free shipping. The reference requires d as well as f, so all three reference conditions fail and the fallback applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 3: (e OR f) → \"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points\na AND c -> No promotion\nd AND f -> Free shipping\nDefault -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer with a prior completed order places a Saturday order with a merchandise subtotal below CNY 200 before discounts and excluding shipping. Thus a, b, and d are false and f is true.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion to the fallback. The reference requires CNY 20 off when all three conditions are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: \"No promotion\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both skill conditions are true in this order. Under the first-match rule, the numbered condition map requires Double points and the Ordered Conditions list requires CNY 20 off. No visible priority resolves the two orders. The reference selects Double points because b AND e is its first condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 1: (a AND b) → \"Double points\"\nCondition 2: (c AND d) → \"CNY 20 off\"",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "### Ordered Conditions\n1. **CNY 20 off**: (c AND d) → Order via app AND subtotal ≥ CNY 200\n2. **Double points**: (a AND b) → First order AND Member status",
+              "action": "CNY 20 off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND e -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Member places their first order through the app. It includes a store-brand item and has a merchandise subtotal of CNY 200 before discounts and excluding shipping. Thus a, b, c, d, and e are true.",
+            "expected_from_rule": "Double points"
+          }
+        }
+      ]
+    }
+  }
+]

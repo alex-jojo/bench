@@ -1,0 +1,117 @@
+[
+  {
+    "key": "state_prediction-TK01-skillrefiner",
+    "family": "state_prediction",
+    "instance": "TK01",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/state_prediction/TK01/SKILL.md",
+    "source_sha256": "006cad46db7f92df1fc24664f86c6074bb8f322cc0b2c1b13860a5e116687319",
+    "rules_sha256": "b0d6ae3b7675d328b30b04b03e08915be852f983d188ac833718ade659fff7e3",
+    "input_sha256": "234af1815d61b626b0149b60918dfe5ba881018d5d57757177ab3eabf5b50261",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "5a38d1d825181c3b5932f97758153dafb5ef8971a0bcff17a4e86261ea9ccaa0",
+    "result_sha256": "6a00dbfa65ff0763f2ddfa952bf8e9aed7d9a3c594ec9a1e13393f63322c8d0c",
+    "usage": {
+      "input_tokens": 17127,
+      "output_tokens": 1476,
+      "reasoning_output_tokens": 774
+    },
+    "review": {
+      "case_id": "2f9878d31ba160d8b63f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 LOW, the skill assigns C a delta of 0. R2 requires a delta of −1 before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**LOW** (A < B): [-1, 1, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 1, -1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 LOW, the skill assigns D a delta of 0 based on its stated B/C-only restriction. R3 requires a delta of −1 before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**LOW** (B < C): [0, -1, 1, 0]"
+            },
+            {
+              "id": "S1",
+              "quote": "valve assignment restricts V2 to B/C only"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, -1, 1, -1]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When B > C, the V2 HIGH row requires increasing D by 1, while the stated valve-wide restriction requires leaving D unchanged. The skill gives no priority that resolves this overlap in HIGH.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**HIGH** (B > C): [0, 1, 0, 1] (B+1, D+1)",
+              "action": "Increase D by 1."
+            },
+            {
+              "id": "S1",
+              "quote": "V2 affects only B/C",
+              "action": "Leave D unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 1, 0, 1]"
+            }
+          ],
+          "example": {
+            "facts": "Before the action, [A, B, C, D] = [0, 1, 0, 0]. V2 is specified and B > C.",
+            "expected_from_rule": "The next state is [0, 2, 0, 1]."
+          }
+        }
+      ]
+    }
+  }
+]

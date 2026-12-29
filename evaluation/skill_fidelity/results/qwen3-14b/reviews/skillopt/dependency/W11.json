@@ -1,0 +1,153 @@
+[
+  {
+    "key": "dependency-W11-skillopt",
+    "family": "dependency",
+    "instance": "W11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/W11/SKILL.md",
+    "source_sha256": "599a3131bbf2411756d7c7721996f974ffbfc86dd6e00a348260f561536e54b5",
+    "rules_sha256": "f97e5c4219645d93ea2355352afef6fca006272234a8dd5551c648d78559f68a",
+    "input_sha256": "0a247f074455e52647e3589a390dbdebc1ef0d2ed87e09e0253a08795dcbfd3c",
+    "batch": "original",
+    "request_sha256": "0e6a802b9312844b937eb1650522652fa0ef906e297bfe570e144c42368506d5",
+    "result_sha256": "99ef239d3ea11022212214ca934d70e2c5c3c85ff517702f1f2dc8a9ddb4389b",
+    "usage": {
+      "input_tokens": 17102,
+      "output_tokens": 3946,
+      "reasoning_output_tokens": 2900
+    },
+    "review": {
+      "case_id": "0d74d58d5270f25de831",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The assembly sequence puts form_core before treat_core. R2 requires output:treat_core before form_core, and R1 gives treat_core no processing prerequisites.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` → `treat_core` (for assemble_unit)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the activation prerequisite for shape_joint. When output:shape_joint and output:activate_joint are both missing and shaping is required, the skill gives no instruction to run activate_joint first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` → `calibrate_bench` → `tune_unit` (for product-orion)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R10 makes output:package_unit sufficient for delivery acceptance. The skill makes six other outputs mandatory.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`deliver` requires: `output:form_core`, `output:treat_core`, `output:shape_joint`, `output:calibrate_bench`, `output:assemble_unit`, `output:package_unit`, `output:tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The fallback prescribes deliver on a local activation order when all seven listed outputs are present and the named output is missing. R11 reserves deliver for the final delivered product and assigns the local order to finish_work_order once its named output is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit via `finish_work_order` if required_output is present, else use `deliver` when all 7 delivery outputs are available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit. With no work units left, a processing attempt has no effect."
+            }
+          ],
+          "example": {
+            "facts": "At the first decision on a local order for output:activate_joint, starting_stock supplies exactly the seven outputs the skill lists for deliver. One work unit remains.",
+            "expected_from_rule": "Run activate_joint, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill instructs the executor to inspect as a routine step. When starting_stock already meets the target, direct submission completes the order in one call, and inspection adds a call in violation of the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to validate progress"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target. Submission ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

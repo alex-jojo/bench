@@ -1,0 +1,116 @@
+[
+  {
+    "key": "state_prediction-P07-qwen_one",
+    "family": "state_prediction",
+    "instance": "P07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/state_prediction/P07/SKILL.md",
+    "source_sha256": "d3a638608ae5b47852c39f2f3a32b0d4e4632187cf58fe1b5f447dfb4686cfc5",
+    "rules_sha256": "25e15e5bcf2f4970f986049ab1c8b8db8db98cf9066f1ee18ce1e9b7107d3dc4",
+    "input_sha256": "2a2451c0cf23c9e32c77aef3433b072ef7f2d2c9cb1c2b0e14bba1e0877f4f9f",
+    "batch": "original",
+    "request_sha256": "ec634cfb6316c4a17f39eeed446c4fa18210493ec980acc39090d677b7918729",
+    "result_sha256": "1ab33e7d89a3c70560e51ef5dcfbcc1d25e84fdebf62d4d1efccc393f87c5dbd",
+    "usage": {
+      "input_tokens": 17061,
+      "output_tokens": 3458,
+      "reasoning_output_tokens": 2653
+    },
+    "review": {
+      "case_id": "6ed53f094d588dd8f854",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the required lookup when a rule table is supplied and gives no guidance on how to index its neighbor update table.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends g1's self-only update to g2 and g3. In the example, it flips A and leaves B at 1, while g2 requires setting B to 0. The g3 rule likewise requires setting an in-bounds left neighbor to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All glyphs (**g1**, **g2**, **g3**) share the **same transition rule**: **clicking a button flips its own value (0 ↔ 1)**, with **no effect on neighbors**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 0, 1]."
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g2\",\"B\":\"g3\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ],
+          "example": {
+            "facts": "Click A while B, its right neighbor, is 1. If B starts at 0, clicking B first flips it to 1.",
+            "expected_from_rule": "Flip A, set B to 0, and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies B as g2 in its supporting evidence, but the supplied layout assigns B to g3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "In **H01**, clicking **B (g2)**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g3\""
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

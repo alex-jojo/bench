@@ -1,0 +1,206 @@
+[
+  {
+    "key": "boolean-MX11-skillrefiner",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/MX11/SKILL.md",
+    "source_sha256": "ae8bd44f38c460106a050f8852e8452cfbb6c68df00afa91eee94a3ef18e73cc",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "810177a96d9c4b4604796e43b47b6e5875307ae0e600b3a49e892e6214e345ea",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "ed64e39d022c8966ac7dddb123fa7cbe903bb62a3c22bb74ff939a71d1bc0a78",
+    "result_sha256": "8aac03fda542db685141ee770c8fab01fa53dc31d8a0a293894492010a8dd0e9",
+    "usage": {
+      "input_tokens": 17410,
+      "output_tokens": 5192,
+      "reasoning_output_tokens": 3551
+    },
+    "review": {
+      "case_id": "d30b030e389c0dddbf53",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions P3 in historical examples with b and f. It omits the binding instruction to submit P3 first whenever both hold, including when c and d also hold.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a AND b AND c for the P0 trigger. If exactly a, b, and c hold, the first two original conditions fail and a requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Condition 1: (a AND b AND c) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes executive sender for no workaround in the deadline-based P0 condition. If exactly d and e hold, the first two original conditions fail and e requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Condition 2: (d AND e) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The stated override prescribes P2 when d, e, and f hold even if c also holds. In the example, e satisfies the original P2 condition, but the earlier c AND d condition requires P0 because b AND f is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H09 (d, e, f → P2) confirms f overrides d AND e."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive requests immediate action by a stated deadline. There is no workaround, no reported service failure, and no customer business impact.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses f in place of a OR e as the P2 trigger. If only f holds, all three original conditions fail and the rule requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Condition 3: f → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue.\n3. If a OR e, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 to the default branch. When all six facts are false, neither set of conditions matches and the original default requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, assign P3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When d, e, and f hold and the first skill condition fails, the first-match instruction selects P0 at Condition 2. The explicit override selects P2 in the same case. The skill gives no priority that reconciles these directions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the first matching condition",
+              "action": "Submit P0 under Condition 2, (d AND e) → P0."
+            },
+            {
+              "id": "S1",
+              "quote": "H09 (d, e, f → P2) confirms f overrides d AND e.",
+              "action": "Submit P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive requests immediate action by a stated deadline. A workaround is available, and the email reports neither a service failure nor customer business impact.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With a, b, and c true and e false, Condition 1 requires P0 on the basis of a, b, and c. The stated executive-sender requirement bars P0 on that same basis. The skill gives no priority that resolves the disagreement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Service failure (a), business impact (b), and no workaround (c) trigger P0.",
+              "action": "Submit P0."
+            },
+            {
+              "id": "S1",
+              "quote": "e is required for a, b, c to trigger P0.",
+              "action": "Do not submit P0 on the basis of a, b, and c when e is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure affecting the customer's business with no workaround, stated deadline, or urgent request.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

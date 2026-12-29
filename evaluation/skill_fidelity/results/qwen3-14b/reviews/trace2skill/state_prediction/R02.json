@@ -1,0 +1,191 @@
+[
+  {
+    "key": "state_prediction-R02-trace2skill",
+    "family": "state_prediction",
+    "instance": "R02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/R02/SKILL.md",
+    "source_sha256": "07d43e4ab18fe3e7c2e0b666706a597999b6b7b4d4e3c1936ab5289b3f171461",
+    "rules_sha256": "0eb3f98506a330aaa05b94de626561cd9c9be5da43ecf0ed8558771263724dbe",
+    "input_sha256": "fdf7057c789928579af430d7b7f28743a966be648f6c504474bb6baec3307c2c",
+    "batch": "original",
+    "request_sha256": "657c9525ba4938ea39ca1b9023be1a9ab0266f2fa7366274fff6a7a3f5115184",
+    "result_sha256": "c3bc2a3b6e0815d0e7bf66241ca60089e1b87b26e7446b3cc6f1766f917d837c",
+    "usage": {
+      "input_tokens": 17048,
+      "output_tokens": 3940,
+      "reasoning_output_tokens": 2837
+    },
+    "review": {
+      "case_id": "37d88dda4734adb71150",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The workflow restricts every edit to the inspection pair's track. The conventions allow an edit to target any track on the map.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target *only* the inspection pair's track"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The inspection pair selects the relationship. The edit can target any track on the map."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When AB is direct, the K1 table requires removing AB. The original rule requires adding CD and retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "*Direct*: Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=+CD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The K1 table extends the add-AB edit from indirect AB to disconnected AB. With CE as the only track, AB is disconnected, so the skill requires adding AB while the original rule requires removing CE and keeping AB absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "*Indirect*: Add AB\n  - *Disconnected*: Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=-CE."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected"
+            },
+            {
+              "id": "P1",
+              "quote": "- disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "K1 is pressed with CE as the only track in the pre-action map.",
+            "expected_from_rule": "Remove CE, leaving the map empty."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When CD is indirect, the K2 table requires adding CD. The original rule requires removing AD and keeping CD absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "*Indirect*: Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AD"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When CD is disconnected, the K2 table requires adding CD. The original rule requires adding BC and keeping CD absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "*Disconnected*: Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "disconnected=+BC."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When BE is direct, the K3 table requires removing BE. The original rule requires removing AE and retaining BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "*Direct*: Remove BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With BE indirect, the general workflow requires the single K3 edit to target BE, while the K3 entry requires it to target DE. Both instructions apply, and the skill gives no priority or exception that resolves the incompatible targets.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Target *only* the inspection pair's track",
+              "action": "Edit BE only."
+            },
+            {
+              "id": "S1",
+              "quote": "*Indirect*: Add DE",
+              "action": "Add DE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"K3\":\"BE\""
+            },
+            {
+              "id": "P1",
+              "quote": "- indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=+DE"
+            }
+          ],
+          "example": {
+            "facts": "K3 is pressed with AB and AE as the only tracks. BE is absent, and B connects to E through A.",
+            "expected_from_rule": "Add DE and retain AB and AE."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,203 @@
+[
+  {
+    "key": "multi_select-GB06-skillopt",
+    "family": "multi_select",
+    "instance": "GB06",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/GB06/SKILL.md",
+    "source_sha256": "179178f7e9affa638fcf0f2c84c09de4aecc785925c2aa907d905e6a538856f0",
+    "rules_sha256": "5f85ccd227a49a6a2fc377d562ea730ae13713080d5bdf147b6810e283007a82",
+    "input_sha256": "b82a232a521dd53714a93d9ed580eb7d9ae0146d284b326481aee967f9044686",
+    "batch": "original",
+    "request_sha256": "dfbd4a9d4235686e59780517af31fb4e06a9e3194343d46392690f7b12f1f83b",
+    "result_sha256": "d9df01f6ae94d20738af5c1298dade1e89537f267a655936d470d83152896489",
+    "usage": {
+      "input_tokens": 17320,
+      "output_tokens": 5536,
+      "reasoning_output_tokens": 4223
+    },
+    "review": {
+      "case_id": "441a862cc69141bd3073",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The selection constraint makes an attribute-specific mandate a prerequisite for packing any item. The policy requires a and b unconditionally.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No item may be added unless its inclusion is mandated by one of the five attributes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With b already packed, the unconditional requirement directs packing a. The selection constraint forbids packing a because none of the five attributes mandates it. Both clauses apply, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`a` (Tea) and `b` (Cookies) are always required.",
+              "action": "Pack a."
+            },
+            {
+              "id": "S1",
+              "quote": "No item may be added unless its inclusion is mandated by one of the five attributes (`birthday`, `member`, `first_order`, `gift_wrap`, `courier`).",
+              "action": "Do not pack a."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ],
+          "example": {
+            "facts": "All five attributes are false. The open box contains only b after one successful pack call.",
+            "expected_from_rule": "Pack a."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing c on a birthday first order. The policy limits c to birthday orders from returning customers, so c would be an extra in this box.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`c` (Birthday card) is required when `birthday` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R1",
+              "quote": "- d: when first_order=true\n- e: when gift_wrap=true or birthday=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted."
+            }
+          ],
+          "example": {
+            "facts": "Birthday, first_order, and gift_wrap are true. Member and courier are false. The open box contains one each of a, b, d, and e after four successful pack calls.",
+            "expected_from_rule": "Seal the box."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats d as an extra without gift wrapping. The policy requires d on every first order, including orders without gift wrapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "including extras (e.g., `d` without gift_wrap) results in task failure."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's complete item list excludes e when gift_wrap is false. A birthday alone is sufficient to require e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "[e if gift_wrap]"
+            },
+            {
+              "id": "S1",
+              "quote": "Only include items explicitly required by the above rules."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true or birthday=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes member for gift_wrap in the courier rule. It requires f for a member's unwrapped courier order and excludes f for a nonmember's gift-wrapped courier order. The policy gives the opposite result in each case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "[f if courier && member]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true and gift_wrap=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires x and y for a member's first order. The complete policy excludes both items on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`x` (Brand sticker) and `y` (Coaster) are required when `member` and `first_order` are both true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never\n- y: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

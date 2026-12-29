@@ -1,0 +1,132 @@
+[
+  {
+    "key": "state_prediction-P11-trace2skill",
+    "family": "state_prediction",
+    "instance": "P11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/P11/SKILL.md",
+    "source_sha256": "fccf33f3e4419993fe9033e95e43b1e6576bda1b999b55878e2e5c2acb416153",
+    "rules_sha256": "4b9fb67bf20294c390be9ed0b9a7da4c5cd28f3558cba228ebb6061a6f0628f8",
+    "input_sha256": "8aeea63b3dbcb9dc0c1727cf03619564ec3d435e5d0f1f9c9dcc9925b7605c40",
+    "batch": "original",
+    "request_sha256": "8a3b391c70be7f6a87d84523c66b28aedcbb45bd54c33723bf4ab845f88adf13",
+    "result_sha256": "2465f8d47ec3315222257fc46cd9dfccf30ad0a2158379345c634f430d60b72a",
+    "usage": {
+      "input_tokens": 17194,
+      "output_tokens": 5060,
+      "reasoning_output_tokens": 4172
+    },
+    "review": {
+      "case_id": "85b4e926ed2b28075910",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives an observation-based workflow and leaves out how to use a supplied rule table. It omits the glyph lookup, the meanings of clicked_update and stencil, and how to look up a neighbor's final value.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Use clicked_update for the clicked cell. The stencil names the affected neighbors."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an initial value of 0 necessary for g2 to flip itself. The rule requires g2 to flip an initial 1 to 0 as well.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g2**: Flips self **only if clicked cell was 0**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g2: clicked_update=flip"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the requirement to preserve cells outside the stencil to every neighbor, including cells in g3's right stencil and g1's down stencil. In the example, the skill leaves B at 0, while g3 requires B to become 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm that **no neighbor cells** are modified for any glyph."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"A\":\"g3\",\"B\":\"g1\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value."
+            },
+            {
+              "id": "R3",
+              "quote": "g3: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "R4",
+              "quote": "stencil=down, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            }
+          ],
+          "example": {
+            "facts": "The supplied action is A, with A=1 and B=0 immediately before it. One prior A click from A=0, or two from A=1, can produce this pair.",
+            "expected_from_rule": "Set A to 0 and B to 1. Keep C through I unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an initial value of 1 necessary for g1 to flip itself. The rule requires g1 to flip an initial 0 to 1 as well.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g1**: Flips self **only if clicked cell was 1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g1: clicked_update=flip"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

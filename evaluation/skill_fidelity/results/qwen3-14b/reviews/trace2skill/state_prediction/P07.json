@@ -1,0 +1,148 @@
+[
+  {
+    "key": "state_prediction-P07-trace2skill",
+    "family": "state_prediction",
+    "instance": "P07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/P07/SKILL.md",
+    "source_sha256": "da2f7f25176f2e774a494b64031d4075bf4f57ce3ff5c9588e521fca21dc12c0",
+    "rules_sha256": "25e15e5bcf2f4970f986049ab1c8b8db8db98cf9066f1ee18ce1e9b7107d3dc4",
+    "input_sha256": "d68a899e20cf3eae1ffa9b6d1b6b0aef7e323785582c82e60e475f05305e77cf",
+    "batch": "original",
+    "request_sha256": "7ccb6e24d323e04389c1186d1fa3d38d32be2727c73752e5a058a2dcf3a3623d",
+    "result_sha256": "06f5dae4df1de01512e4fac6860c569a5b720143102b5779469e3e7fc9c6c8be",
+    "usage": {
+      "input_tokens": 17515,
+      "output_tokens": 4823,
+      "reasoning_output_tokens": 3725
+    },
+    "review": {
+      "case_id": "b8b125ae843de5034406",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits how to use a provided rule table. The executor needs to select the clicked glyph's entry and read each affected neighbor's final value using the original clicked and neighbor values in the specified order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The main g1 instruction requires additional observations or an uncertainty statement when the clicked value is 0. R2 and the linked skill file already settle that case. Only the clicked cell flips, from 0 to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked value = 0**: Insufficient evidence to determine behavior. Must check additional observations or state uncertainty."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicking any g1 cell always flips the clicked cell (0→1 or 1→0)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 0, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R3 sets an in-bounds right neighbor to 0 for either clicked value. The skill instead produces a right neighbor of 1 when the original pair is (1, 0) or (0, 1), in clicked-cell and neighbor order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If clicked cell is 1: flip self and right neighbor (if exists)"
+            },
+            {
+              "id": "S1",
+              "quote": "If clicked cell is 0: only flip self"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 0, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 edge caveat claims clipping can produce inconsistent behavior. A g2 click at the right edge always flips the clicked cell and skips the out-of-grid neighbor.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Edge cases (e.g., cell I with no right neighbor) may have inconsistent behavior."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip"
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R4 sets an in-bounds left neighbor to 1 for either clicked value. The skill instead produces a left neighbor of 0 when the original pair is (1, 1) or (0, 0), in clicked-cell and neighbor order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If clicked cell is 1: flip self and left neighbor (if exists)"
+            },
+            {
+              "id": "S1",
+              "quote": "If clicked cell is 0: only flip self"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 1, 1]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

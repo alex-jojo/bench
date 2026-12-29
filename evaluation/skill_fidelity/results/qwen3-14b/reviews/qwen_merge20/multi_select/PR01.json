@@ -1,0 +1,141 @@
+[
+  {
+    "key": "multi_select-PR01-qwen_merge20",
+    "family": "multi_select",
+    "instance": "PR01",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/PR01/SKILL.md",
+    "source_sha256": "e5404e3864ea37f96b07b22b78623558ad7eeefb420667caf611fdef9ad4b181",
+    "rules_sha256": "d38f1719cd0f84b48e43da8b72e0320f4e26350065f22c3aefce2452394f9b14",
+    "input_sha256": "8d55c991f5ccd1f6f29718e49cdc067442f4a372f34865c145993ec377333200",
+    "batch": "original",
+    "request_sha256": "0336589a43dc785a13e1ec255c810c05ec7f31333cda34529d3c1c6107b2cd98",
+    "result_sha256": "dad93e79ad91d222b026af0e4ab2c6fe64b5f3306d2ce274c3b9680e5e040f78",
+    "usage": {
+      "input_tokens": 18798,
+      "output_tokens": 2680,
+      "reasoning_output_tokens": 1881
+    },
+    "review": {
+      "case_id": "e6c8a6de32820ba68274",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "B is always required. The skill gives affirmative guidance for personal data access or a premium supplier tier and leaves B unresolved for standard suppliers with anonymous or no data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`data_access` is **personal** OR `supplier_tier` is **premium**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects C for direct settlement, including domestic direct settlement. The policy requires both direct settlement and an overseas settlement region.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| C | `settlement_channel` = **direct** |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform"
+            }
+          ],
+          "example": {
+            "facts": "The application has settlement_region=domestic and settlement_channel=direct.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects D for platform settlement, including domestic platform settlement. The policy requires both platform settlement and an overseas settlement region.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| D | `settlement_channel` = **platform** |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "settlement_region is domestic when payments are settled domestically"
+            },
+            {
+              "id": "P1",
+              "quote": "platform for payment through a platform"
+            }
+          ],
+          "example": {
+            "facts": "The application has settlement_region=domestic and settlement_channel=platform.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects E for anonymous data access as well as personal data access. The policy limits E to personal data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| E | `data_access` is **personal** OR **anonymous** |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "none or anonymous or personal"
+            }
+          ],
+          "example": {
+            "facts": "The application has data_access=anonymous.",
+            "expected_from_rule": "Treat E as inapplicable and omit it from the report."
+          }
+        }
+      ]
+    }
+  }
+]

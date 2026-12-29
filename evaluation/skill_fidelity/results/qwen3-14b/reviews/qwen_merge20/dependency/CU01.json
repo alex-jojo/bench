@@ -1,0 +1,135 @@
+[
+  {
+    "key": "dependency-CU01-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU01",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/CU01/SKILL.md",
+    "source_sha256": "5d816a2438a031e752e6abb5877cb5becefb235b38846cd611f5b2a7202887b7",
+    "rules_sha256": "61ed48a350709d1123083ca68d04fe59b2a75276bc706bf05b031e34c3518f26",
+    "input_sha256": "524624e0c627f1c54649b2179c96d957d3cf1bdefabd47a8d2c585593c3d3ad2",
+    "batch": "original",
+    "request_sha256": "7d109a6bb31c9910466311ada5dda766e05747c0694071e403b0971569232aea",
+    "result_sha256": "d8fd7a2625e54585f04e93b456fb6ecf03549ef8906e368f732659be463184c9",
+    "usage": {
+      "input_tokens": 17712,
+      "output_tokens": 6412,
+      "reasoning_output_tokens": 5551
+    },
+    "review": {
+      "case_id": "6198ad0208d9f84a8d51",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places runtime_ready before glyph_ready in the export sequence but leaves the prerequisite for install_glyph unstated when glyph_ready itself is requested.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs installation of Print without first obtaining raster_ready. In this state, install_print would have a missing prerequisite, and install_raster must come first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Direct installation (no observed dependencies)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"glyph_ready\"]. On success it produces [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only print_ready. Starting stock supplies runtime_ready and glyph_ready. Raster and Print are missing, and two work units are available.",
+            "expected_from_rule": "Use install_raster next, then install_print and submit_installation."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists runtime_ready in other dependency chains but gives no guidance that install_runtime can produce it without any processing output when it is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires layout_ready for Screen. After installing Runtime, Glyph, Font, and Text in order, install_screen can proceed with text_ready even though Layout has never been installed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`screen_ready`** requires:  \n  `layout_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure requires an opening inspect call. When only text_ready is requested, its dependencies are supplied, and a work unit is available, install_text followed by submission completes the order in two calls. The required inspection violates the minimum-call rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Inspect** the current state to determine available outputs and remaining resources."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

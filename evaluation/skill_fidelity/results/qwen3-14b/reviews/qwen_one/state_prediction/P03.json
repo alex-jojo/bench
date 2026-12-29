@@ -1,0 +1,140 @@
+[
+  {
+    "key": "state_prediction-P03-qwen_one",
+    "family": "state_prediction",
+    "instance": "P03",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/state_prediction/P03/SKILL.md",
+    "source_sha256": "557c7a8e5acd7308fa4f36faf7375c0c881a90686852b6e0b26659b2c3a96746",
+    "rules_sha256": "58cef5a37ad84d9f8d1b8db3b2a76e359528cd66d366edefe3ee83087812694b",
+    "input_sha256": "17679441e93e9dced1c9acdba5a8fa9d000d68a75c38a7beee70b1cc7ce9e1ea",
+    "batch": "original",
+    "request_sha256": "43984c14a59c797bd9d31a655fc27ea3458f5fe5c32c70a03f27dc9f2477bc28",
+    "result_sha256": "fbb866e67e6426bdf5a813d0ef2d3af880781723e19502c8fe22d7ef9f1c3957",
+    "usage": {
+      "input_tokens": 17080,
+      "output_tokens": 5436,
+      "reasoning_output_tokens": 4436
+    },
+    "review": {
+      "case_id": "3c698ee3657e46f30abd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives fixed glyph rules but omits the required lookup by glyph when a rule table is supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The application procedure adds a right-neighbor flip at 1 and a down-neighbor flip at 0. The g3 self stencil leaves every neighbor unchanged at both values.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the clicked cell is **1**, flip it and its **right neighbor** (if within bounds)."
+            },
+            {
+              "id": "S1",
+              "quote": "If the clicked cell is **0**, flip it and its **down neighbor** (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the g1 self-only update from clicks on 0 to all clicks. At B with value 1, it requires flipping B alone, while R3 also requires flipping both in-bounds neighbors in the stencil.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking a `g1` cell flips the clicked cell only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I. Button-to-glyph layout: {\"A\":\"g2\",\"B\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "Click B when it shows 1. This value can be reached by clicking B from 0. E is below B and C is to its right.",
+            "expected_from_rule": "Flip B, E, and C. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the g2 self-only update from clicks on 0 to all clicks. At F with value 1, it requires flipping F alone, while R4 also requires flipping both in-bounds neighbors in the stencil.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking a `g2` cell flips the clicked cell only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "buttons A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"F\":\"g2\""
+            }
+          ],
+          "example": {
+            "facts": "Click F when it shows 1. This value can be reached by clicking F from 0. C is above F and E is to its left.",
+            "expected_from_rule": "Flip F, C, and E. Leave all other cells unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

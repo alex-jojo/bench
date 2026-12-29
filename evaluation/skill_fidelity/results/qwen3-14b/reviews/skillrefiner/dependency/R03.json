@@ -1,0 +1,123 @@
+[
+  {
+    "key": "dependency-R03-skillrefiner",
+    "family": "dependency",
+    "instance": "R03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/R03/SKILL.md",
+    "source_sha256": "8c73506aac112195abe46de5c027f7ef23e3e093e751368ac740bab6f01dadfe",
+    "rules_sha256": "ccc807a25b7018f10b4b3608672750e31a63709301a506dbd57d8563419c104e",
+    "input_sha256": "1c50f5dd777633589916b85f5c9786cb5ecd5a50da4bbb06200b3aacec002da1",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "998cce2e774131e7455ac14a25de7f2de666ca9882fa678950d7b07fc06c0fca",
+    "result_sha256": "89220a0f05422e0f896aa89477503bb96d42a2f3596c1857b5d6b4247c949605",
+    "usage": {
+      "input_tokens": 17520,
+      "output_tokens": 4418,
+      "reasoning_output_tokens": 3695
+    },
+    "review": {
+      "case_id": "b7f00f788f5d30ac559c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes dictionary_attached a prerequisite for expand_account. R4 requires store_expanded, and R9 permits expansion of the exposed account group before dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: dictionary_attached (via load_dictionary or starting_stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs expand_period immediately for period_expanded even though account_expanded is absent. R5 rules out that call until expand_account produces account_expanded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: None (directly produces period_expanded)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch."
+            }
+          ],
+          "example": {
+            "facts": "The order requests period_expanded. The worksheet started with base_worksheet, expand_store has just succeeded, and no account expansion has occurred. Two work units remain.",
+            "expected_from_rule": "Call expand_account next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits dictionary_attached from the required inputs for map_lines. Its dictionary check for index_accounts does not cover mapping with a supplied account_index.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Prerequisite**: source_rows AND account_index"
+            },
+            {
+              "id": "S1",
+              "quote": "**index_accounts** requires dictionary_attached"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

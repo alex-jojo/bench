@@ -1,0 +1,173 @@
+[
+  {
+    "key": "dependency-FP09-qwen_one",
+    "family": "dependency",
+    "instance": "FP09",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/FP09/SKILL.md",
+    "source_sha256": "81fbbf7a43cc5aae06b99af82bdc42623d906ac57baf1d661763f5c342db0c3d",
+    "rules_sha256": "36477b3d6ec61c0c34aedfa315f7452c9ff9a2c82599043fe1c7a7e084e90605",
+    "input_sha256": "b03d3f51fad5a11e666be232e31021907b794bd9b3968bc897c81aa3b7b16c28",
+    "batch": "original",
+    "request_sha256": "09c8146a84e318616f6e34e80f1aaa08d71820c36b72db1cc9d707d48492d957",
+    "result_sha256": "69945ff733ec9d030e40e33f65a2fb061d6540e596f28a54bfbe8529d73a9299",
+    "usage": {
+      "input_tokens": 17854,
+      "output_tokens": 3611,
+      "reasoning_output_tokens": 2366
+    },
+    "review": {
+      "case_id": "68b29c8f69ca32154cea",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "For a wall model, the skill directs the executor to build wall footprints after welding and reserves room tracing for floor-slab deliverables. This permits the footprint step in the skill's sequence while room_boundaries is absent, even though R7 requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "5. Weld endpoints → `wall_network`.  \n  6. Build wall footprints → `wall_footprints`."
+            },
+            {
+              "id": "S1",
+              "quote": "`trace_rooms` and `build_floor_slabs` are only needed for `floor_slabs` deliverables."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"east_metric\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Processing is single-use. Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A walls_with_openings order began with source_sheets. Both calibrations, stitching, axis extraction, intersection splitting, and endpoint welding succeeded in that order. No later processing has run, and five work units remain.",
+            "expected_from_rule": "Either trace_rooms or resolve_door_positions can be the next call in a minimum-call completion. build_wall_footprints must wait until trace_rooms produces room_boundaries."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes wall extrusion precede door-position resolution. These operations have independent prerequisites, and the conventions permit either order once the respective inputs are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "7. Extrude walls → `wall_solids`.  \n  8. Resolve door positions → `door_positions`."
+            },
+            {
+              "id": "S1",
+              "quote": "Execute required steps in order, reusing existing outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names both calibrations but gives no guidance that source_sheets must be available before either can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Calibrate fragments (east/west) if missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The action plan requires an inspection to confirm starting_stock even though the supplied inventory already establishes which outputs are available. That redundant call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm starting_stock and identify missing prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

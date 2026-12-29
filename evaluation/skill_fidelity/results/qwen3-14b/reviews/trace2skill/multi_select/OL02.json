@@ -1,0 +1,219 @@
+[
+  {
+    "key": "multi_select-OL02-trace2skill",
+    "family": "multi_select",
+    "instance": "OL02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/OL02/SKILL.md",
+    "source_sha256": "dcfb8188ebb82e70f3ed9c4d83381949c38fb5e57a6a80cc2d31769de9bed148",
+    "rules_sha256": "536d76cd76772b49e5787252259b05079fede5aff3c74542e8c0042dbb9b3aae",
+    "input_sha256": "1518d2114052ae03ad6a87d968611968e4fb812122c55ea24e8a2ba2cb87d50c",
+    "batch": "original",
+    "request_sha256": "54b3d9e2c803ab2bcad3f6c767dc1ef4918a4b4ab51be6faf86cae1cc5311759",
+    "result_sha256": "b670f99db380cc7ffd1d6344ee04517588109fe82ddc5fa6ebcb2e001b865c2e",
+    "usage": {
+      "input_tokens": 17764,
+      "output_tokens": 3795,
+      "reasoning_output_tokens": 2445
+    },
+    "review": {
+      "case_id": "dfcf269293e8480b0390",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The fact-dependency restriction forbids adding section a because a depends on none of the five facts. R1 requires a for every profile.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Sections should only be added if there is a direct dependency on one or two of these facts as per the policy."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The unconditional requirement to add a and the general restriction against adding sections without a fact dependency both apply when deciding whether to include a. The skill gives neither instruction priority and states no exception to the restriction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Appointment)**: Always required for all new hires.",
+              "action": "Include a."
+            },
+            {
+              "id": "S1",
+              "quote": "Sections should only be added if there is a direct dependency on one or two of these facts as per the policy.",
+              "action": "Omit a because it has no fact dependency."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "A new hire has all five profile facts false and an empty draft at the initial inclusion decision for a.",
+            "expected_from_rule": "Include a exactly once."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every onboarding letter. Its unconditional requirement includes a profile with cohort_training=false, which fails the complete policy’s requirement that cohort_training=true and cross_city_move=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Onboarding contact)**: Always required for onboarding."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: when cohort_training=true and cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The draft starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The draft is initially empty and all five profile facts are false.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping triggers c on cohort_training=true. The complete policy requires c when cohort_training=false and normally_remote=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Training schedule    | cohort_training = true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when cohort_training=false and normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill triggers d on company_equipment=true. The complete policy requires d when company_equipment=false and cross_city_move=false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Equipment handover)**: Required when `company_equipment = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when company_equipment=false and cross_city_move=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires e when both facts are true. The complete policy requires e when both facts are false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Relocation support)**: Required when `cross_city_move = true` AND `support_requested = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when cross_city_move=false and support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes normally_remote=true for the policy’s disjunction. With company_equipment=false, the two rules give opposite inclusion decisions for both values of normally_remote.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Remote access)**: Required when `normally_remote = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when company_equipment=true or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping says x never applies. Either cohort_training=true or cross_city_move=true is sufficient to require x.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Referral award       | Never applies"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "x: when cohort_training=true or cross_city_move=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping says y never applies. Either support_requested=true or normally_remote=false is sufficient to require y.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Anniversary benefit  | Never applies"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "y: when support_requested=true or normally_remote=false"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

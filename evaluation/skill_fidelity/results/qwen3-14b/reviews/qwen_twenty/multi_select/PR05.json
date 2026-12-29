@@ -1,0 +1,205 @@
+[
+  {
+    "key": "multi_select-PR05-qwen_twenty",
+    "family": "multi_select",
+    "instance": "PR05",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/multi_select/PR05/SKILL.md",
+    "source_sha256": "810a4a549df41067d29e5957454c4b3adc02f03498fc5233f019639389e6be0b",
+    "rules_sha256": "3fb272fb8d4b1c9c3dd00a967bac7f168421c35d763906c769f422eb4cf0c9b0",
+    "input_sha256": "fdd88931f8f2c2204a7080789f5905b5bb81ebb64adde2d2da0069fbd39a27b4",
+    "batch": "original",
+    "request_sha256": "c05012dca2e5600dd0e301f7e69ad8207286d25a029110e9282ca198c71f15c8",
+    "result_sha256": "4d5ee307db6cdca5d32b9e23184fb0c46fc3e00560730a25245cad091cb38065",
+    "usage": {
+      "input_tokens": 35810,
+      "output_tokens": 6274,
+      "reasoning_output_tokens": 4826
+    },
+    "review": {
+      "case_id": "1a0a5a98fd4a759cba81",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 claims that unconditional applicability for A violates the two-attribute limit. The task explicitly allows always-required checks, and A is always required.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "May be required regardless of attributes, but this contradicts the policy (must depend on at most two attributes)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            },
+            {
+              "id": "P1",
+              "quote": "Each candidate may be always required, never required, or required according to at most two of the five attributes."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 asserts that B depends on personal data access. B is required at every data_access value.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**Check B and E**: Both depend on `data_access = \"personal\"`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R16 classifies E as applicable for anonymous access by extending the personal-data trigger to all non-none access. The complete policy makes E inapplicable for anonymous access.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "**Applies when**: `data_access != \"none\"` (i.e., `data_access == \"anonymous\"` or `\"personal\"`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The current supplier application has data_access=anonymous.",
+            "expected_from_rule": "Classify E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Anonymous access satisfies R01's instruction to inspect E and fails R12's necessary condition for inspecting E. Both instructions govern the same inspection decision, and neither has a stated priority.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "**Check E**: If `data_access != \"none\"`, inspect.",
+              "action": "Inspect E"
+            },
+            {
+              "id": "R12",
+              "quote": "For **Check E**, inspect only if `data_access` is **personal**.",
+              "action": "Skip E"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The current supplier application has data_access=anonymous, and the executor is deciding whether to inspect E.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A known offsite status supplies the onsite_service data that triggers R12's inspection instruction for F. It also makes F's onsite condition false, triggering R20's skip instruction. Neither clause takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R12",
+              "quote": "**For unresolved checks (A, B, F)**:  \n   - If additional data (e.g., entity IDs, onsite_service status) is available in future applications, inspect them.",
+              "action": "Inspect F"
+            },
+            {
+              "id": "R20",
+              "quote": "**Skip Checks D, E, F** unless their conditions (e.g., `settlement_channel=platform`, `data_access=personal`, `onsite_service=true`) are met.",
+              "action": "Skip F"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "onsite_service is true when the supplier's staff will work on site and false when they will provide all services off site."
+            }
+          ],
+          "example": {
+            "facts": "The current application specifies that all work is offsite, so onsite_service is known to be false. The executor is deciding whether to inspect F.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R03 directs the executor to determine A and B applicability by inspecting once and uses reward 1 as its criterion. That criterion is available in historical records, while live inspections omit the reward.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Inspect once** to determine if they apply"
+            },
+            {
+              "id": "R03",
+              "quote": "A, B, C, E (all applicable per reward **1**)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R05 offers repeating an inspection during the current review as a way to resolve applicability. Repeating a completed inspection provides no new applicability label.",
+          "skill_evidence": [
+            {
+              "id": "R05",
+              "quote": "For other checks (A, B, C, E), use additional evidence or repeat inspections if attributes suggest relevance"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Repeated inspections, invalid calls, calls for the wrong application and submission earn 0 and provide no new applicability label."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

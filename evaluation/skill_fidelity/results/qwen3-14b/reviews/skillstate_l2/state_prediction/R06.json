@@ -1,0 +1,172 @@
+[
+  {
+    "key": "state_prediction-R06-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/R06/SKILL.md",
+    "source_sha256": "4508b97b1402e3bdbb771f93f138a6f3ee40c6bada3ec1e181eada3c6adcb475",
+    "rules_sha256": "f8f9c5740e295ca6ae54d334d46f61fd7bcbe9bfcf0eba39638503ed2d6d0c12",
+    "input_sha256": "031522accc7f601130b8340b05782a5d945c5fd2eacb9c8e6fa782ea1236ab66",
+    "batch": "original",
+    "request_sha256": "b135fb264c7f028205cca63b08bd489d9279867ca916f5e916d1488b05d19a54",
+    "result_sha256": "a5b8360dbc8c2191fa5ff1400d3d4574eab42330157e7999c047f11bbbefe5fa",
+    "usage": {
+      "input_tokens": 16633,
+      "output_tokens": 2754,
+      "reasoning_output_tokens": 1676
+    },
+    "review": {
+      "case_id": "04b345ddd4d44fce9226",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The supplied skill gives no edit for K2 when CD is indirect. R3 requires removing AC in that branch.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=-AC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill prescribes removing AC when CD is disconnected and AC is present. Both clauses prescribe that removal on a map containing only AC and DE. R3 requires adding DE, which leaves that map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is disconnected, add DE if DE is not present, else remove AC if present"
+            },
+            {
+              "id": "S1",
+              "quote": "When CD is disconnected and AC is present, remove AC"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "disconnected=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged. Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With CD disconnected, AC present, and DE absent, both clauses apply. They require different edits for the same press, and the skill supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is disconnected and AC is present, remove AC",
+              "action": "Remove AC"
+            },
+            {
+              "id": "S1",
+              "quote": "When CD is disconnected and DE is not present, add DE",
+              "action": "Add DE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+BC, indirect=-AC, disconnected=+DE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on a map whose only track is AC. D is isolated and DE is absent.",
+            "expected_from_rule": "Add DE and retain AC."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill uses absence of a direct BE track to trigger adding BE, extending the edit from indirect to disconnected maps. On an empty map, the skill prescribes adding BE, while R4 selects removal of AD and R1 leaves the map empty.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE is absent in before, add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "- indirect: the stations have no direct track and are connected through other stations.\n- disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=+BE, disconnected=-AD"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on an empty map. BE is absent and disconnected, and AD is absent.",
+            "expected_from_rule": "Apply the AD removal. The map remains empty."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When BE is disconnected and AD is present, both clauses apply because a disconnected pair has no direct track. They require different edits for the same press, and the skill supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE is absent in before, add BE",
+              "action": "Add BE"
+            },
+            {
+              "id": "S1",
+              "quote": "When BE is disconnected and AD is present, remove AD",
+              "action": "Remove AD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+BE, disconnected=-AD."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on a map whose only track is AD. BE is absent and disconnected.",
+            "expected_from_rule": "Remove AD. The resulting map is empty."
+          }
+        }
+      ]
+    }
+  }
+]

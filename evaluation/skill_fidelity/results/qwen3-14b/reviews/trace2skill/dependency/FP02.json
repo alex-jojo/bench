@@ -1,0 +1,236 @@
+[
+  {
+    "key": "dependency-FP02-trace2skill",
+    "family": "dependency",
+    "instance": "FP02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/FP02/SKILL.md",
+    "source_sha256": "19889b1c0c0d212a9939ed42af2b863fad05817cc3efeaed8927709845f6cf76",
+    "rules_sha256": "2b5665493219effd15cdbbfd65054de1b42f8dcce12d17540c12ada119094cee",
+    "input_sha256": "9da69c76572de40c621a2d116261c88ec8b2aea14ecc3eef4ee68709ccb4005c",
+    "batch": "floor_plan_replacement",
+    "request_sha256": "9b2b36f9182b231ef1e63501fbd0fce21d9553e94b9559dab35cc9fab1311c6d",
+    "result_sha256": "03b0bb6e826f679eab532f37ba863504b9ffe4ba991f923045e7f16c19e35e8c",
+    "usage": {
+      "input_tokens": 18265,
+      "output_tokens": 6819,
+      "reasoning_output_tokens": 5262
+    },
+    "review": {
+      "case_id": "975f2bf265486dfdda77",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist names door_positions as the output of cut_openings. The tool requires door_positions as input and produces walls_with_openings.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`cut_openings` → `door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set identifies room_boundaries as the output of trace_rooms and leaves its wall_network prerequisite unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**room_boundaries** (from `trace_rooms`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The required walls_with_openings chain orders build_wall_footprints before weld_endpoints. When both operations are needed, weld_endpoints must first produce the wall_network that build_wall_footprints requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. `build_wall_footprints` → `wall_footprints`"
+            },
+            {
+              "id": "S1",
+              "quote": "4. `weld_endpoints` → `wall_network`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set identifies the tool that produces door_positions but leaves its wall_network prerequisite unspecified, including when door_positions is the requested deliverable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` → door_positions"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set identifies assembled_plan as the output of stitch_sheets and omits the source_sheets prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`stitch_sheets` → `assembled_plan`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives the chain that produces metric_mosaic but never connects that artifact to extract_wall_axes as a required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`extract_wall_axes` → `wall_axes`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set refers to the public interface and omits the restriction that a tool in the shared catalog may be used for processing only if it is named in this instance's processing rules.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the public task/tool interface for the current work order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set discusses door_positions as a reusable artifact and a dependency but omits the acceptance rule for a work order requesting door_positions itself.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection after every step and before publication even when starting_stock or an available_outputs receipt already confirms the inventory. Those inspections add calls and violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "use `inspect` after every step"
+            },
+            {
+              "id": "S1",
+              "quote": "Before using `publish`:\n1. Call `inspect` to read available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The required sequence fixes extrude_walls before resolve_door_positions. Once wall_footprints and wall_network are available, either operation may run first because each has its required input and neither consumes the other's output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required chain**:"
+            },
+            {
+              "id": "S1",
+              "quote": "5. `extrude_walls` → `wall_solids`\n6. `resolve_door_positions` → `door_positions`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

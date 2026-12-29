@@ -1,0 +1,113 @@
+[
+  {
+    "key": "multi_select-PR10-skillstate_l2",
+    "family": "multi_select",
+    "instance": "PR10",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/PR10/SKILL.md",
+    "source_sha256": "9aff1058e031d2cb5e24cb7670afa163ca3ddbd2cf62a7532ab518c1c3dc1a99",
+    "rules_sha256": "4128e50fceffdfddbbeb6f7528128779f08033e86f71e84a3ddea531dfa79b81",
+    "input_sha256": "871fbe41f9a1c94ab911f54cf8c6a8f40f456e893196fcdef2f2bf04d0bf8b3d",
+    "batch": "original",
+    "request_sha256": "17dd2aca83e0cf1371f588590c6829ca89a78de9bbd06dbf5c611975de30969e",
+    "result_sha256": "4c9ee0e3da6f37fa8803753d261bcd9eb472fe34cceb24edb21e79df8c69eeb5",
+    "usage": {
+      "input_tokens": 17861,
+      "output_tokens": 1092,
+      "reasoning_output_tokens": 482
+    },
+    "review": {
+      "case_id": "c55573e3b522bbad5839",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to skip B for a standard supplier, although B is required for every supplier tier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When supplier_tier != 'premium', Skip B"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "supplier_tier is the tier named in the application, either standard or premium."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for every platform settlement. The complete policy requires domestic settlement as well, so D must be skipped in the overseas platform case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include if settlement_channel == platform."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=overseas and settlement_channel=platform",
+            "expected_from_rule": "Skip D."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires F for every onsite supplier. The complete policy requires premium tier as well, so F must be skipped for an onsite standard supplier.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When onsite_service is true, Include F"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard",
+            "expected_from_rule": "Skip F."
+          }
+        }
+      ]
+    }
+  }
+]

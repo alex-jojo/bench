@@ -1,0 +1,717 @@
+[
+  {
+    "key": "state_prediction-R08-qwen_twenty",
+    "family": "state_prediction",
+    "instance": "R08",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/state_prediction/R08/SKILL.md",
+    "source_sha256": "85f20244c8bc7b47f0419ba7537b45adef7a38f2719606f9e117b54124c39fad",
+    "rules_sha256": "b8b0bef7d20bdebf98328adca4f02a959aaef7f5b0928fa51a656dd7f9e4b4d1",
+    "input_sha256": "7669410772b2e2db149c5c27111efd4b668812fd6d6b777b983012853efa8aa4",
+    "batch": "original",
+    "request_sha256": "f79d6065bd09c6d27afa7f813b68408c322e464b9229e63e4c8c512fb3be4d14",
+    "result_sha256": "1a97665d50ccda4ce1f401bb910ce57530e1c150722cae841b00510cc7c58294",
+    "usage": {
+      "input_tokens": 25940,
+      "output_tokens": 10698,
+      "reasoning_output_tokens": 5628
+    },
+    "review": {
+      "case_id": "77e0175016e0d188125e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "H19 claims that the exact target varies with the map state. Within this instance, the pre-press map determines the relationship, and the button and relationship fix the operation and target.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "The exact track edited (e.g., BC vs. CE vs. DE) depends on the current map state, not a fixed rule."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H01 selects AE as the removal target for K1 when AB is direct. The listed target is BD.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "**Direct:** Removes track **AE**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K1 toggle rule removes AB when AB is direct. K1 must remove BD and retain AB.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "**If A and B are directly connected (track AB exists):** Remove AB."
+            },
+            {
+              "id": "H17",
+              "quote": "If the relationship between A and B is direct (track AB exists), press K1 removes AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both direct-AB instructions apply to the same K1 press and select distinct removals. Neither has priority, and the single-edit decision cannot perform both.",
+          "skill_evidence": [
+            {
+              "id": "H01",
+              "quote": "**Direct:** Removes track **AE**",
+              "action": "Remove AE."
+            },
+            {
+              "id": "H16",
+              "quote": "**If A and B are directly connected (track AB exists):** Remove AB.",
+              "action": "Remove AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {AB, AE, BD}. Press K1 once.",
+            "expected_from_rule": "Remove BD, leaving {AB, AE}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H12 extends the path-edge removal pattern from K2 with CD indirect via B to other buttons. Here it calls for removing AC or BC from the indirect AB route. K1 must add AB and retain both route edges.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "**Indirect Relationship:** Pressing the button removes a track that forms part of the indirect connection between the inspection pair."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-BC"
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map is {AC, BC}. Press K1 once.",
+            "expected_from_rule": "Add AB, leaving {AB, AC, BC}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For the same indirect AB route, H04 requires adding AB while H12 requires removing an edge of that route. H12 supplies no applicable exception for K1, and neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "H04",
+              "quote": "**Indirect relationship** (A and B connected via other stations): Add track **AB**.",
+              "action": "Add AB."
+            },
+            {
+              "id": "H12",
+              "quote": "**Indirect Relationship:** Pressing the button removes a track that forms part of the indirect connection between the inspection pair.",
+              "action": "Remove AC or BC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {AC, BC}. Press K1 once.",
+            "expected_from_rule": "Add AB, leaving {AB, AC, BC}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H16 extends K1's AB addition from indirect AB to disconnected AB. In the example it requires adding AB, but the disconnected branch selects CE and retains every other edge.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "**If A and B are indirectly connected or disconnected:** Add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=+CE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BC}. Press K1 once.",
+            "expected_from_rule": "Add CE, leaving {BC, CE}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H12 extends the disconnected K2 pattern of adding an edge incident to the inspection pair to disconnected K1. For K1 it calls for an addition touching A or B, but the exact addition is CE, which touches neither station.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "**Disconnected Relationship:** Pressing the button adds a track connecting one station in the inspection pair to a neighboring station."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BD, indirect=+AB, disconnected=+CE."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BC}. Press K1 once.",
+            "expected_from_rule": "Add CE, leaving {BC, CE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Disconnected AB triggers both exact additions for K1. The clauses supply no priority, and only one addition can be selected.",
+          "skill_evidence": [
+            {
+              "id": "H20",
+              "quote": "**If AB is disconnected:** Add **CE**",
+              "action": "Add CE."
+            },
+            {
+              "id": "H16",
+              "quote": "**If A and B are indirectly connected or disconnected:** Add AB.",
+              "action": "Add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "disconnected=+CE"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BC}. Press K1 once.",
+            "expected_from_rule": "Add CE, leaving {BC, CE}."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 defines disconnected CD by absence of CD alone. With BC and BD present and CD absent, its test makes disconnected true. The convention makes disconnected false and indirect true because C reaches D through B.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "the relationship between C and D is *disconnected* (no CD track)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03's direct-track toggle requires K2 to remove CD when CD is direct. The rule adds AC and retains CD.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing a button toggles the inspection pair's direct track if the relationship is indirect or direct"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H19 extends the direct-relationship removal pattern, which holds for K1 and K3, to direct K2. Its direct clause calls for removing a track touching C or D even though the only edit for K2 is to add AC. The K2 observation below that clause gives the addition but supplies no exception to the removal instruction.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "The button **removes a track connected to one of the inspection pair's stations**."
+            },
+            {
+              "id": "H19",
+              "quote": "In *H19* step 6, K2 (CD) had a direct connection. It added **AC** (connected to C)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R2",
+              "quote": "direct=-BD"
+            },
+            {
+              "id": "R4",
+              "quote": "direct=-BE"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map is {CD}. Press K2 once.",
+            "expected_from_rule": "Add AC, leaving {AC, CD}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Direct CD triggers the explicit AC addition and the general direct-track toggle, which removes CD. The skill set supplies no priority between these instructions.",
+          "skill_evidence": [
+            {
+              "id": "H14",
+              "quote": "If **CD is direct** (e.g., step 4), pressing K2 **adds AC**.",
+              "action": "Add AC."
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing a button toggles the inspection pair's direct track if the relationship is indirect or direct",
+              "action": "Remove CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {CD}. Press K2 once.",
+            "expected_from_rule": "Add AC, leaving {AC, CD}."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H11 assigns a CD addition to indirect K2, including the route through E. H03's indirect toggle makes the same substitution. The rule removes BC for every indirect CD route.",
+          "skill_evidence": [
+            {
+              "id": "H11",
+              "quote": "**Indirect relationship (path exists, e.g., C-E-D):** Adds **CD**"
+            },
+            {
+              "id": "H03",
+              "quote": "Pressing a button toggles the inspection pair's direct track if the relationship is indirect or direct"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H12 presents adding AC as an exception within its indirect-CD case. AC is the direct-CD target, and the exhaustive rule supplies no indirect exception to removing BC.",
+          "skill_evidence": [
+            {
+              "id": "H12",
+              "quote": "**K2 (CD) when C-D is *indirect* (via B):**"
+            },
+            {
+              "id": "H12",
+              "quote": "Step 6: Pressing K2 adds **AC**"
+            },
+            {
+              "id": "H12",
+              "quote": "However, exceptions exist (e.g., Step 6)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=+AC, indirect=-BC, disconnected=+DE."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H20 changes the removal target to CE for indirect CD via E. Having that route still selects BC, even when BC is absent and the removal leaves the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "H20",
+              "quote": "**If CD is indirectly connected (via E):** Remove **CE**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=-BC"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "H19 carries the add-an-incident-track pattern for disconnected K2 over to indirect K2. In a map with an indirect CD route through B, it calls for adding an edge touching C or D, while the rule selects only the removal of BC.",
+          "skill_evidence": [
+            {
+              "id": "H19",
+              "quote": "**Indirect/Disconnected Relationship (no direct track, but a path exists or none):**"
+            },
+            {
+              "id": "H19",
+              "quote": "The button **adds a track connected to one of the inspection pair's stations**."
+            },
+            {
+              "id": "H19",
+              "quote": "In *H19* step 2, K2 (CD) had an indirect connection."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-BC, disconnected=+DE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BC, BD}. Press K2 once.",
+            "expected_from_rule": "Remove BC, leaving {BD}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to indirect CD. Adding the inspection-pair track and removing BC are distinct edits, and no priority resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "H03",
+              "quote": "Pressing a button toggles the inspection pair's direct track if the relationship is indirect or direct",
+              "action": "Add CD."
+            },
+            {
+              "id": "H02",
+              "quote": "**When CD is indirect (connected via other stations)**: Pressing K2 removes **BC**.",
+              "action": "Remove BC."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-BC"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BC, BD}. Press K2 once.",
+            "expected_from_rule": "Remove BC, leaving {BD}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The route through E triggers both K2 removal instructions. Each names a different present edge. The route qualification supplies no stated priority over the general indirect clause.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**When CD is indirect (connected via other stations)**: Pressing K2 removes **BC**.",
+              "action": "Remove BC."
+            },
+            {
+              "id": "H20",
+              "quote": "**If CD is indirectly connected (via E):** Remove **CE**",
+              "action": "Remove CE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-BC"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BC, CE, DE}. Press K2 once.",
+            "expected_from_rule": "Remove BC, leaving {CE, DE}."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H16 prescribes adding BE for both indirect and disconnected BE. The exhaustive K3 table selects CD for the indirect branch and removes AD for the disconnected branch. H16's note about a possible exception supplies no replacement instruction.",
+          "skill_evidence": [
+            {
+              "id": "H16",
+              "quote": "**If B and E are indirectly connected or disconnected:** Add BE."
+            },
+            {
+              "id": "H17",
+              "quote": "The skill supports toggling the inspection pair’s track (AB for K1, BE for K3) based on the relationship (direct → remove, indirect → add)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=-BE, indirect=+CD, disconnected=-AD."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to indirect BE and name different additions for the same press. The skill set supplies no resolving priority.",
+          "skill_evidence": [
+            {
+              "id": "H14",
+              "quote": "If **BE is indirect** (e.g., step 3), pressing K3 **adds CD**.",
+              "action": "Add CD."
+            },
+            {
+              "id": "H16",
+              "quote": "**If B and E are indirectly connected or disconnected:** Add BE.",
+              "action": "Add BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=+CD"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {BD, DE}. Press K3 once.",
+            "expected_from_rule": "Add CD, leaving {BD, CD, DE}."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Disconnected BE triggers the AD removal and the BE addition. H16 acknowledges a discrepant observation but supplies no exception or priority that resolves the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "H02",
+              "quote": "**When BE is disconnected**: Pressing K3 removes **AD**.",
+              "action": "Remove AD."
+            },
+            {
+              "id": "H16",
+              "quote": "**If B and E are indirectly connected or disconnected:** Add BE.",
+              "action": "Add BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Start from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R4",
+              "quote": "disconnected=-AD"
+            }
+          ],
+          "example": {
+            "facts": "The before map is {AD, BC}. Press K3 once.",
+            "expected_from_rule": "Remove AD, leaving {BC}."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,121 @@
+[
+  {
+    "key": "boolean-MX11-skillopt",
+    "family": "boolean",
+    "instance": "MX11",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/MX11/SKILL.md",
+    "source_sha256": "60c93b26ebca591789ed2a8f803dffcaf4c2e10f74b9a134249177f4489237aa",
+    "rules_sha256": "4577aaf1105daad52321e65b813efde0aa8fca396cbbcbc75041e1fe3654ab7a",
+    "input_sha256": "38ca577060a8f3619991c3fcb42491afd2b8822a2dd4d623fe604de96fbcd480",
+    "batch": "original",
+    "request_sha256": "6b8605992ff06ec4d3db320aeca4893716c5bf347ebc0cc2f350b895ee2d4727",
+    "result_sha256": "8350bc5154697a698590c4c1e317bebb611a0c330721a360e4469532e7bb3209",
+    "usage": {
+      "input_tokens": 16356,
+      "output_tokens": 2885,
+      "reasoning_output_tokens": 2123
+    },
+    "review": {
+      "case_id": "35fa4a97095468a7d04a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes P0 unconditional whenever c AND d holds. In the example, b AND f also holds, so the original policy reaches P3 first and rules out P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (c AND d) is true → label P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND f, submit P3; otherwise continue.\n2. If c AND d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "The email says the customer's business is affected, states that no workaround is available, gives a completion deadline, and explicitly asks for immediate action.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a AND b necessary for P2. If the email reports a service failure, the customer's business is unaffected, a workaround is available, and the sender is not an executive, the original policy selects P2 on a alone. The skill selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. Else if (a AND b) is true → label P2\nDefault: label P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses e AND f to select P1. An executive can explicitly request immediate action when the customer's business is unaffected and a workaround is available. Both earlier original conditions fail, and e requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. Else if (e AND f) is true → label P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If a OR e, submit P2; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 when none of its conditions matches. An email with all six facts false reaches the default in both policies, where the original requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: label P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

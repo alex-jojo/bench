@@ -1,0 +1,244 @@
+[
+  {
+    "key": "dependency-CU11-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU11",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/CU11/SKILL.md",
+    "source_sha256": "03513d086723e32bdef51f70814f94ce56b57825dc38709b28766a91217c5216",
+    "rules_sha256": "7793c1e17e7cf620bc0c7796a2270ffd22a3e5ff156738743f43bbbab569fe31",
+    "input_sha256": "6e960662a86aaad42f62ee1769dc6e71e8fbf0785621e660c79c9fa0a4678b07",
+    "batch": "original",
+    "request_sha256": "572d5379d2453831d098c698461c175e426b08467675b144f50ebc1fa2643369",
+    "result_sha256": "0222b9428669ea94047e93425d7d6acbdeb87df7b02ce10a7c15722032f2f698",
+    "usage": {
+      "input_tokens": 17833,
+      "output_tokens": 5172,
+      "reasoning_output_tokens": 3253
+    },
+    "review": {
+      "case_id": "52083471f4cfb474eba7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The workflow directs installing Export after Layout even when `pdf_ready` is missing. R1 requires `pdf_ready`, so the next action on the minimum-call route is `install_pdf`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "5. **Install** `export_ready` (requires `layout_ready`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "The order requests only `export_ready`. Starting stock contains `runtime_ready` and `text_ready`. Glyph, Font, and Layout have been installed in that order. `pdf_ready` and `export_ready` are absent, and two work units remain.",
+            "expected_from_rule": "Install PDF next, then install Export and submit."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Layout, Runtime, Glyph, and Font necessary for installing Export. A supplied `pdf_ready` satisfies the complete prerequisite by itself.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`export_ready`** requires:\n  - `layout_ready` (must be installed before `export`)\n  - `runtime_ready`, `glyph_ready`, `font_ready` (indirect dependencies via `layout`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "all required input outputs are [\"pdf_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `runtime_ready` necessary for installing Font even when `glyph_ready` is supplied and already satisfies Font's prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`font_ready`** requires:\n  - `runtime_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "all required input outputs are [\"glyph_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds Runtime, Glyph, and Text to Layout's prerequisites. A supplied `font_ready` is sufficient. The Text requirement also applies in the skill's Export workflow.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`layout_ready`** requires:\n  - `runtime_ready`\n  - `glyph_ready`\n  - `font_ready`\n  - `text_ready` (inferred from some trajectories)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "all required input outputs are [\"font_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds Runtime, Glyph, and Font to PDF's prerequisites and says Raster is required in some cases. R5 requires only `layout_ready`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`pdf_ready`** requires:\n  - `runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`\n  - `raster_ready` (in some cases, untested)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"layout_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires earlier outputs for Preview and suggests Export or Print may also be prerequisites. A supplied `screen_ready` satisfies Preview's complete prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`preview_ready`** requires:\n  - `runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, `pdf_ready`, `screen_ready` (sequence inferred)\n  - May require additional untested components (e.g., `export_ready`, `print_ready`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "all required input outputs are [\"screen_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `runtime_ready` a confirmed prerequisite for Print and treats Raster as an untested possibility. R7 fixes `raster_ready` as Print's sole prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`print_ready`** requires:\n  - `runtime_ready` (confirmed)\n  - Untested dependencies (e.g., `export_ready`, `raster_ready`, `layout_ready`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "all required input outputs are [\"raster_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Runtime, Glyph, and Font for Raster even when `text_ready` is supplied and already satisfies Raster's prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`raster_ready`** requires:\n  - `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready` (sequence inferred)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "all required input outputs are [\"text_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill treats `runtime_ready` as an existing output or a prerequisite for other installations. It leaves out the base case that `install_runtime` produces a missing `runtime_ready` without requiring any processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Runtime, Glyph, Font, and Layout for Screen and suggests Export or Text may also be prerequisites. A supplied `pdf_ready` satisfies Screen's complete prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`screen_ready`** requires:\n  - `runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, `pdf_ready` (sequence inferred)\n  - May require untested components (e.g., `export_ready`, `text_ready`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "all required input outputs are [\"pdf_ready\"]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Runtime and Glyph before installing Text even when `font_ready` is supplied and already satisfies Text's prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- **`text_ready`** requires:\n  - `runtime_ready`, `glyph_ready`, `font_ready` (must be installed in sequence)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "all required input outputs are [\"font_ready\"]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

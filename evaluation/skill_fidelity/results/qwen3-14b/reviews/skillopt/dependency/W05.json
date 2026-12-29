@@ -1,0 +1,213 @@
+[
+  {
+    "key": "dependency-W05-skillopt",
+    "family": "dependency",
+    "instance": "W05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/W05/SKILL.md",
+    "source_sha256": "aa0ab647d9b30a8bd2e82320cb3c8ef828c0defd9e08844b6dce05562a2682fa",
+    "rules_sha256": "ae374de23001d2c0b0e52252c702b3025982ad8f07f24481dc9b7a90f122ce0e",
+    "input_sha256": "b0c2b6c4c58b127560be68b340381a4322db5b5c6995b8dd2f6af5bebbda33a1",
+    "batch": "original",
+    "request_sha256": "f2819ff647d47ec0987bf4356a4bbe3038309fb511e6bd50b623869b9c1304c4",
+    "result_sha256": "ff6e9aeca35aefb553309a7dedd4643d77918f41adb2f86fe7ee9489e12d81f7",
+    "usage": {
+      "input_tokens": 17150,
+      "output_tokens": 6053,
+      "reasoning_output_tokens": 4580
+    },
+    "review": {
+      "case_id": "fbfe8f2fd6192fdda415",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves unstated that treat_core can run without any processing output as input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves unstated that activate_joint can run without any processing output as input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes calibration, activated joint output, and treated core output necessary for assemble_unit. Its complete input requirement is formed core output and shaped joint output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit** requires: `calibrate_bench`, `shape_joint`, `output:activate_joint`, `output:treat_core`, `output:form_core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never gives output:form_core as a prerequisite for calibrate_bench.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the tuning and packaging dependency. Tuning requires assembled unit and calibrated bench outputs, and packaging requires tuned unit output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**tune_unit** requires `package_unit` (must be present in available_outputs)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the product-vela work order, which requires output:calibrate_bench and uses finish_work_order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes seven outputs and completion of all processing steps requirements for final delivery. Acceptance requires output:package_unit, and processing is needed only insofar as it supplies that output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required outputs: [output:treat_core, output:form_core, output:shape_joint, output:calibrate_bench, output:assemble_unit, output:tune_unit, output:package_unit]"
+            },
+            {
+              "id": "S1",
+              "quote": "All processing steps must be completed in any order, but no repeats allowed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill prescribes running only calibrate_bench for the example order. That plan is valid when the formed core is already available. With empty stock, calibration alone is illegal because it requires output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only the processing step that produces the target output is needed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local work order requests output:calibrate_bench. Starting stock is empty, no operation has run, and three work units are available.",
+            "expected_from_rule": "The minimum-call sequence is treat_core, form_core, calibrate_bench, then finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes inspection as resource-free. Inspection uses one call and zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect confirms available_outputs without consuming resources."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,121 @@
+[
+  {
+    "key": "multi_select-GB05-skillopt",
+    "family": "multi_select",
+    "instance": "GB05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/GB05/SKILL.md",
+    "source_sha256": "0130e86245b5977e201fbd9fc3340e5288b07f289f0f3ae3b6f77453c60e3885",
+    "rules_sha256": "f075555a62c7c35aaca64893804b92543d5bb259d1a53ac14057ef7c5f60edba",
+    "input_sha256": "1bc11f639da1b143d70439cab7e19b9835293b990bcf50885451db8cc8ceb5e4",
+    "batch": "original",
+    "request_sha256": "1ef2efa66b7111b9936edd35ad187ce467ee09f4515a514d8afbc9714f491899",
+    "result_sha256": "0074327e6e29141da9d2bd6a68c7d541f7c60c3798e9059972848acb582eecfb",
+    "usage": {
+      "input_tokens": 17313,
+      "output_tokens": 1694,
+      "reasoning_output_tokens": 913
+    },
+    "review": {
+      "case_id": "8761042053ed8e58a3e6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The original policy requires d whenever first_order is true. The skill makes gift_wrap an additional prerequisite, excluding first orders without gift wrapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`pack(d)` is required **only if** both `first_order` and `gift_wrap` are true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original policy requires e when either gift_wrap or birthday is true. The skill makes both gift_wrap and courier necessary, excluding unwrapped birthday orders and gift-wrapped pickup orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`pack(e)` is required **only if** both `gift_wrap` and `courier` are true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true or birthday=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes f a sealing prerequisite for every courier order. In the unwrapped courier order below, it directs the executor to pack f before sealing. The original policy excludes f because gift_wrap is false, and the box is already ready to seal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`seal()` must be called **only when** the box contains exactly one unit each of:"
+            },
+            {
+              "id": "S1",
+              "quote": "- `f` (if `courier` is true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:\n- a: always\n- b: always\n- c: when birthday=true\n- d: when first_order=true\n- e: when gift_wrap=true or birthday=true\n- f: when courier=true and gift_wrap=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P2",
+              "quote": "\"a\": \"Tea\", \"b\": \"Cookies\""
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            },
+            {
+              "id": "P1",
+              "quote": "The budget is 12 calls, including rejected calls and the final action."
+            }
+          ],
+          "example": {
+            "facts": "courier is true and birthday, member, first_order, and gift_wrap are false. The box is open and contains exactly one a and one b after two successful pack calls.",
+            "expected_from_rule": "Call seal()."
+          }
+        }
+      ]
+    }
+  }
+]

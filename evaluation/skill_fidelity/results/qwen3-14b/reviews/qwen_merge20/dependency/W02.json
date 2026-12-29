@@ -1,0 +1,163 @@
+[
+  {
+    "key": "dependency-W02-qwen_merge20",
+    "family": "dependency",
+    "instance": "W02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/W02/SKILL.md",
+    "source_sha256": "ff66d8e66ded916013c2903404203a9e79883a596002ee41812ea60901f21b8b",
+    "rules_sha256": "810251237a0dac61c7c75c5db3b0fc2fe9ff12f82a2eed67328a7b65248e55b7",
+    "input_sha256": "531d5b8b81ca5f88e41daa5b090ec7dcbc2d81a9045d1fda5eb0878e6c064e5a",
+    "batch": "original",
+    "request_sha256": "fde93f35bc1431f38e202a0d58aa40f3cc3843840aba5ee917104acb80387a3b",
+    "result_sha256": "c1a95f0b721c058355b6f9e51b6f697e8f601cc764af731ba28f91d7bcf80b77",
+    "usage": {
+      "input_tokens": 17852,
+      "output_tokens": 4460,
+      "reasoning_output_tokens": 3460
+    },
+    "review": {
+      "case_id": "437f48b842e857bc05a3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The assembly prerequisite rule leaves out output:shape_joint, so the skill does not identify all required inputs for a local assemble_unit order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires `output:form_core` and `output:calibrate_bench` to be completed before execution."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\",\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The product sequence places assembly before tuning, but the skill leaves unspecified that output:assemble_unit is required for tune_unit on a local order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill shows tuning before packaging in a product sequence, but leaves unspecified that output:tune_unit is required for package_unit on local packaging and delivery orders.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says product-luma fails without output:package_unit, although output:assemble_unit alone satisfies its acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Fails if `output:package_unit` is missing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The product-luma recipe requires deliver, while the submission rule assigns finish_work_order to product-luma.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "7. `deliver`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection even when starting_stock already contains the requested local output. Direct submission completes that order in one call, so mandatory inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "only after all required outputs are confirmed via inspection"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The product-luma recipe says reordering its steps causes failure, but calibrate_bench can legally run before shape_joint when both operations are needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. `shape_joint`\n  4. `calibrate_bench`"
+            },
+            {
+              "id": "S1",
+              "quote": "if steps are not executed in the specified order"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

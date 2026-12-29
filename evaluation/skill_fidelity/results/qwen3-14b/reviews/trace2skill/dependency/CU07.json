@@ -1,0 +1,217 @@
+[
+  {
+    "key": "dependency-CU07-trace2skill",
+    "family": "dependency",
+    "instance": "CU07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/CU07/SKILL.md",
+    "source_sha256": "9b4033591eb84cf592f599dbfdbba257c709ed6acd221645d7abe600c38ab774",
+    "rules_sha256": "e8fd7fa7355b1293ef445e9f91f147e2d7c67d8735fc3e6933f2369a2f4ea277",
+    "input_sha256": "06c58c6aa00614c5c67a0e18988c04e4d609b41f521132c7ae3ce88d01fab732",
+    "batch": "original",
+    "request_sha256": "23f689712475306dee3f5cdc1f5b55dfb7691a257e9533422d7975dfddeac57a",
+    "result_sha256": "afb82b974225cc163953fc91c627d1428e28ecafbf5b092c0a5ec8d465a5fd3a",
+    "usage": {
+      "input_tokens": 17571,
+      "output_tokens": 7095,
+      "reasoning_output_tokens": 5632
+    },
+    "review": {
+      "case_id": "ff88289199a0549fa15c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the full installation sequence to an order with supplied text_ready. It prescribes install_runtime first, even though Layout can be installed directly and P1 prohibits unnecessary installations.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All installations require this base sequence: Runtime → Glyph → Font → Text → Layout."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Before the first action, layout_ready is the sole target, text_ready is the sole supplied output, and work units are available.",
+            "expected_from_rule": "install_layout"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The stated minimum sequence for pdf_ready ends at Raster. If pdf_ready is absent, install_pdf is still required after raster_ready becomes available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Minimal Requirements\n- `glyph_ready`: Runtime → Glyph\n- `pdf_ready`: Full core sequence + Raster"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]. On success it produces [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspection adds calls when starting_stock or successful installations already establish which outputs are ready. P1 requires the fewest calls, including submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the `inspect` tool to confirm all dependencies are met before installing any component."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each major installation step"
+            },
+            {
+              "id": "S1",
+              "quote": "appears in available_outputs via inspect"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Each installation tool names the output it produces."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P3",
+              "quote": "Read available_outputs and remaining resources."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a positive work-unit balance a prerequisite for submission. Submission costs zero work units and is required once every requested output is ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "work_units > 0 before calling submit_installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The supplied image already has the sole requested output, so immediate submission and inspection before submission compete for the first action. The skill supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `submit_installation` as soon as the required output is achieved, without installing unrelated components.",
+              "action": "Call submit_installation immediately."
+            },
+            {
+              "id": "S1",
+              "quote": "Verify target output (e.g., screen_ready, print_ready) appears in available_outputs via inspect",
+              "action": "Call inspect before submitting."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Submit when every requested output is ready. Submission ends the order."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "screen_ready is the sole target and is supplied in starting_stock. Work units remain and no action has been taken.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When the last installation makes the requested output ready and uses the final work unit, one instruction requires immediate submission and the other bars it. The skill supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Once all required outputs are ready (e.g., text_ready), execute `submit_installation` immediately.",
+              "action": "Call submit_installation immediately."
+            },
+            {
+              "id": "S1",
+              "quote": "Ensure work_units > 0 before calling submit_installation",
+              "action": "Do not call submit_installation with zero work units."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "glyph_ready is the sole target. With runtime_ready supplied, install_glyph succeeded using the final work unit. glyph_ready is now ready and zero work units remain.",
+            "expected_from_rule": "submit_installation"
+          }
+        }
+      ]
+    }
+  }
+]

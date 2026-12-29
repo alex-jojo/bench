@@ -1,0 +1,193 @@
+[
+  {
+    "key": "dependency-R12-qwen_merge20",
+    "family": "dependency",
+    "instance": "R12",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/R12/SKILL.md",
+    "source_sha256": "c9a05a4d56297c1d93e63d522d213835e76eef52a75e361db1f5fc3dd72ca40e",
+    "rules_sha256": "aab8263b1821a090feeca499a68a777718d4ddabdf2b90a7fe9cc0ce09e9d200",
+    "input_sha256": "a4f8337d656aab7e5bbb6fe7c4fc21da722c176f6638a6c93c4311a3d6488d42",
+    "batch": "continuation",
+    "request_sha256": "bc4b3aa42282893ad5f539cd84034042fe7ead02dad7cd91c2afd18cb0a430d8",
+    "result_sha256": "cfe3cd6fb76f5014b5e0363978ad6badd58837807f197f56f6d2be7961c6537e",
+    "usage": {
+      "input_tokens": 17666,
+      "output_tokens": 7333,
+      "reasoning_output_tokens": 5930
+    },
+    "review": {
+      "case_id": "f707df5eabbdbb69d653",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When a dictionary work order needs both operations, the skill places `load_dictionary` before `index_accounts`. The dependency requires `index_accounts` to produce `account_index` before `load_dictionary` can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Load Dictionary (`load_dictionary`)**: Required if `dictionary_attached` is missing from `starting_stock`. Must precede `map_lines` or `index_accounts` if dependencies exist."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives `expand_account` as an unnecessary step for a `store_expanded` work order. When `account_expanded` is missing, `expand_account` must produce it before `expand_store` can run.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Avoid unnecessary expansions** if the deliverable does not require their outputs (e.g., `expand_account` for a `store_expanded` task)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill calls for `expand_period` but leaves out its `store_expanded` prerequisite. It also leaves uncertain whether successful period expansion supplies `source_rows`, which R5 lists as an output of that operation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For `period_expanded`: Use `expand_period` if not in `starting_stock`."
+            },
+            {
+              "id": "S1",
+              "quote": "For `source_rows`: Expand `period`, `store`, and/or `account` groups if missing."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The mapping instructions list `source_rows` and `dictionary_attached` and omit the explicit `account_index` prerequisite for `map_lines`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires `source_rows` and `dictionary_attached` (via `load_dictionary` if not in `starting_stock`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The dictionary rule requires `load_dictionary` whenever `dictionary_attached` is missing from `starting_stock`. In this work order, loading the dictionary is possible but adds a call unrelated to the requested expansion, which the minimum-call rule excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Load Dictionary (`load_dictionary`)**: Required if `dictionary_attached` is missing from `starting_stock`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output. An exposed group can be expanded independently of dictionary preparation."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is `account_expanded`. The supplier has built `account_index` from `base_worksheet`. Neither `account_expanded` nor `dictionary_attached` is present, and two work units remain.",
+            "expected_from_rule": "Run `expand_account`, then `publish`."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `inspect` mandatory. If `starting_stock` already includes the requested output, `publish` completes the work order in one call and inspection adds a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Inspect the worksheet** to confirm available outputs and remaining work units."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm this."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

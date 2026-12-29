@@ -1,0 +1,112 @@
+[
+  {
+    "key": "state_prediction-P01-qwen_one",
+    "family": "state_prediction",
+    "instance": "P01",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/state_prediction/P01/SKILL.md",
+    "source_sha256": "1fdb595c0ef8d278ea3163485ab9cc7d938a2bb9c3ad298b8514d346ff058c28",
+    "rules_sha256": "86f9dded55e3c857542945eda8e9bf2f6008902f0be4f37404c134323bbd0a44",
+    "input_sha256": "457b8f4acbebbc322b02321a5c1dd787248cd203f4f4f189f36287a745d0cd3b",
+    "batch": "original",
+    "request_sha256": "bbf87011af96d3020c620ea0061d3637510c1a4408dd6fbaef06d228ec6fbd54",
+    "result_sha256": "a342695c44eaa5c3cf5c32494e73691433fc2c93a0fc9b3af4b7da2d1bf8f9c0",
+    "usage": {
+      "input_tokens": 17096,
+      "output_tokens": 4095,
+      "reasoning_output_tokens": 3307
+    },
+    "review": {
+      "case_id": "dc1745f2b8459ba04cd1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives fixed glyph rules and omits the branch that requires consulting a supplied rule table and reading its neighbor entries in clicked-cell and neighbor order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the self-only g2 update to every g2 click. It leaves F at 0 in this example, although R3 requires the existing right neighbor to flip when the clicked cell starts at 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking a `g2` button toggles its own value (0 ↔ 1), with **no effect on neighbors**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\",\"F\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values. Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Immediately before clicking E, E is 1 and F is 0. Reach this state by clicking E if needed to set it to 1, then clicking F if needed to set it to 0. F has no right neighbor, so the second adjustment leaves E unchanged.",
+            "expected_from_rule": "Set E to 0 and F to 1. Keep all other values unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies A as D's left neighbor. The layout places A directly above D, and D is in the leftmost column.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking D (g3) when it was 1 flipped itself to 0, but its left neighbor A (0) was unchanged."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

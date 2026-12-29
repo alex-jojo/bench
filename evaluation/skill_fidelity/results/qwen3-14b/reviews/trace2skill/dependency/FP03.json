@@ -1,0 +1,213 @@
+[
+  {
+    "key": "dependency-FP03-trace2skill",
+    "family": "dependency",
+    "instance": "FP03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/FP03/SKILL.md",
+    "source_sha256": "810c95e1aad0751843e884651784ea43500368ddb1a9700a02b9712ec0c98f15",
+    "rules_sha256": "9ec2945c14955f114df2df2d9687ac120f6fa6241f6a3c448bf6b38ca2dbe803",
+    "input_sha256": "322d84965002ef3a77415a6f41600cf905fa664c3a6f9eb08f1670dc6fa09b75",
+    "batch": "floor_plan_replacement",
+    "request_sha256": "fb8e490778f7db721c01490020df8fdb549210c9d7d9bfc5b9d7300fa329fda8",
+    "result_sha256": "910d8a9b82a393e8904715f4ec1499edc1606d03debe6777b190d2a76ab72687",
+    "usage": {
+      "input_tokens": 17775,
+      "output_tokens": 6051,
+      "reasoning_output_tokens": 4529
+    },
+    "review": {
+      "case_id": "f1d40777390abc052018",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes split_axes and wall_footprints prerequisites for all new processing. This blocks split_intersections and build_wall_footprints from producing those very outputs when their respective inputs are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate foundational plan data (assembled_plan, split_axes, wall_footprints) is available before executing new operations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill checks wall_footprints after creation but nowhere identifies wall_network as the input to build_wall_footprints.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "After wall footprint creation: Confirm `wall_footprints` validity"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names two upstream artifacts for resolve_door_positions but omits room_boundaries, the required input that must be available before the tool runs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` (requires assembled_plan & wall_network)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The starting-stock checklist mentions source_sheets, but the skill never identifies it as the required input to either fragment calibration when that calibration is needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Confirm starting_stock contains assembled_plan, east_metric, west_metric, wall_axes, split_axes, and source_sheets."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to run calibrate_mosaic. The shared catalog includes that tool, but this instance's exhaustive processing rules exclude it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Run `calibrate_east_sheet` → `stitch_sheets` (requires west_metric) → `calibrate_mosaic`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the complete_model publication gate to every deliverable. In the example it forbids publication until both structural outputs are confirmed, even though door_positions is ready and immediate publication is the fewest-call completion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submit only when floor_slabs and walls_with_openings are confirmed in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ],
+          "example": {
+            "facts": "A door_positions order starts with wall_network and its preparation outputs. trace_rooms and resolve_door_positions succeed in order. The latest receipt confirms door_positions and lists neither floor_slabs nor walls_with_openings.",
+            "expected_from_rule": "Publish door_positions immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill mandates inspection calls even when starting_stock or a receipt already confirms the inventory. Those extra calls violate the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after every 3 steps to track inventory state."
+            },
+            {
+              "id": "S1",
+              "quote": "Always validate these chains using `inspect` after each critical step."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify inventory and pending operations before final submission."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to identify pre-existing components (e.g., wall_network, room_boundaries) to skip redundant steps."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

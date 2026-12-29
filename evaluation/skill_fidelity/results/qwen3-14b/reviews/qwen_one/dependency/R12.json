@@ -1,0 +1,121 @@
+[
+  {
+    "key": "dependency-R12-qwen_one",
+    "family": "dependency",
+    "instance": "R12",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/R12/SKILL.md",
+    "source_sha256": "c3e039468aa87e44f15f56afa0108ad9abe6499f7e22d2988e81bfb3c5173ede",
+    "rules_sha256": "aab8263b1821a090feeca499a68a777718d4ddabdf2b90a7fe9cc0ce09e9d200",
+    "input_sha256": "8abbed29b8bdc5823a940471f8cee7deff33ac9e808e9d6c71b930330f235ab6",
+    "batch": "continuation",
+    "request_sha256": "7132e3c7df19fc53e08c5653c56b48d407b08f8f5f06f699faa0892867811858",
+    "result_sha256": "d73fce91abcbfffd661a9dfcadc6e7417272d9f1067504e240c79d9b3cac8656",
+    "usage": {
+      "input_tokens": 17265,
+      "output_tokens": 5093,
+      "reasoning_output_tokens": 4384
+    },
+    "review": {
+      "case_id": "86894d26ef0590b7cdcf",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves indexing conditional without explaining when it is needed. Both load_dictionary and map_lines require account_index, so the executor needs to run index_accounts before either operation if the index is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `load_dictionary` or `index_accounts` if needed for downstream steps."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "\"account_index\",\"dictionary_attached\""
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists expand_period for reporting lines but leaves out the output that connects it to map_lines. The executor needs to check whether source_rows are available and use expand_period to produce them when needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Ensure `dictionary_attached` (via `load_dictionary`), `expand_period`, and `map_lines`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\""
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The action plan makes inspect a required first call. When starting_stock shows that expand_account is the only missing operation for an account_expanded order, expand_account followed by publish completes the order in two calls. Inspection adds a third call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify `starting_stock` and available outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

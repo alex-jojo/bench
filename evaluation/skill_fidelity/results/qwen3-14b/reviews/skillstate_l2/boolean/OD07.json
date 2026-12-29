@@ -1,0 +1,165 @@
+[
+  {
+    "key": "boolean-OD07-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/OD07/SKILL.md",
+    "source_sha256": "84ab01a23374d05e6c2e60c004615b7df0ed97b3791d63db058cddfbf17ac681",
+    "rules_sha256": "7e996f04048cecebddcae6e704a8da6277787e8fa839e2b5dd25211090d84ed2",
+    "input_sha256": "9753c6e40cf4a7576849a745193ae5f5ce132f2433f4bea8295968f3f5fdb494",
+    "batch": "original",
+    "request_sha256": "ae7bb0a3a6d09f5754b0a6fe6d87edba8baa2c1231c8655ddcee418e75435e52",
+    "result_sha256": "1fe1e159398ac0d536fd8ee95c24f7ba7f2fa404eacb15bf974ad3c7ef095839",
+    "usage": {
+      "input_tokens": 16526,
+      "output_tokens": 3185,
+      "reasoning_output_tokens": 1997
+    },
+    "review": {
+      "case_id": "35604b4f46667dbc74de",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 uses app ordering to award Double points to a member whose order matches neither earlier skill condition. This includes a returning member who orders through the app on a weekday below CNY 200, even though R1 requires both the subtotal threshold and weekend ordering for Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Double points** if the customer is a member (b) AND placed the order via the app (c)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes a store-brand item necessary for CNY 20 off because its only rule for that label requires one. R1 awards CNY 20 off on a regular customer's first order even when it contains no store-brand item.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**CNY 20 off** if the customer's first order (a) AND includes a store-brand item (e)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "\"Regular customer\" makes this fact false."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 puts CNY 20 off first and therefore selects it for this first order with a store-brand item. R1 gives the matching Double points condition priority, so CNY 20 off is ruled out at this decision.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **CNY 20 off** if the customer's first order (a) AND includes a store-brand item (e)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A member with zero prior completed orders places an order on Saturday. It includes a store-brand item and has a merchandise subtotal of CNY 200 before discounts and excluding shipping.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 assigns No promotion to the default. A returning regular customer who orders through the website on a weekday below CNY 200 with no store-brand item reaches that default in S1, while R1 requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**No promotion** if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off\nc AND e -> No promotion\nDefault -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 awards Free shipping to a returning regular customer who orders a store-brand item through the app on a weekend with a subtotal of at least CNY 200. R1 selects No promotion because the first two conditions fail and the app and store-brand condition holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Free shipping** if the order was placed on a weekend (f) AND the merchandise subtotal is at least CNY 200 (d)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off\nc AND e -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 claims no alternative satisfies the requirement to use all six facts. R1 supplies a different policy that uses each fact exactly once across its three conditions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the task mandates using all six facts, and no alternative rule satisfies this requirement."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            },
+            {
+              "id": "R1",
+              "quote": "b AND d AND f -> Double points\na -> CNY 20 off\nc AND e -> No promotion\nDefault -> Free shipping"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

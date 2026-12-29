@@ -1,0 +1,203 @@
+[
+  {
+    "key": "boolean-MX12-trace2skill",
+    "family": "boolean",
+    "instance": "MX12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/MX12/SKILL.md",
+    "source_sha256": "302861aa33bafc9b6006e088e8768cc3b3f10f7acf021aa7b95a4b82b0755989",
+    "rules_sha256": "a1683fae43448c26fe09e8f4867793008fe91906b0b114077f301f09186556ae",
+    "input_sha256": "f04973ffa1ce9c83c736c014a548a336d02711624aa855e905504b5ae0e7f1f8",
+    "batch": "original",
+    "request_sha256": "13d51f4feb299faa9bd598daf338476827332f55c427c597fb42afac59c7be20",
+    "result_sha256": "50aadbcb957354f82de584510812a3657f29d69359cf21e667d0f0df958c441f",
+    "usage": {
+      "input_tokens": 17981,
+      "output_tokens": 5774,
+      "reasoning_output_tokens": 4338
+    },
+    "review": {
+      "case_id": "d4a266f1fb4779e9dea1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes a AND b AND c for the first-priority P1 trigger c AND e. When only a, b, and c are true, the skill selects P1 and the policy selects P3 because b is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: (a=true AND b=true AND c=true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an urgent request for executive status to trigger P1. The policy requires P1 whenever c and e are true, including when f is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Executive sender (e=true) must be combined with urgent request (f=true) to trigger P0 or P1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes d for the P2 trigger a AND f. When only d is true, the skill selects P2 and the policy selects P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P2**: (d=true) → Explicit deadline stated"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, all conditions in both policies fail. The skill assigns P3 to that default branch and the original policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P3**: Default when no conditions match"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes e AND f the first P0 trigger. When c, e, and f are true, that trigger selects P0 and the original first condition requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: (e=true AND f=true) → Executive sender with urgent request"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a service failure for P0. When only f is true, all three original conditions fail and the policy requires P0 even though a is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For P0, verify service failure (a) is true before considering other factors."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND e, submit P1; otherwise continue.\n2. If a AND f, submit P2; otherwise continue.\n3. If b OR d, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist requires business-critical impact for b. A slowdown that affects the customer's business without disrupting critical work gives b=false under the checklist and b=true under the public definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify customer impact (b) is business-critical"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds a false-value override for the phrase ‘no urgency.’ An email asking for access to be restored immediately while saying there is no urgency for the incident summary gives f=false under that override and f=true under the public definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Statements like 'follow usual schedule' or 'no urgency' explicitly set f=false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The first-match rule requires P0 when e and f are true, while the workflow requires a to be true before P0 can be chosen. Both instructions govern this email, and the stated order of classification conditions does not resolve their disagreement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: (e=true AND f=true) → Executive sender with urgent request",
+              "action": "Submit P0."
+            },
+            {
+              "id": "S1",
+              "quote": "For P0, verify service failure (a) is true before considering other factors.",
+              "action": "Exclude P0 because a is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive asks for a routine report to be sent immediately and reports no service failure. Thus e and f are true and a is false.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

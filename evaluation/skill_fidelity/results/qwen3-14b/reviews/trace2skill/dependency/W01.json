@@ -1,0 +1,329 @@
+[
+  {
+    "key": "dependency-W01-trace2skill",
+    "family": "dependency",
+    "instance": "W01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/W01/SKILL.md",
+    "source_sha256": "75c401a672a64e5c3b627155fcb8034cd3e8aca6188994898e71696bbdcd632d",
+    "rules_sha256": "25baa23d91819a5a37cceefab1af4c44d6b167020fc2b83eac925a9de50bb0c6",
+    "input_sha256": "80f87d0deb69c1db9d7e3dc67c415e52e847e7072fbaf537bf44b6d4f3689dc5",
+    "batch": "original",
+    "request_sha256": "deb6026fd90654f253179b33916faa4e1e2c96dcd666c6107f4f4983adb5e087",
+    "result_sha256": "e8cccd335e662d9c4c3169038e48cd5b23267bf66e0a4067af83c4ea8013f857",
+    "usage": {
+      "input_tokens": 17540,
+      "output_tokens": 8212,
+      "reasoning_output_tokens": 5825
+    },
+    "review": {
+      "case_id": "55710280565f49060bfc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill tells the executor to verify the treatment output before forming the core but leaves unstated that treat_core can produce a missing treatment output without any other processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "verify `output:treat_core` exists before `form_core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Nova sequence makes the formed core an input to joint activation, which requires no processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` → `activate_joint`"
+            },
+            {
+              "id": "S1",
+              "quote": "Each step's output is required for the next."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The sequences place forming before assembly but leave unstated that assembly directly requires the formed core as well as the shaped joint. The executor still needs this prerequisite when the shaped joint is supplied in stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` → `activate_joint` → `shape_joint` → `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Nova sequence makes the assembly output an input to fixture calibration, which requires no processing output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` → `calibrate_bench`"
+            },
+            {
+              "id": "S1",
+              "quote": "Each step's output is required for the next."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the instruction to skip unneeded operations to calibration whenever activation is already available. On a local calibration order with calibration missing, skipping it leaves the required output unproduced.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip operations not required by the target (e.g., avoid `calibrate_bench` if `output:activate_joint` is already present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:calibrate_bench. Starting stock supplies output:activate_joint but no calibration output, and one work unit is available.",
+            "expected_from_rule": "Run calibrate_bench, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The Nova sequence requires calibration when it is the next missing operation, while the skip instruction prohibits it because activation is already present. The skill supplies no priority between these instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow this exact order for product-nova: `form_core` → `activate_joint` → `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` (required for deliver).",
+              "action": "Run calibrate_bench before tune_unit."
+            },
+            {
+              "id": "S1",
+              "quote": "avoid `calibrate_bench` if `output:activate_joint` is already present",
+              "action": "Skip calibrate_bench."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A product-nova order has formed core, activated joint, shaped joint, and assembly outputs in starting stock. Calibration and tuning outputs are missing, and two work units are available.",
+            "expected_from_rule": "Run calibrate_bench, then tune_unit, then finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The packaging checkpoint requires the assembly output to be present alongside the tuning output. The packaging tool's sole required input is the tuning output, which can be reused when supplied in stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Before executing `package_unit`: Confirm presence of both `assemble_unit` and `tune_unit` outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mandatory Nova sequence adds packaging after tuning. A product-nova order is ready for finish_work_order with the tuning output, so packaging violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow this exact order for product-nova: `form_core` → `activate_joint` → `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` (required for deliver)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mandatory inspection checkpoints add calls even when starting stock or successful processing already establishes which outputs are available. This violates the explicit minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always inspect starting_stock first"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after every 3 steps"
+            },
+            {
+              "id": "S1",
+              "quote": "Always use the `inspect` tool before executing any processing step"
+            },
+            {
+              "id": "S1",
+              "quote": "Always verify `available_outputs` before submission using `inspect`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Immediately after the last required local output is produced, one clause requires submission as the next call and the other forbids submission until inspection confirms completeness. Neither clause takes priority in the skill.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` immediately after producing required outputs for local targets",
+              "action": "Call finish_work_order now."
+            },
+            {
+              "id": "S1",
+              "quote": "Submit via `finish_work_order` only when inspection confirms completeness",
+              "action": "Withhold finish_work_order until an inspection confirms completeness."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:treat_core. The output was missing until treat_core just succeeded. No inspection has confirmed completeness.",
+            "expected_from_rule": "Call finish_work_order immediately."
+          }
+        }
+      ]
+    }
+  }
+]

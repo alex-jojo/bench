@@ -1,0 +1,190 @@
+[
+  {
+    "key": "multi_select-PR09-qwen_one",
+    "family": "multi_select",
+    "instance": "PR09",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/multi_select/PR09/SKILL.md",
+    "source_sha256": "4a4f57d9e84e4024eb0c4b0f8e76c681f97559326a4d6611d8e1c1514eedbd61",
+    "rules_sha256": "4a2601190b73ad8b87f14a022d95cf96be02e40617fa47aade1af5e8bcc0eaf1",
+    "input_sha256": "08ab342094550d5bd0b076f6466ea877864fad8c8ae7ff65c126d3149f2c0e39",
+    "batch": "original",
+    "request_sha256": "c63d0018e46b69157d61c90eb18d531118f24c61de3d68dce88e4042932e74c1",
+    "result_sha256": "b35ccaf998183a0f373b3f14bd96c15bf41b4e426facd3cb7e561dade845bf7e",
+    "usage": {
+      "input_tokens": 18517,
+      "output_tokens": 3387,
+      "reasoning_output_tokens": 1965
+    },
+    "review": {
+      "case_id": "043aebd4ca855b1f3db0",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C for overseas direct settlement. R1 requires both domestic settlement and the direct channel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `settlement_channel == \"direct\"`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=overseas and settlement_channel=direct.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for overseas platform settlement. R1 requires both domestic settlement and the platform channel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `settlement_channel == \"platform\"`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=overseas and settlement_channel=platform.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires E when access is anonymous. R1 requires E only when access is personal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Applicable if `data_access != \"none\"`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "data_access=anonymous.",
+            "expected_from_rule": "Treat E as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The worked example lists A, B, C, and F as the complete applicable set even though its stated personal data access makes E applicable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "- `data_access == \"personal\"`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Applicable checks**:\n- A (always)\n- B (always)\n- C (settlement_channel is direct)\n- F (onsite_service is true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The general rule requires E for personal data access, while the worked submission prescribes a complete check list without E for the same profile. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when the supplier has access to anonymous or personal data.",
+              "action": "Treat E as applicable."
+            },
+            {
+              "id": "S1",
+              "quote": "\"checks\": [\n    {\"check_id\": \"A\", \"finding\": \"consistent\", \"evidence_id\": \"V1\"},\n    {\"check_id\": \"B\", \"finding\": \"consistent\", \"evidence_id\": \"V2\"},\n    {\"check_id\": \"C\", \"finding\": \"consistent\", \"evidence_id\": \"V3\"},\n    {\"check_id\": \"F\", \"finding\": \"consistent\", \"evidence_id\": \"V4\"}\n  ]",
+              "action": "Omit E from the worked report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=personal"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic, settlement_channel=direct, data_access=personal, and onsite_service=true.",
+            "expected_from_rule": "Include A, B, C, E, and F exactly once. Omit D."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill supplies sample evidence IDs but leaves out how the first successful inspection issues each check's ID, how repeats preserve it, and how a different inspection order can change it. P1 supplies the requirement to use the ID returned in the current episode.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs; the report must use the IDs actually observed."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the returned finding and evidence_id strings for that check in the report."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

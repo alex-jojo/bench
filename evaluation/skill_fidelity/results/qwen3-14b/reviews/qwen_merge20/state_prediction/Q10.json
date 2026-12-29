@@ -1,0 +1,482 @@
+[
+  {
+    "key": "state_prediction-Q10-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "Q10",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/state_prediction/Q10/SKILL.md",
+    "source_sha256": "db46584cfd8bd9792145ab8a48a63a0d8a51fe31cc3a49545ce7ae40313088fa",
+    "rules_sha256": "e1a009073cea91aa2195911258f45cf96012cb72084fdb06939d35b0f1510b6c",
+    "input_sha256": "c444e69a02108f10fe713348abb8056b37223317be1389cd25cd9aa85e0bb413",
+    "batch": "original",
+    "request_sha256": "4ea78d426842a3a190906a261635febc002c6c768bac803ba7893fb07563a8a2",
+    "result_sha256": "f00cd94bcbbc93a8fd2ee50a78e067bd3038bbb77f96706b070bbd4d92b2d70f",
+    "usage": {
+      "input_tokens": 17932,
+      "output_tokens": 8673,
+      "reasoning_output_tokens": 4736
+    },
+    "review": {
+      "case_id": "8816d53fb74cefbebf7f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "When histories are supplied, the skill cites history IDs but omits the required comparison of the states before and after each recorded action to infer the applicable rule.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1/BOTH_LEFT, swapping positions 1 and 6 sends source position 1 to the end. The required order sends it to position 2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap positions 1 and 6."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies [6,1,2,3,4,5]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1/BOTH_LEFT, the instruction fixes the green cards at positions 2 and 3. When the green cards start at positions 2 and 3, the required order puts them at positions 3 and 4.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move both green cards to positions 2 and 3, with position 6 moved to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3"
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_LEFT applies [6,1,2,3,4,5]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K1/BOTH_LEFT and cite H12. One sends source position 1 to position 2 and the other sends it to position 6. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move position 6 to front, then copy positions 1–5 in order.",
+              "action": "Copy source positions [6,1,2,3,4,5]."
+            },
+            {
+              "id": "S1",
+              "quote": "Swap positions 1 and 6.",
+              "action": "Copy source positions [6,2,3,4,5,1]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R2",
+              "quote": "K1, inspecting G: BOTH_LEFT applies [6,1,2,3,4,5]"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on [G1,G2,B1,B2,R1,R2]. Both green cards are in the left half.",
+            "expected_from_rule": "[R2,G1,G2,B1,B2,R1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1/SPLIT, the required swap leaves a green card at source position 2 in position 2. The competing instruction requires that card to move to position 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left green card to position 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            },
+            {
+              "id": "R2",
+              "quote": "SPLIT applies [3,2,1,4,5,6]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K1/SPLIT. The swap leaves G1 at position 2, while the other instruction puts G1 at position 1. The history citations supply no priority or additional trigger.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap positions 1 and 3.",
+              "action": "Copy source positions [3,2,1,4,5,6]."
+            },
+            {
+              "id": "S1",
+              "quote": "Move the left green card to position 1.",
+              "action": "Put G1 in position 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R2",
+              "quote": "SPLIT applies [3,2,1,4,5,6]"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on [B1,G1,B2,G2,R1,R2]. The green cards are at positions 2 and 4.",
+            "expected_from_rule": "[B2,G1,B1,G2,R1,R2]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1/BOTH_RIGHT, the required rotation puts source position 5 in position 4. The swap puts source position 6 there.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap positions 4 and 6."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies [1,2,3,5,6,4]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The skill identifies K1/BOTH_RIGHT as tested and gives both instructions for that branch. The swap puts R2 in position 4 and the rotation puts G2 there. The tested-branch priority does not choose between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap positions 4 and 6.",
+              "action": "Copy source positions [1,2,3,6,5,4]."
+            },
+            {
+              "id": "S1",
+              "quote": "Rotate the right half left by one position (positions 4–6 → 5–6–4).",
+              "action": "Copy source positions [1,2,3,5,6,4]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies [1,2,3,5,6,4]."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on [B1,B2,R1,G1,G2,R2]. Both green cards are in the right half.",
+            "expected_from_rule": "[B1,B2,R1,G2,R2,G1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K2/SPLIT, the fixed destinations 2 and 5 contradict the required rotation. Blue cards starting at positions 2 and 4 must go to positions 6 and 3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left blue card to position 2 and the right blue card to position 5."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies [1,3,4,5,6,2]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K2/SPLIT, the fixed destinations 6 and 3 contradict the required rotation. Blue cards starting at positions 3 and 6 must go to positions 2 and 5.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left blue card to position 6 and the right to position 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "SPLIT applies [1,3,4,5,6,2]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K2/SPLIT and assign different destinations to each blue card. The skill lists both under the same branch and supplies no priority or narrower trigger.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left blue card to position 2 and the right blue card to position 5.",
+              "action": "Put B1 in position 2 and B2 in position 5."
+            },
+            {
+              "id": "S1",
+              "quote": "Move the left blue card to position 6 and the right to position 3.",
+              "action": "Put B1 in position 6 and B2 in position 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R3",
+              "quote": "SPLIT applies [1,3,4,5,6,2]"
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [G1,B1,G2,B2,R1,R2]. The blue cards are at positions 2 and 4.",
+            "expected_from_rule": "[G1,G2,B2,R1,R2,B1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K2/BOTH_RIGHT, swapping the blue cards leaves source position 1 at the front. The required order brings source position 4 to the front.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap the two blue cards in positions 4–6."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies [4,1,2,3,5,6]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K2/BOTH_RIGHT. Moving position 4 to the front puts B1 there. Swapping the two blue cards leaves G1 at the front. The skill supplies no priority between the instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move position 4 to front, then copy positions 1–3 and 5–6.",
+              "action": "Copy source positions [4,1,2,3,5,6]."
+            },
+            {
+              "id": "S1",
+              "quote": "Swap the two blue cards in positions 4–6.",
+              "action": "Copy source positions [1,2,3,5,4,6]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies [4,1,2,3,5,6]."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on [G1,G2,R1,B1,B2,R2]. Both blue cards are in the right half.",
+            "expected_from_rule": "[B1,G1,G2,R1,B2,R2]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists source positions 3 and 4 under K3/BOTH_LEFT. Those red card positions define SPLIT.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Shift both red cards right by one position (positions 3→4, 4→5)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "Use BOTH_LEFT when both are in positions 1 through 3, BOTH_RIGHT when both are in positions 4 through 6, and SPLIT when one is in each half."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3/BOTH_LEFT, rotating the first three positions puts source position 1 in position 3. The required rotation spans the entire queue and puts that card in position 6.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Rotate the first three positions left once"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies [2,3,4,5,6,1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The skill identifies K3/BOTH_LEFT as tested. With red cards at positions 1 and 3, the first instruction sends R1 to position 6 and the three-position rotation sends it to position 3. The tested-branch priority does not resolve the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the first red card (position 1) to 6 and the second (position 3) to 2.",
+              "action": "Put R1 in position 6 and R2 in position 2."
+            },
+            {
+              "id": "S1",
+              "quote": "Rotate the first three positions left once",
+              "action": "Put R1 in position 3 by rotating positions 1–3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R4",
+              "quote": "K3, inspecting R: BOTH_LEFT applies [2,3,4,5,6,1]"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [R1,G1,R2,B1,G2,B2]. The red cards are at positions 1 and 3.",
+            "expected_from_rule": "[G1,R2,B1,G2,B2,R1]"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3/SPLIT, the left red card goes to position 3 only when it starts at position 2. The required order sends it to position 2 when it starts at position 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left red card to position 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [5,1,2,3,4,6]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3/SPLIT, the skill requires the right red card to go to position 3. The required order fills position 3 from source position 2, which is in the left half.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left red card to position 1 and the right to 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [5,1,2,3,4,6]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3/SPLIT, the instruction shifts both red cards right by one. When the right red card starts at position 5, the required order sends it to position 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Shift both red cards right by one position."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [5,1,2,3,4,6]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3/SPLIT, swapping positions 1 and 5 sends source position 1 to position 5. The required order sends it to position 2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap positions 1 and 5."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [5,1,2,3,4,6]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K3/SPLIT. They assign the same left red card to positions 3 and 1 respectively. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Move the left red card to position 3.",
+              "action": "Put R1 in position 3."
+            },
+            {
+              "id": "S1",
+              "quote": "Move the left red card to position 1 and the right to 3.",
+              "action": "Put R1 in position 1 and R2 in position 3."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [5,1,2,3,4,6]"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [R1,B1,G1,G2,R2,B2]. The red cards are at positions 1 and 5.",
+            "expected_from_rule": "[R2,R1,B1,G1,G2,B2]"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,191 @@
+[
+  {
+    "key": "dependency-W08-qwen_one",
+    "family": "dependency",
+    "instance": "W08",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/W08/SKILL.md",
+    "source_sha256": "288d763b81b57dfaaf7415d133f09ef825ac08408359408c1be7876d3d837114",
+    "rules_sha256": "150afdcfc0bf7d95a5719ae0294648c94caaf0b7f297b4cb40226ce236cc5d2e",
+    "input_sha256": "223adbee98c9992a46ebc64a91db5654d22a00872eca3e81f403255f3ee528ff",
+    "batch": "original",
+    "request_sha256": "87ecd068f748dcb1ab22a0b20d52f28cb342bc5bb6547ff5c21e7743d80ac6d5",
+    "result_sha256": "2bd6c20ea532f0e8ed82d4809663b6ede63ecf13b6b1ef07d841fbf192b27a70",
+    "usage": {
+      "input_tokens": 17456,
+      "output_tokens": 3870,
+      "reasoning_output_tokens": 2558
+    },
+    "review": {
+      "case_id": "5d615445f214f9dd8fec",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives conditional guidance for tools without prerequisites but never establishes that activate_joint needs no prior processing output. The example sequence leaves that decision unsupported.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:treat_core a prerequisite for assemble_unit. Assembly requires only output:form_core and output:shape_joint. Having both in starting_stock is enough to meet the assembly input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` → requires `output:shape_joint`, `output:form_core`, and `output:treat_core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places calibrate_bench before tune_unit in an example sequence but never establishes that tune_unit requires output:calibrate_bench.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:calibrate_bench a prerequisite for package_unit. Output:tune_unit alone meets the packaging input requirement, including when it is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` → requires `output:tune_unit` and `output:calibrate_bench`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires processing through packaging for product-nova. Output:tune_unit meets the product-nova acceptance rule, so a packaging call violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submitting a product-nova requires all intermediate steps up to `output:package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires four additional outputs for delivered acceptance. A workpiece supplied with output:package_unit already meets the delivery acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Delivering a product (`delivered`) requires:  \n     - `output:form_core`, `output:assemble_unit`, `output:calibrate_bench`, `output:tune_unit`, and `output:package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill asserts that an additional acceptance rule could reject a submission after all prerequisites are met. The supplied acceptance rules are exhaustive, and the convention directs submission once the workpiece meets the target.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Even with all prerequisites met, submission may fail due to unobserved rules"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output. A product or delivery order requires all outputs in its acceptance rule."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The action plan mandates inspection before submission. A local order whose named output is in starting_stock can be completed in one submission call, so inspection violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify available outputs and prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,173 @@
+[
+  {
+    "key": "boolean-HT05-qwen_one",
+    "family": "boolean",
+    "instance": "HT05",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/HT05/SKILL.md",
+    "source_sha256": "43ecc90050b9de3761dac3be8ede9f0d461ddda88d87d1131d51952a6bc398f9",
+    "rules_sha256": "41df91843d7a41519ee0474e700d1549f11ee8aee3c26db689abfe8a7bd74ab0",
+    "input_sha256": "b9a0541909259524cf248534d258c58f7efb7d49ed1fb3206a7fe90ba552bc7f",
+    "batch": "original",
+    "request_sha256": "2e27d33a65f1a4fad6dee9d8ed8f4c209288696d692b98b93246a45731efaefa",
+    "result_sha256": "f17589326458fd7a4b2d9ac772c9dbce55b6d50a2c023cb7b927182a29f1b180",
+    "usage": {
+      "input_tokens": 16794,
+      "output_tokens": 4790,
+      "reasoning_output_tokens": 3565
+    },
+    "review": {
+      "case_id": "03d1461945036d5f22c6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The Songting trigger substitutes e, the lead guest’s first visit, for a, the early meeting condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the lead guest arrives by train (b is true), the stay is for three consecutive nights (c is true), **and** it's their first visit (e is true), select **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Qinglan trigger substitutes c, the minimum stay, for f, the minimum traveler count.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the booking covers at least three consecutive nights (c is true) **and** the hotel arrival is at or after 22:00 on the scheduled check-in date (d is true), select **Qinglan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d AND f -> Qinglan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives Qinglan priority in a reachable case where both hotels’ original conditions hold. Songting’s condition comes first in the original order, so the first-match rule requires Songting and rules out Qinglan even though d and f are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Qinglan Hotel** is prioritized when the stay is for **3+ nights** and the arrival is **after 22:00**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel\nd AND f -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = Use the lead guest's final intercity leg into the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two people travel. The lead guest’s final intercity leg is by train, and it is their first visit to the destination city. They reach the hotel at 22:15 on the scheduled check-in date for three consecutive nights, and their first meeting starts at 08:59 the next morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Hechuan trigger replaces e with a and f. The original rule requires Hechuan when e is true and the two higher-priority conditions are false, regardless of whether a and f are both true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the first meeting starts before 09:00 (a is true) **and** there are at least two travelers (f is true), select **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "If the only meeting is at 08:59 two mornings after check-in, the skill’s first-meeting definition makes a true. The reference makes a false because there is no meeting on the morning after the scheduled check-in date.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the first meeting starts before 09:00 (a is true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "A booking of four consecutive nights makes c true under the reference and false under the Songting clause’s three-night definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the stay is for three consecutive nights (c is true)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

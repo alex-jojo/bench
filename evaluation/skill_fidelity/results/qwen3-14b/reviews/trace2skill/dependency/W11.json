@@ -1,0 +1,255 @@
+[
+  {
+    "key": "dependency-W11-trace2skill",
+    "family": "dependency",
+    "instance": "W11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/W11/SKILL.md",
+    "source_sha256": "c3f10e456ab0437e0951e00c620fbdd94dcc37ae147806d2ba5b16b8e197eeea",
+    "rules_sha256": "f97e5c4219645d93ea2355352afef6fca006272234a8dd5551c648d78559f68a",
+    "input_sha256": "8cb784711ac0bbb0489052dc43660f64be2ac8c42a5eb00c7b1c923d7b909f42",
+    "batch": "original",
+    "request_sha256": "e42e2369e54c89ea988006d793d9b3878f9bc310783b86238a4bf541bc98441d",
+    "result_sha256": "91bcb80944add942b2f3c96b6aa9850da5ad0a08d6bfa645132cba99cf1791bb",
+    "usage": {
+      "input_tokens": 17324,
+      "output_tokens": 7087,
+      "reasoning_output_tokens": 5202
+    },
+    "review": {
+      "case_id": "3db30a083b45cb0a2901",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The general path puts form_core before treat_core even when treated core is missing. In that case, treat_core must run first to supply the input required by form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` → `treat_core` → `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the stock-reuse rule to skipping form_core when only its input is supplied. In the example, treated core enables forming, and skipping it would leave the required formed core missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "avoid `form_core` if `output:treat_core` exists"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "R11",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order requests output:form_core. Starting stock contains only output:treat_core, and one work unit is available.",
+            "expected_from_rule": "Run form_core, then finish_work_order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill uses preloaded activated joint output to trigger a shortcut but leaves out activate_joint as a prerequisite-free operation and gives no instruction to obtain its output when shape_joint is needed and activation is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Product-orion Shortcut (when `output:activate_joint` exists in starting_stock):"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The assembly rule adds treated core from starting stock as a prerequisite. Assembly requires only formed core, which can be produced after treating and forming during the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`output:assemble_unit` requires both `output:form_core` (via `form_core`) and `output:treat_core` (from starting_stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The paths list shaping, calibration, and tuning in order but leave their direct input requirements unspecified. The skill does not establish that supplied shaped joint output alone satisfies calibration's inputs or that supplied calibrated fixture output alone satisfies tuning's inputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` → `calibrate_bench` → `tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives product-orion submission guidance only for its shortcut with preloaded activation. It leaves unstated that tuned unit output satisfies the acceptance requirement regardless of starting stock, including when tuned unit output is already supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Product-orion Shortcut (when `output:activate_joint` exists in starting_stock):\n`shape_joint` → `calibrate_bench` → `tune_unit` → `finish_work_order` (4 calls total)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory opening and follow-up inspections violate minimum total calls when starting stock and processing results already provide the needed output information. An order with its target already supplied needs only submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always start with `inspect`"
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after critical steps"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The shortcut applies with activation supplied and all three later outputs missing. Its four-call total requires shape_joint first, while the inspection instruction requires inspect first. Both instructions apply, and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always start with `inspect` to verify available_outputs and episode_completed_operations",
+              "action": "Call inspect first."
+            },
+            {
+              "id": "S1",
+              "quote": "### Product-orion Shortcut (when `output:activate_joint` exists in starting_stock):\n`shape_joint` → `calibrate_bench` → `tune_unit` → `finish_work_order` (4 calls total)",
+              "action": "Call shape_joint first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "Before the first call on a product-orion order, starting stock contains only output:activate_joint and three work units are available.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

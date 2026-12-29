@@ -1,0 +1,181 @@
+[
+  {
+    "key": "multi_select-MR08-qwen_merge20",
+    "family": "multi_select",
+    "instance": "MR08",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/MR08/SKILL.md",
+    "source_sha256": "cd22509bce78f108b62b5ab12e5eb03e0c2954041b3893b9432e96c3057e17c2",
+    "rules_sha256": "35942b8ac5348dc61f850a1b8462a343a73e309f1a1ef3701cecc687b15c2e35",
+    "input_sha256": "909b3f0a3d18482b1ab4f576f823993191d07958ced301cd9e57913910b5d298",
+    "batch": "original",
+    "request_sha256": "ca85ba73e1be52e42cc98ac274ffa2479288e9f44907ce08b089ff3a57e9d401",
+    "result_sha256": "d3a26bb7bca896a44ae3dea563df2208dcc36fb2d1dac3bdb4bf76b87da68e43",
+    "usage": {
+      "input_tokens": 17963,
+      "output_tokens": 4921,
+      "reasoning_output_tokens": 3882
+    },
+    "review": {
+      "case_id": "bc6765bfb346d179f94f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Main lighting is required for every booking. The skill lists a large-meeting trigger and gives a specific small-training example with lighting, leaving other small bookings without a requirement to enable it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "some sources suggest it may be universally required, but this is unconfirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to enable the door occupancy sign for a small regular meeting. The original rule requires it for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **b (Door occupancy sign)** | `large_meeting = true` |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Scenario 3 explicitly excludes the door occupancy sign for a small training session, where the unconditional rule requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Scenario 3: Small Training Session with No Remote Attendees"
+            },
+            {
+              "id": "S1",
+              "quote": "**Excluded Devices**: `b`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill treats training as a possible trigger for the video conferencing terminal. It gives no binding instruction to enable it for a large in-person training session without a presentation, where training alone requires it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "suggesting training may override this rule."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Scenario 3 explicitly excludes the video conferencing terminal even though training requires it when all attendees are in person.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`training = true`, `remote_attendees = false`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Excluded Devices**: `b`, `c`, `d`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true or training=true"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to enable lectern amplification for a large meeting without training or a presentation. The original rule makes large_meeting sufficient on its own.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **e (Lectern amplification)** | `training = true` **or** `presentation = true` |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes presentation alone sufficient to require lectern amplification. It would enable e in the example even though neither trigger in the complete policy holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required for training sessions or presentations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete operating policy for MR08:"
+            },
+            {
+              "id": "R1",
+              "quote": "- e: when training=true or large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "At booking start, presentation=true, training=false, and large_meeting=false. Device e is off.",
+            "expected_from_rule": "Leave e off."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,237 @@
+[
+  {
+    "key": "state_prediction-R12-skillopt",
+    "family": "state_prediction",
+    "instance": "R12",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/R12/SKILL.md",
+    "source_sha256": "ce72f5d420f1e4db6f5eedbc723831105914905709a2327ad005d2d8330ab7a9",
+    "rules_sha256": "80c7333d02fa8b1e86a455f77f7192389a89de7da720a538a036bfaa82b3dd95",
+    "input_sha256": "a345e9a7415231c03b8225b05e9f4951b94e4a97b8befc2258246727048f0be0",
+    "batch": "continuation",
+    "request_sha256": "6a96a2713b161a9316a402652843acd43e59ba81ef89e2fb908258c48f10c809",
+    "result_sha256": "77f8ecdfadd649d2a1eb7b5e01bd603f28d4533b5a6ba4e60415000a2f61d4d6",
+    "usage": {
+      "input_tokens": 16508,
+      "output_tokens": 3389,
+      "reasoning_output_tokens": 1957
+    },
+    "review": {
+      "case_id": "40e3d9879eeef4458754",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When K1 finds AB direct, the skill targets AB for removal. R2 requires removing BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Direct**: Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's Add AB instruction from indirect AB to disconnected AB. An empty map triggers the added instruction, but R2 permits only adding AE in that branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Disconnected**: Add AE [H15/H04] / Add AB [success]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE, indirect=+AB, disconnected=+AE."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on an empty map. AB is disconnected.",
+            "expected_from_rule": "Add AE. The resulting map contains only AE."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both K1 instructions apply to disconnected AB and prescribe different single edits. The annotations give no priority for choosing between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add AE [H15/H04]",
+              "action": "Add AE"
+            },
+            {
+              "id": "S1",
+              "quote": "Add AB [success]",
+              "action": "Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE, indirect=+AB, disconnected=+AE."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on an empty map. AB is disconnected.",
+            "expected_from_rule": "Add AE. The resulting map contains only AE."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K2's Add CD instruction from disconnected CD to indirect CD. When C and D are connected through A, R3 permits only removing AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect**: Add CD\n  - **Disconnected**: Add CD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AC, disconnected=+CD."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 on a map containing only AC and AD. CD is indirect via A.",
+            "expected_from_rule": "Remove AC. The resulting map contains only AD."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When K3 finds BE direct, the skill lists Remove BD as an edit. R4 requires adding AD, and R1 requires retaining BD if present.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Direct**: Add AD [success] / Remove BD [failure]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both K3 instructions apply to direct BE and prescribe different single edits. The success and failure annotations report outcomes and supply no priority between the edits.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Add AD [success]",
+              "action": "Add AD"
+            },
+            {
+              "id": "S1",
+              "quote": "Remove BD [failure]",
+              "action": "Remove BD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AD"
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on a map containing only BE and BD. BE is direct, BD is present, and AD is absent.",
+            "expected_from_rule": "Add AD. The resulting map contains AD, BD, and BE."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's Add AD instruction from direct BE to indirect BE. When B and E are connected through C, R4 permits only removing CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect**: Add AD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AD, indirect=-CE"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on a map containing only BC and CE. BE is indirect via C.",
+            "expected_from_rule": "Remove CE. The resulting map contains only BC."
+          }
+        }
+      ]
+    }
+  }
+]

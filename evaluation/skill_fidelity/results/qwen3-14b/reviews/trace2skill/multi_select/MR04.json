@@ -1,0 +1,309 @@
+[
+  {
+    "key": "multi_select-MR04-trace2skill",
+    "family": "multi_select",
+    "instance": "MR04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/MR04/SKILL.md",
+    "source_sha256": "363c5ec5f400979ea8430ca1b1942773af8e41e2bf3889d86b97a263017d362a",
+    "rules_sha256": "c2d9d884413da5d207de5c04f656c0ea212c25016a12e516ca832e759e03b452",
+    "input_sha256": "31d74da6eaa826a34d79f1d71fff988ddde51c8199341cbdaf038702704b9d9b",
+    "batch": "original",
+    "request_sha256": "b985721992325840c5067ace056eb414aed4fc03fa70e2676b31fe79ce09cd32",
+    "result_sha256": "732135a40f949378aa3dc9fad2b87eeec4947949de0721e4d9238a376a0621c0",
+    "usage": {
+      "input_tokens": 17662,
+      "output_tokens": 5367,
+      "reasoning_output_tokens": 3207
+    },
+    "review": {
+      "case_id": "5b35ced386b6b6bbb659",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes large_meeting or training necessary for a. R1 requires a even for a small regular meeting.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Main lighting (a) requires `large_meeting`=true or `training`=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an explicit request necessary for b. R1 requires b for every booking, including one whose work order asks the executor to determine the required devices.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Door occupancy sign), x (Background music), y (Decorative lights)**: Never required unless explicitly stated in the request"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            },
+            {
+              "id": "P1",
+              "quote": "Select the devices required for this booking."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a small meeting with no explicit request for b, one clause requires enabling b and the other classifies b as unnecessary, so the exact on-list convention requires leaving it off. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Large_meeting=false: b (exclude x/y)",
+              "action": "Enable b"
+            },
+            {
+              "id": "S1",
+              "quote": "**b (Door occupancy sign), x (Background music), y (Decorative lights)**: Never required unless explicitly stated in the request",
+              "action": "Leave b off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Select the devices required for this booking."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "All five profile attributes are false. The work order gives the profile and catalog without an explicit instruction to enable b.",
+            "expected_from_rule": "Enable exactly a and b in either order, then call ready()."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c whenever presentation is true, dropping R1's remote_attendees condition. In this booking the skill's breakout_groups check also passes, but R1 excludes c because everyone attends in person.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Presentation=true**: Enable c (Projector), e (Lectern amplification)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true and remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "Presentation and breakout_groups are true. Remote_attendees, training, and large_meeting are false.",
+            "expected_from_rule": "Enable exactly a, b, and f in any order, then call ready()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The projector validation makes breakout_groups necessary. R1 requires c whenever presentation and remote_attendees are true, including when attendees stay together.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Projector (c) requires both `presentation`=true and `breakout_groups`=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true and remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A presentation without breakout groups triggers the instruction to enable c while failing the skill's mandatory projector condition. The attribute-check order gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Presentation=true**: Enable c (Projector), e (Lectern amplification).",
+              "action": "Enable c"
+            },
+            {
+              "id": "S1",
+              "quote": "Projector (c) requires both `presentation`=true and `breakout_groups`=true",
+              "action": "Leave c off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true and remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "Presentation and remote_attendees are true. Training, large_meeting, and breakout_groups are false.",
+            "expected_from_rule": "Enable exactly a, b, c, and d in any order, then call ready()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The validation makes remote_attendees necessary for d. R1 also requires d for training sessions where everyone attends in person.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Video conferencing (d) requires `remote_attendees`=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when remote_attendees=true or training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "An in-person training session triggers the instruction to enable d while failing the skill's mandatory remote_attendees condition. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Training=true: a, b, d, e",
+              "action": "Enable d"
+            },
+            {
+              "id": "S1",
+              "quote": "Video conferencing (d) requires `remote_attendees`=true",
+              "action": "Leave d off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when remote_attendees=true or training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "Training is true. The other four profile attributes are false.",
+            "expected_from_rule": "Enable exactly a, b, and d in any order, then call ready()."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes training and presentation triggers for the large_meeting rule for e and makes training necessary in validation. R1 excludes e for small meetings even when training or a presentation is planned, and requires e for large meetings even without training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Training=true: a, b, d, e"
+            },
+            {
+              "id": "S1",
+              "quote": "**Presentation=true**: Enable c (Projector), e (Lectern amplification)."
+            },
+            {
+              "id": "S1",
+              "quote": "Lectern amplification (e) requires `training`=true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A presentation at a regular meeting triggers the instruction to enable e while failing the skill's mandatory training condition. The skill states no exception or priority that resolves the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Presentation=true**: Enable c (Projector), e (Lectern amplification).",
+              "action": "Enable e"
+            },
+            {
+              "id": "S1",
+              "quote": "Lectern amplification (e) requires `training`=true",
+              "action": "Leave e off"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "Presentation and large_meeting are true. Training, remote_attendees, and breakout_groups are false.",
+            "expected_from_rule": "Enable exactly a, b, and e in any order, then call ready()."
+          }
+        }
+      ]
+    }
+  }
+]

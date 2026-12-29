@@ -1,0 +1,159 @@
+[
+  {
+    "key": "boolean-OD09-trace2skill",
+    "family": "boolean",
+    "instance": "OD09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/OD09/SKILL.md",
+    "source_sha256": "955cb48d7e65b8b7bdc24ae30bca07dc856fa2b4e83276a7e86515123ec75fff",
+    "rules_sha256": "8916b8bf0cea2e8ceeac64e5135f8e3f76868350efbbb7a2cf529678eb892963",
+    "input_sha256": "5d10c72d84ce2adf51d7c35b71e991d2a7a760d6a753ddcf1b3096a7b1da12b1",
+    "batch": "original",
+    "request_sha256": "7a1dcf988321c0771ef3eafe032633fec5e1be5857651b6c57fa43f47f220abd",
+    "result_sha256": "ae502e82b50c78a8324ff62725e9fbaa46e3d578b8571ec9760a37483d257dc2",
+    "usage": {
+      "input_tokens": 17097,
+      "output_tokens": 4597,
+      "reasoning_output_tokens": 3468
+    },
+    "review": {
+      "case_id": "bd517051c64a45650487",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first condition substitutes a AND c and Double points for b AND c AND e and Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 1: (a AND c) → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes d AND e for the weekend trigger and expressly makes d necessary for an app order containing a store-brand item. A regular customer's weekend app order with a store-brand item and a subtotal below CNY 200 receives CNY 20 off because the first rule fails and f holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 2: (d AND e) → \"CNY 20 off\""
+            },
+            {
+              "id": "S1",
+              "quote": "If the order was placed via the app (c=true) AND contains a store-brand item (e=true), select 'CNY 20 off' only if d is also true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The third condition substitutes b AND f and Free shipping for a AND d and No promotion after the first two conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 3: (b AND f) → \"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill selects No promotion by default. The original default is Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: \"No promotion\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The observed-conditions list adds c AND d as an alternative trigger for Double points. On a regular customer's first weekday app order with a qualifying subtotal, c AND d holds, but the original first two rules fail and a AND d selects No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "'Double points' applies when:\n  - (a AND c) [First order, app placement]\n  - (c AND d) [App placement, subtotal ≥200]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off\na AND d -> No promotion\nDefault -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The numbered mapping reaches Condition 2 because a is false and d and e are true. The observed-conditions list selects Double points first because c and d are true. The skill specifies first-match ordering within the lists and gives neither list precedence when they disagree.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 2: (d AND e) → \"CNY 20 off\"",
+              "action": "CNY 20 off"
+            },
+            {
+              "id": "S1",
+              "quote": "'Double points' applies when:\n  - (a AND c) [First order, app placement]\n  - (c AND d) [App placement, subtotal ≥200]",
+              "action": "Double points"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "R1",
+              "quote": "b AND c AND e -> Free shipping\nf -> CNY 20 off\na AND d -> No promotion\nDefault -> Double points"
+            }
+          ],
+          "example": {
+            "facts": "A regular customer with one prior completed order places a Monday app order containing a store-brand item, with a CNY 200 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "Double points"
+          }
+        }
+      ]
+    }
+  }
+]

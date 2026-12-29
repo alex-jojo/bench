@@ -1,0 +1,194 @@
+[
+  {
+    "key": "state_prediction-P09-skillrefiner",
+    "family": "state_prediction",
+    "instance": "P09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/state_prediction/P09/SKILL.md",
+    "source_sha256": "ec87a3d9029e4450ae7f37bf856a48e8f9f3b64008f7b1aae03c3c5bff7aaaf4",
+    "rules_sha256": "2f97ed4c227c9bdbe76affd53ab8fd42284f50068130fde1216657814b48a6a8",
+    "input_sha256": "6e1d8a0b709984e19e1a59040e60d07e9f2c300d340faff8cf9e747215c11d34",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "1cd1932984a79c28cc9867ec5b975f9696cecd7f8b2b7a50a73fe0404efe4bfd",
+    "result_sha256": "fa57bc33645d3936a96ff40ccfd173ca72a132e35943ddc7c20e306654d67df8",
+    "usage": {
+      "input_tokens": 16986,
+      "output_tokens": 4386,
+      "reasoning_output_tokens": 3131
+    },
+    "review": {
+      "case_id": "20add8805418c2230eff",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the procedure for reading a supplied rule table by glyph and indexing the neighbor table with the original clicked and neighbor values.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats neighbor flips in H12 and H17 as g3 exceptions. The g3 self stencil excludes all neighbor changes for either clicked value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H12/H17's right/down neighbor flips marked as exceptions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill changes the g1 stencil with the clicked value. It omits the lower neighbor on 0-clicks and both neighbors on 1-clicks. The rule includes each in-bounds lower and right neighbor for either value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked value 0: Flip self and right neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked value 1: Flip self only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip"
+            },
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g1 instruction flips an in-bounds right neighbor on a 0-click. A right neighbor originally at 0 would therefore become 1, while the rule sets it to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked value 0: Flip self and right neighbor (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "neighbor_table_00_01_10_11=[0, 0, 0, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill changes the g2 stencil with the clicked value. It omits the upper neighbor on 0-clicks and adds the lower neighbor on 1-clicks. The rule uses the same clipped upper and left stencil for both values.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked value 0: Flip self and left neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked value 1: Flip self and up, left, down neighbors (if exist)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The g2 example H03 lists G as changing when F is clicked. Only C and E are in F's upper and left stencil, so G retains its value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H03 (F:1→0 flipped C,E,G)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip"
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill flips the g2 upper and left neighbors where it includes them. An affected neighbor originally at 1 would therefore become 0, while the rule sets it to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicked value 0: Flip self and left neighbor (if exists)."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicked value 1: Flip self and up, left, down neighbors (if exist)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "neighbor_table_00_01_10_11=[1, 1, 1, 1]"
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

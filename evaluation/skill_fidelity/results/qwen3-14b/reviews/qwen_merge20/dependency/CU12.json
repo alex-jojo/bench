@@ -1,0 +1,215 @@
+[
+  {
+    "key": "dependency-CU12-qwen_merge20",
+    "family": "dependency",
+    "instance": "CU12",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/CU12/SKILL.md",
+    "source_sha256": "193527da4fb06c96abe38937334d93f71723acdcbeec976cf49e79d3d01c8c29",
+    "rules_sha256": "26059353fb55487d7aaf6895c719ac21fba38ac6b0a8f8cf96b7c2331d9eee5c",
+    "input_sha256": "ce3c75847def6c75723c64933803bf1c9e502f4ac317507ef9c1e54a03b43215",
+    "batch": "continuation",
+    "request_sha256": "a9045ab62baeafff173ceabec564e14cb91b3e78b184151b02bfdcb3c975c5dd",
+    "result_sha256": "3752c814917ca9d2d765c4d4dae8db28efb5b7b236b7bd3a813fe34f9f3e477e",
+    "usage": {
+      "input_tokens": 18273,
+      "output_tokens": 7729,
+      "reasoning_output_tokens": 6264
+    },
+    "review": {
+      "case_id": "619712673d7260140623",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats upstream components as mandatory even when the direct prerequisite is already supplied. For example, supplied pdf_ready satisfies the complete input requirement for Export without a separate Runtime requirement, and supplied font_ready satisfies the complete input requirement for Layout without a separate Glyph requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Runtime** is always a prerequisite for all components unless already present in `starting_stock`."
+            },
+            {
+              "id": "S1",
+              "quote": "**Glyph** must be installed before **Font**, **Text**, **Layout**, **PDF**, **Print**, **Raster**, or **Screen**."
+            },
+            {
+              "id": "S1",
+              "quote": "**Font** is required for **Text**, **Layout**, **PDF**, **Print**, **Raster**, and **Screen**."
+            },
+            {
+              "id": "S1",
+              "quote": "**Text** is a prerequisite for **Layout**, **Print**, **Raster**, and **Screen**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Text a prerequisite for Layout. Both installations depend directly on font_ready, so Layout can be installed after Font while Text is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Text** must be installed before **Layout**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At step 4 of the Export workflow, the numbered instruction requires installing Layout after Font, while the prerequisite instruction requires installing Text before Layout. Both apply when Text is absent at that step, and the skill gives no priority or exception that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "4. Install `install_layout` → `layout_ready`.",
+              "action": "Install Layout now."
+            },
+            {
+              "id": "S1",
+              "quote": "**Text** must be installed before **Layout**, **Print**, **Raster**, or **Screen**.",
+              "action": "Install Text before installing Layout."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "An Export work order starts with runtime_ready only. The executor inspects and then successfully installs Glyph and Font. At step 4, text_ready and layout_ready are absent and work units remain.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves Preview's prerequisite unresolved and never identifies screen_ready as the required input for installing Preview.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The exact prerequisite for `preview_ready` is unconfirmed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Layout a prerequisite for installing Print. The Raster installation path can produce raster_ready while Layout is absent, and raster_ready is the sole required input for Print.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Layout** is required for **PDF** and **Print**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory even when readiness is already known. If all requested outputs are in starting_stock, inspection adds a call before a submission that can be made immediately, violating the minimum-total-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **Inspect** available outputs and remaining resources using `inspect`"
+            },
+            {
+              "id": "S1",
+              "quote": "Always confirm prerequisites with `inspect` before installation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

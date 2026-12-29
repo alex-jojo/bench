@@ -1,0 +1,187 @@
+[
+  {
+    "key": "multi_select-MR03-skillrefiner",
+    "family": "multi_select",
+    "instance": "MR03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/MR03/SKILL.md",
+    "source_sha256": "1646c0416ce8d0c7736baf79ea07b471433db4ac3142003ac0483ef6aabc11be",
+    "rules_sha256": "45453efb1b813356a7dad1a38289857c50beaa63f255ea01903f70c06de1b7ef",
+    "input_sha256": "56cbb391f0e5672a49879846b74ef331d51a37674ebcc748f6370d91c77a512a",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "dfa8066d0de9c1bece78f0c761f843b32a8cbf251d6d96a65d3eefb92f5acfaa",
+    "result_sha256": "bc8973841e743c511d4faa26a9d4dbcb60721cac98fd5e2534e06b77034d5a0d",
+    "usage": {
+      "input_tokens": 17461,
+      "output_tokens": 3597,
+      "reasoning_output_tokens": 2463
+    },
+    "review": {
+      "case_id": "daf9b5c860dfa05d9305",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves main lighting unresolved for small regular meetings, although the policy requires it for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Main lighting (a)**: Required when `large_meeting=true`. Unresolved for non-large meetings."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the door occupancy sign unresolved for small regular meetings, although the policy requires it for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Door occupancy sign (b)**: Required when `large_meeting=true`. Unresolved for non-large meetings."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill explicitly leaves the projector unresolved when no presentation is planned. The complete policy requires the projector to stay off in that branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Projector (c)**: Required when `presentation=true`. Unresolved for non-presentations (e.g., R04)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c: when presentation=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to enable lectern amplification for a large regular meeting with no presentation. Its large-meeting trigger for that device appears only under training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Training Session Rules (training=true)"
+            },
+            {
+              "id": "S1",
+              "quote": "`large_meeting=true` → `e`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes a presentation or training sufficient to require lectern amplification. Its presentation instruction requires enabling e in the example, where the policy excludes e because the meeting is small.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Lectern amplification (e)**: Required when `presentation=true` OR `training=true`."
+            },
+            {
+              "id": "S1",
+              "quote": "`presentation=true` → `c`, `e`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "At setup, all devices are off. The booking is a small regular meeting with a presentation, no remote attendees, and no breakout groups.",
+            "expected_from_rule": "Enable exactly a, b, and c once each, in any order, then call ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires the shared whiteboard link for remote attendance combined with a presentation even when there are no breakout groups. In the example it directs the executor to enable f, which the policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`remote_attendees=true` AND `presentation=true` → `f`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "At setup, all devices are off. The booking is a small regular meeting with a presentation and remote attendees. Everyone will stay together as one group.",
+            "expected_from_rule": "Enable exactly a, b, c, and d once each, in any order, then call ready."
+          }
+        }
+      ]
+    }
+  }
+]

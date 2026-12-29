@@ -1,0 +1,193 @@
+[
+  {
+    "key": "multi_select-OL04-skillopt",
+    "family": "multi_select",
+    "instance": "OL04",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/multi_select/OL04/SKILL.md",
+    "source_sha256": "01d79ddcd508a47090cb1ea04a9e83a1803da18e7c0cac42ecd2b6a3cf922efb",
+    "rules_sha256": "9ca3a3a3363d73a5ab47dfc4957d2f86e4cf7385a847ece506de501c804b3c40",
+    "input_sha256": "5b242b57d09a84ac9b2a35b09d453a68a35fed9340e3891274b1d29854e756bb",
+    "batch": "original",
+    "request_sha256": "bbc11cf4104c8f2da0e033de6c30de445fe8907a3fe7991131175761e8ede60b",
+    "result_sha256": "4ec9047d12e1ef22f06be510c129b4b29f70dc34393cda59005ae7fb241e9ea9",
+    "usage": {
+      "input_tokens": 17324,
+      "output_tokens": 2384,
+      "reasoning_output_tokens": 1171
+    },
+    "review": {
+      "case_id": "a4cae53845584b58d674",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires b for every cross-city move. R1 also requires cohort training, so b must be excluded in this profile.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `cross_city_move` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when cohort_training=true and cross_city_move=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cohort_training=false and cross_city_move=true.",
+            "expected_from_rule": "Exclude b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires c whenever cohort training is absent. R1 also requires the employee to stay in the same city, so c must be excluded in this profile.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `cohort_training` is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false and cross_city_move=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "cohort_training=false and cross_city_move=true.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes d unconditional. Neither of R1’s two inclusion conditions holds for an on-site employee receiving company equipment, so d must be excluded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always required regardless of other facts."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when normally_remote=true or company_equipment=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "normally_remote=false and company_equipment=true.",
+            "expected_from_rule": "Exclude d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the support_requested condition and adds cross_city_move as an alternative. It requires e whenever support_requested=true, which is exactly when R1 excludes e.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `cross_city_move` is true or `support_requested` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes company_equipment=true for cohort_training=false. It therefore requires f for an on-site employee who receives equipment and attends cohort training, while R1 excludes f for that profile.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `company_equipment` is true and `normally_remote` is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cohort_training=false and normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the training or remote-work trigger for x with a support request and no move. An employee who requests support, stays in the same city, attends cohort training, and usually works remotely meets the skill’s trigger while R1 excludes x.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `support_requested` is true and `cross_city_move` is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when cohort_training=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the training or move trigger for y with remote work and no company equipment. A remote employee who receives no equipment, skips cohort training, and stays in the same city meets the skill’s trigger while R1 excludes y.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `normally_remote` is true and `company_equipment` is false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when cohort_training=true or cross_city_move=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

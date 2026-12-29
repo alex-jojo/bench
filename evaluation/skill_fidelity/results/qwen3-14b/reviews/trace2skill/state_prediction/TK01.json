@@ -1,0 +1,195 @@
+[
+  {
+    "key": "state_prediction-TK01-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK01/SKILL.md",
+    "source_sha256": "404a6ee99047c9dd10ee5555938f786fdd348c42c58915637b1a59c827df4e34",
+    "rules_sha256": "b0d6ae3b7675d328b30b04b03e08915be852f983d188ac833718ade659fff7e3",
+    "input_sha256": "c64202d0da8a4b9475e382d554992ef5be77f507167e1b878e08ffe04c864657",
+    "batch": "original",
+    "request_sha256": "ca382381e1b084297eb6cb6447200e04b634eb6ff005f46b81930f8095d312f1",
+    "result_sha256": "837a487e63caa98fed7e21ef0c82213fdaffe3c136315bff902357cc67c4015c",
+    "usage": {
+      "input_tokens": 17575,
+      "output_tokens": 5783,
+      "reasoning_output_tokens": 4174
+    },
+    "review": {
+      "case_id": "f772290e4835dc2177c6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats the assigned pair as the only tanks that can change. The assigned pair determines the comparison, and the selected vector can change other tanks. For example, V1 HIGH increments C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only the tanks explicitly assigned to the opened valve may be modified."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Compare the two assigned levels before the action."
+            },
+            {
+              "id": "R2",
+              "quote": "HIGH adds [1, 0, 1, 0]"
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "All three V1 vectors are wrong. HIGH increments A and C, EQUAL increments B, and LOW decrements A and C and increments B, with clamping after addition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (A > B): [-1, +1, 0, 0] (transfer from A to B)\n  - EQUAL: [0, 0, 0, 0] (no change)\n  - LOW (A < B): [+1, -1, 0, 0] (transfer from B to A)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "V1: HIGH adds [1, 0, 1, 0], EQUAL adds [0, 1, 0, 0], LOW adds [-1, 1, -1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "All three V2 vectors are wrong. HIGH increments B and D, EQUAL increments C, and LOW decrements B and D and increments C, with clamping after addition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): [0, -1, +1, 0] (transfer from B to C)\n  - EQUAL: [0, 0, 0, 0] (no change)\n  - LOW (B < C): [0, +1, -1, 0] (transfer from C to B)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [0, 1, 0, 1], EQUAL adds [0, 0, 1, 0], LOW adds [0, -1, 1, -1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 worked example is labeled HIGH even though B is 9 and C is 10, which makes the comparison LOW.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (B > C): Decrease B by 1, increase C by 1 (e.g., [11,9,10,2]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "HIGH (left > right), EQUAL or LOW (left < right)"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The V2 worked example gives a result for this exact input. The V2 LOW instruction also applies because 9 is less than 10 and gives a different result. The skill supplies no priority between the two results.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "LOW (B < C): [0, +1, -1, 0] (transfer from C to B)",
+              "action": "Predict [11,10,9,2]."
+            },
+            {
+              "id": "S1",
+              "quote": "[11,9,10,2] → [11,8,11,2]",
+              "action": "Predict [11,8,11,2]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, -1, 1, -1]."
+            },
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D. Clamp each result at zero."
+            }
+          ],
+          "example": {
+            "facts": "Before is [11,9,10,2] and the specified action opens V2 once.",
+            "expected_from_rule": "Predict [11,8,11,1]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "All three V3 vectors are wrong. HIGH increments A and C, EQUAL increments D, and LOW decrements A and C and increments D, with clamping after addition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "HIGH (C > D): [0, 0, -1, +1] (transfer from C to D)\n  - EQUAL: [0, 0, 0, 0] (no change)\n  - LOW (C < D): [0, 0, +1, -1] (transfer from D to C)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "V3: HIGH adds [1, 0, 1, 0], EQUAL adds [0, 0, 0, 1], LOW adds [-1, 0, -1, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The goal-based guidance tells the executor to prioritize or avoid adjustments based on the target state. The supplied valve and comparison fix the complete transition, including any changes that move levels away from a goal.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Prioritize adjustments that directly address the target state (e.g., lower D if the goal requires it). Avoid steps that create future corrections (e.g., increasing D when it must eventually decrease)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "You are given the current water levels (\"before\") and a specified valve (\"action\")."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the instance row for that valve"
+            },
+            {
+              "id": "R1",
+              "quote": "Every other effect is excluded."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,173 @@
+[
+  {
+    "key": "state_prediction-P12-trace2skill",
+    "family": "state_prediction",
+    "instance": "P12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/P12/SKILL.md",
+    "source_sha256": "e5be0381407a075931536dfb7e5e23fa0bec37fc13d57d5dbb24803bed81799a",
+    "rules_sha256": "187683fe6ee625e59514d1363caf0e78a3c0756fe3e27fb77b79893f88aa378f",
+    "input_sha256": "ec8bb1884ddc10a31465a40a2c7b0b6b02812e3229db449f7adcd64fbe3178db",
+    "batch": "original",
+    "request_sha256": "b73a8d9864e2045c958e2cb5af748a4a06c2becc3f9ddb6b1a09d2593db9b331",
+    "result_sha256": "c12524bf388065083ec87ff89064270eb0791c65f611d4c9d916c0a0af67f118",
+    "usage": {
+      "input_tokens": 17225,
+      "output_tokens": 3900,
+      "reasoning_output_tokens": 2579
+    },
+    "review": {
+      "case_id": "e5c815cc0bd29b11405a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions original state pairs but omits how to use a supplied rule table. It leaves out the glyph lookup and the instruction to use the selected entry as the neighbor’s final value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use original (clicked, neighbor) values from neighbor_table_00_01_10_11"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill reports uncertainty for a g3 click on 0 and leaves that transition unspecified. The rule flips the clicked cell from 0 to 1 and changes no neighbors.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked value 0**: No observed effect in available data. *Uncertainty: Requires further evidence (e.g., H14/H17).*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on 0, the skill flips the down neighbor and leaves the right neighbor alone. The rule sets both in-bounds neighbors to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked value 0**: Flips the clicked cell and its **down neighbor** (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]"
+            },
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on 1, the skill flips the right neighbor and leaves the down neighbor alone. The rule sets both in-bounds neighbors to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked value 1**: Flips the clicked cell and its **right neighbor** (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]"
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 0, the skill flips the right neighbor. The rule leaves that neighbor unchanged and sets the in-bounds up and left neighbors to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked value 0**: Flips the clicked cell and its **right neighbor** (if exists)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 1, the skill leaves all neighbors unchanged. The rule sets the in-bounds up and left neighbors to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked value 1**: Flips only the clicked cell. *Example: Clicking E (row 2, 1) flipped only E.*"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]"
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

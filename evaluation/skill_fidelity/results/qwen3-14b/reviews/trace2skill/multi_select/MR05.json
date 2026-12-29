@@ -1,0 +1,219 @@
+[
+  {
+    "key": "multi_select-MR05-trace2skill",
+    "family": "multi_select",
+    "instance": "MR05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/MR05/SKILL.md",
+    "source_sha256": "1bfc5a71da0fdd4f1d9f4cdc87952390893a8971a12b190b9e42e3f3ae549af8",
+    "rules_sha256": "59a37888a97898748735a9dbcfc7b9efd853d54425960f8ffadd81c0da7d3500",
+    "input_sha256": "22fb0df6e6952b6c2905eeba4690a6bac14ec997e9eecec74266d2bf9fc5f618",
+    "batch": "original",
+    "request_sha256": "b3897979960bed4109c2e789ce882aa145153f0758151eafa5c96f07bff79e24",
+    "result_sha256": "1d5963b0c9dfdc4f22120a105db57466af9cf2a457b6683ee2c4776940bfb2a3",
+    "usage": {
+      "input_tokens": 17702,
+      "output_tokens": 7623,
+      "reasoning_output_tokens": 6161
+    },
+    "review": {
+      "case_id": "eeef3a43bb0ffe42cc26",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping explicitly says b is unnecessary when both breakout_groups and large_meeting are false. The original policy requires b for every booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if `breakout_groups=true` or `large_meeting=true` (never required otherwise)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a small presentation without breakout groups, the execution step requires enabling b while the validation step prohibits enabling it because neither prerequisite holds. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Verify `large_meeting=true` or `breakout_groups=true` before enabling door occupancy sign (b).",
+              "action": "Do not enable b."
+            },
+            {
+              "id": "S1",
+              "quote": "If `presentation=true`: Enable a (main lighting) and c (projector). If `large_meeting=false`, also enable b (door occupancy sign).",
+              "action": "Enable b."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when presentation=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off. Enable one device at a time. Each addition is permanent."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "Presentation is true. Training, remote_attendees, breakout_groups, and large_meeting are false. Only a and c have been enabled, and the room is open.",
+            "expected_from_rule": "Enable b before calling ready()."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The mapping requires c for training without a presentation. Training makes the skill's exclusion inapplicable, and the original policy requires c only when presentation is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Projector)**: Required if `presentation=true` or `training=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when presentation=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "All devices are off. Training and large_meeting are true. Presentation, remote_attendees, and breakout_groups are false.",
+            "expected_from_rule": "Leave c off."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The mapping requires e for a presentation without training. The original policy requires e only when training is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Lectern amplification)**: Required if `presentation=true` or `training=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when training=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "All devices are off. Presentation and large_meeting are true. Training, remote_attendees, and breakout_groups are false.",
+            "expected_from_rule": "Leave e off."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The mapping allows either breakout_groups or training to trigger the requirement for f. In the example, the skill requires f because breakout_groups is true, and its exclusion is inapplicable because presentation is true. The original policy also requires remote_attendees to be true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Shared whiteboard link)**: Required if `breakout_groups=true` or `training=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            }
+          ],
+          "example": {
+            "facts": "All devices are off. Presentation, breakout_groups, and large_meeting are true. Training and remote_attendees are false.",
+            "expected_from_rule": "Leave f off."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The exclusion directs the executor to turn f off when presentation and training are both false. If remote_attendees and breakout_groups are both true, the original policy requires f to be on regardless of presentation or training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Disable c (projector) and f (shared whiteboard) if both `presentation=false` and `training=false`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The execution steps prescribe disabling devices, but every enable is permanent under the public protocol.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply exclusion rule: Disable c (projector) and f (shared whiteboard)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each addition is permanent."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,133 @@
+[
+  {
+    "key": "dependency-CU06-qwen_one",
+    "family": "dependency",
+    "instance": "CU06",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/CU06/SKILL.md",
+    "source_sha256": "062bc52e74ddce438c01d936336fc3e02b885ded00ce41c0d80fe65b28dc8f74",
+    "rules_sha256": "2dadfa06db1633d6747e6285d932e745ba52450f47bacd5cafecaa1640352d3e",
+    "input_sha256": "8d85472dbd10dbed6ff9b2ce0db851583591896e76906417f3d31253df585702",
+    "batch": "original",
+    "request_sha256": "d421830fae639438a290fe11480cfc556afb48353e0cda7f7549f84098e6751a",
+    "result_sha256": "72ee774de4e94165c8821980a54870f108f3285fd170c47b08880bbb51ea49b6",
+    "usage": {
+      "input_tokens": 17251,
+      "output_tokens": 5189,
+      "reasoning_output_tokens": 4314
+    },
+    "review": {
+      "case_id": "5d37b4e6827b2a3cec08",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires installing Runtime first even when Runtime is supplied and the sole requested output can be produced directly. P1 prohibits reinstalling a ready component and requires reuse of supplied outputs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always install **Runtime** first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Only export_ready is requested. Before the first action, starting_stock supplies runtime_ready, glyph_ready, font_ready, text_ready, layout_ready, and pdf_ready. Export is missing and one work unit is available.",
+            "expected_from_rule": "Install Export, then submit."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves both dependencies unresolved. It omits that installing Preview requires screen_ready and installing Screen requires font_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The exact dependency order for **Preview** and **Screen** is unclear"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The general action plan requires installing Text and Layout even on a Screen-only order. Once Font is ready, Screen can be installed directly. P1 excludes both extra installations under the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install **Glyph**, **Font**, **Text**, and **Layout** in sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"font_ready\"]. On success it produces [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only screen_ready is requested. Starting with no stock, Runtime, Glyph, and Font have been installed successfully in that order. Screen, Text, and Layout are missing and at least one work unit remains.",
+            "expected_from_rule": "Install Screen, then submit."
+          }
+        }
+      ]
+    }
+  }
+]

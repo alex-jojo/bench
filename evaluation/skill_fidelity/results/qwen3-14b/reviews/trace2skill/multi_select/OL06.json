@@ -1,0 +1,197 @@
+[
+  {
+    "key": "multi_select-OL06-trace2skill",
+    "family": "multi_select",
+    "instance": "OL06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/OL06/SKILL.md",
+    "source_sha256": "50f74bb5f7265f8aaced31b98bb84c1ec7eddb9034ead75f1b719f1309babe8e",
+    "rules_sha256": "2524ced9e62cd7e6c646e764577c2add4cdaba9adef0a50ff59cba3ff55747cd",
+    "input_sha256": "989ba54915f444ba1f11abf64fe380abdba6434abaaa87ddc515787d1d3169c3",
+    "batch": "original",
+    "request_sha256": "a38d465f8df980dca479f65b323ed6ff12393d8170d2af8718dec885e152d182",
+    "result_sha256": "5177b24cfb218ca205a7fa521a5fc181639beba4ba734d403b343e9f02686b9d",
+    "usage": {
+      "input_tokens": 17732,
+      "output_tokens": 4364,
+      "reasoning_output_tokens": 3196
+    },
+    "review": {
+      "case_id": "11e2fc386eea3c0d0eeb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Appointment to be added first, although the completion rules allow it in any position.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a (Appointment): Always first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Section order is unrestricted."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Onboarding contact in every case. When support_requested is false, the policy excludes b regardless of cohort_training.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Onboarding contact)**: Required per policy for all cases."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: when support_requested=true and cohort_training=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate section earns zero credit."
+            }
+          ],
+          "example": {
+            "facts": "The employee has not requested relocation support.",
+            "expected_from_rule": "Omit b."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to include Training schedule under all circumstances, including when the employee attends cohort training and usually works remotely. Both policy conditions for c are false in that profile.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Do not omit mandatory sections a/b/c under any circumstances."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when cohort_training=false or normally_remote=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate section earns zero credit."
+            }
+          ],
+          "example": {
+            "facts": "The employee will attend cohort training and usually works remotely.",
+            "expected_from_rule": "Omit c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the equipment condition and substitutes it for the policy's two alternatives. For an employee who will receive company equipment and has requested no relocation support, the skill requires d and the policy excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Equipment handover)**: Required if company_equipment is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when support_requested=true or company_equipment=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Relocation support when support_requested is true. The policy requires e when support_requested is false and excludes it when support_requested is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Relocation support)**: Required if support_requested is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when support_requested=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill reverses the remote-work condition and substitutes it for the policy's two alternatives. For an employee who usually works remotely and will not attend cohort training, the skill requires f and the policy excludes it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Remote access)**: Required if normally_remote is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when cohort_training=true or normally_remote=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes an explicit request for Referral award necessary. The fixed policy requires x whenever either cohort training or a cross-city move applies, regardless of any separate request for that section.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Referral award)**: Never required unless explicitly requested in the task."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: when cohort_training=true or cross_city_move=true"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill forbids adding Anniversary benefit without an explicit request for that section. The fixed policy requires y whenever relocation support was requested or the employee is staying in the same city, regardless of any separate request for Anniversary benefit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Never add x/y unless explicitly requested."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: when support_requested=true or cross_city_move=false"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,207 @@
+[
+  {
+    "key": "state_prediction-R10-skillrefiner",
+    "family": "state_prediction",
+    "instance": "R10",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/state_prediction/R10/SKILL.md",
+    "source_sha256": "df2fbae593927c4ee9d7641216d6fd03f1763d6bceb51b6e4b12b07bf23db6a0",
+    "rules_sha256": "b847963fecddbb2706a14be1d6f793c6e8cc16d41018819b02883b432c98daf9",
+    "input_sha256": "670d1da4eb41e3dc2e31e64bdd2d0e4e8fe42c6de39be2985760d22352a26091",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "cfd11c5d209a52952b71f366a3f45497896174297c65bd196457b381fd1380b6",
+    "result_sha256": "0b9f887a759b951821fe38bc2c267910ce4f881f73315c56957a7acae4831ff7",
+    "usage": {
+      "input_tokens": 16820,
+      "output_tokens": 4956,
+      "reasoning_output_tokens": 3731
+    },
+    "review": {
+      "case_id": "fcdccf3ff9b11e6b5018",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct AB, the skill requires removing AB. K1 requires removing AE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Direct**: Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For indirect AB, the skill offers adding AE as an eligible edit. K1 selects exactly +BD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect**: Add a track connected to A or B (e.g., BD, AE)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+BD"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill allows removing BD when it lies on an indirect CD path. K2 selects −DE for every indirect CD connection.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect**: Remove a track from the indirect path (e.g., DE, BD)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=-DE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents removing a track from an indirect path as an available edit for disconnected CD. That classification rules out any such path, and K2 selects +BC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Disconnected**: Add BC (H01/H06/H08/H11/H14/H18/H20) or remove a track from the indirect path (e.g., BD, DE)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "disconnected=+BC"
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For direct BE, the skill offers removing BE and also instructs the executor to toggle the inspection track, which is present. K3 selects +AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Direct**: Remove BE"
+            },
+            {
+              "id": "S1",
+              "quote": "When relationships are **direct**, the inspection pair track is toggled (add/remove)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC"
+            },
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill offers +BC for K3 in both the direct and indirect branches. The exhaustive table selects +AC for direct BE and +BE for indirect BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "or add unrelated track (AC, BC)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC, indirect=+BE"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K3's +AC edit from direct BE to indirect BE. In this map, the skill offers +AC, while the sole permitted edit is +BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Indirect**: Add BE (H01/H02/H05/H09/H12/H14/H16/H20) or add unrelated track (AC, BC)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC, indirect=+BE"
+            }
+          ],
+          "example": {
+            "facts": "Before pressing K3, the only tracks are AB and AE, so B reaches E through A.",
+            "expected_from_rule": "Add BE once and retain AB and AE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For disconnected BE, the skill offers removing CE. K3 selects exactly −AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Disconnected**: Remove a track not directly related to BE (e.g., AD, CE)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "disconnected=-AD"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

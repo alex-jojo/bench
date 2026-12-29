@@ -1,0 +1,264 @@
+[
+  {
+    "key": "dependency-FP09-skillstate_l2",
+    "family": "dependency",
+    "instance": "FP09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/FP09/SKILL.md",
+    "source_sha256": "37ac216bf00a9ae6f6ed9a8d7d07d39ddd40c15ea149179f14380953e6f7cd01",
+    "rules_sha256": "36477b3d6ec61c0c34aedfa315f7452c9ff9a2c82599043fe1c7a7e084e90605",
+    "input_sha256": "0a6e2faffcbfe37f917f48f30a772ebb27fb2b0de23686ede903ff3d43f03174",
+    "batch": "original",
+    "request_sha256": "4d399106ff7ee6820fb01b6591c8bdd99e5584497bebecfb984f989adbdffe92",
+    "result_sha256": "d9afa4e3c9dd296f48d0960798ba2c90f6bbb566daa9bd9bc538a6c153750755",
+    "usage": {
+      "input_tokens": 18757,
+      "output_tokens": 6631,
+      "reasoning_output_tokens": 4349
+    },
+    "review": {
+      "case_id": "bda7954388d23baea8ea",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "Both build_floor_slabs branches claim that the operation adds floor_slabs when floor_slabs is already available. That inventory state makes the call a prohibited repeat. The input for building missing slabs is room_boundaries.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'floor_slabs' && available_outputs contains 'floor_slabs', Adds 'floor_slabs' to inventory"
+            },
+            {
+              "id": "S1",
+              "quote": "When required_output != 'floor_slabs' && available_outputs contains 'floor_slabs', Adds 'floor_slabs' to inventory"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "build_floor_slabs: all required input outputs are [\"room_boundaries\"]. On success it produces [\"floor_slabs\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says extrude_walls adds wall_solids as soon as wall_network and wall_axes are available. Those outputs can precede wall_footprints, so the proposed call would void the candidate for a missing input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains wall_network and wall_axes, add wall_solids to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "On an open walls_with_openings order, weld_endpoints has just produced wall_network. The earlier wall_axes is available, and room_boundaries, wall_footprints, door_positions, and the deliverable are still missing. Calls and work units suffice to finish.",
+            "expected_from_rule": "Call trace_rooms or resolve_door_positions next. extrude_walls requires wall_footprints."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill charges a work unit for a build_wall_footprints attempt that voids the candidate because room_boundaries is missing. The attempt costs one call, and the work-unit charge applies to processing that is applied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "door_positions not in available_outputs and room_boundaries not in available_outputs, execute build_wall_footprints results in candidate_void, consumes one call, decrements remaining_calls and work_units by 1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order. Every attempted action costs one call. Applied processing costs one work unit."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats door_positions as an alternative input that lets build_wall_footprints succeed. Door positions can be resolved before rooms are traced, and calling build_wall_footprints in that state voids the candidate because room_boundaries is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(door_positions in available_outputs or room_boundaries in available_outputs), execute build_wall_footprints, which adds wall_footprints to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            },
+            {
+              "id": "P1",
+              "quote": "processing with a missing input permanently voids the only candidate and ends the order"
+            }
+          ],
+          "example": {
+            "facts": "An open walls_with_openings order started with source_sheets, east_metric, west_metric, assembled_plan, wall_axes, split_axes, and wall_network. resolve_door_positions has run before trace_rooms. room_boundaries and wall_footprints are absent, and calls and work units suffice to finish.",
+            "expected_from_rule": "Call trace_rooms next. build_wall_footprints is invalid until room_boundaries is available."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says resolve_door_positions adds door_positions once split_axes and its listed predecessors are present. That condition can hold before weld_endpoints produces the required wall_network, so the proposed call would void the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'assembled_plan', 'east_metric', 'source_sheets', and 'split_axes', door_positions is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs listed in starting_stock are available before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "processing with a missing input permanently voids the only candidate and ends the order"
+            }
+          ],
+          "example": {
+            "facts": "An open door_positions order started with source_sheets, both metrics, assembled_plan, and wall_axes. split_intersections has just added split_axes. wall_network and door_positions are absent, and calls and work units suffice to finish.",
+            "expected_from_rule": "Call weld_endpoints next. resolve_door_positions requires wall_network."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The calibrate_west_sheet entry assigns publication acceptance or rejection to a processing call whose successful effect is to produce west_metric from source_sheets. The work order's submission tool handles publication.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "## Action {\"arguments\":{\"work_order_id\":{\"from\":\"opening.initial.work_order_id\"}},\"name\":\"calibrate_west_sheet\"}\n\n- When required_output is present in available_outputs, publication_accepted (evidence: FP09-013)\n- When required_output is absent from available_outputs, publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]. On success it produces [\"west_metric\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "Use inspect for inspection and the work order's submission_tool for submission."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set lists processing steps but leaves out the instance rule that processing is restricted to the tools named for this instance. The shared executor-visible catalog also lists calibrate_mosaic.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a literal complete_model entry in available_outputs. The publication rule lists floor_slabs and walls_with_openings as the required artifacts, so their presence meets the inventory requirement without a complete_model entry.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submission requires required_output (floor_slabs, walls_with_openings, or complete_model) to be present in available_outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R17",
+              "quote": "To publish complete_model, require all of [\"floor_slabs\",\"walls_with_openings\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

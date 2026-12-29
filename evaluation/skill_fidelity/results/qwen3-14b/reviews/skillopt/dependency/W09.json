@@ -1,0 +1,248 @@
+[
+  {
+    "key": "dependency-W09-skillopt",
+    "family": "dependency",
+    "instance": "W09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/W09/SKILL.md",
+    "source_sha256": "56976b519576c08656119d410b4973fa7f552ddce1a197b45490811752d13838",
+    "rules_sha256": "4ce20513203601709c528f878eefa5bccd8311d9fdcd33394e6ec98387c25440",
+    "input_sha256": "3155d8d72d5d70cc4589eb63e5e81d6c9bbabe5eb10b8e1756d108d9fa969b2e",
+    "batch": "original",
+    "request_sha256": "bb735583719bf1f445f8ed5f8e6a1752616d137b5951d16acef78ff5a759b9a4",
+    "result_sha256": "d27f0c8447b1ebba509bd04bd4dc5f6eb33ba8d0d0a73c8ab8880536a9fe42ca",
+    "usage": {
+      "input_tokens": 17278,
+      "output_tokens": 5701,
+      "reasoning_output_tokens": 3875
+    },
+    "review": {
+      "case_id": "9e61cd5d17013561673a",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves unspecified that `treat_core` can run without any processing input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `output:calibrate_bench` a required input to `form_core`. Its sole required input is `output:treat_core`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`form_core` requires input: `output:calibrate_bench`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims that running `treat_core` before `form_core` permanently scraps the workpiece. On an unprocessed workpiece with no supplied outputs and sufficient work units, this order legally produces the input that `form_core` requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Reordering operations like `treat_core` before `form_core` or `calibrate_bench` after `assemble_unit` causes irreversible failure"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "In the same delivery workflow, one constraint requires treatment before forming and the other rules out that sequence as an irreversible failure. The skill gives neither constraint priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`treat_core` must precede `form_core` in product delivery workflows",
+              "action": "Run `treat_core` before `form_core`."
+            },
+            {
+              "id": "S1",
+              "quote": "Reordering operations like `treat_core` before `form_core` or `calibrate_bench` after `assemble_unit` causes irreversible failure",
+              "action": "Avoid running `treat_core` before `form_core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered."
+            }
+          ],
+          "example": {
+            "facts": "A delivery order starts with empty starting_stock, no completed operations, and enough work units to build the product. The executor must order the two core operations.",
+            "expected_from_rule": "Run `treat_core` before `form_core`. Independent operations may be interleaved."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves unspecified that `activate_joint` can run without any processing input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds `output:shape_joint` as a required input to `assemble_unit`. Assembly requires only `output:form_core`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires: `output:form_core` AND `output:shape_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires calibration before assembly and claims that the reverse order permanently scraps the workpiece. With formed core and shaped joint outputs available, either operation can legally run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` must precede `form_core` AND `assemble_unit`"
+            },
+            {
+              "id": "S1",
+              "quote": "Reordering operations like `treat_core` before `form_core` or `calibrate_bench` after `assemble_unit` causes irreversible failure"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never states that `calibrate_bench` requires `output:shape_joint`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires packaging and a separately available formed core for product-luma. The assembled unit output alone meets acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submission via `finish_work_order` for product-luma/product-vela requires all of: `output:assemble_unit`, `output:package_unit`, and `output:form_core` to be present in `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires assembled, packaged, and formed outputs for product-vela. The calibrated bench output alone meets acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submission via `finish_work_order` for product-luma/product-vela requires all of: `output:assemble_unit`, `output:package_unit`, and `output:form_core` to be present in `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill applies its product acceptance checklist to `deliver`, adding formed core and assembled unit outputs as submission prerequisites. A supplied package output alone meets delivery acceptance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `deliver` only when all product acceptance rule outputs are present"
+            },
+            {
+              "id": "S1",
+              "quote": "requires all of: `output:assemble_unit`, `output:package_unit`, and `output:form_core` to be present in `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

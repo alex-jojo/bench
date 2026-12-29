@@ -1,0 +1,179 @@
+[
+  {
+    "key": "boolean-CO10-trace2skill",
+    "family": "boolean",
+    "instance": "CO10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/CO10/SKILL.md",
+    "source_sha256": "b761b3e6771f43ed894390a65cc26e74b6b5bef23d97d4c575d3eb0b3ebe7589",
+    "rules_sha256": "524eaa2f13ea1255b2982ba6bbf32495da846b07eafafa463708a35c996ebe56",
+    "input_sha256": "188bcab0653951e7ee3fe5af8a17030e891a5e5b425b4c31f476508d457d3fd4",
+    "batch": "original",
+    "request_sha256": "8fce959844f3b119468f25bdd88c9e8a03161cde1766dd3db57f845a3bb9d661",
+    "result_sha256": "73f4815abbccb845a963a11424d60c702e229227c171b6de7026514f1ce9ddbb",
+    "usage": {
+      "input_tokens": 17746,
+      "output_tokens": 5415,
+      "reasoning_output_tokens": 4052
+    },
+    "review": {
+      "case_id": "b324b1004fa7f071e232",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects @example/quality from the tests prefix alone when condition a is false. The example satisfies that trigger, yet it has neither v2 nor models and matches no other reference rule, so the default selects @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` (condition b), assign `@example/quality`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "1. If any of the following conditions holds, select @example/quality.\n   - The file is under `sdk/tests/` and is in the `v2` directory.\n   - The file is under `sdk/tests/` and is in the `models` directory."
+            },
+            {
+              "id": "R1",
+              "quote": "*                                   @example/payments"
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/custom/codecs/test_dispatch_codec.py",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The example satisfies both a and b. One note makes a decisive and the other makes b decisive. Both notes apply, and the skill provides no priority between them. The reference selects @example/quality through the tests/v2 rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Always check condition a first**: If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, assign @example/payments unconditionally.",
+              "action": "@example/payments"
+            },
+            {
+              "id": "S1",
+              "quote": "**Check for `sdk/tests/` prefix first** (condition b) → @example/quality",
+              "action": "@example/quality"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/tests/*/v2/*/*/*               @example/quality"
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/custom/codecs/refund_codec.test.ts",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns @example/payments to Python files in sdk/src/payments/. Those files satisfy the reference payments-plus-.py rule and cannot match either higher-priority tests rule, so their owner is @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition a**: `sdk/src/payments/` or `sdk/tests/payments/` → `@example/payments`"
+            },
+            {
+              "id": "S1",
+              "quote": "**Filename extensions are irrelevant**: .py, .ts, etc., have no impact on team assignment."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and has a `.py` extension, select @example/sdk-tooling."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a generated source file in the orders module, the skill assigns @example/sdk-tooling. Neither higher-priority reference condition applies, so the generated rule selects @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory component matches `generated`, `v2`, or `models` (conditions c/d/e), assign `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `generated` directory, select @example/core."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats v2 and models as independent triggers for @example/sdk-tooling. An orders source file with either directory and no generated directory matches none of the three reference conditions, so it belongs to @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition c/d/e**: Any directory contains `generated`, `v2`, or `models` → `@example/sdk-tooling`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "/sdk/tests/*/v2/*/*/*               @example/quality\n/sdk/tests/*/*/*/models/*           @example/quality"
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six features are false, the skill defaults to @example/core and the reference defaults to @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to `@example/core` if none apply"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "*                                   @example/payments"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

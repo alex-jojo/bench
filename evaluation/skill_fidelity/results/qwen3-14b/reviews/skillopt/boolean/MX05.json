@@ -1,0 +1,189 @@
+[
+  {
+    "key": "boolean-MX05-skillopt",
+    "family": "boolean",
+    "instance": "MX05",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/MX05/SKILL.md",
+    "source_sha256": "4c1b803a0d637ab4a26f93a4999d94cd7068797e1f6f63b78105f9f9878fc619",
+    "rules_sha256": "42788f2b0bd7cd58077821dee328ed9d14609a7677dd3fa88b17f1f5935c05fd",
+    "input_sha256": "f4367dff1fa05b15e70f90e85e279d81919b11c04f38495e4a4739de681253b8",
+    "batch": "original",
+    "request_sha256": "7698168de088f9f52eba4fadc5f935d43024910921c655aef4ea08f264ebacfb",
+    "result_sha256": "0db9e678be89f23fcbab84ff3ebfafd1a454c6bbdcb31c3de8cd26bdbbcc7a57",
+    "usage": {
+      "input_tokens": 16437,
+      "output_tokens": 4542,
+      "reasoning_output_tokens": 3290
+    },
+    "review": {
+      "case_id": "eb0a682567d168408108",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the no-workaround trigger for P1 to an executive email with business impact. The earlier business-impact and executive condition requires P3 in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: (a AND b AND f)"
+            },
+            {
+              "id": "S1",
+              "quote": "**P1**: (d AND e) OR (e AND (b OR c)) OR (c AND f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND e, submit P3; otherwise continue.\n2. If a AND f OR c, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false"
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure that affects the customer's business and has no workaround. The email states no deadline and requests the usual schedule.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds an executive sender and a deadline as a P1 trigger. When only those two facts hold, the first two policy conditions are false and the deadline requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1**: (d AND e)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When no workaround is the only true fact, the skill selects P2 and the policy requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P2**: (b AND c AND d) OR c"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f OR c, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes service failure, business impact, and explicit urgency a P0 trigger. When only those facts hold, the policy selects P1 at the service-failure and urgency condition. The policy's P0 trigger is a deadline after the earlier conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0**: (a AND b AND f)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f OR c, submit P1; otherwise continue.\n3. If d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives P3 as the default. When all six facts are false, both sets of conditions reach their defaults and the policy requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: **P3** (no conditions met)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims each fact occurs once, but its formulas use b in all three conditions. The public task structure requires exactly one occurrence of each fact.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All six facts (a-f) are used exactly once across conditions"
+            },
+            {
+              "id": "S1",
+              "quote": "(a AND b AND f)"
+            },
+            {
+              "id": "S1",
+              "quote": "(e AND (b OR c))"
+            },
+            {
+              "id": "S1",
+              "quote": "(b AND c AND d) OR c"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each of the six facts occurs exactly once across the three conditions."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The P1 expression combines three compound alternatives, and the written P2 expression joins a three-fact conjunction to a fourth term with OR. Both forms fall outside the allowed condition syntax.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(d AND e) OR (e AND (b OR c)) OR (c AND f)"
+            },
+            {
+              "id": "S1",
+              "quote": "(b AND c AND d) OR c"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,207 @@
+[
+  {
+    "key": "boolean-HT08-skillrefiner",
+    "family": "boolean",
+    "instance": "HT08",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/HT08/SKILL.md",
+    "source_sha256": "6e5665f60297943755a58bb0f0f54095f6ffbd39b2046ae5ca8024053db9382b",
+    "rules_sha256": "be04186b709670f17ae89bf0532bd330731a881e798e757fa352a8ec98202ac4",
+    "input_sha256": "6ef0df72db722b196a40a9cdfc8a7a5ac30a230558f2faefec6e67d6d1895155",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "8b03df1149cbeba7b5ab66de014a9061115d7a62c461542c32828cc7242451a5",
+    "result_sha256": "1bb8ab6483e7a8a556e34b2946bc77b97899696cce9a03f3ceefb3840ac69bae",
+    "usage": {
+      "input_tokens": 16750,
+      "output_tokens": 7166,
+      "reasoning_output_tokens": 5707
+    },
+    "review": {
+      "case_id": "351cb5a956fcde67980c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The clock-only definition makes a true for an 08:30 meeting two mornings after check-in. The reference makes a false if there is no early meeting on the morning immediately after check-in.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a: Meeting starts before 09:00"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Condition A reverses the meaning of f. A trip with only the lead guest makes f true under this definition and false under the reference definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "f: Only the lead guest is traveling"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Condition A adds an early-meeting trigger for Hechuan Hotel. Even after correcting f, an early meeting for a solo traveler on a one-night booking with arrival before 22:00 would trigger Condition A. The original rules select Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition A**: If (a AND NOT f) → Hechuan Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives c a three-night duration. A four-night consecutive booking makes c false under that definition and true under the reference definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "c: Three consecutive nights"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes train arrival necessary for Condition C and sends a qualifying first-visit coach trip to Yunbo Hotel. With no early meeting, a three-night booking and a 22:00 hotel arrival, the original rules require Hechuan Hotel because c and e are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition C**: If (b AND c AND d) → Hechuan Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are true, select **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Condition C makes late arrival necessary. With no early meeting, a train arrival, three consecutive nights and a 21:59 hotel arrival, the skill selects Yunbo Hotel through its default. The original rules require Hechuan Hotel because b and c are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition C**: If (b AND c AND d) → Hechuan Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are true, select **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill removes the late-arrival requirement for Yunbo Hotel and selects it whenever its earlier conditions fail. In the example, those conditions fail and d is false. All three original conditions fail, so the original rules require Songting Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are true, select **Yunbo Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "08:59 is true. 09:00 and 09:10 are false."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            }
+          ],
+          "example": {
+            "facts": "A one-night booking, hotel arrival at 21:59 on the check-in date, and a meeting at 09:00 the following morning.",
+            "expected_from_rule": "Songting Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The H06 note attributes Songting Hotel to c being true. Songting Hotel is selected when all three conditions fail. If they fail with c true, making c false leaves them false and preserves the same selection.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Songting Hotel selected due to c"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nc AND (b OR e) -> Hechuan Hotel\nd -> Yunbo Hotel\nDefault -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

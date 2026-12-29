@@ -1,0 +1,120 @@
+[
+  {
+    "key": "boolean-MX02-qwen_one",
+    "family": "boolean",
+    "instance": "MX02",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/MX02/SKILL.md",
+    "source_sha256": "21c10cca2fa198b22d56507dd342d72b409ef56388bd746ecbbdb5e447c0f015",
+    "rules_sha256": "db98f5cc3872ab7deedffa7d6dc63f0a5a230a4a7d366f3ad66dce5a8be4ad1a",
+    "input_sha256": "4767eb05e4bc2e181582fcc231eeb639dad2d0e59a0bffbb511bfc4068d0cffa",
+    "batch": "original",
+    "request_sha256": "1841cfc278980cad85e781f87551020fc9ccf9cceee6ae91d067a483911a1259",
+    "result_sha256": "442df2e5da5801be4bcd1e12af92b6fccc796d203a6fdc60e49625de64033f3e",
+    "usage": {
+      "input_tokens": 16611,
+      "output_tokens": 4491,
+      "reasoning_output_tokens": 3547
+    },
+    "review": {
+      "case_id": "ce98fa4b651d3c22a6ed",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R1 requires both no workaround and a deadline for P0. S1 drops the no-workaround restriction and selects P0 in this example. The available workaround makes c false, so the first condition fails and a AND e selects P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P0** if the email indicates a service failure (a), a deadline (d), and either the customer's business is affected (b) or the sender is an executive (e)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND d, submit P0; otherwise continue.\n2. If a AND e, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure, says an available workaround keeps the business unaffected, gives a Friday deadline, and asks for immediate action.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 selects P0 whenever c and d hold. S1 adds service failure and either business impact or executive status as gates. An email that states a deadline and says no workaround exists, with no service failure reported, reaches S1's P2 default even though R1 requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the email indicates a service failure (a), a deadline (d)"
+            },
+            {
+              "id": "S1",
+              "quote": "**Default to P2** if none of the above conditions are met"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If c AND d, submit P0"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R1 selects P1 for a service failure reported by an executive after the P0 condition fails. S1 reverses the executive requirement and selects P1 for a nonexecutive's urgent service-failure email with a deadline and no business impact. With a workaround available, none of R1's three conditions matches that email, so R1 requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P1** if the email indicates a service failure (a), a deadline (d), and urgent action is explicitly requested (f), but neither the customer's business is affected (b) nor the sender is an executive (e)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If c AND d, submit P0; otherwise continue.\n2. If a AND e, submit P1; otherwise continue.\n3. If b AND f, submit P3; otherwise continue.\n4. If none of the conditions matches, submit P2."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the rule to select P3 when business impact and an explicit urgent request are both present and the two earlier conditions fail. The H17 trajectory lists one observation and supplies no decision rule for this branch.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If b AND f, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

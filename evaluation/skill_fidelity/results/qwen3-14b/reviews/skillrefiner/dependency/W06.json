@@ -1,0 +1,173 @@
+[
+  {
+    "key": "dependency-W06-skillrefiner",
+    "family": "dependency",
+    "instance": "W06",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W06/SKILL.md",
+    "source_sha256": "a6de0af86d3dcde26fb57c59ab799e3bb78cc4cc6ccbdc78e7e966d757bd0a3c",
+    "rules_sha256": "4cefca6dfe97c42308d87d21c52881d97de0f34545393faa7310bf7b8151ae83",
+    "input_sha256": "a9576bf6f0ab2e31aa4c335a52764b4c76d834135007cc0dfd9158fa5d38760c",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "0c9d1cccf98615353bc68ff1a05a7bcc24b6ac074a3cadb0636345bd09e60c7d",
+    "result_sha256": "0b0117604bb03e2d0f5e77bb4df10d4c942d0d486ec3a30f58904ebcff25d414",
+    "usage": {
+      "input_tokens": 17464,
+      "output_tokens": 7047,
+      "reasoning_output_tokens": 5923
+    },
+    "review": {
+      "case_id": "46ba087e4cc70caef660",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Insufficient evidence"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes treatment a prerequisite for shaping when treatment is absent from starting stock. Activation can succeed without treatment, and its output is the sole input required for shaping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `output:treat_core` is absent, `treat_core` must be executed before `form_core`/`shape_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R4",
+              "quote": "all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill adds treatment and activation outputs as mandatory assembly inputs. Supplied forming and shaping outputs satisfy the complete assembly input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` requires: [output:treat_core, output:form_core, output:shape_joint, output:activate_joint]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes calibration precede assembly. Once forming and shaping outputs are available, both operations have their required inputs and assembly may run first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` must precede `assemble_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the requirement that both assembly and calibration outputs be available to tune. Its execution sequence does not identify the two required inputs that can be supplied through starting stock.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set does not identify output:calibrate_bench as the acceptance requirement for product-vela.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Shaping and calibration are needed for product-vela when both outputs are missing. The skill applies those steps to every submission, even though a local activation order is ready to submit as soon as its named output is available. The minimum-call rule excludes the extra processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`shape_joint` and `calibrate_bench` must be completed before terminal submission"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:activate_joint. activate_joint has just succeeded, and shaping and calibration have not run.",
+            "expected_from_rule": "Submit with finish_work_order."
+          }
+        }
+      ]
+    }
+  }
+]

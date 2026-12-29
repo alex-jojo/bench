@@ -1,0 +1,289 @@
+[
+  {
+    "key": "state_prediction-R09-qwen_merge20",
+    "family": "state_prediction",
+    "instance": "R09",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/state_prediction/R09/SKILL.md",
+    "source_sha256": "7aed4310771e5632a23f3a50f9a8fe5a9dcf34ccc6b637666e69084531b7b6b7",
+    "rules_sha256": "16ba3a74cd2df120fc92f67389a269b19ec8080dbe69c822d25a49c7271821bc",
+    "input_sha256": "e9543aa4fedfd8492a78b0b4ce13784a2001636e6a0bf367ced08ba2df3856b7",
+    "batch": "original",
+    "request_sha256": "e7c74d24357b41c48ac251eabdab7daa4ac35c013f308ada2155c342621f54a7",
+    "result_sha256": "b2adb9a070ccb22180188f84911cbe0c015880c32a86810f55e7d2bdde2728ad",
+    "usage": {
+      "input_tokens": 16976,
+      "output_tokens": 6171,
+      "reasoning_output_tokens": 4172
+    },
+    "review": {
+      "case_id": "e977bb89747fd9a55116",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The procedure requires removal whenever an indirect rule specifies a target. For K1 with indirect AB, the table specifies AB and R2 requires adding it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the relationship is **indirect** and the rule specifies a target track, remove that track **from the indirect path**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires an indirect edit to target a track on the existing path. For K1 with indirect AB, R2 targets AB itself, which is absent and therefore cannot be on that path.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For indirect relationships, the button edits a track **on the indirect path**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "P1",
+              "quote": "The edit can target any track on the map."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 with direct AB, the skill requires a track connected to A or B and claims the target varies. R2 fixes the target at DE on every direct AB map, including a map whose only pre-press track is AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **Direct** | Add a track **connected to A or B** (e.g., **DE**) | *Unresolved: Target track varies (e.g., DE, AE)* |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "direct=+DE"
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "AB is indirect and the table specifies AB as the target, so both instructions apply. Adding AB makes it present and removing AB leaves it absent. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **Indirect** | Add the direct track **AB** | N/A |",
+              "action": "Add AB"
+            },
+            {
+              "id": "S1",
+              "quote": "If the relationship is **indirect** and the rule specifies a target track, remove that track **from the indirect path**.",
+              "action": "Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged"
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            }
+          ],
+          "example": {
+            "facts": "The only tracks are AC and BC. K1 is pressed, so AB is indirect via C.",
+            "expected_from_rule": "Add AB."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends K1's +AB edit from indirect AB to disconnected AB. In this disconnected case it adds AB, while R2 requires removing AE as the single edit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **Disconnected** | Add the direct track **AB** | N/A |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=-AE"
+            }
+          ],
+          "example": {
+            "facts": "AE is the only track. K1 is pressed, so AB is disconnected.",
+            "expected_from_rule": "Remove AE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says K2's target for indirect CD varies with the map and gives BD as a possible target. R3 requires AC for every indirect CD map.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When CD is *indirect*, the target track to add (e.g., AC or BD) depends on the map state and is not universally defined."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=+AC"
+            },
+            {
+              "id": "P1",
+              "quote": "Within this instance, the same button and relationship always select the same edit."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "For K2 with disconnected CD, the skill gives the correct operation and names BD as an example and the most common target. It leaves out the requirement to add BD in every case in this branch.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **Disconnected** | Add a track **connected to C or D** (e.g., **BD**) | *Most common: BD* |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "disconnected=+BD"
+            },
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 with direct BE, the skill requires removing BE. R4 requires removing BC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **Direct** | Remove the track **BE** | N/A |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "direct=-BC"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill denies that K3 has a unique target for indirect BE. R4 fixes the target at AD.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE is *indirect*, the exact track to remove (e.g., AD, AE, DE, BC) varies across observations. No rule specifies a unique target."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=-AD"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The indirect BE row requires removal from the B–C–E path and identifies AD as most common. The fallback requires AD for this unresolved branch. AD is off the path, and the skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| **Indirect** | Remove a track **from the indirect path** (e.g., **AD**) | *Most common: AD* |",
+              "action": "Remove BC or CE from the indirect path"
+            },
+            {
+              "id": "S1",
+              "quote": "For **unresolved cases**, use the **most frequently observed behavior** (e.g., K3 removes AD when BE is indirect).",
+              "action": "Remove AD"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "P1",
+              "quote": "One press can add or remove a track anywhere on the map."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=-AD"
+            }
+          ],
+          "example": {
+            "facts": "The only tracks are AD, BC, and CE. K3 is pressed, so BE is indirect via C and AD is off the path.",
+            "expected_from_rule": "Remove AD."
+          }
+        }
+      ]
+    }
+  }
+]

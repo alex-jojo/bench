@@ -1,0 +1,267 @@
+[
+  {
+    "key": "multi_select-MR02-qwen_twenty",
+    "family": "multi_select",
+    "instance": "MR02",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/multi_select/MR02/SKILL.md",
+    "source_sha256": "cb12e8a47f6789e8db368652016680bfc5b6bf0fcb8b3e023f4a18ab1620babc",
+    "rules_sha256": "9586483ad001a5a62eb7fa9bea657871e9fa6ca27200b0a3cbea64638c7a07a4",
+    "input_sha256": "1066af7ee53f26d9e077859fb4d223b3e50f4a60edf66d9f3f3d3be85a5a76c6",
+    "batch": "original",
+    "request_sha256": "89bcc2b29d956161402143d2c99bbec1f114b054a784b0a14a156f6ddd38ec3a",
+    "result_sha256": "4024382abe183d059d7c70f4e61d58ed25565fc34b1506ccd8f805567b889414",
+    "usage": {
+      "input_tokens": 25921,
+      "output_tokens": 10468,
+      "reasoning_output_tokens": 8522
+    },
+    "review": {
+      "case_id": "a31cdaf53bf07e549722",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R07 says the door occupancy sign is unnecessary for its booking. The sign is required for every booking, regardless of the profile.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "**Door occupancy sign (b)** is **not required** in this case"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R07 requires lectern amplification for presentations in a profile that meets its stated applicability. This extends the requirement to a small meeting, where the exact required set excludes e.",
+          "skill_evidence": [
+            {
+              "id": "R07",
+              "quote": "**Lectern amplification (e)** is **required** for presentations"
+            },
+            {
+              "id": "R07",
+              "quote": "For `remote_attendees`, `presentation`, and `breakout_groups`, the devices `d, c, e, f` are likely required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small regular meeting has a presentation, remote attendees, and breakout groups. All devices are initially off.",
+            "expected_from_rule": "Enable exactly a, b, c, d, and f, then call ready."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R08 requires e whenever training and remote attendance coincide. The trigger drops the large-meeting prerequisite, so it also requires e for the small training booking below.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Training + Remote Attendees → Enable Video Conferencing Terminal (d)** and **Lectern Amplification (e)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small training session has remote attendees, no presentation, and no breakout groups. All devices are initially off.",
+            "expected_from_rule": "Enable exactly a, b, and d, then call ready."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 excludes e for a booking it explicitly scopes to a large meeting. Large meeting status requires e even when presentation and training are both false.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "`large_meeting = true` (initial request explicitly states \"large group\")."
+            },
+            {
+              "id": "R16",
+              "quote": "**\"c\" (Projector)** and **\"e\" (Lectern amplification)** were enabled in this episode but are **not required** under the observed conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A small remote training session without a presentation or breakout groups satisfies both instructions. R08 requires enabling e and R20 requires leaving it off under the exact-list convention. Neither instruction supplies a priority or exception that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "R08",
+              "quote": "**Training + Remote Attendees → Enable Video Conferencing Terminal (d)** and **Lectern Amplification (e)**.",
+              "action": "Enable e."
+            },
+            {
+              "id": "R20",
+              "quote": "`e` (Lectern amplification) and `y` (Decorative lights) are **not required** in this scenario.",
+              "action": "Leave e off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small training session has remote attendees, no presentation, and no breakout groups. All devices are initially off.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skills require f for breakout groups without requiring remote attendance. R15 explicitly applies this extension to an in-person training session, where the exact required set excludes f.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Shared whiteboard link (f)** is required when `breakout_groups` is true."
+            },
+            {
+              "id": "R15",
+              "quote": "**Shared whiteboard link (f)** is **required** for breakout groups"
+            },
+            {
+              "id": "R15",
+              "quote": "Apply to training sessions with `presentation` and `breakout_groups` true, `remote_attendees` false, and `large_meeting` false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when remote_attendees=true and breakout_groups=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "A small in-person training session has a presentation and breakout groups. All devices are initially off.",
+            "expected_from_rule": "Enable exactly a, b, and c, then call ready."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R02 requires f for breakout groups. R12 excludes f for in-person attendance within its scope of large meetings with presentations and breakout groups. Both instructions apply to the profile below, and the skills give neither priority.",
+          "skill_evidence": [
+            {
+              "id": "R02",
+              "quote": "**Shared whiteboard link (f)** is required when `breakout_groups` is true.",
+              "action": "Enable f."
+            },
+            {
+              "id": "R12",
+              "quote": "**Video conferencing terminal (d)** and **Shared whiteboard link (f)** are not required when `remote_attendees=false` (as in this case).",
+              "action": "Leave f off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "A large in-person regular meeting has a presentation and breakout groups. All devices are initially off.",
+            "expected_from_rule": null
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered set gives booking-specific exclusions for background music but leaves its status open elsewhere. It supplies no exclusion for a small in-person regular meeting without a presentation or breakout groups, although the policy excludes x for every booking.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered set gives booking-specific exclusions for decorative lights but leaves its status open elsewhere. It supplies no exclusion for a small in-person regular meeting without a presentation or breakout groups, although the policy excludes y for every booking.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

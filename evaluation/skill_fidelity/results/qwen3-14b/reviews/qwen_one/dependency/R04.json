@@ -1,0 +1,180 @@
+[
+  {
+    "key": "dependency-R04-qwen_one",
+    "family": "dependency",
+    "instance": "R04",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/R04/SKILL.md",
+    "source_sha256": "540ca6570f8bdcf647b933f6b119fd5a860817f0707a92d498f89e187e212b5d",
+    "rules_sha256": "3aa862bc0dfa26fa26f9f145fbede8ac9ea231e711e7d4dc2364c929dfbdd6ff",
+    "input_sha256": "1d655b2116aa5ee9d7ff8c8cbdfbe446b13a3e3b257136892bebf44111f0b348",
+    "batch": "original",
+    "request_sha256": "921b0f8b70ddb36e75117b161c234c71d1ee6b5d11971cc47b8746ae8a415083",
+    "result_sha256": "7a848ee569d38900f3174fb6a681057012e56a0cfe9a8ae91ab2d33052b1937c",
+    "usage": {
+      "input_tokens": 17323,
+      "output_tokens": 5560,
+      "reasoning_output_tokens": 4352
+    },
+    "review": {
+      "case_id": "1ebd279540715f5684dd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to call load_dictionary directly when dictionary_attached is requested. Without account_index, R2 prohibits that call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `dictionary_attached` | `load_dictionary` | None"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            }
+          ],
+          "example": {
+            "facts": "An unprocessed base worksheet has no account_index, has two work units available, and the order requests dictionary_attached.",
+            "expected_from_rule": "Call index_accounts, then load_dictionary, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The table permits expand_account once its suggested account_index condition is satisfied, even when store_expanded is absent. The later speculation about store_expanded does not impose the prerequisite that R4 requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "None (but may require `account_index` in some cases)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The supplier ran only index_accounts on the base worksheet. The order requests account_expanded, store_expanded is absent, and two work units are available.",
+            "expected_from_rule": "Call expand_store, then expand_account, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs the executor to call expand_period directly for period_expanded, including when only the store group has been expanded. R5 requires account_expanded first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| `period_expanded`     | `expand_period`   | None"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ],
+          "example": {
+            "facts": "The supplier ran only expand_store on the base worksheet. The order requests period_expanded, account_expanded is absent, and two work units are available.",
+            "expected_from_rule": "Call expand_account, then expand_period, then publish."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves out that expand_period also produces source_rows, an input required by map_lines. The public tool description supplies only the period_expanded output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P3",
+              "quote": "\"expand_period\":{\"description\":\"Open an exposed period group on the worksheet.\",\"produces\":\"period_expanded\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory before loading the dictionary. When available_outputs already shows account_index and the order requests dictionary_attached, load_dictionary and publish complete the order in two calls. Inspection adds a third call and violates the minimum-call rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "but **inspect** first to confirm available outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current worksheet, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

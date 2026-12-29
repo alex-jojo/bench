@@ -1,0 +1,125 @@
+[
+  {
+    "key": "boolean-MX09-skillopt",
+    "family": "boolean",
+    "instance": "MX09",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/boolean/MX09/SKILL.md",
+    "source_sha256": "f81f4f765823062a71bbb5f9c1190b1b81114022ce00831495985e84627a3600",
+    "rules_sha256": "c78bb437c6903e35b6ca09ea3e4ec4493ef4c820521ce0c1814bf5ab494ff288",
+    "input_sha256": "00a27d3b539b38dabc5b386b3632399f7574feb39b02b646cc0fc1e1d3233dc2",
+    "batch": "original",
+    "request_sha256": "5c85a3e19e890add797f1ae12ec5f0dafe7c5e537403e71bfb2b3fd6bd778a0a",
+    "result_sha256": "ee14d0e980103e2f3f5a6ba0d76336b5448035d933934ca8f822ac724efbc71b",
+    "usage": {
+      "input_tokens": 16357,
+      "output_tokens": 2528,
+      "reasoning_output_tokens": 1733
+    },
+    "review": {
+      "case_id": "aa3c57ce6851c67237a7",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 as the fallback. The original policy assigns P3 at the first decision whenever a, c, and e all hold.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "4. Default → Label: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND c AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes c for b in the P1 trigger. When the first original condition fails, P1 depends on business impact and a deadline. The skill instead checks for lack of a workaround and a deadline after its own first condition fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. Else if (c AND d) is true → Label: P1"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If b AND d, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets executive status alone trigger P2 after its first two conditions fail. In this example both earlier conditions fail in each policy, and the request to follow the usual schedule makes f false. The skill requires P2, while the original policy requires P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. Else if (e OR f) is true → Label: P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If f, submit P2; otherwise continue.\n4. If none of the conditions matches, submit P0."
+            },
+            {
+              "id": "P1",
+              "quote": "c = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "An executive reports a service failure with a workaround and no customer business impact, gives no deadline, and asks for the usual schedule. Only a and e are true.",
+            "expected_from_rule": "P0"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a and b an opening trigger for P0. The original policy assigns P0 only as the fallback. For instance, with only a, b, and d true, the original P1 condition matches, but the skill selects P0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. If (a AND b) is true → Label: P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P0."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

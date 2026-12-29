@@ -1,0 +1,208 @@
+[
+  {
+    "key": "dependency-FP02-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/FP02/SKILL.md",
+    "source_sha256": "7a80bf66c3a895a0f9a414f8a759695ea4bd81cb9f642500e8cff02b2e45daac",
+    "rules_sha256": "2b5665493219effd15cdbbfd65054de1b42f8dcce12d17540c12ada119094cee",
+    "input_sha256": "6f88b71a82aca7c0cff324d01dc6193a023a8bbf08c0bd176c2918e73be69576",
+    "batch": "original",
+    "request_sha256": "d91202370c6d1ee2c36a922c3163e2f2fb4aefd6d2f405d2a5e9fd685f2472f3",
+    "result_sha256": "13e2d0b3e4fe1f9c5e2c4a1fed3536af5a2dd15bdf3bc49cbd315a34740da1af",
+    "usage": {
+      "input_tokens": 18050,
+      "output_tokens": 6248,
+      "reasoning_output_tokens": 4622
+    },
+    "review": {
+      "case_id": "2eddcf214ce0caa9eb4b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill uses a missing `wall_network` to trigger the entire extraction, splitting, and welding sequence. When `split_axes` is already supplied, the prescribed extraction and splitting repeat completed processing, which the rules prohibit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `wall_network` is missing:  \n     - Execute: `extract_wall_axes` → `split_intersections` → `weld_endpoints`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "A `door_positions` order has work units available and starts with `split_axes` and its upstream outputs. `wall_network` is absent.",
+            "expected_from_rule": "Use `weld_endpoints` as the next processing call."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The sequence for generating `walls_with_openings` prescribes building footprints and extruding walls even when `wall_solids` is already supplied. In that case those steps would repeat completed processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "To generate `walls_with_openings`:  \n     - `build_wall_footprints` (requires `wall_network`) → `extrude_walls` (produces `wall_solids`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]. On success it produces [\"wall_solids\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated."
+            }
+          ],
+          "example": {
+            "facts": "A `walls_with_openings` order has work units available and starts with `wall_solids` and its upstream outputs. `door_positions` and `walls_with_openings` are absent.",
+            "expected_from_rule": "Use `resolve_door_positions` as the next processing call."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `wall_solids` a prerequisite for `resolve_door_positions`. A `wall_network` alone satisfies the tool's input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`resolve_door_positions` (requires `wall_solids`, produces `door_positions`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill tells the executor to use `stitch_sheets` during preparation but leaves its `source_sheets` inventory prerequisite unstated.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill inserts fragment calibration into the assembly workflow. Neither fragment-calibration tool is authorized for processing in this instance, even though both appear in the shared catalog.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`stitch_sheets` → `calibrate_east_sheet`/`calibrate_west_sheet` → `calibrate_mosaic`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the void-on-repeat rule from processing to every tool. It predicts that a second `inspect` voids the candidate, although `inspect` is a read-only inspection action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Repeating any tool (e.g., `extrude_walls`) voids the candidate"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Use inspect for inspection and the work order's submission_tool for submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "P3",
+              "quote": "Read available_outputs and remaining resources."
+            }
+          ],
+          "example": {
+            "facts": "An open order has just returned an `inspect` receipt. No submission has occurred, and the next attempted call is another `inspect`.",
+            "expected_from_rule": "The second `inspect` is a legal inspection. It consumes one call and leaves the candidate valid."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires `inspect` before `publish` even when the latest receipt already confirms every required artifact. That extra call violates the minimum-total-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm all required artifacts before `publish`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Whenever a receipt includes available_outputs, use that list as the complete current inventory."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,231 @@
+[
+  {
+    "key": "dependency-CU03-qwen_one",
+    "family": "dependency",
+    "instance": "CU03",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/CU03/SKILL.md",
+    "source_sha256": "114ad1c570b79b27b3ba67925fa6a753287f9f28b7e86b1f02ad3dab6d7bcf26",
+    "rules_sha256": "e4f7de6fc796dc02205293f653f4211675834b48e73b7d363f504984c6fe7f3d",
+    "input_sha256": "df38808cd05df4ccd3c1492c3a2bf73916e2c201cd2d12035cb26cb058776fa8",
+    "batch": "original",
+    "request_sha256": "abefe1c5f775ed95c1b29b52bc3e263b3585bb4a980d7d883f5a7aeac0e28dfb",
+    "result_sha256": "a4163d41d6576a51bec17fe7c7c0ff5bcaf873759afce83ad3fd6ccfbd2b014a",
+    "usage": {
+      "input_tokens": 17492,
+      "output_tokens": 6444,
+      "reasoning_output_tokens": 4927
+    },
+    "review": {
+      "case_id": "98671f6669a10fb8905d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes layout_ready and text_ready necessary for Export installation. A supplied pdf_ready satisfies the entire input requirement for install_export.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`export_ready` requires `pdf_ready`, `layout_ready`, and `text_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims Glyph and Font are independent. Installing Font requires glyph_ready, whether supplied or installed during the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some dependencies (e.g., `glyph_ready` vs. `font_ready`) are independent but often installed in sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Export sequence places Text before Layout. The skill set leaves standalone Layout orders without guidance that text_ready is the sole input required by install_layout.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`runtime → glyph → font → text → layout → pdf → export` (for Export delivery)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a PDF installation order for Export delivery but leaves standalone PDF orders without guidance that layout_ready is the sole input required by install_pdf.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes raster_ready necessary for Preview installation. A supplied screen_ready satisfies the entire input requirement for install_preview.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`preview_ready` requires `raster_ready` and `screen_ready`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The general action plan prescribes installing Text even on a Print-only order. With Font supplied, the minimum-call plan requires Raster and Print, and installing Text would add a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Proceed with `glyph`, `font`, `text`, and other foundational components in sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]. On success it produces [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ],
+          "example": {
+            "facts": "The sole request is print_ready. Starting stock contains runtime_ready, glyph_ready, and font_ready. Text, Raster, and Print are absent, and three work units are available.",
+            "expected_from_rule": "Choose install_raster next, then install_print and submit_installation."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the prerequisite for Raster installation unspecified. It gives no guidance that install_raster requires font_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "The exact prerequisites for `layout_ready` and `raster_ready` are inferred from failures"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires install_runtime whenever Runtime is absent. On a Print-only order with Raster supplied, Print's prerequisite is already met and installing Runtime violates the rule to install only needed components.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`install_runtime` must be executed first if not already present in `starting_stock`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current image, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "The sole request is print_ready. Starting stock contains only raster_ready, and two work units are available.",
+            "expected_from_rule": "Choose install_print next, then submit_installation."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set names screen_ready as a prerequisite for Preview but leaves Screen installation itself unsupported. It gives no guidance that install_screen requires raster_ready.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The action plan mandates inspection to verify starting_stock. Starting stock already establishes which supplied outputs are ready, so that verification adds a call without advancing the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to verify `starting_stock`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "using the fewest calls, including submission"
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P3",
+              "quote": "Infer earlier processing from starting_stock and the applicable rules."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "key": "boolean-CO06-qwen_merge20",
+    "family": "boolean",
+    "instance": "CO06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/boolean/CO06/SKILL.md",
+    "source_sha256": "0bed5b94ccad4f1d0093432d68b9e7d2bf3957f12661495fec4f2df7cbea0d6a",
+    "rules_sha256": "706a0c1a47796dbcf87a03855e4507e1b2d3d18ee0013c0a595679b296448285",
+    "input_sha256": "7af350d558e7e732f628eeb6b351eddf505dc8e492ba9b043e93f7919e3fad08",
+    "batch": "original",
+    "request_sha256": "64feb60b49b27714407964e2038c06cbc7b5bd3381410ad198caf686e9db2e69",
+    "result_sha256": "d5c26f4e5b6dfde27611c108ac044e20a0b98ddd3f249ab86221bc90d09d3aba",
+    "usage": {
+      "input_tokens": 17713,
+      "output_tokens": 4880,
+      "reasoning_output_tokens": 2809
+    },
+    "review": {
+      "case_id": "f23b179b66326badd20f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first reference rule selects @example/quality for Python files in the payments module. The skill gives its payments-module rule top priority and selects @example/payments even for those files.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (i.e., the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`), **assign `@example/payments`**."
+            },
+            {
+              "id": "S1",
+              "quote": "No other condition takes precedence over this rule."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H14 substitutes v2 or models for the payments-module and Python trigger, and it applies only when condition a is false. For a non-tests orders path with v2, custom, codecs, and a TypeScript filename, H14 selects @example/quality while the reference default selects @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path does **not** start with `sdk/tests/` and condition a is false:"
+            },
+            {
+              "id": "S1",
+              "quote": "If **`v2` (d)** or **`models` (e)** are present → **`@example/quality`** (H14)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module and has a `.py` extension, select @example/quality."
+            },
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets generated or models substitute for v2 in the tests rule for @example/sdk-tooling. The orders test path has generated and lacks v2, so the skill selects @example/sdk-tooling. Neither of the first two reference conditions matches, and generated requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` **and** condition a is false:"
+            },
+            {
+              "id": "S1",
+              "quote": "**Check for `generated` (c), `v2` (d), or `models` (e)** at any depth.  \n     - If **any** of these are present → **`@example/sdk-tooling`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is in the `payments` module and has a `.py` extension, select @example/quality.\n2. If the file is under `sdk/tests/` and is in the `v2` directory, select @example/sdk-tooling.\n3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/generated/codecs/dispatch_codec.test.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The source orders path has both generated and models. H14 applies because models is present, and H15 applies because both directories are present. The stated priority resolves H14 against H05 only, leaving the two required owners incompatible.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **`v2` (d)** or **`models` (e)** are present → **`@example/quality`** (H14).",
+              "action": "@example/quality"
+            },
+            {
+              "id": "S1",
+              "quote": "If **`generated` (c)** and **`models` (e)** are present → **`@example/core`** (H15).",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/generated/models/dispatch.ts",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The source orders path has models and a Python filename. H14 applies because models is present, and H20 applies because models and .py are both present. The stated priority resolves H14 against H05 only, leaving the two required owners incompatible.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If **`v2` (d)** or **`models` (e)** are present → **`@example/quality`** (H14).",
+              "action": "@example/quality"
+            },
+            {
+              "id": "S1",
+              "quote": "If **`models` (e)** and **`.py` (f)** are present → **`@example/core`** (H20).",
+              "action": "@example/core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `models` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v1/custom/models/dispatch.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The tests fallback selects @example/core for a non-payments test path with none of generated, v2, or models. All three reference conditions are false for that path, so the reference default selects @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` **and** condition a is false:"
+            },
+            {
+              "id": "S1",
+              "quote": "If none are present → **`@example/core`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/payments."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The non-tests fallback selects @example/core for a source orders path with v1, custom, and codecs. All three reference conditions are false for that path, so the reference default selects @example/payments.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path does **not** start with `sdk/tests/` and condition a is false:"
+            },
+            {
+              "id": "S1",
+              "quote": "**Default**: If none of the above apply → **`@example/core`**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Otherwise, select @example/payments."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,185 @@
+[
+  {
+    "key": "multi_select-GB04-trace2skill",
+    "family": "multi_select",
+    "instance": "GB04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/GB04/SKILL.md",
+    "source_sha256": "2a8925b1a7be2b821e1e4cf1e98234e28dfccb435b295a9a578c9525d0f36398",
+    "rules_sha256": "a33ace23bd71583e03515d0b1f6e65050bc4639bc83a84334af1e400b482037e",
+    "input_sha256": "4384a158a5a186891513105f5d5960f8ab33f37dfe09c67e3ba25b288966e84a",
+    "batch": "original",
+    "request_sha256": "f569183b957911c6b5a8684ab86495fd00fb50c84aa423d35904cea99044ea5a",
+    "result_sha256": "0869644e3e0cef6ff81b0dc436c95f02d1edf153d778e775d4f99e950c072bb5",
+    "usage": {
+      "input_tokens": 17318,
+      "output_tokens": 1937,
+      "reasoning_output_tokens": 830
+    },
+    "review": {
+      "case_id": "ed90a9c192e415c0fe02",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The instruction to include only explicitly required items makes the skill exclude a whenever first_order or member is false. The policy requires a on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea)**: Required when `first_order` is true AND `member` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "include only items explicitly required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The instruction to include only explicitly required items makes the skill exclude b on repeat orders. The policy requires b on every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Cookies)**: Required when `first_order` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "include only items explicitly required"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing c on an unwrapped birthday order. The complete policy requires c only when both birthday and gift_wrap are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**c (Birthday card)**: Required when `birthday` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "birthday=true and gift_wrap=false.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill exempts gift-wrapped orders from requiring d. The policy still requires d when member and first_order are both true on a gift-wrapped order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d (Tasting sample)**: Required when `first_order` is true AND `member` is true. Not required when `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing e on a gift-wrapped courier order. The complete policy requires e only for gift-wrapped orders picked up at the counter.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Decorative ribbon)**: Required when `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "gift_wrap=true and courier=true.",
+            "expected_from_rule": "Exclude e."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After applying the member exclusion, the skill requires x on a nonmember’s first order. The policy excludes x from every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**x (Brand sticker)**: Required when `first_order` is true. Excluded when `member` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The parenthetical grants permission to pack duplicate units. Each duplicate stays in the box, and sealing requires exactly one unit of each required item.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "duplicate packing is allowed but unnecessary"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each pack call adds one unit, even if that item is already present. Items cannot be removed."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

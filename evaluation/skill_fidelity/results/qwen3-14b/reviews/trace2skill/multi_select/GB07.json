@@ -1,0 +1,219 @@
+[
+  {
+    "key": "multi_select-GB07-trace2skill",
+    "family": "multi_select",
+    "instance": "GB07",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/GB07/SKILL.md",
+    "source_sha256": "80f19b947e8590f6e0e233b51957163dd39255d2d8586587cc95172bb13b88f4",
+    "rules_sha256": "ef903b8de1bcc13feaff3e0f8d5ba82c374fbb71ba288bfae690abeab4149459",
+    "input_sha256": "0ecf1dc9d1ffef64d4679a0a084bc19353cf994917db3c4c218c9c7b090d1794",
+    "batch": "original",
+    "request_sha256": "f2a63f9e1943ad246a17c2e94a7dd7278c600aed49cf92396bd67fac0510e312",
+    "result_sha256": "0780b719b661a59ee3eb8502ef2d145baccb4d692add40a170e3740dd1d30fc6",
+    "usage": {
+      "input_tokens": 17894,
+      "output_tokens": 4142,
+      "reasoning_output_tokens": 2678
+    },
+    "review": {
+      "case_id": "983a6f9a9e5d3f9c84d9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's matching-conditions procedure excludes a and b for returning customers picking up at the counter. The store requires both items for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Tea (a)** and **Cookies (b)**: Required when `first_order` is true OR `courier` is true."
+            },
+            {
+              "id": "S1",
+              "quote": "Pack **only** items explicitly required by matching conditions (no assumptions)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's explicit birthday exception requires c for a first-order courier delivery even when the customer has no membership. The store requires membership for c.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When `birthday=true`, `first_order=true`, and `courier=true`, include **a, b, c, f**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. birthday, first_order, and courier are true. member and gift_wrap are false.",
+            "expected_from_rule": "Exclude c from the box."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The general rule explicitly says d is unneeded on repeat orders by members, where the store requires d.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Tasting sample (d)**: **Never required** when `first_order` is true AND `member` is true; otherwise, not required."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=false"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The R04 example makes d required on a member's first order, reversing the first_order condition in the store's sample rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### R04 (member=true, first_order=true)\n- **Required**: a, b, d (Tasting sample) due to `member` being true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=false"
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The R04 example requires d and the validation rule requires excluding d on the same member first order. The skill supplies no priority or exception resolving these instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### R04 (member=true, first_order=true)\n- **Required**: a, b, d (Tasting sample) due to `member` being true.",
+              "action": "Include d."
+            },
+            {
+              "id": "S1",
+              "quote": "Always exclude d when `first_order` and `member` are both true.",
+              "action": "Exclude d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. first_order and member are true. birthday, gift_wrap, and courier are false.",
+            "expected_from_rule": "Exclude d from the box."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The added first-order member trigger requires f for a counter pickup. The store requires f only for courier delivery.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Extra cushioning pad (f)**: Required when `courier` is true OR (`first_order` is true AND `member` is true)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. first_order and member are true. birthday, gift_wrap, and courier are false.",
+            "expected_from_rule": "Exclude f from the box."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires x for members and for first-order nonmembers. The store excludes x from every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Brand sticker (x)**: Required when `member` is true OR (`first_order` is true AND `member` is false)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- x: never"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

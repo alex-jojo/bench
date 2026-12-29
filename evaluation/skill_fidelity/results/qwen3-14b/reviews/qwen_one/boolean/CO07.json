@@ -1,0 +1,189 @@
+[
+  {
+    "key": "boolean-CO07-qwen_one",
+    "family": "boolean",
+    "instance": "CO07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/CO07/SKILL.md",
+    "source_sha256": "75a3602eac8a04be1985f2e7bf432b91dd40f8e9b0069df0bc46d56a1dde6eb0",
+    "rules_sha256": "9439a66c34c38210f7711808b08d48d1c950dd1712b137030923a881fe12bb34",
+    "input_sha256": "8ec0944e5331b8d2ed284c01e3b78ec12959bf1cbec54275ba6a3ce693849a65",
+    "batch": "original",
+    "request_sha256": "a14ce80945f1107f9c2ff3ab87b6a49474c913a0aa062a08d9df0a9761b49d55",
+    "result_sha256": "ab83bc2d5d2b83480348d4e6853bab10a911d7ebfaa92e044c195559b2b21a05",
+    "usage": {
+      "input_tokens": 17119,
+      "output_tokens": 6894,
+      "reasoning_output_tokens": 5437
+    },
+    "review": {
+      "case_id": "95ca7ef392ebadbbb87b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The core instruction overrides the original v2 Python exception. On this path the skill selects core, but the first rule requires sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/payments/` **and** contains either `generated` or `models` in any directory (regardless of depth), assign to `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and is in the `v2` directory and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/payments/v2/generated/models/test_refund.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a generated or models directory necessary for core and assigns a v1 payments test under custom/codecs to quality. The payments module alone requires core once the tooling exception is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "contains either `generated` or `models` in any directory (regardless of depth), assign to `@example/core`."
+            },
+            {
+              "id": "S1",
+              "quote": "contains `codecs` in any directory **and** the filename ends with `.py` or `.test.ts`, assign to `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "If the file is in the `payments` module, select @example/core."
+            },
+            {
+              "id": "P1",
+              "quote": "Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The generated-or-models instruction extends payments ownership to source paths in the payments module. The skill selects payments on this path, but the higher-priority module rule requires core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/` **and** contains `generated` or `models` in any directory, assign to `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "The last matching line determines the team."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/payments/*/*/*/*             @example/core"
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/generated/models/refund.py",
+            "expected_from_rule": "@example/core"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's source-only payments condition sends v1 orders tests under models to its sdk-tooling fallback. The original models rule requires payments in those cases.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/src/` **and** contains `generated` or `models`"
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, assign to `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The file is in the `models` directory."
+            },
+            {
+              "id": "R1",
+              "quote": "/sdk/*/*/*/*/models/*               @example/payments"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The codec-test instruction extends quality ownership beyond the original fallback. The skill selects quality on this path even though the generated directory requires payments and neither higher-priority rule applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` **and** contains `codecs` in any directory **and** the filename ends with `.py` or `.test.ts`, assign to `@example/quality`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "3. If any of the following conditions holds, select @example/payments.\n   - The file is in the `generated` directory."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Start the filename with refund for payments or dispatch for orders. Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/generated/codecs/test_dispatch_codec.py",
+            "expected_from_rule": "@example/payments"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill changes the fallback owner to sdk-tooling. An orders source file under custom/codecs reaches the fallback in both rule sets, and the original policy requires quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default Team (@example/sdk-tooling):**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

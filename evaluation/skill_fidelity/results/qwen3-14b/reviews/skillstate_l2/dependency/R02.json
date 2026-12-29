@@ -1,0 +1,184 @@
+[
+  {
+    "key": "dependency-R02-skillstate_l2",
+    "family": "dependency",
+    "instance": "R02",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/R02/SKILL.md",
+    "source_sha256": "cf3db0ce91a02c607adaf6256135938b0d86f4261de84962f9488319dab6f047",
+    "rules_sha256": "431674398f66678c71a007ffed27091b450b495fd96e81debf62b717bc0b29fe",
+    "input_sha256": "870198ff2f29e64244a2b5ad4896c49c9d2af83bcc82fa24127b99364df6b5ae",
+    "batch": "original",
+    "request_sha256": "d86a070df1ae87f85dd512c4279ff2dc86abdb342218eb8b6ac6409e4a66fa82",
+    "result_sha256": "bd6dffa24b7345f9d719672889a2f81b5f185346470371ca508b2dae5d70ffe7",
+    "usage": {
+      "input_tokens": 17498,
+      "output_tokens": 7334,
+      "reasoning_output_tokens": 5937
+    },
+    "review": {
+      "case_id": "d5e7cb8e39a87653f927",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The success clause says index_accounts adds account_index when the index is absent and a work unit is available. Both conditions hold in the example, but dictionary_attached is missing, so the attempt voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not include 'account_index' and work_units >= 1, adds 'account_index' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "An order starts with the base worksheet, at least one work unit and one call, and neither dictionary_attached nor account_index has been supplied or produced.",
+            "expected_from_rule": "An index_accounts attempt voids the candidate and ends the order without adding account_index."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives the successful expand_period effect only when period_expanded is the requested output. It leaves that expansion unsupported when period_expanded is needed as an intermediate input for store_expanded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'base_worksheet' and required_output is 'period_expanded', Adds 'period_expanded' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's output-addition clause applies whenever account_expanded is absent. Its caveat about ending the order does not make the additions conditional on store_expanded. In the example, the missing store_expanded prerequisite rules out both additions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain account_expanded, Adds account_expanded and source_rows to available_outputs. Consumes 1 work unit and 1 remaining call. Does not end the work order unless candidate_voided is triggered by other prerequisites."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "P1",
+              "quote": "An expansion opens only the outermost remaining group."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            }
+          ],
+          "example": {
+            "facts": "An order starts with the base worksheet, at least one work unit and one call, and no supplied or completed expansions.",
+            "expected_from_rule": "An expand_account attempt voids the candidate and ends the order without adding account_expanded or source_rows."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits aggregate and leaves unstated that mapped_rows is its sole required input output for producing store_totals.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill describes an already completed expand_account as having no effect. Repeating the completed operation voids the candidate and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains account_expanded, No effect. The operation is redundant or already completed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The fallback describes reapplying index_accounts after it produced account_index as leaving the worksheet and budgets unchanged. The repeated operation voids the candidate and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs includes 'account_index' or work_units < 1, no change to available_outputs, work_units, or remaining_calls"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says an index_accounts attempt with no work units leaves remaining_calls unchanged. The attempt still costs one call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "work_units < 1, no change to available_outputs, work_units, or remaining_calls"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

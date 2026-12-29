@@ -1,0 +1,179 @@
+[
+  {
+    "key": "state_prediction-TK12-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK12/SKILL.md",
+    "source_sha256": "8cf3817422319254d362225edd35cf98f5f73fb17a4a950310e22e07d97cee5e",
+    "rules_sha256": "5c885ce2eb725ee9d849cbc2a818c0316dcf377533259333552817e35da72d03",
+    "input_sha256": "38fed713eaaeef195ab8e2ef304e520c3b038ae14414214bf0a9224520b030f2",
+    "batch": "continuation",
+    "request_sha256": "d0ba3a4bbc91ebf577783a98e509405e19009d99bf58de09584c2cbc4d58f6df",
+    "result_sha256": "549625faabd29a0915acac36dc406f41b00d7241498f9182b35e24f62e688900",
+    "usage": {
+      "input_tokens": 17388,
+      "output_tokens": 4273,
+      "reasoning_output_tokens": 3014
+    },
+    "review": {
+      "case_id": "6a0e6b21ebc7081b44b8",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts changes to the tanks used for comparison. The instance applies the full four-tank vector, which can change tanks outside that pair.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "V1 affects only A/B, V2 affects only B/C, V3 affects only C/D."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R4",
+              "quote": "LOW adds [1, 1, -1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 HIGH, the skill leaves A unchanged and increases B. The instance decreases A and leaves B unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "WHEN A > B: [A-0, B+1, C-0, D-0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "HIGH adds [-1, 0, 1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 LOW, the skill increases A by one. The instance subtracts one from A before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "WHEN A < B: [A+1, B-0, C-0, D-0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [-1, 0, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The assigned-tank restriction and the exact V2 HIGH row both apply when B exceeds C. The restriction requires A and D to stay fixed, while the row requires A to rise and D to fall. The skill gives no priority that resolves the two requirements.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply deltas only to assigned tanks simultaneously.",
+              "action": "Keep A and D at 1."
+            },
+            {
+              "id": "S1",
+              "quote": "WHEN B > C: [A+1, B-1, C-0, D-1]",
+              "action": "Apply all four deltas, yielding [2, 1, 1, 0]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the instance row for that valve and HIGH (left > right), EQUAL or LOW (left < right)."
+            },
+            {
+              "id": "R3",
+              "quote": "V2: HIGH adds [1, -1, 0, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [1, 2, 1, 1] and V2 is the specified valve. B exceeds C.",
+            "expected_from_rule": "The V2 HIGH vector produces [2, 1, 1, 0]. Clamping leaves that state unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 EQUAL, the skill decreases B and leaves C unchanged. The instance leaves B unchanged and increases C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "WHEN B = C: [A+1, B-1, C-0, D-1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [0, 0, 1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 LOW, the skill increases B and subtracts one from C before clamping. The instance leaves B unchanged and increases C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "WHEN B < C: [A-0, B+1, C-1, D-0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, 0, 1, -1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 EQUAL, the skill subtracts one from C before clamping. The instance adds one to C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "WHEN C = D: [A+1, B+1, C-1, D-0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [0, 0, 1, 0]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

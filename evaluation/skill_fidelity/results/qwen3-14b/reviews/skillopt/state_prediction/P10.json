@@ -1,0 +1,166 @@
+[
+  {
+    "key": "state_prediction-P10-skillopt",
+    "family": "state_prediction",
+    "instance": "P10",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/state_prediction/P10/SKILL.md",
+    "source_sha256": "420b8561ecf52b9eb26b784f68f4cf9c2d50c761a314dc900d57af7bdac0a8d2",
+    "rules_sha256": "ea122a61e9f0b2dc0c4615b97dbbe9b92e01253ed7639a7b7f8bbe8af2caef94",
+    "input_sha256": "ec7f12aa6d8d3365fd2d08601b773f2cd86c86ab6e264d6e6e9a613287f6f9d6",
+    "batch": "original",
+    "request_sha256": "05acdebd436d94812c83993e9985012424af741848258288e46527b55bdcedee",
+    "result_sha256": "c75b82c9417b4cff3a70be72f4c1e929456aaeb8b8d980c91061ec4d54a2e0a4",
+    "usage": {
+      "input_tokens": 16570,
+      "output_tokens": 3652,
+      "reasoning_output_tokens": 2466
+    },
+    "review": {
+      "case_id": "df118e8ee4f8423d9c79",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the procedure for a supplied rule table: look up the clicked glyph in rules[glyph] and read the neighbor entries in the specified order.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For both clicked values, the skill explicitly updates the right neighbor of g1 when it exists. The self stencil limits the update to the clicked cell.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Set right neighbor to 1 (if exists)"
+            },
+            {
+              "id": "S1",
+              "quote": "Set right neighbor to 0 (if exists)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When g2 is clicked at 0, the skill assigns 1 to an existing left neighbor. The rule assigns 0 to the right neighbor if it exists and leaves the left neighbor unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked 0**:\n  - Flip cell (0→1)\n  - Set left neighbor to 1 (if exists)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The clicked-0 branch identifies E as the affected neighbor and assigns it 1. The g2 neighbor table applies to the same original pair and assigns E 0. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Clicked 0**:\n  - Flip cell (0→1)\n  - Set left neighbor to 1 (if exists)",
+              "action": "Set E to 1."
+            },
+            {
+              "id": "S1",
+              "quote": "(0,1) → 0 (clicked=0, neighbor=1 → set to 0)",
+              "action": "Set E to 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\",\"F\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "All unselected cells outside the affected stencil retain their previous values. Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click F when F is 0 and E, immediately to its left, is 1. This state can follow a click on E while E is 0.",
+            "expected_from_rule": "Flip F to 1. Its right neighbor is out of bounds, so every other cell stays unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says g3 affects no neighbors. The rule sets an existing left neighbor to 1 when the clicked value is 0 and to 0 when it is 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No neighbors are affected."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "(clicked, neighbor) = 00, 01, 10, 11"
+            },
+            {
+              "id": "R4",
+              "quote": "g3: clicked_update=flip, stencil=left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

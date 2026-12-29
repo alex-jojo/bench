@@ -1,0 +1,167 @@
+[
+  {
+    "key": "multi_select-PR09-skillrefiner",
+    "family": "multi_select",
+    "instance": "PR09",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/PR09/SKILL.md",
+    "source_sha256": "61426e2f9c6f461f58fcad2bdd1e6d416920f680ac144f8ddb661625ba16ea9b",
+    "rules_sha256": "4a2601190b73ad8b87f14a022d95cf96be02e40617fa47aade1af5e8bcc0eaf1",
+    "input_sha256": "bfe8149533cd3342270e72f300195d1dfb25d932641d084fa7308f7792f91fb8",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "b56d1548e5b9d793456d7ab7686b5acce6cd96b7e4cf60d08d9d387b45cc8cb9",
+    "result_sha256": "15a5c39f5545cbaa48a1c4515f5853bece08fdec5166651c90e6e988adb5b247",
+    "usage": {
+      "input_tokens": 17967,
+      "output_tokens": 3377,
+      "reasoning_output_tokens": 2359
+    },
+    "review": {
+      "case_id": "32cec6fbb5a68702ceb5",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check A is always required. The skill establishes applicability for overseas platform settlement and leaves other profiles, including domestic direct settlement, without that guidance.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "settlement_region is overseas and settlement_channel is platform (evidenced in PR09/R13). No clear attribute dependency for other cases."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check B is always required. The skill covers platform settlement and premium suppliers but leaves standard-tier suppliers using direct settlement without an applicability decision.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "settlement_channel is platform (evidenced in PR09/R07, R11, R17) or supplier_tier is premium"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes direct settlement sufficient for Check C. The complete policy also requires domestic settlement, so the skill incorrectly makes C applicable to the overseas supplier in the example.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Applies when**: settlement_channel is direct"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier uses overseas direct settlement.",
+            "expected_from_rule": "Treat Check C as inapplicable."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes platform settlement with personal data access sufficient for Check D. Personal data access can coexist with overseas settlement, so the skill makes D applicable where the policy's domestic requirement fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Applies when**: settlement_channel is platform AND data_access is personal"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "The supplier uses overseas platform settlement and accesses personal data.",
+            "expected_from_rule": "Treat Check D as inapplicable."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats no data access as grounds to exclude Check D. The policy requires D for domestic platform settlement even when the supplier has no data access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inapplicable when data_access is none (PR09/R19)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves Check D undecided for suppliers using domestic platform settlement with anonymous data access. The positive instruction covers personal access, the exclusion covers no access, and the policy requires D in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "settlement_channel is platform AND data_access is personal (evidenced in PR09/R17). Inapplicable when data_access is none (PR09/R19)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

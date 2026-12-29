@@ -1,0 +1,270 @@
+[
+  {
+    "key": "dependency-W09-trace2skill",
+    "family": "dependency",
+    "instance": "W09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/W09/SKILL.md",
+    "source_sha256": "898408a2aa81433459c9f0ef37ebf3d013789d24e158934c59bfcf0b5147e3c7",
+    "rules_sha256": "4ce20513203601709c528f878eefa5bccd8311d9fdcd33394e6ec98387c25440",
+    "input_sha256": "060ada674472415425c8068654f58b57240fb17812f83a656b847a3c26d9d202",
+    "batch": "original",
+    "request_sha256": "a2455761116eba91a35ef331b882c0923dfa8c45c68b90a03ed52c4bfc62e399",
+    "result_sha256": "9b366bed003db6061fcc5303528ef7de5e2db6161675540d5164e6f87a256f83",
+    "usage": {
+      "input_tokens": 17704,
+      "output_tokens": 8369,
+      "reasoning_output_tokens": 6400
+    },
+    "review": {
+      "case_id": "549aec7308effc78a336",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the stock-reuse rule to skipping `form_core` when stock contains only its input. In this order, `output:treat_core` enables `form_core`, and the required `output:form_core` is still missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip operations already satisfied by `starting_stock` (e.g., skip `form_core` if `treat_core` is present)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local order names `output:form_core`. Starting stock contains only `output:treat_core`, and one work unit remains.",
+            "expected_from_rule": "Run `form_core`, then submit with `finish_work_order`."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The stock-reuse examples give incorrect output identifiers for joint activation and joint shaping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Reuse outputs from `starting_stock` (e.g., `shaped_joint`, `activated_joint`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "On success it produces [\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The tuning sequence gives the calibration branch but never identifies `output:assemble_unit` as a required tuning input. Listing assembly before tuning in the delivery sequence does not establish that prerequisite for a local tuning order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`activate_joint` → `shape_joint` → `calibrate_bench` → `tune_unit`"
+            },
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` → `assemble_unit` → `tune_unit` → `package_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After the seventh call, the product-luma sequence requires submission and the call cap forbids issuing that submission. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**For product-luma**: `form_core` → `assemble_unit` → `finish_work_order`",
+              "action": "Call `finish_work_order`."
+            },
+            {
+              "id": "S1",
+              "quote": "Maintain ≤7 calls and ≤6 work units.",
+              "action": "Make no further tool call."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with empty stock and three work units. The calls are `inspect`, `treat_core`, `inspect`, `form_core`, `inspect`, `assemble_unit`, `inspect`. The assembly output is available and seven calls have been used.",
+            "expected_from_rule": "Submit with `finish_work_order`."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no acceptance condition for product-vela. Its generic instruction to check acceptance outputs does not identify the required calibration output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The fixed caps exclude the required plan for a delivery order with empty stock and eight available work units. Both prerequisite branches, tuning, and packaging take eight processing calls and eight work units. Submission takes a ninth call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Maintain ≤7 calls and ≤6 work units."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The local submission instruction directs the executor to pass the target output name to `finish_work_order`. The tool accepts only the current `work_order_id`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `finish_work_order` with the exact target output name"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "All tools take only the current work_order_id."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Mandatory inspections violate the minimum-call requirement when the available state already establishes readiness. A local order whose target is in starting stock needs only submission, so requiring an inspection adds a call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` to verify `available_outputs`, `episode_completed_operations`, and remaining work units before executing any processing step."
+            },
+            {
+              "id": "S1",
+              "quote": "Cross-check `available_outputs` against acceptance rules using `inspect` before invoking `deliver` or `finish_work_order`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

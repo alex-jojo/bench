@@ -1,0 +1,187 @@
+[
+  {
+    "key": "boolean-HT12-skillrefiner",
+    "family": "boolean",
+    "instance": "HT12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/HT12/SKILL.md",
+    "source_sha256": "e62534354fed07874a51f26d035af6b154fe8783c07fd0bede579f050e14cb98",
+    "rules_sha256": "b487c4d77205f6bf8a1c8ca30758fe7581d88fcfe741950fd79b317557a1a03b",
+    "input_sha256": "b26d6d6b64c65eb451450d44511c6f85bea340bf5de33d44f7ee0cb7689ed9a0",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "f1c6d4d727c8a359e8f136046e56d6111aa71075f93a441d54ab3aad2f90a947",
+    "result_sha256": "46710170e4919a035cb6279c9a9028f99c21411162e3ea86d8cb8eadb5a5f797",
+    "usage": {
+      "input_tokens": 16853,
+      "output_tokens": 6148,
+      "reasoning_output_tokens": 4919
+    },
+    "review": {
+      "case_id": "2ac56bd89f7bf9924d50",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill omits the first-priority Qinglan rule, so its first Songting condition selects Songting even when a AND f requires Qinglan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b AND e) → Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nb OR (c AND d) -> Songting Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "Two travelers take a train as their final intercity leg into the destination on the lead guest's first visit. Their meeting starts at 08:59 the morning after check-in.",
+            "expected_from_rule": "Qinglan Hotel"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "When Qinglan has no priority, the skill omits Songting guidance for train trips that meet neither of its extra tests and for trips where c AND d holds without b.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a AND b AND e) → Songting Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "If (b AND f) → Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nb OR (c AND d) -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill allows d to trigger Hechuan on a repeat visit. In the example, neither higher-priority rule matches and e is false, so the reference requires Yunbo while the skill selects Hechuan.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (d OR e) → Hechuan Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Qinglan Hotel\nb OR (c AND d) -> Songting Hotel\ne -> Hechuan Hotel\nDefault -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "A solo traveler returns to the city by intercity coach, books two nights, and arrives at 22:00 on the check-in date.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill calls the simultaneous match of Conditions 1 and 2 unresolved. Both conditions select Songting, and the first-match convention resolves any overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conflicts with Condition 1 (e true) and Condition 2 (b, f true), but no resolution provided."
+            },
+            {
+              "id": "S1",
+              "quote": "If (a AND b AND e) → Songting Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "If (b AND f) → Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill draws a conclusion about Hechuan's trigger from feedback rejecting Qinglan. That feedback excludes only Qinglan for the observation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Qinglan was incorrect, implying d/e alone do not trigger Hechuan."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Incorrect feedback rules out only the submitted label for that observation."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

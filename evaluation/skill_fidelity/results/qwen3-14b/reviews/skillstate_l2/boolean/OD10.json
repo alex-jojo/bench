@@ -1,0 +1,117 @@
+[
+  {
+    "key": "boolean-OD10-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD10",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/OD10/SKILL.md",
+    "source_sha256": "e893636e261f790ae30d8a8078d79276de96aa68b97440a89c654f7acf371715",
+    "rules_sha256": "b989ce40fb1719276594b65451cf9e8f2de532667327eb675725f79be790f28b",
+    "input_sha256": "37d5669c6c8386815381dc522b660ed72b8a37230462847d533143c7bab9dc82",
+    "batch": "original",
+    "request_sha256": "4cd739b0229656c9e370a55132ca73c7374358ab692ff29e1272859ecac22745",
+    "result_sha256": "6b7bf877446fdbc82edcf2d0f4f1c52523dd487fdae84edc11b119089106f07d",
+    "usage": {
+      "input_tokens": 16569,
+      "output_tokens": 2285,
+      "reasoning_output_tokens": 1484
+    },
+    "review": {
+      "case_id": "c3f2632653cec863ff1c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill drops the subtotal requirement from the first condition and selects CNY 20 off in the example. The original first condition fails because d is false, so the app order receives No promotion under the second condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the customer is a first-time order (a) AND is a Member (b),** apply **\"CNY 20 off\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A Member with zero prior completed orders places an app order with a merchandise subtotal of CNY 199 before discounts and excluding shipping.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes e AND f the sole route to No promotion and explicitly assigns Double points to a returning customer's weekend order placed outside the app with no store-brand item. The original second condition selects No promotion because f is true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order includes a store-brand item (e) AND was placed on Saturday or Sunday (f),** apply **\"No promotion\""
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above apply, the default is \"Double points\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the store-brand trigger for Free shipping with c AND d. Whenever this skill condition wins, c is true and the original first condition is false, so the original second condition selects No promotion before Free shipping can apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order was placed via the app (c) AND the merchandise subtotal is at least CNY 200 (d),** apply **\"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion\ne -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

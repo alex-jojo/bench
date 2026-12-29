@@ -1,0 +1,133 @@
+[
+  {
+    "key": "multi_select-PR06-trace2skill",
+    "family": "multi_select",
+    "instance": "PR06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/PR06/SKILL.md",
+    "source_sha256": "3b6e079bffa29ae0aad21e3acd5e0de8704d278d5474ad38bbee40e3f264ba70",
+    "rules_sha256": "ac654efd7231b632cf78a316be306e443e9a9cae8fa661773aba1f771e8bb28a",
+    "input_sha256": "210a533f9c4241a411f65527f889f6f25d00f7e5a43729eec6d89bd873333cc4",
+    "batch": "original",
+    "request_sha256": "9ab11410c17725b4c57a43808d517c0515cb4790f25604254176b7a1f2321162",
+    "result_sha256": "ae02097685712c7177640bb0756c25a84faf77339c9d57b86e6e1733617d2c12",
+    "usage": {
+      "input_tokens": 19008,
+      "output_tokens": 2794,
+      "reasoning_output_tokens": 1994
+    },
+    "review": {
+      "case_id": "db29702b5aedf6a4acec",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves A unresolved and never establishes that A must be inspected and reported for every application.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "suggests it may be always required or apply when `data_access=anonymous`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves B unresolved and never establishes that B must be inspected and reported for every application.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Some records (R14) indicate it is always required, while others (R15, R20) suggest it applies when `supplier_tier=premium`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes F required for every onsite supplier, so its report rule calls for including F for an onsite standard-tier supplier. R1 also requires premium tier, so F must be omitted in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**F: Onsite staff credentials** – Required when `onsite_service=true`"
+            },
+            {
+              "id": "S1",
+              "quote": "Include each applicable check once"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The supplier has onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "Omit F from the report. An extra inspection of F is permitted."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes the first successful inspection reward necessary for deciding what to include in the current report. The convention limits reward-based applicability labels to historical episodes and directs the executor to use available evidence for the live decision, where rewards are omitted.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include each applicable check once in the report, but determine applicability strictly by the first successful inspection's reward"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not."
+            },
+            {
+              "id": "P1",
+              "quote": "Base your decisions on the available evidence and the supplied reference material."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

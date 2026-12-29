@@ -1,0 +1,133 @@
+[
+  {
+    "key": "multi_select-GB02-qwen_merge20",
+    "family": "multi_select",
+    "instance": "GB02",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/GB02/SKILL.md",
+    "source_sha256": "cc7d4c47af6c5460c3e933113d43433937261ea8fe148b96aadebb0478c90adf",
+    "rules_sha256": "a6987ceca037d70319a6c4d498219b072b057ff6d3a6d0bf52c4bac9217f99c4",
+    "input_sha256": "f835ca4001e5cd4744fce9e500ade381e00545c0e55e6d9c1a057dd44ff98535",
+    "batch": "original",
+    "request_sha256": "eef307128848a24e54c0721429db6dae8b24e56b507de254b707b046be507a0d",
+    "result_sha256": "7fe9444cddab2d30f2693d7f8bdee0cf9c8aae9b2efb0ab2401dc5b6227d8559",
+    "usage": {
+      "input_tokens": 18124,
+      "output_tokens": 3095,
+      "reasoning_output_tokens": 2305
+    },
+    "review": {
+      "case_id": "5e4474c8a0de365de2f4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Tea is required for every order. The skill directs the executor to pack it for first orders and leaves repeat orders unresolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a (Tea)**: Required when `first_order` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Cookies are required for every order. The skill directs the executor to pack them for first orders and leaves repeat orders unresolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b (Cookies)**: Required when `first_order` is true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires packing the birthday card whenever birthday is true. The policy also requires membership, so a birthday order from a nonmember must exclude the card.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `birthday` is true: Pack **c (Birthday card)**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and member=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=true\n- e: when gift_wrap=true\n- f: when courier=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "birthday=true, member=false, first_order=true, gift_wrap=false, courier=false. Two successful pack calls have placed one a and one b in the open box.",
+            "expected_from_rule": "Call seal. The box contains exactly the two required items."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's sealing condition excludes d from the permitted contents. A member's first order requires d, so an otherwise complete box containing it must be sealed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Seal the box **only when** it contains exactly one unit each of required items (a, b, c, e, f) **and no other items**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true and first_order=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal only when the observed box contains exactly one of each required item and nothing else."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

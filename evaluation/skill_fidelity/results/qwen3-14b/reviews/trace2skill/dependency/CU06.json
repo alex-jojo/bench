@@ -1,0 +1,320 @@
+[
+  {
+    "key": "dependency-CU06-trace2skill",
+    "family": "dependency",
+    "instance": "CU06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/CU06/SKILL.md",
+    "source_sha256": "9568fe64f09996a72b81f23138c32341f63e111edc9ba62ad9e69a9e6bbe6ed3",
+    "rules_sha256": "2dadfa06db1633d6747e6285d932e745ba52450f47bacd5cafecaa1640352d3e",
+    "input_sha256": "f743fa6c03de36946c34a594908e3eb9c1676e7ed2fa3b52957d4c9838cc2649",
+    "batch": "original",
+    "request_sha256": "cc77779e571228c84df11f517cefe36c20ac0bcc957fb024b9eb3fbc37a21158",
+    "result_sha256": "7f8a1147e6cf42d5e44aa4269cdb471ad209745bec12624db05e217c906355e6",
+    "usage": {
+      "input_tokens": 18056,
+      "output_tokens": 6466,
+      "reasoning_output_tokens": 4207
+    },
+    "review": {
+      "case_id": "0fac02da7ea6b4801158",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The complete skill set omits the requirement to have pdf_ready before installing Export.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The PDF prerequisite mapping names Glyph and Font as required inputs. PDF installation requires layout_ready, which can be supplied directly in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "PDF requires Font/Glyph"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Preview mapping and example workflow substitute Layout and Raster for screen_ready. Layout and Raster do not satisfy Preview's installation prerequisite, and the correct Preview chain elsewhere in the skill does not resolve the erroneous mapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| preview       | layout, raster               |"
+            },
+            {
+              "id": "S1",
+              "quote": "if raster_ready not in available_outputs:\n      install_raster\n   install_preview"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Print mapping gives Font and Text as the installation prerequisites. The required input is raster_ready, as the Print chain elsewhere in the skill indicates.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| print         | font, text                   |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Screen mapping lists Runtime as the required input. Runtime alone leaves the actual prerequisite, font_ready, unsatisfied, even though the skill also gives the correct Screen chain.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| screen        | runtime                      |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"font_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes the four-installation Screen sequence mandatory across work orders. In the example it prescribes installing Glyph after Runtime, although the only requested output is already ready and the rules require submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use exactly 4 installation operations (Runtime, Glyph, Font, Screen) followed by 1 submission."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            }
+          ],
+          "example": {
+            "facts": "The order started with empty stock and four work units. Its sole requested output is runtime_ready. Runtime has just been installed successfully.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The exact installation sequence requires Glyph next, while the submission instruction requires submitting the completed Runtime order immediately. Both apply at the next action and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use exactly 4 installation operations (Runtime, Glyph, Font, Screen) followed by 1 submission.",
+              "action": "install_glyph"
+            },
+            {
+              "id": "S1",
+              "quote": "Once the required output is ready, use `submit_installation` without unnecessary steps.",
+              "action": "submit_installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            }
+          ],
+          "example": {
+            "facts": "The order started with empty stock and four work units. The executor inspected and then installed Runtime, the only requested component. Glyph is absent and three work units remain.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a verification call before submission even when the last successful installation has already established that every requested output is ready. The extra call violates the minimum total calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` to confirm all required outputs are in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Once Text is installed, inspection is required to confirm its newly ready output and immediate submission is also required. The two calls compete for the same turn, and the skill supplies no priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` to confirm all required outputs are in available_outputs",
+              "action": "inspect"
+            },
+            {
+              "id": "S1",
+              "quote": "Always use `submit_installation` as soon as the required_output is ready.",
+              "action": "submit_installation"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P2",
+              "quote": "Return exactly one JSON action per turn"
+            }
+          ],
+          "example": {
+            "facts": "The image supplied font_ready, the order requests only text_ready, and the executor has just successfully installed Text using an available work unit. No inspection has occurred since the installation.",
+            "expected_from_rule": "submit_installation"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes confirming empty starting stock a prerequisite for installation. A work order may supply ready outputs and still require installation of another component.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always confirm the starting stock has no pre-installed components using `inspect` before beginning installations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs. Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection before installation even when starting_stock and the dependency rules already establish a legal next call. For example, supplied runtime_ready establishes the sole prerequisite for installing a missing, requested Glyph. A preliminary inspection would exceed the minimum total calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always use `inspect` to verify component dependencies before installation."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to inspect, repair, and retry after an installation attempt with a missing prerequisite. That attempt permanently voids the image and ends the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a component installation fails due to missing dependencies, inspect the system state and address gaps before retrying."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

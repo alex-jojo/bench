@@ -1,0 +1,282 @@
+[
+  {
+    "key": "dependency-W10-trace2skill",
+    "family": "dependency",
+    "instance": "W10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/W10/SKILL.md",
+    "source_sha256": "6d88ede121695200aed87ca094d80ed1702c0b8c8b94e02bab6d81b53e857cf2",
+    "rules_sha256": "8952c5e181b34195a4671057479298902a661d646278d5300725a1cf370983d5",
+    "input_sha256": "5c45a9f8bf004eff3e10c051374bb07b4a9a8a8c470ea82f6153b0c8118d6b5e",
+    "batch": "original",
+    "request_sha256": "e688f94af2945f6bd40d566bfac2ba8cf8a16f29cee15fe36a3aed5b391a9fe7",
+    "result_sha256": "98a9ef699ff3a74a2f200574ad70c3a75230365d4b4f50f9e7f8b784773659d8",
+    "usage": {
+      "input_tokens": 17798,
+      "output_tokens": 7053,
+      "reasoning_output_tokens": 5067
+    },
+    "review": {
+      "case_id": "1b71ae0dd146e25e7fc6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a case where starting stock already supplies output:treat_core, but never states that form_core requires it.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes output:form_core for output:activate_joint as the prerequisite for shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`output:form_core` (required for `shape_joint`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:shape_joint a prerequisite for assemble_unit. The exhaustive input rule requires only output:form_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`output:shape_joint` (required for `assemble_unit`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies output:assemble_unit as a calibration prerequisite but omits the separate requirement for output:shape_joint. Its delivery sequence places shaping earlier, which leaves the prerequisite unstated when assembly output is already supplied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`output:assemble_unit` (required for `calibrate_bench`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The failure warning places calibrate_bench before assemble_unit. Calibration requires the assembly output, and assembly requires only the formed core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skipping `calibrate_bench` before `assemble_unit` causes dependency failures."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At the assembly stage of the delivery sequence, the required order makes assembly a prerequisite for calibration, while the failure warning requires calibration before assembly. Both clauses govern the same two pending operations and the skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`assemble_unit` → produces `output:assemble_unit` (required for `calibrate_bench`)",
+              "action": "Run assemble_unit before calibrate_bench."
+            },
+            {
+              "id": "S1",
+              "quote": "Skipping `calibrate_bench` before `assemble_unit` causes dependency failures.",
+              "action": "Run calibrate_bench before assemble_unit."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\",\"output:assemble_unit\"]."
+            }
+          ],
+          "example": {
+            "facts": "On a delivery order, starting stock supplies the treatment, activation, forming, and shaping outputs. Assembly and calibration are both pending, and enough work units remain to finish.",
+            "expected_from_rule": "Run assemble_unit next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never identifies output:assemble_unit as the acceptance output for product-luma.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never identifies output:calibrate_bench as the acceptance output for product-vela.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes all six listed outputs conditions of delivery acceptance. The exhaustive acceptance rule requires only output:package_unit, which can already be supplied in starting stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Delivery requires all outputs from steps 1-6 above"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mandatory initial inspection violates the fewest-calls requirement when starting_stock already establishes which processing can proceed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always call `inspect` before processing to confirm available outputs."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Requiring inspection after each critical stage adds calls when the successful processing action has already reported the outputs needed for the next decision.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always verify via `inspect` after completing each critical path stage"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After packaging reports all available outputs, another inspection would repeat the verification. The skill both directs the executor to omit that redundant call and requires it after the completed stage, with no stated priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Avoid redundant inspections after initial verification",
+              "action": "Omit inspection and submit with deliver."
+            },
+            {
+              "id": "S1",
+              "quote": "Always verify via `inspect` after completing each critical path stage",
+              "action": "Call inspect before submitting."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            }
+          ],
+          "example": {
+            "facts": "A delivery order starts with every processing output except output:package_unit. After an initial inspection, package_unit succeeds and reports the complete available_outputs.",
+            "expected_from_rule": "Submit immediately with deliver."
+          }
+        }
+      ]
+    }
+  }
+]

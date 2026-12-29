@@ -1,0 +1,163 @@
+[
+  {
+    "key": "multi_select-PR03-skillrefiner",
+    "family": "multi_select",
+    "instance": "PR03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/PR03/SKILL.md",
+    "source_sha256": "20a688a8028bb871b2b3daac91f7f79265f955674ff22d07dcb69163b19f44cb",
+    "rules_sha256": "c85745d2f40f657c710f67fae1f0286e1c260c65708f32c58e4906b220aac981",
+    "input_sha256": "710e66f8fe3b79f9578e4e33a42692994c336823296213e6557dfab3f35114bf",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "d62e26747a4f35da724d9149238b0c2fd63e59d44bf2e0d9183572676abd9405",
+    "result_sha256": "fc4ed135e0083fbf8853ccb23a740ae814471f0f4f912806ddc0abff166aa325",
+    "usage": {
+      "input_tokens": 17937,
+      "output_tokens": 1905,
+      "reasoning_output_tokens": 926
+    },
+    "review": {
+      "case_id": "d79736d0bcc75f1cdc61",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill defers Check A’s applicability to name verification. Check A always applies, and the name comparison determines its finding.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Requires direct name match between supplier and credential (not tied to public attributes)."
+            },
+            {
+              "id": "S1",
+              "quote": "For unresolved checks (e.g., Check A), defer to direct data verification."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "P1",
+              "quote": "A: Entity identity: compare the applicant's name with the name on the credential."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Check B always applies. The skill leaves it unsupported when the entity IDs differ and the supplier does not meet the premium-with-no-data condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`account_owner_entity_id` matches `applicant_entity_id` (entity ID alignment)"
+            },
+            {
+              "id": "S1",
+              "quote": "OR `supplier_tier` is 'premium' **and** `data_access` is 'none'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Check C for domestic direct settlement with anonymous data access. The original rule requires overseas settlement for Check C to apply.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`settlement_channel` is 'direct' **and** `data_access` is not 'none'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and direct, and data access is anonymous.",
+            "expected_from_rule": "Exclude Check C."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly excludes Check C for overseas direct settlement with no data access. The original rule requires Check C in that case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Excluded** if `settlement_channel` is 'direct' **and** `data_access` is 'none'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires Check D for domestic platform settlement. The original rule limits Check D to overseas platform settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Required** if `settlement_channel` is 'platform'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is domestic and uses a platform.",
+            "expected_from_rule": "Exclude Check D."
+          }
+        }
+      ]
+    }
+  }
+]

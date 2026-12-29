@@ -1,0 +1,1392 @@
+[
+  {
+    "key": "multi_select-GB09-bge_top5-Q01",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "bge_top5",
+    "case_id": "Q01",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/GB09/cases/Q01/TASK_SKILL.md",
+    "source_sha256": "5a7d7db76aacb81feeb82e7e1ff7fe52b5a0907ed0c0227b9a17713c7b89f507",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "dd7f258338bf498b8ec4ad7d9cb8d8c6b91e7f04b5ca90b87d7b6a9a573bc2f1",
+    "trajectory_ids": [
+      "R11",
+      "R12",
+      "R14",
+      "R16",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "b8119bd532e9483e3b2823a0ec9c23b45dbab73766d19b6bd4ffa8c17bb219e0",
+    "result_sha256": "0ef830d40b68b0f153d14a4931b41f7e829a96305e67378730e83a4fed0c0fe7",
+    "usage": {
+      "input_tokens": 19666,
+      "output_tokens": 6274,
+      "reasoning_output_tokens": 4864
+    },
+    "review": {
+      "case_id": "07701ccd1ee06e09a3e1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 says Tea is unnecessary for the stated profile, but the store requires Tea for every order.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**a (Tea)**: Not required for this profile (birthday: false, gift_wrap: true, first_order: true)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R11 classifies Tea as unnecessary for this profile, which requires leaving it out under the completion rule. R17 requires packing Tea because gift wrapping is true. Both instructions apply to the same remaining item and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**a (Tea)**: Not required for this profile (birthday: false, gift_wrap: true, first_order: true).",
+              "action": "Leave a out."
+            },
+            {
+              "id": "R17",
+              "quote": "Pack `a` (Tea) and `b` (Cookies) if `gift_wrap` is true.",
+              "action": "Pack a."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Packing order is unrestricted."
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box. Call seal only when the observed box contains exactly one of each required item and nothing else."
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true"
+            }
+          ],
+          "example": {
+            "facts": "birthday=false, gift_wrap=true, first_order=true, member=false, courier=true. The open box contains one b and one f after two successful pack calls.",
+            "expected_from_rule": "Pack a."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires packing the Birthday card for every birthday order. The complete policy requires both a birthday and gift wrapping, so it excludes the card in this example.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty on a birthday order with gift_wrap=false.",
+            "expected_from_rule": "Leave c out."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 makes confirmation from additional examples a prerequisite for packing the Tasting sample, Decorative ribbon, and Extra cushioning pad. The policy requires those items when their respective order conditions hold, even without additional examples.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**Avoid** adding items like `y`, `d`, `f`, or `e` unless confirmed by additional examples"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true"
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires packing the Decorative ribbon for every gift-wrapped order. The complete policy also requires membership, so it excludes the ribbon in this example.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty on an order with gift_wrap=true and member=false.",
+            "expected_from_rule": "Leave e out."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 treats a zero reward for sealing as evidence that an item was wrongly included. Sealing earns zero even when the contents are correct, and a failed result alone cannot identify an inclusion error.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "no reward for sealing indicates incorrect inclusion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "invalid calls and sealing earn 0."
+            },
+            {
+              "id": "P1",
+              "quote": "A failed outcome alone does not identify a particular mistake."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-GB09-bge_top5-Q02",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "bge_top5",
+    "case_id": "Q02",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/GB09/cases/Q02/TASK_SKILL.md",
+    "source_sha256": "df68e20d68d185981bb7af00b60ab31beabdec87683c42de2a769f4726dbc0e9",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "a9daea613f8dc9768584f3d9a897dcb6f20f907ef6ee742b92d6d9f2bb201aa7",
+    "trajectory_ids": [
+      "R12",
+      "R14",
+      "R15",
+      "R16",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "892923134eef20fcfd5068d9b367b52eea10d209f5be179bd9d7fcce0f477a34",
+    "result_sha256": "2ea944ad3f956e9eea434c0a0cc931819c71f7a2fb86ebf83bb078cd1919df39",
+    "usage": {
+      "input_tokens": 19661,
+      "output_tokens": 4606,
+      "reasoning_output_tokens": 3531
+    },
+    "review": {
+      "case_id": "99218f32388c686852eb",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires packing c whenever birthday is true. R1 also requires gift_wrap to be true, so c is excluded from this birthday pickup order.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box starts empty. birthday=true, gift_wrap=false, member=false, courier=false, first_order=false.",
+            "expected_from_rule": "Pack a or b as the next action."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R15 requires packing d for first-order courier deliveries, including this nonmember order. R1 requires membership for d.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "Pack items **a, b, d, f** if the order has `first_order: true` and `courier: true` (as in R15)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box starts empty. first_order=true, courier=true, member=false, birthday=false, gift_wrap=false.",
+            "expected_from_rule": "Pack a, b, or f as the next action."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires packing e whenever gift_wrap is true. R1 also requires membership, so e is excluded from this gift-wrapped order.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box starts empty. gift_wrap=true, member=false, birthday=false, courier=false, first_order=false.",
+            "expected_from_rule": "Pack a or b as the next action."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 makes a box containing only a, b, d, and f a prerequisite for sealing a first-order courier delivery. When all five attributes are true, R1 also requires c and e. R15 forbids sealing that correctly packed box even though P1 requires it.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "Pack items **a, b, d, f** if the order has `first_order: true` and `courier: true` (as in R15)."
+            },
+            {
+              "id": "R15",
+              "quote": "Seal the box only when these items are present and no others."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-GB09-bge_top5-Q05",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "bge_top5",
+    "case_id": "Q05",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/GB09/cases/Q05/TASK_SKILL.md",
+    "source_sha256": "e206f49744224ab7e2d62fffbc7157880c6ec699176e77695b93ab921088518c",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "79b02d9872a10d1bb086743af8cfac1ff0fd3d8ad57c5557baa6f023b59d6ba1",
+    "trajectory_ids": [
+      "R01",
+      "R11",
+      "R14",
+      "R17",
+      "R19"
+    ],
+    "batch": "continuation",
+    "request_sha256": "7220c37a6ad5899dfe039ff6d6f9ef3d1d368b52b0c4b4ca61e9a69c10932596",
+    "result_sha256": "fe228f9f1078e3c12fb3b650fb0ead4af917f4b5108e266b4fb432787d0270c2",
+    "usage": {
+      "input_tokens": 19789,
+      "output_tokens": 8330,
+      "reasoning_output_tokens": 6429
+    },
+    "review": {
+      "case_id": "68d7a93712f7d77fb6bd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 classifies Tea as unnecessary for its stated profile and treats a zero sealing reward as evidence for that classification. Tea is always required, and sealing always earns zero.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**a (Tea)**: Not required for this profile (birthday: false, gift_wrap: true, first_order: true). Included in the failed attempt, but no reward for sealing indicates incorrect inclusion."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "The first pack of an unneeded item, extra copies, invalid calls and sealing earn 0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R11 classifies Tea as unnecessary for this profile, which excludes it under the exact-contents convention. R17 requires Tea because gift wrapping is selected. Both apply to the same inclusion decision, and the skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**a (Tea)**: Not required for this profile (birthday: false, gift_wrap: true, first_order: true).",
+              "action": "Omit a."
+            },
+            {
+              "id": "R17",
+              "quote": "Pack `a` (Tea) and `b` (Cookies) if `gift_wrap` is true.",
+              "action": "Pack a, since b is already in the box."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted."
+            }
+          ],
+          "example": {
+            "facts": "A nonmember places a first order for pickup with gift wrapping and no birthday occasion. The open box contains only b after one successful pack call.",
+            "expected_from_rule": "Pack a."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 and R19 require the Birthday card on every birthday order. The example satisfies their birthday trigger, but the card is excluded because gift wrapping is absent.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`."
+            },
+            {
+              "id": "R19",
+              "quote": "Pack **a (Tea)**, **b (Cookies)**, and **c (Birthday card)** when `birthday` is **true**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "A returning nonmember places a birthday order for pickup without gift wrapping. The open box contains one a and one b after two successful pack calls.",
+            "expected_from_rule": "Seal the box."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 treats a birthday as grounds to exclude the Tasting sample. Membership controls that decision, so a member’s birthday order requires the sample.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "**d (Tasting sample)**: **Not required** when `birthday` is **true**"
+            },
+            {
+              "id": "R19",
+              "quote": "**Avoid** packing **d (Tasting sample)** under the same conditions."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires the Decorative ribbon whenever gift wrapping is selected. The example satisfies that trigger, but the ribbon is excluded because the customer is a nonmember.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "A returning nonmember places a pickup order with gift wrapping and no birthday occasion. The open box contains one a and one b after two successful pack calls.",
+            "expected_from_rule": "Seal the box."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R17 requires adding the cushioning pad on this courier order. R19’s exact-contents instruction excludes the pad from the box to be sealed. Packing is irreversible, so adding the pad and meeting R19’s sealing requirement are incompatible. The skills give neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "Pack `f` (Extra cushioning pad) if `courier` is true.",
+              "action": "Pack f."
+            },
+            {
+              "id": "R19",
+              "quote": "Seal the box **only** when it contains **exactly one unit of a, b, and c** (no extras, no omissions).",
+              "action": "Omit f from the box to be sealed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty. Each pack call adds one unit, even if that item is already present. Items cannot be removed."
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ],
+          "example": {
+            "facts": "A returning nonmember places a gift-wrapped birthday order for courier delivery. The open box contains one each of a, b, and c after three successful pack calls.",
+            "expected_from_rule": "Pack f."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R19 makes exactly a, b, and c a prerequisite for sealing. A gift-wrapped birthday order for a nonmember using courier delivery must be sealed once it contains one each of a, b, c, and f.",
+          "skill_evidence": [
+            {
+              "id": "R19",
+              "quote": "Seal the box **only** when it contains **exactly one unit of a, b, and c** (no extras, no omissions)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-GB09-bge_top5-Q06",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "bge_top5",
+    "case_id": "Q06",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/GB09/cases/Q06/TASK_SKILL.md",
+    "source_sha256": "90b95cf2b9ac079cd426306275d3b8e01a43048adccde0cfdeca08ce5ee8e878",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "97813df286e3f8220291aaebcc5881f22c84b90955fe489015cbeda443ae9aaf",
+    "trajectory_ids": [
+      "R01",
+      "R11",
+      "R14",
+      "R16",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "296543cf347ebb85fc07e6fdb78f44b14b0725877031dc8b3dc367d7a0008659",
+    "result_sha256": "fc84cdb3f3e8b49f49001038e5d8e1db226abc68f5f6617b914d9bb4f0bb9e2b",
+    "usage": {
+      "input_tokens": 19699,
+      "output_tokens": 10369,
+      "reasoning_output_tokens": 8758
+    },
+    "review": {
+      "case_id": "b03ab649b2126a16afcf",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 says tea is unnecessary for the stated profile, but R1 requires tea for every order. Sealing earns zero points regardless of the contents, so that score cannot establish that packing tea was a mistake.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**a (Tea)**: Not required for this profile (birthday: false, gift_wrap: true, first_order: true). Included in the failed attempt, but no reward for sealing indicates incorrect inclusion."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "extra copies, invalid calls and sealing earn 0"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R11 classifies tea as unneeded for this profile, which excludes it from an exact-content box. R17 requires tea because gift_wrap is true. Both instructions apply to the same item decision, with no stated priority.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**a (Tea)**: Not required for this profile (birthday: false, gift_wrap: true, first_order: true).",
+              "action": "Exclude a."
+            },
+            {
+              "id": "R17",
+              "quote": "Pack `a` (Tea) and `b` (Cookies) if `gift_wrap` is true.",
+              "action": "Include a."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            },
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            }
+          ],
+          "example": {
+            "facts": "At the start of packing, the box is empty and the order has birthday=false, gift_wrap=true, first_order=true, courier=true and member=false.",
+            "expected_from_rule": "Include one unit of a."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R01 makes further confirmation a prerequisite for including the birthday card. The policy requires the card whenever birthday and gift_wrap are both true, even without additional historical confirmation.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Do **not** include **c (Birthday card)** unless further evidence confirms a dependency on `birthday: true` or other attributes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "P1",
+              "quote": "If a required item is missing, call pack for one missing item and wait for the updated box."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires the birthday card whenever birthday is true. The example meets that trigger, but gift_wrap is false, so the complete policy excludes the card.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "At the start of packing, the box is empty and the order has birthday=true and gift_wrap=false.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R01 forbids the card without further confirmation of an attribute dependency. R14 reports that the card was packed in one trajectory, without reporting a successful seal or a rewarded card step that would confirm its requirement. With only the supplied material, R01's exception is unmet and R14 still requires the card because birthday is true. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Do **not** include **c (Birthday card)** unless further evidence confirms a dependency on `birthday: true` or other attributes.",
+              "action": "Exclude c."
+            },
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`.",
+              "action": "Include c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the sealed box shows exactly which items were required and how many units of each."
+            },
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            }
+          ],
+          "example": {
+            "facts": "At the start of packing, the box is empty, birthday and gift_wrap are both true, and no additional records are supplied.",
+            "expected_from_rule": "Include one unit of c."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires the ribbon whenever gift_wrap is true. The example meets that trigger, but member is false, so the complete policy excludes the ribbon.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:"
+            },
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "At the start of packing, the box is empty and the order has gift_wrap=true and member=false.",
+            "expected_from_rule": "Exclude e."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-GB09-bge_top5-Q08",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "bge_top5",
+    "case_id": "Q08",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/GB09/cases/Q08/TASK_SKILL.md",
+    "source_sha256": "f775897c2b7740e6d0a95e44c361ebbb6ba180a16a9bdb319dad4d6f52235afb",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "80411bbdbf2cc315a6195072b909393f54e8fc907f9deda6501f4ce999f3282a",
+    "trajectory_ids": [
+      "R01",
+      "R11",
+      "R14",
+      "R17",
+      "R20"
+    ],
+    "batch": "continuation",
+    "request_sha256": "49dce50f8dc3ce84c1638b791603586cfd98102d8882adefcd9e48b77fcc7bb4",
+    "result_sha256": "eb356ba596ac613a094a3b92d987ff0d6191c38051681f7b1023d174a314e518",
+    "usage": {
+      "input_tokens": 19616,
+      "output_tokens": 8019,
+      "reasoning_output_tokens": 5954
+    },
+    "review": {
+      "case_id": "a8ba95dccebd9f10e4e6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 says tea is unneeded for the described profile and uses the sealing score to justify excluding it. R1 requires tea for every profile, and P1 assigns sealing a score of zero regardless of the contents.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "Not required for this profile (birthday: false, gift_wrap: true, first_order: true). Included in the failed attempt, but no reward for sealing indicates incorrect inclusion."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "P1",
+              "quote": "The first pack of an unneeded item, extra copies, invalid calls and sealing earn 0."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R11 classifies tea as unneeded for this profile and directs the executor to exclude unneeded items. R17 requires tea because gift wrapping is selected. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "Not required for this profile (birthday: false, gift_wrap: true, first_order: true).",
+              "action": "Exclude a"
+            },
+            {
+              "id": "R17",
+              "quote": "Pack `a` (Tea) and `b` (Cookies) if `gift_wrap` is true.",
+              "action": "Include a"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At the tea inclusion decision, birthday=false, gift_wrap=true, and first_order=true.",
+            "expected_from_rule": "Include a."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires the birthday card whenever birthday is true. The example satisfies that trigger and fails R1’s gift-wrap requirement, so the exhaustive policy excludes the card.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At the birthday card inclusion decision, birthday=true and gift_wrap=false.",
+            "expected_from_rule": "Exclude c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R01 makes further confirmation of an attribute dependency a prerequisite for including the birthday card. R1 requires the card on a gift-wrapped birthday order regardless of whether a historical example confirms the dependency.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Do **not** include **c (Birthday card)** unless further evidence confirms a dependency on `birthday: true` or other attributes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R14 requires the card on a birthday order. R01 forbids it while the dependency remains unconfirmed. R14 reports that the card was packed without giving a successful seal or a rewarded pack for it, so that record does not establish R01’s exception. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Do **not** include **c (Birthday card)** unless further evidence confirms a dependency on `birthday: true` or other attributes.",
+              "action": "Exclude c"
+            },
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`.",
+              "action": "Include c"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the sealed box shows exactly which items were required and how many units of each."
+            },
+            {
+              "id": "P1",
+              "quote": "The first successful pack of each required item earns 1."
+            }
+          ],
+          "example": {
+            "facts": "At the birthday card inclusion decision, birthday=true and gift_wrap=true, with no further evidence confirming the card’s dependency.",
+            "expected_from_rule": "Include c."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R11 directs the executor to withhold the tasting sample and ribbon until additional examples confirm them. R1 requires both for a member who requests gift wrapping, even without that confirmation.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**Avoid** adding items like `y`, `d`, `f`, or `e` unless confirmed by additional examples"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            },
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires the ribbon whenever gift wrapping is selected. The example satisfies that trigger and fails R1’s membership requirement, so the exhaustive policy excludes the ribbon.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At the ribbon inclusion decision, gift_wrap=true and member=false.",
+            "expected_from_rule": "Exclude e."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R14 directs the executor to include the ribbon because gift wrapping is selected. R11 directs the executor to withhold it without additional confirmation, and R14 reports packing the ribbon without establishing that it was required. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "R11",
+              "quote": "**Avoid** adding items like `y`, `d`, `f`, or `e` unless confirmed by additional examples",
+              "action": "Exclude e"
+            },
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`.",
+              "action": "Include e"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the sealed box shows exactly which items were required and how many units of each."
+            },
+            {
+              "id": "P1",
+              "quote": "The first successful pack of each required item earns 1."
+            }
+          ],
+          "example": {
+            "facts": "At the ribbon inclusion decision, gift_wrap=true and member=true, with no additional example confirming the ribbon was required.",
+            "expected_from_rule": "Include e."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R17 preserves the courier trigger for cushioning, and R20 adds gift wrapping as a sufficient trigger for the same item. R20 therefore directs the executor to pack cushioning for a gift-wrapped pickup, which the exhaustive policy excludes.",
+          "skill_evidence": [
+            {
+              "id": "R17",
+              "quote": "Pack `f` (Extra cushioning pad) if `courier` is true."
+            },
+            {
+              "id": "R20",
+              "quote": "Pack **f (Extra cushioning pad)** if `gift_wrap` is true."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when courier=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "courier is true for courier delivery and false for pickup at the counter."
+            }
+          ],
+          "example": {
+            "facts": "At the cushioning pad inclusion decision, gift_wrap=true and courier=false.",
+            "expected_from_rule": "Exclude f."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "multi_select-GB09-bge_top5-Q09",
+    "family": "multi_select",
+    "instance": "GB09",
+    "method": "bge_top5",
+    "case_id": "Q09",
+    "scope": "task-specific",
+    "source_path": "skills/14b skill/bge_top5/multi_select/GB09/cases/Q09/TASK_SKILL.md",
+    "source_sha256": "0ba5b38e93f50de312804187748c2d59971d47e1546f30c9aea3bce6f6b4b461",
+    "rules_sha256": "c6f32239bd4bb7987048c0b7665dedc6a4210dfcee7b97fbe08f419475449cd3",
+    "input_sha256": "defa23141adb0c24f2b7f737f49d1031a96b8875facc5a456bdc972684beb7e7",
+    "trajectory_ids": [
+      "R01",
+      "R12",
+      "R14",
+      "R15",
+      "R17"
+    ],
+    "batch": "continuation",
+    "request_sha256": "3614dcc30c9e02b5ea928a000ab7f5d922c141faaff2b8ac82730a7557b28e84",
+    "result_sha256": "ab3e78f1c9552163656b72cdc30eb5e0b6bbeff0186f1b3c4248cda8e5906c49",
+    "usage": {
+      "input_tokens": 19704,
+      "output_tokens": 7249,
+      "reasoning_output_tokens": 5549
+    },
+    "review": {
+      "case_id": "0d13ed895be0792d6407",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When birthday and gift wrapping are both true, R1 requires c. R01 forbids packing it until further evidence confirms a dependency. The delivered records give neither a rewarded pack of c nor a successful box containing it, so the prohibition still applies on a qualifying order.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Do **not** include **c (Birthday card)** unless further evidence confirms a dependency on `birthday: true` or other attributes."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires packing c whenever birthday is true. The order in the example meets that trigger, but R1 excludes c because gift wrapping is off.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete packing policy for this store:\n- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. This is a nonmember pickup order with birthday=true and gift_wrap=false.",
+            "expected_from_rule": "Pack a or b next. The completed box contains exactly a and b."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "R14 requires c on the birthday order. R01 forbids it because the cited R14 record reports packing c without a reward or a successful final result that confirms it was required. No visible priority resolves the two instructions.",
+          "skill_evidence": [
+            {
+              "id": "R01",
+              "quote": "Do **not** include **c (Birthday card)** unless further evidence confirms a dependency on `birthday: true` or other attributes.",
+              "action": "Omit c."
+            },
+            {
+              "id": "R14",
+              "quote": "Include `c` if `birthday: true`.",
+              "action": "Pack c."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "In a successful attempt, the sealed box shows exactly which items were required and how many units of each."
+            },
+            {
+              "id": "P1",
+              "quote": "The first successful pack of each required item earns 1."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. The order has birthday=true, gift_wrap=true, courier=true, member=false, and first_order=false. Only the supplied records are available as evidence for c.",
+            "expected_from_rule": "Pack a, b, c, or f next. The completed box contains exactly those four items."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 substitutes first_order and courier for membership as the trigger for packing d. It requires d for a nonmember's first order by courier, where R1 excludes d.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "Pack items **a, b, d, f** if the order has `first_order: true` and `courier: true` (as in R15)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R14 requires packing e whenever gift wrapping is true. The order in the example meets that trigger, but R1 excludes e because the customer is a nonmember.",
+          "skill_evidence": [
+            {
+              "id": "R14",
+              "quote": "Include `e` if `gift_wrap: true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            }
+          ],
+          "example": {
+            "facts": "The box is empty. This is a nonmember pickup order with birthday=false and gift_wrap=true.",
+            "expected_from_rule": "Pack a or b next. The completed box contains exactly a and b."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R15 makes the absence of every item beyond a, b, d, and f a prerequisite for sealing a first courier order. A member's first courier order with gift wrapping and no birthday also requires e. P1 directs sealing once that box contains exactly a, b, d, e, and f, while R15's sealing clause forbids it.",
+          "skill_evidence": [
+            {
+              "id": "R15",
+              "quote": "1. Pack items **a, b, d, f** if the order has `first_order: true` and `courier: true` (as in R15).  \n2. Seal the box only when these items are present and no others."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always\n- c: when birthday=true and gift_wrap=true\n- d: when member=true\n- e: when gift_wrap=true and member=true\n- f: when courier=true\n- x: never\n- y: never"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,156 @@
+[
+  {
+    "key": "multi_select-PR09-trace2skill",
+    "family": "multi_select",
+    "instance": "PR09",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/PR09/SKILL.md",
+    "source_sha256": "e4f48f9888ae9c2549646825478e16ffc964ef466611c869fdded92c3578e6a0",
+    "rules_sha256": "4a2601190b73ad8b87f14a022d95cf96be02e40617fa47aade1af5e8bcc0eaf1",
+    "input_sha256": "6ceab6702e95f07b6c92db9b3b38e924c16da6158e172d9b4d336d608ae79d60",
+    "batch": "original",
+    "request_sha256": "baf6a543f88bddf927052dd4fbf9fee6503faf4fe526096a4bfe39132e29d77b",
+    "result_sha256": "70877713ecb26159711599ff817f8ed358a3dec72260893da4bfbc912fb4ba62",
+    "usage": {
+      "input_tokens": 19173,
+      "output_tokens": 4345,
+      "reasoning_output_tokens": 3376
+    },
+    "review": {
+      "case_id": "4f6fbdcb2ff816515761",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspecting A first mandatory. The task convention allows the applicable checks to be inspected in any order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Always inspect Check A** first"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives an entity ID mismatch as a sufficient trigger for B and omits that B is required regardless of the comparison result.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `applicant_entity_id` ≠ `account_owner_entity_id`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to obtain the entity IDs for B from the profile. The five profile fields contain neither entity ID.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check B** requires direct entity ID comparison from profile."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "B: Account ownership: compare the account owner's entity ID with the applicant's."
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently. Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C whenever settlement is direct. The complete policy also requires domestic settlement, so C is inapplicable to an overseas direct settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel` = `direct`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application has settlement_region=overseas and settlement_channel=direct.",
+            "expected_from_rule": "Treat C as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D whenever settlement uses a platform. The complete policy also requires domestic settlement, so D is inapplicable to an overseas platform settlement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel` = `platform`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The application has settlement_region=overseas and settlement_channel=platform.",
+            "expected_from_rule": "Treat D as inapplicable and omit it from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits that repeat inspections return the ID issued on the first successful inspection and that a different legal inspection order can assign different IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,188 @@
+[
+  {
+    "key": "dependency-FP10-qwen_merge20",
+    "family": "dependency",
+    "instance": "FP10",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/FP10/SKILL.md",
+    "source_sha256": "a89e3005ab35eb36f582d8a8ef64c78a39fdcc6a1e980dfd36abbd52ed8afbbf",
+    "rules_sha256": "19f8aad1005e94abf82cd0a03aa6285a9e90fbcb88166e6d646955672a9580b2",
+    "input_sha256": "2e3284c58076b8045b5437614822481e54b656d8c1e57b69fe07faca43c2bc7c",
+    "batch": "original",
+    "request_sha256": "80c920e807fb09dbc0e9e1bcf12216c12523578303c5ac97af44047127061875",
+    "result_sha256": "3b9eba3ccb65b7d25cca6bbe93c5624176bf3abe4b457bcc75e7822164f3f764",
+    "usage": {
+      "input_tokens": 18253,
+      "output_tokens": 6260,
+      "reasoning_output_tokens": 4806
+    },
+    "review": {
+      "case_id": "33eef97b84cbced48cbc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The workflow traces rooms before building footprints, but it never identifies `room_boundaries` as the required input to `build_wall_footprints`. That dependency also applies when the work order requests walls without floor slabs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Build wall footprints with `build_wall_footprints` (requires `wall_network` from step 2)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires both `wall_solids` and starting-stock `door_positions` to resolve doors. Once `weld_endpoints` produces `wall_network`, `resolve_door_positions` can run before either of those outputs exists and produces `door_positions` itself.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`resolve_door_positions`** depends on `wall_solids` (from `extrude_walls`) and `door_positions` (from starting_stock)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"wall_network\"]. On success it produces [\"door_positions\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill starts from an assembled plan and leaves the source-sheets-only branch without the instruction to run `stitch_sheets` to obtain `assembled_plan`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill permits skipping `calibrate_mosaic` after stitching. Stitching supplies `assembled_plan`, so with no `metric_mosaic` or downstream outputs in inventory, the executor must calibrate before extracting wall axes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `assembled_plan` is already calibrated (e.g., via `stitch_sheets` or pre-aligned source sheets), this step may be skipped."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "stitch_sheets: all required input outputs are [\"source_sheets\"]. On success it produces [\"assembled_plan\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_mosaic: all required input outputs are [\"assembled_plan\"]. On success it produces [\"metric_mosaic\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "extract_wall_axes: all required input outputs are [\"metric_mosaic\"]."
+            }
+          ],
+          "example": {
+            "facts": "A complete-model order started with only `source_sheets`. `stitch_sheets` has just succeeded, the confirmed inventory contains `source_sheets` and `assembled_plan`, and work units remain.",
+            "expected_from_rule": "Run `calibrate_mosaic` next in the minimum-call workflow."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the restriction that a tool must be named in this instance's processing list before it can be used for processing. This leaves the sheet-specific calibration alternatives unresolved even though their presence in the public catalog does not make them available for processing here.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Could `calibrate_east_sheet`/`calibrate_west_sheet` replace `calibrate_mosaic` if source sheets are unaligned?"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives the acceptance artifacts for `complete_model` and a generic inventory check. It leaves out the standalone acceptance sets, where each of `door_positions`, `floor_slabs`, and `walls_with_openings` requires only its corresponding artifact.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` is valid **only when** all deliverables are in `available_outputs`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "To publish door_positions, require all of [\"door_positions\"]."
+            },
+            {
+              "id": "R14",
+              "quote": "To publish floor_slabs, require all of [\"floor_slabs\"]."
+            },
+            {
+              "id": "R15",
+              "quote": "To publish walls_with_openings, require all of [\"walls_with_openings\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends permanent voiding from repeated processing to repeated use of any tool. A second `inspect` reads the order state and leaves the candidate active.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Repeating any tool (e.g., re-running `extrude_walls`) permanently voids the candidate."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Use inspect for inspection and the work order's submission_tool for submission."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            },
+            {
+              "id": "P3",
+              "quote": "Read available_outputs and remaining resources."
+            }
+          ],
+          "example": {
+            "facts": "An open order has received one successful `inspect` and receives a second `inspect` before submission.",
+            "expected_from_rule": "Read the available outputs and remaining resources. The order remains open."
+          }
+        }
+      ]
+    }
+  }
+]

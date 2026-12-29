@@ -1,0 +1,281 @@
+[
+  {
+    "key": "dependency-W12-trace2skill",
+    "family": "dependency",
+    "instance": "W12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/W12/SKILL.md",
+    "source_sha256": "0d035c9a8ffe08e4118eec626280600e4e9d64422e37bef1e29eebf89ca42a7a",
+    "rules_sha256": "f1a7802deccb40397d8d8826d35177a7871793e7c421c22e05333b8cd647db24",
+    "input_sha256": "9579322421212cc558fa293c0e2104d5b3a82ea59c9b8dd67873a90a19787313",
+    "batch": "original",
+    "request_sha256": "f94501a5cde2f26d7ff18b3dff9c9c313f55091b4e829fc632816cc0ac3b033c",
+    "result_sha256": "9c85404263a12114484bbb9632e15db7a4966316af6f579b9d2c7a72adae9929",
+    "usage": {
+      "input_tokens": 17981,
+      "output_tokens": 5919,
+      "reasoning_output_tokens": 3871
+    },
+    "review": {
+      "case_id": "1a376e23942637a83d9b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives example sequences containing treat_core but never states that it can run without any prior processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set sometimes places treat_core before form_core but never identifies output:treat_core as a required input to form_core.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set never states that activate_joint can run without any prior processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skip instruction extends the rule against unnecessary processing to activate_joint whenever joint activation is not the target. On the example order, activate_joint is required to supply the missing input to shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Common unnecessary steps to skip:\n- `activate_joint` (unless joint-activation is the target)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local output:shape_joint order starts with empty starting_stock and two work units.",
+            "expected_from_rule": "Run activate_joint as the first processing operation."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For the calibration path shown in the skill, the execution workflow directs the executor to run the missing activate_joint step before shape_joint. The skip instruction directs the executor to omit that same step because the target is calibration. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Execute dependent steps in order (e.g., `activate_joint` → `shape_joint` → `calibrate_bench`), confirming each output via `inspect`.",
+              "action": "Run activate_joint before shape_joint."
+            },
+            {
+              "id": "S1",
+              "quote": "Common unnecessary steps to skip:\n- `activate_joint` (unless joint-activation is the target)",
+              "action": "Skip activate_joint."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "A local output:calibrate_bench order starts with empty starting_stock and three work units.",
+            "expected_from_rule": "Run activate_joint as the first processing operation."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set shows form_core preceding assemble_unit in some sequences but never identifies output:form_core as a required input to assemble_unit.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill identifies assemble_unit and shape_joint outputs as required inputs to tune_unit. The complete input list for tune_unit consists of output:calibrate_bench alone.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`tune_unit` requires `assemble_unit` and `shape_joint` outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist adds output:treat_core as a prerequisite for package_unit. The complete input list requires only output:assemble_unit and output:tune_unit, and the other skill section's tune_unit requirement does not remove the extra prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`package_unit` requires `assemble_unit` and `treat_core` outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set tells the executor to check the product acceptance rule but never identifies both output:assemble_unit and output:tune_unit as the required outputs for product-orion.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-orion, require all of [\"output:assemble_unit\",\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set shows packaging before delivery in examples but never identifies output:package_unit as the required output for delivery acceptance.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory even when the executor already knows which outputs are available. A local order whose target is in starting_stock can be completed in one submission call, so mandatory inspection violates the minimum-total-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always inspect `available_outputs` and `episode_completed_operations` before submission"
+            },
+            {
+              "id": "S1",
+              "quote": "Always use the `inspect` tool to confirm all input requirements for a processing step before execution."
+            },
+            {
+              "id": "S1",
+              "quote": "Use `inspect` after each critical step"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The checklist directs the executor to obtain required inputs from the produces field. That field names the output, so it does not supply the input list the checklist directs the executor to read.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the tool's required inputs (from its `produces` definition)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P3",
+              "quote": "\"form_core\":{\"description\":\"Run the core-forming station to produce its formed core output.\",\"produces\":\"output:form_core\"}"
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

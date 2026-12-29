@@ -1,0 +1,219 @@
+[
+  {
+    "key": "state_prediction-TK08-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK08",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK08/SKILL.md",
+    "source_sha256": "9f2fec60b71918566958683bff2ad2a3e05746e24f2d80daa8532d79e100c10a",
+    "rules_sha256": "cb752b85414e7c16d060e3eadb3147a5d5faefb450cf01b2154fa97dcf300353",
+    "input_sha256": "1c5cc9c2027a83d633b0a6a6ad66146128a0f0fa651a9db208708fb34591014b",
+    "batch": "original",
+    "request_sha256": "6d9940dd21d2f332bbe185eadefee4000b7c046ec57feea50edd2474f075fee5",
+    "result_sha256": "e50c48060621fdd43649343d2ca6bfb02f359fd5275a90f342d50102dbc985ce",
+    "usage": {
+      "input_tokens": 17134,
+      "output_tokens": 2289,
+      "reasoning_output_tokens": 792
+    },
+    "review": {
+      "case_id": "847d6718d7f1d32ac7a9",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts updates to the assigned tanks. The assignment determines which levels to compare, and the selected vector can change any of the four tanks.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Validate the delta vector only modifies the valve's assigned tanks"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Compare the two assigned levels before the action."
+            },
+            {
+              "id": "P1",
+              "quote": "Opening a valve can change any tank's level by -1, 0, or +1."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 HIGH, the skill subtracts 1 from A, which the rule leaves unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| A > B (HIGH) | -1 | +1 | 0 | 0 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "HIGH adds [0, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 EQUAL, the skill prescribes a zero vector. The rule adds 1 to A and subtracts 1 from B and C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| A = B (EQUAL) | 0 | 0 | 0 | 0 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [1, -1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V1 LOW, the skill adds 1 to A. The rule leaves A unchanged and adds 1 to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| A < B (LOW) | +1 | -1 | 0 | 0 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [0, -1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 EQUAL, the skill prescribes a zero vector. The rule subtracts 1 from A and B.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| B = C (EQUAL) | 0 | 0 | 0 | 0 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [-1, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V2 LOW, the skill adds 1 to A and C. The rule leaves both unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| B < C (LOW) | +1 | -1 | +1 | 0 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, -1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 HIGH, the skill subtracts 1 from C and adds 1 to D. The rule leaves C unchanged and subtracts 1 from A and D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| C > D (HIGH) | 0 | 0 | -1 | +1 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "HIGH adds [-1, 0, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When V3 opens with C and D equal, the skill requires applying the EQUAL row, which raises A from 0 to 1. Its post-action requirement limits changes to C and D, so it also requires A to stay at 0. Neither instruction takes priority and neither has an applicable exception.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only the valve's assigned tanks changed",
+              "action": "Keep A at 0."
+            },
+            {
+              "id": "S1",
+              "quote": "| C = D (EQUAL) | +1 | 0 | 0 | 0 |",
+              "action": "Raise A to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit."
+            },
+            {
+              "id": "P1",
+              "quote": "V3 to C and D."
+            },
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D. Clamp each result at zero."
+            },
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [1, 0, 0, 0]"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [0, 0, 0, 0], and the specified action is to open V3 once.",
+            "expected_from_rule": "The next state is [1, 0, 0, 0]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For V3 LOW, the skill leaves A unchanged, adds 1 to C, and subtracts 1 from D. The rule subtracts 1 from A and C and adds 1 to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| C < D (LOW) | 0 | 0 | +1 | -1 |"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [-1, 0, -1, 1]"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

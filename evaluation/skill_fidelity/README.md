@@ -1,6 +1,6 @@
 # Skill fidelity review
 
-[Qwen3-8B results for nine methods](results/qwen3-8b/README.md) include four-dimensional scores and the judge’s evidence for each reported defect.
+The [Qwen3-8B](results/qwen3-8b/README.md) and [Qwen3-14B](results/qwen3-14b/README.md) reviews cover nine methods. Both include four-dimensional scores and the judge’s evidence for each reported defect.
 
 ## Lite reviews
 
@@ -59,4 +59,4 @@ For a review, substitute the prepared input JSON for the single `{{CASE_JSON}}` 
 python -m evaluation.skill_fidelity.validate /tmp/fidelity-v3-inputs/sol-high-boolean-CO01-qwen_one.json review.json
 ```
 
-The Sol and Astra manifest describes the prepared inputs. The Qwen3-8B results above come from a separate review run.
+The Sol and Astra manifest describes the prepared inputs. The Qwen3-8B and Qwen3-14B results above come from separate review runs.

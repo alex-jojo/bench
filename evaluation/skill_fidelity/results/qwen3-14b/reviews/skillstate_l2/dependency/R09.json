@@ -1,0 +1,210 @@
+[
+  {
+    "key": "dependency-R09-skillstate_l2",
+    "family": "dependency",
+    "instance": "R09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/R09/SKILL.md",
+    "source_sha256": "732778bd761f98a3c5d635a9c28c799a8008bb58f9f7f41db153048f19c83016",
+    "rules_sha256": "19380edfe4e7049871fc282614ace5fea8ebeec7efe201c6456a771b37c559dc",
+    "input_sha256": "f6c1ef0471a958079fa23726658088f86bbeaead3d8514b4482693700a833961",
+    "batch": "original",
+    "request_sha256": "9b72fec79aafe17efbe942b6d7dd0da832c41a67a338c224d32bf4cec4be3152",
+    "result_sha256": "3cca2982355d04a1ad5798f7d90872774f0acb51786beba9365ad5f3ce5fd5ce",
+    "usage": {
+      "input_tokens": 17557,
+      "output_tokens": 6119,
+      "reasoning_output_tokens": 4359
+    },
+    "review": {
+      "case_id": "2b637cda329c575668ce",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The index_accounts failure clause uses missing source_rows as a trigger. A first call with base_worksheet and sufficient resources succeeds even when source_rows is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain source_rows, Status: candidate_void"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both index_accounts clauses apply before the first call when base_worksheet is present and source_rows is absent. They give incompatible outcomes for that call. The uncertainty statement supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains base_worksheet, Adds account_index to available_outputs, consumes 1 work unit and 1 remaining call, status: processing_completed",
+              "action": "Add account_index and set status to processing_completed."
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain source_rows, Status: candidate_void, consumes 1 remaining call and 1 work unit, but uncertainty remains due to conflicting evidence",
+              "action": "Set status to candidate_void."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]."
+            }
+          ],
+          "example": {
+            "facts": "The order starts with only base_worksheet in starting_stock, one work unit available, and a call available. index_accounts has never been performed.",
+            "expected_from_rule": "index_accounts succeeds and adds account_index."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The expand_period success clause covers a worksheet with store_expanded, account_index, and base_worksheet. The skill set leaves the outcome unspecified when store_expanded is present and account_index has yet to be built, although store_expanded satisfies the full input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains store_expanded and account_index and base_worksheet, add period_expanded to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill predicts that map_lines replaces source_rows with mapped_rows whenever source_rows is present and work units remain. The expansion sequence can produce source_rows before indexing or dictionary preparation. In that state, the missing prerequisites rule excludes success.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'source_rows' and work_units > 0, remove 'source_rows' from available_outputs, add 'mapped_rows' to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_store: all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            },
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            }
+          ],
+          "example": {
+            "facts": "An order requesting mapped_rows starts with only base_worksheet and four work units. It completes expand_store, expand_period, and expand_account. A call and one work unit remain. source_rows is available, while account_index and dictionary_attached are absent.",
+            "expected_from_rule": "Attempting map_lines now voids the candidate and ends the order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves out the complete input requirement for aggregate. The public replacement convention describes what aggregation does, while R7 establishes that mapped_rows is its sole required input.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The map_lines failure clause extends candidate voiding to exhaustion of work units alone. With all three inputs present and map_lines unused, exhaustion gives a no-effect processing attempt under P1. Neither stated void trigger applies.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain 'source_rows' or work_units == 0, operation voided, work_order_ended becomes true, candidate_voided becomes true"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect on the worksheet."
+            },
+            {
+              "id": "P1",
+              "quote": "Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence."
+            },
+            {
+              "id": "R1",
+              "quote": "all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "all required input outputs are [\"account_index\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "all required input outputs are [\"base_worksheet\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "all required input outputs are [\"period_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ],
+          "example": {
+            "facts": "An order requesting mapped_rows starts with only base_worksheet and five work units. It completes index_accounts, load_dictionary, expand_store, expand_period, and expand_account. All three map_lines inputs are present, map_lines is unused, no work units remain, and a call remains.",
+            "expected_from_rule": "Attempting map_lines costs one call and leaves the worksheet and candidate intact."
+          }
+        }
+      ]
+    }
+  }
+]

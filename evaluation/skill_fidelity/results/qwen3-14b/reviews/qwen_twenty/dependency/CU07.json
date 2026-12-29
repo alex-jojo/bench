@@ -1,0 +1,277 @@
+[
+  {
+    "key": "dependency-CU07-qwen_twenty",
+    "family": "dependency",
+    "instance": "CU07",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/dependency/CU07/SKILL.md",
+    "source_sha256": "5db780abcf15b8f308f0c54f4c6b31732170678f55b54cf525cb3a03271a93d0",
+    "rules_sha256": "e8fd7fa7355b1293ef445e9f91f147e2d7c67d8735fc3e6933f2369a2f4ea277",
+    "input_sha256": "8856c08d05d8f58887918883e831dfa496438921ccd9fcd7c2a0ebfad1bed85e",
+    "batch": "original",
+    "request_sha256": "0b4f7976beb1ea8621f6b32f9ffc898e7d94497f79d24cb4c60baedb00b1abcb",
+    "result_sha256": "a9107e5b06b42c42723bc5e8c8e76ca13a9c5dbf11214309ea0b141ff8c47b9f",
+    "usage": {
+      "input_tokens": 24446,
+      "output_tokens": 8210,
+      "reasoning_output_tokens": 6436
+    },
+    "review": {
+      "case_id": "b3c5dc2aecfaaffc610b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The font guidance covers builds where Runtime is installed or supplied. The skill set leaves unstated that supplied glyph_ready satisfies the entire processing prerequisite for installing Font.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R03",
+              "quote": "`font_ready` requires prior installation of `runtime_ready` and `glyph_ready` in this instance."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The text sequence presents Glyph as installable without Runtime when Runtime is outside the requested output. In the example, this licenses install_glyph before runtime_ready exists, which voids the image.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R20",
+              "quote": "To achieve `text_ready`, install **glyph** → **font** → **text** in sequence. These components are independent of other modules unless explicitly required by the target output."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A new order requests only text_ready, starting_stock is empty, and work units are available.",
+            "expected_from_rule": "Install Runtime first."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives a successful Layout sequence and describes its predecessors as possible dependencies. It never states that text_ready is required and satisfies the entire processing prerequisite for install_layout.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R07",
+              "quote": "subsequent components (Glyph, Font, Text) might be intermediate dependencies for `Layout`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "PDF installation does not require layout_ready when raster_ready is already supplied. Layout is needed to produce Raster when Raster is missing.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R10",
+              "quote": "`pdf_ready` cannot be installed without `layout_ready`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Preview rule requires earlier installation of Runtime and Layout even though supplied screen_ready satisfies the entire processing prerequisite for Preview.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R11",
+              "quote": "Installing `preview_ready` directly without prior installation of `runtime_ready`, `layout_ready`, or `screen_ready` would fail"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Print rule makes Glyph, Font, Text, and Layout mandatory. If raster_ready is supplied, Print can be installed without those outputs.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R14",
+              "quote": "Print installation requires all preceding components (Glyph, Font, Text, Layout) to be installed **and** a system-level prerequisite (unspecified in the tool descriptions) to be satisfied."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The Raster guidance describes the build from empty stock. The skill set gives no general rule that layout_ready is the sole processing prerequisite and can be reused when supplied.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R15",
+              "quote": "Installing `raster_ready` before `layout_ready` would have failed in this case"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The universal Runtime prerequisite includes install_runtime itself. Runtime can be installed on an image with no processing outputs.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R04",
+              "quote": "`runtime_ready` (starting_stock) is a foundational prerequisite for all installations."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Screen guidance offers Export as an alternative way to address the missing prerequisite. Export neither supplies nor replaces layout_ready, and installing it is unnecessary on a Screen-only order.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R18",
+              "quote": "Install components like `layout_ready` or `export_ready` before attempting `install_screen` to address the missing prerequisite."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"layout_ready\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"export_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The Text rule requires Runtime, Glyph, and Font to be installed in sequence. If font_ready is supplied, Text can be installed without that sequence.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R19",
+              "quote": "The `text_ready` output requires prior installation of `runtime_ready`, `glyph_ready`, and `font_ready` in sequence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Requiring an inspection before submitting a Text order adds a call after a successful install_text has already supplied the only requested output. This violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "CU07-R19",
+              "quote": "Verify readiness via `inspect` before submission to avoid voiding the image."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

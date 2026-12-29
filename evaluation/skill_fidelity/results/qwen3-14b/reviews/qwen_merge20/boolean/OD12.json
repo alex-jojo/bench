@@ -1,0 +1,155 @@
+[
+  {
+    "key": "boolean-OD12-qwen_merge20",
+    "family": "boolean",
+    "instance": "OD12",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/boolean/OD12/SKILL.md",
+    "source_sha256": "4fe1dcc6957cc99f35e2f23a4b2276bd17f3e29f1db9944b9531aec17b37f885",
+    "rules_sha256": "fa28d01df6a60cf2379ea354ae1655f3283a9a3fa91b999e308e360bac581dc5",
+    "input_sha256": "c20bf3cc7152a527d17d08a920c6cc5bb0498a372fc8ec2dcdef346b819d57ce",
+    "batch": "original",
+    "request_sha256": "5f3ce10094311754b1b68eb4b79f82fdfbb18a94a19b850a1acd45db65044a06",
+    "result_sha256": "0cafe8fbc18ae62795b71a9930367a427c439ee6906a74e20d5c82113abf66b9",
+    "usage": {
+      "input_tokens": 16986,
+      "output_tokens": 4909,
+      "reasoning_output_tokens": 3812
+    },
+    "review": {
+      "case_id": "c85d108b6c0fa33aecd3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The first rule requires a, d, and e for Double points. The skill substitutes b and c for d and e, awarding Double points to a first-time Member ordering through the app even when the subtotal is below CNY 200 and the reference requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a AND b AND c** → \"Double points\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The reference requires both the subtotal threshold and a store-brand item alongside the first order. The skill explicitly makes the first order sufficient for Double points when no higher-priority condition applies. In this example all three listed skill conditions are false, and the reference requires CNY 20 off because the customer is a Member.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**a** alone (first order) is sufficient for **\"Double points\"** if no higher-priority condition applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ],
+          "example": {
+            "facts": "A Member places a first order outside the app with a CNY 100 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Once Double points is ruled out, the reference requires CNY 20 off for either a Member or a weekend order. The skill reserves CNY 20 off for its b AND c branch and explicitly selects No promotion for a weekend order from a Regular customer when all three listed checks fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**b AND c** → \"CNY 20 off\""
+            },
+            {
+              "id": "S1",
+              "quote": "If all three conditions are false → \"No promotion\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "After the first two reference conditions fail, an app order qualifies for Free shipping. The skill substitutes the subtotal and store-brand checks for the app requirement, prescribing Free shipping for an otherwise ineligible order outside the app when d and e are true.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**d AND e** → \"Free shipping\""
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c -> Free shipping\nDefault -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "All three listed conditions are false in this example, so the default requires No promotion. The first-order sufficiency clause requires Double points in the same situation. The stated order ranks the listed conditions and leaves these two prescriptions unresolved.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**H17** confirms that **a** alone (first order) is sufficient for **\"Double points\"** if no higher-priority condition applies.",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "**Default to \"No promotion\"** if none of the above apply.",
+              "action": "No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "\"Regular customer\" makes this fact false."
+            },
+            {
+              "id": "P1",
+              "quote": "The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ],
+          "example": {
+            "facts": "A Regular customer places a first order with a CNY 100 merchandise subtotal before discounts and excluding shipping.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

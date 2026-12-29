@@ -1,0 +1,212 @@
+[
+  {
+    "key": "dependency-FP03-skillopt",
+    "family": "dependency",
+    "instance": "FP03",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/FP03/SKILL.md",
+    "source_sha256": "bca831873e8de1a877992f9d441657e4e946f1b5eeb8548e5977cb3354acb9fa",
+    "rules_sha256": "9ec2945c14955f114df2df2d9687ac120f6fa6241f6a3c448bf6b38ca2dbe803",
+    "input_sha256": "be6b37c39a73a2205c8f3108a55278b3c3dea3582ade263d4566a5021cbda9b5",
+    "batch": "original",
+    "request_sha256": "022a16fe9763e97cc8f4a753da34cce73ba3e5d282cb4bda53ba39bdfac6fd40",
+    "result_sha256": "862c46559250862de2e8bc7f1590a6df7564c6ba43f0993b83aa3f62fc2fc0d2",
+    "usage": {
+      "input_tokens": 17651,
+      "output_tokens": 3833,
+      "reasoning_output_tokens": 2588
+    },
+    "review": {
+      "case_id": "d847e960ce5180fd5c0f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill orders trace_rooms before build_floor_slabs but omits the wall_network prerequisite for trace_rooms.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "trace_rooms must precede build_floor_slabs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill orders build_wall_footprints before extrude_walls when footprints must be built, but omits the wall_network prerequisite for building them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "build_wall_footprints (optional) → extrude_walls"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists upstream artifacts for resolve_door_positions but omits its required room_boundaries input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "resolve_door_positions → door_positions (requires wall_network and split_axes)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names both sheet calibration steps but omits their shared source_sheets prerequisite.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "calibrate_east_sheet: all required input outputs are [\"source_sheets\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When the assembled plan and sheet metrics are missing, the skill puts stitch_sheets before sheet calibration. Stitching requires both metrics to be available first.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "stitch_sheets (if assembled_plan missing) → calibrate_east_sheet/calibrate_west_sheet (if metrics missing)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "stitch_sheets: all required input outputs are [\"west_metric\",\"east_metric\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill starts the wall geometry sequence with extract_wall_axes and omits the assembled_plan prerequisite for that step.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "extract_wall_axes → split_intersections → weld_endpoints → extrude_walls"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to run calibrate_mosaic, which the exhaustive instance processing rules exclude. Its presence in the shared tool catalog does not authorize its use here.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "calibrate_east_sheet/calibrate_west_sheet (if metrics missing) → calibrate_mosaic"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "Only tools named in processing may be used as processing steps in this instance."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill lists a metric mosaic as a publishable deliverable. The exhaustive publication rules allow door_positions, floor_slabs, walls_with_openings, and complete_model.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required Outputs for Publish"
+            },
+            {
+              "id": "S1",
+              "quote": "**Metric mosaic**: Requires assembled_plan"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R14",
+              "quote": "To publish door_positions"
+            },
+            {
+              "id": "R15",
+              "quote": "To publish floor_slabs"
+            },
+            {
+              "id": "R16",
+              "quote": "To publish walls_with_openings"
+            },
+            {
+              "id": "R17",
+              "quote": "To publish complete_model"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Spending the final work unit on the last required processing step leaves the order open for publication. Once all required artifacts are available, publication can complete the order at zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Order fails if: (1) Required steps are skipped, (2) work_units reach 0 before completion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Applied processing costs one work unit."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and publication cost zero work units."
+            },
+            {
+              "id": "P1",
+              "quote": "Submission ends the order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

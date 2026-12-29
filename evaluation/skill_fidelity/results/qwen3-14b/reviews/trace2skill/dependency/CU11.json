@@ -1,0 +1,194 @@
+[
+  {
+    "key": "dependency-CU11-trace2skill",
+    "family": "dependency",
+    "instance": "CU11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/dependency/CU11/SKILL.md",
+    "source_sha256": "2b5b633e007a2b2f1720bdd792a3916e1008dbf14cd279449d4ba3ca214cb0d0",
+    "rules_sha256": "7793c1e17e7cf620bc0c7796a2270ffd22a3e5ff156738743f43bbbab569fe31",
+    "input_sha256": "d2bbdecd5743f238f8d1f8bd66fef0431a18f9d6abb0ace09bb6240ca6f4b14e",
+    "batch": "original",
+    "request_sha256": "3c10101918c33a44c4d036d4e2cd54047de4536b042eee66be75fbadead00365",
+    "result_sha256": "0547654ee2ddb22a999f5499b283b43a9d666a0d839eea237f5591a044f95d92",
+    "usage": {
+      "input_tokens": 17764,
+      "output_tokens": 5442,
+      "reasoning_output_tokens": 4082
+    },
+    "review": {
+      "case_id": "fc723fba5705a5b002e4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The restriction to components explicitly named by required_output excludes missing prerequisites. An Export-only order still requires installing PDF when pdf_ready is missing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Install only components explicitly required by `required_output`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The Export sequence requires installing the missing PDF component, while the resource conservation clause forbids it because required_output names only export_ready. Both clauses apply and the skill gives neither priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow target-specific sequences:\n- **For export_ready**: Runtime → Glyph → Font → Layout → PDF → Export",
+              "action": "Install PDF next."
+            },
+            {
+              "id": "S1",
+              "quote": "Install only components explicitly required by `required_output`",
+              "action": "Do not install PDF."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            }
+          ],
+          "example": {
+            "facts": "Only export_ready is requested. Runtime, Glyph, Font, and Layout are supplied. PDF and Export are missing, and two work units are available.",
+            "expected_from_rule": "Install PDF next."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill provides the Raster dependency chain but omits the Print branch and its raster_ready prerequisite. The tool description names the Print output without supplying that dependency.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]. On success it produces [\"print_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspection mandatory before installation and after each Raster-chain installation. When text_ready is supplied and Raster is the only missing requested output, installing Raster and submitting takes two calls. Either mandatory inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to validate `available_outputs`, `remaining resources`, and `episode_completed_operations` before installation."
+            },
+            {
+              "id": "S1",
+              "quote": "After each installation, inspect available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]. On success it produces [\"raster_ready\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats skipping verification as a cause of voiding. Installing a missing Runtime with a work unit available requires no prior verification and triggers neither voiding condition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skipping verification voids the image."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the voiding consequence to every unsuccessful installation. An attempt made with no work units remaining, with the component missing and its prerequisite ready, has no effect on the image.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If a component fails installation, the entire work order is voided"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required. On success it produces [\"runtime_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order."
+            },
+            {
+              "id": "P1",
+              "quote": "An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect."
+            }
+          ],
+          "example": {
+            "facts": "Installing Runtime used the last work unit. runtime_ready is present, glyph_ready is absent, and install_glyph is attempted.",
+            "expected_from_rule": "The install_glyph attempt has no effect and leaves the image intact."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "key": "boolean-HT05-skillrefiner",
+    "family": "boolean",
+    "instance": "HT05",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/HT05/SKILL.md",
+    "source_sha256": "4ee596e6726cf087dacffdd81b731e0b2f6836f3817648c6f8610181e7e2544b",
+    "rules_sha256": "41df91843d7a41519ee0474e700d1549f11ee8aee3c26db689abfe8a7bd74ab0",
+    "input_sha256": "1b1bf89ac6ddc20d0b98b2ff600fbe6b371081de59853d22b44156846cb49e4b",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "cc05720b849b64fe91e54ffd563048d1b90a4a2ebabc102cc480cfcaf7dc1eb2",
+    "result_sha256": "4be27d9e1f3881955342f0eaa70d4cb4bde4b8a8a640316f9e4d97dbc1b745ba",
+    "usage": {
+      "input_tokens": 16991,
+      "output_tokens": 5992,
+      "reasoning_output_tokens": 4903
+    },
+    "review": {
+      "case_id": "91ddfc167863993e344c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set contains no instruction to select Songting Hotel when a, b, and c all hold.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's restatement of a drops the meeting date. A meeting at 08:59 on check-in day with no early meeting the following morning satisfies the skill's stated time test. P1 makes a false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the meeting starts before 09:00"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill selects Qinglan Hotel for this late-arriving solo traveler because a, c, and d hold. The coach makes b false, solo travel makes f false, and the repeat visit makes e false. All three original conditions fail, so R1 requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a AND c AND d)** → Qinglan Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel\nd AND f -> Qinglan Hotel\ne -> Hechuan Hotel\nDefault -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true."
+            },
+            {
+              "id": "P1",
+              "quote": "b = false for an intercity coach (bus), a flight, or a car."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ],
+          "example": {
+            "facts": "A solo repeat visitor takes an intercity coach, arrives at 22:00 on check-in day, books three consecutive nights, and has a meeting at 08:59 the next morning.",
+            "expected_from_rule": "Yunbo Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses two train-based triggers to select Yunbo Hotel. On a first visit with a and c false, either an early-arriving train party or a late-arriving solo train guest triggers a separate Yunbo clause. In both cases the first two original conditions fail and e requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(b AND f)** → Yunbo Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "**(b AND d)** → Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel\nd AND f -> Qinglan Hotel\ne -> Hechuan Hotel\nDefault -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill names Hechuan Hotel as its default. When all six features are false, both sets of ordered conditions fail and R1 requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "### Default\nHechuan Hotel\n   - Used when all conditions 1–3 are false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

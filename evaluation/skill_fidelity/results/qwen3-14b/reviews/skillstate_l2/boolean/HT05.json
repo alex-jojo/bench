@@ -1,0 +1,169 @@
+[
+  {
+    "key": "boolean-HT05-skillstate_l2",
+    "family": "boolean",
+    "instance": "HT05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/HT05/SKILL.md",
+    "source_sha256": "39cb624a94d1f70928e48848fb34a7bf917084ac8083bcf6263e8bce4f58dfef",
+    "rules_sha256": "41df91843d7a41519ee0474e700d1549f11ee8aee3c26db689abfe8a7bd74ab0",
+    "input_sha256": "2f517ec1f1413fbbfad2d6b8cdc59544e021301551eabb320f6faba055fa3111",
+    "batch": "original",
+    "request_sha256": "a2ad393a0a263793cd62fd2334d9e8a7f6701b0c9a20d28b23ffe0a102b2b0d2",
+    "result_sha256": "bcd7415bf4541012f044993bd32023f906e6e23523b751d6daa5a4240ad9a665",
+    "usage": {
+      "input_tokens": 16932,
+      "output_tokens": 3905,
+      "reasoning_output_tokens": 2750
+    },
+    "review": {
+      "case_id": "9da6936c2770e465323d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 drops the three-night requirement and selects Songting Hotel for the two-night trip. The Songting condition fails, solo travel rules out the Qinglan condition, and the first visit requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (a is true AND b is true)** → **Songting Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel\nd AND f -> Qinglan Hotel\ne -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train"
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A solo traveler on their first visit arrives by train, books two consecutive nights, and has an 08:59 meeting the morning after the scheduled check-in date.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 uses c AND f to select Yunbo Hotel. With a and e false and c, d, and f true, S1 reaches that condition, while R1 requires Qinglan Hotel because d AND f holds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (c is true AND f is true)** → **Yunbo Hotel"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel\nd AND f -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 makes d being false a prerequisite for Hechuan Hotel. On a solo first visit with a false, R1 requires Hechuan at both 21:59 and 22:00 on the check-in date. S1's added test sends one of those cases to its Qinglan fallback regardless of which definition of d is applied.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If (e is true AND d is false)** → **Hechuan Hotel"
+            },
+            {
+              "id": "S1",
+              "quote": "Default to Qinglan Hotel** if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND c -> Songting Hotel\nd AND f -> Qinglan Hotel\ne -> Hechuan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date)."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both policies reach their default. S1 selects Qinglan Hotel, while R1 requires Yunbo Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default to Qinglan Hotel** if none apply."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 reverses the cutoff test for d. An arrival at 22:00 on the scheduled check-in date makes d true under P1 and false under S1's definition.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "d (arrival before 22:00)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

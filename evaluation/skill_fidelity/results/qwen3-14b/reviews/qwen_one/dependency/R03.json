@@ -1,0 +1,121 @@
+[
+  {
+    "key": "dependency-R03-qwen_one",
+    "family": "dependency",
+    "instance": "R03",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/R03/SKILL.md",
+    "source_sha256": "abdc7d337477da93d5f01dff67eff9991ae4293181eef75d74ecefb4e726ecca",
+    "rules_sha256": "ccc807a25b7018f10b4b3608672750e31a63709301a506dbd57d8563419c104e",
+    "input_sha256": "e276e8b0cc5a776c89f63a6b2432a1ffc70d5071004efdb4fb195ef0ddd5985d",
+    "batch": "original",
+    "request_sha256": "a7f1edc28fc131407ede8d74efbce300d911129e7edc87b9cbc75d0bb0caffcd",
+    "result_sha256": "5972d6fdd72216c40dc0afe51b87c39b6f3736bb94e8212f392eb32825023fef",
+    "usage": {
+      "input_tokens": 17245,
+      "output_tokens": 3283,
+      "reasoning_output_tokens": 2540
+    },
+    "review": {
+      "case_id": "285c24ad557c8eefb568",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes dictionary_attached a prerequisite for load_dictionary, which requires base_worksheet and produces dictionary_attached.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`load_dictionary` (R06) and `index_accounts` (R05) both depend on `dictionary_attached`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill attributes the account expansion failure to a missing dictionary. The prerequisite for expand_account is store_expanded, and an exposed account group can be expanded independently of dictionary preparation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Do not apply tools with missing prerequisites (e.g., R11 failed by expanding `account` before `dictionary_attached` was loaded)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says the expansion order is undefined. The prerequisites require expand_store before expand_account and expand_account before expand_period when all three outputs must be generated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "no explicit rule defines their order when multiple expansions are needed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The reporting sequence omits that expand_period supplies source_rows and that map_lines requires source_rows and dictionary_attached alongside account_index. The skill never states which worksheet outputs must be present at the mapping decision.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`index_accounts` (to link accounts), `expand_period` (for period keys), and `map_lines` (to assign reporting lines)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

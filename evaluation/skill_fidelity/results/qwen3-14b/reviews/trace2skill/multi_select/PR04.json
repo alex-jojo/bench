@@ -1,0 +1,214 @@
+[
+  {
+    "key": "multi_select-PR04-trace2skill",
+    "family": "multi_select",
+    "instance": "PR04",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/PR04/SKILL.md",
+    "source_sha256": "833d8f54016507d943b0532f3c00a49a84323f6ebffed7b0702b4a430363e303",
+    "rules_sha256": "c966e53b457ca291321642e678018218dbaa00334e28063ffaa58c624811e2ba",
+    "input_sha256": "cf0c5a9bc091db1952126b3756095a729298b622d896c9404ffc56c13b281c84",
+    "batch": "original",
+    "request_sha256": "a22f112cb2b11fab556fbf62e61b2870b774f0ac75e06d309309d68ab4e81b61",
+    "result_sha256": "8d95ff3d50cf1de2a6974f2676ef7c2471ad8c620c301bdcae085af43db3b5fd",
+    "usage": {
+      "input_tokens": 19228,
+      "output_tokens": 5578,
+      "reasoning_output_tokens": 4223
+    },
+    "review": {
+      "case_id": "5c2908693b9436f66143",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes premium tier necessary for Check B, which the original policy requires for standard and premium suppliers.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check B** only when `supplier_tier` = 'premium'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes Check C mandatory for domestic direct settlement by dropping the overseas restriction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel` = 'direct'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=direct.",
+            "expected_from_rule": "Classify Check C as inapplicable."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes Check D mandatory for domestic platform settlement by dropping the overseas restriction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `settlement_channel` = 'platform'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=platform.",
+            "expected_from_rule": "Classify Check D as inapplicable."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes personal data access necessary for Check E, thereby excluding anonymous data access even though it independently requires the check.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check E** only when `data_access` = 'personal'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "E: when data_access=anonymous or data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes Check F mandatory for standard-tier suppliers providing onsite service by dropping the premium-tier restriction.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required when `onsite_service` = 'true'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "Classify Check F as inapplicable."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires using observed evidence IDs but omits the assignment rules for repeated inspections and different legal inspection orders.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes receiving reward 1 a prerequisite for report inclusion. Live results omit reward, and the task requires including each applicable check using its observed finding and evidence ID.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Include checks only if first inspection reward=1**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            },
+            {
+              "id": "P1",
+              "quote": "Live tool results omit reward. A missing reward conveys no score."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "At submission, Check A is applicable and its successful live inspection returned no reward field. One clause requires including A and the other bars inclusion without a returned reward of 1. The skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include each applicable check once",
+              "action": "Include Check A once."
+            },
+            {
+              "id": "S1",
+              "quote": "**Include checks only if first inspection yields reward=1**",
+              "action": "Omit Check A."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A: always"
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order. Each successful inspection returns material facts, a finding, and an evidence ID."
+            },
+            {
+              "id": "P1",
+              "quote": "Step scores are hidden in this run. Live tool results omit reward."
+            }
+          ],
+          "example": {
+            "facts": "All applicable checks have been successfully inspected. The first live inspection of Check A returned its finding and evidence ID without a reward field.",
+            "expected_from_rule": "Include Check A exactly once using its observed finding and evidence ID."
+          }
+        }
+      ]
+    }
+  }
+]

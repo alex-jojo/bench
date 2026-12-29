@@ -1,0 +1,178 @@
+[
+  {
+    "key": "dependency-W08-skillrefiner",
+    "family": "dependency",
+    "instance": "W08",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W08/SKILL.md",
+    "source_sha256": "b339b8b3dc0ee761dc6821477059758efb2e1b138dbd835c6b59638392ed2c3a",
+    "rules_sha256": "150afdcfc0bf7d95a5719ae0294648c94caaf0b7f297b4cb40226ce236cc5d2e",
+    "input_sha256": "03f7c81624d3260e82eb6d77fe72db3480049a9ae93dbe83b7eae775411bbacc",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "54a96f9ca249edea072894c65e411961ca62c7b3f1f01435060f2810460f4b1d",
+    "result_sha256": "1fec5b268a15c64cb486c6d9389dafe6d777a2e89a1fd8e729ef9bcab839e5d2",
+    "usage": {
+      "input_tokens": 17861,
+      "output_tokens": 5024,
+      "reasoning_output_tokens": 3774
+    },
+    "review": {
+      "case_id": "0e12949f884f8b3bdc90",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions prior treat_core execution and reprocessing but leaves out that treat_core requires no processing output to start.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivery recipe adds output:treat_core and output:calibrate_bench as assembly prerequisites. The exhaustive assembly rule requires only output:form_core and output:shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit** (requires `output:shape_joint`, `output:form_core`, `output:treat_core`, and `output:calibrate_bench` all present)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives tune_unit and package_unit as an example of independent operations. When both operations are needed, package_unit depends on the output of tune_unit, so their order is fixed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Independent operations (e.g., `tune_unit`, `package_unit`) may be reordered if prerequisites are met"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes all six listed processing outputs direct prerequisites for delivery acceptance. The exhaustive acceptance rule requires only output:package_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**deliver** (requires all six outputs above; submission ends the order)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Assembly and calibration can be required upstream of tuning when their outputs are missing. The skill extends both requirements to every successful order, including a local activation order that already meets its target. The minimum-call rule excludes the extra processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`calibrate_bench` and `assemble_unit` are required for all successful orders"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:activate_joint. The prerequisite-free activate_joint operation has succeeded, and neither assembly nor calibration output is present.",
+            "expected_from_rule": "Submit with finish_work_order immediately."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the product-nova tuning requirement to every use of finish_work_order. On a local calibration order with the named output already supplied, the skill treats tuning as required even though the minimum-call rule requires immediate submission.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`tune_unit` is required for `finish_work_order` and `deliver`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "A local order requires the named output."
+            },
+            {
+              "id": "P3",
+              "quote": "\"finish_work_order\":{\"description\":\"Submit the stated local or product target for acceptance and end the work order.\"}"
+            }
+          ],
+          "example": {
+            "facts": "A local order names output:calibrate_bench. Its starting_stock supplies output:calibrate_bench and does not supply output:tune_unit.",
+            "expected_from_rule": "Submit with finish_work_order as the first call."
+          }
+        }
+      ]
+    }
+  }
+]

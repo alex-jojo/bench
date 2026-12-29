@@ -1,0 +1,177 @@
+[
+  {
+    "key": "boolean-MX05-skillrefiner",
+    "family": "boolean",
+    "instance": "MX05",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/MX05/SKILL.md",
+    "source_sha256": "950c0e53440f6bdecff7154fe65f876917399b69e9424f14efe430d191af10c7",
+    "rules_sha256": "42788f2b0bd7cd58077821dee328ed9d14609a7677dd3fa88b17f1f5935c05fd",
+    "input_sha256": "95b8725cabd404a36355e5406cf8fc0e7a8c38218f221d53019c3efccee2d8e8",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "538caf681f7bbfba08d0c2e7bab769210b821df995317acb02099d250a9ec6ec",
+    "result_sha256": "aa8eedc575442dd603977f2f68094dada9f98f8c1f97e3c26e4c252770caa6dd",
+    "usage": {
+      "input_tokens": 17493,
+      "output_tokens": 4697,
+      "reasoning_output_tokens": 3506
+    },
+    "review": {
+      "case_id": "f320a7d7058d37de13a2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "When only b and e are true, the original first condition requires P3. The skill reaches its third condition and requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(e OR f) → P2"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When only a and f are true, the original second condition requires P1. The skill's ordered mapping requires P2. Its H09 note acknowledges the mismatch without changing the mapping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Condition 1 (a AND b) is false, condition 2 (c OR d) is false, so condition 3 (e OR f) is true → P2."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If a AND f OR c, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill keeps c as a trigger for P1 and adds d as an alternative. With only d true, both earlier original conditions are false, so the deadline requires P0 and rules out the skill's P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "No workaround (c) or deadline (d) alone or together trigger this priority."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "3. If d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The email states a deadline for completing the work. Any stated deadline counts, however near or far."
+            },
+            {
+              "id": "P1",
+              "quote": "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive gives a completion deadline and asks for the usual schedule. A workaround is available, and there is no service failure or business impact. Only d is true.",
+            "expected_from_rule": "Submit P0."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a AND b as its P0 trigger. When only a, b, and f are true, the skill requires P0, while the original a AND f condition requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "(a AND b) → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a AND f OR c, submit P1; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When a, b, and c are true, one instruction makes c disable the P0 condition and selects P1. The other explicitly gives a AND b priority over c and selects P0. The skill supplies no rule resolving these opposing priority instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a,b,c true → P1 (condition 2 applies). Conflicts with condition 1 (a AND b) → P0, but c being true prevents condition 1 from triggering.",
+              "action": "Submit P1."
+            },
+            {
+              "id": "S1",
+              "quote": "a AND b take precedence over other factors like e/f/c.",
+              "action": "Submit P0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            },
+            {
+              "id": "R1",
+              "quote": "1. If b AND e, submit P3; otherwise continue.\n2. If a AND f OR c, submit P1; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure that affects the customer's business and has no workaround. a, b, and c are true and e is false.",
+            "expected_from_rule": "Submit P1."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "With all six facts false, neither set of conditions matches. The original default requires P2 and the skill's default requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**P3**\n  - No higher conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P2."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

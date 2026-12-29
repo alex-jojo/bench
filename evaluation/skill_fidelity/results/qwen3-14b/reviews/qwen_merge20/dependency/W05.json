@@ -1,0 +1,223 @@
+[
+  {
+    "key": "dependency-W05-qwen_merge20",
+    "family": "dependency",
+    "instance": "W05",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/dependency/W05/SKILL.md",
+    "source_sha256": "e9f947a28711dea1744dd1582b98e000981872bb632df069853c1b73b5e6adb5",
+    "rules_sha256": "ae374de23001d2c0b0e52252c702b3025982ad8f07f24481dc9b7a90f122ce0e",
+    "input_sha256": "f2390b4092a72210bf137e916785ba09758240a08614f0b578dbe0ae40dea1ca",
+    "batch": "original",
+    "request_sha256": "5796b205c84f7f35db117e599d0a46bdee239ce8382bef8889bfd1e330059246",
+    "result_sha256": "fa4237db32970a2b14a57e71b735cc81e06aeabb37b47c6e5d8a48d198b7b242",
+    "usage": {
+      "input_tokens": 18076,
+      "output_tokens": 5445,
+      "reasoning_output_tokens": 3909
+    },
+    "review": {
+      "case_id": "f5d1d355f5aa9c9763dd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The strict sequence requires core forming before joint activation. Joint activation has no processing prerequisites and may run before either core operation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow the strict sequence of operations based on observed dependencies:"
+            },
+            {
+              "id": "S1",
+              "quote": "**Form Core** (`form_core`) → **Activate Joint** (`activate_joint`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The calibration rule reverses the dependency on core forming and imposes a prerequisite on joint activation. Calibration needs `output:form_core`, and joint activation has no processing prerequisites.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Calibrate Bench** (`calibrate_bench`) must be executed **before** any joint or core processing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:form_core\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On a fresh `output:treat_core` order, the general calibration instruction and the instruction to execute treatment directly both govern the first processing call. They require different calls, and the skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Calibrate Bench** (`calibrate_bench`) must be executed **before** any joint or core processing",
+              "action": "Run calibrate_bench before treat_core."
+            },
+            {
+              "id": "S1",
+              "quote": "Directly execute `treat_core` if `starting_stock` has no prior processing.",
+              "action": "Run treat_core as the first processing call."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "At the first processing decision for a local `output:treat_core` order, starting_stock is empty, no processing has occurred, and one work unit remains.",
+            "expected_from_rule": "Run `treat_core`."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill identifies assembly as a required input to `tune_unit` and leaves calibration unconfirmed as an input. Its instruction to calibrate before core or joint processing gives no definite calibration requirement at tuning when assembly is already supplied and no core or joint processing is needed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Fails without `assemble_unit` (R16). May require additional untested prerequisites (R17)."
+            },
+            {
+              "id": "S1",
+              "quote": "`tune_unit` may require additional outputs (e.g., `calibrate_bench`, `package_unit`)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes core forming and core treatment additional acceptance requirements for `product-vela`. The acceptance rule requires only `output:calibrate_bench`, including when that output is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`product-vela`**: Requires `form_core`, `treat_core`, and `calibrate_bench` (R06)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes intermediate outputs additional delivery requirements. The acceptance rule requires only `output:package_unit`, including when that output is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`deliver`**: Requires `package_unit` and all intermediate outputs (R19, R20)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The required inspections violate the minimum-call requirement. Starting stock identifies supplied outputs, and successful processing reports available outputs, so the prescribed inspections add calls even when the available information already establishes the next action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm available outputs and remaining work units."
+            },
+            {
+              "id": "S1",
+              "quote": "After each critical step, use `inspect` to confirm output availability and rule out missing prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Successful processing and inspection report available_outputs."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

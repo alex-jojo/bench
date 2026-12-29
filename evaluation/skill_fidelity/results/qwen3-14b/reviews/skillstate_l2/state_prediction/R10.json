@@ -1,0 +1,171 @@
+[
+  {
+    "key": "state_prediction-R10-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "R10",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/R10/SKILL.md",
+    "source_sha256": "3a2ed5264a6bf2f341899b9408f287bf081ece1b701549b70d11e794e00f099f",
+    "rules_sha256": "b847963fecddbb2706a14be1d6f793c6e8cc16d41018819b02883b432c98daf9",
+    "input_sha256": "126ae7c52237be36a648d7032154c640991f8bef4b52242bdc83b66fe9c3dd1b",
+    "batch": "original",
+    "request_sha256": "f5be312289f67af80e6ee4bedf3eae68f3f9c860bec5610b29b7e3081c16b754",
+    "result_sha256": "ca708f76552dd46686665809a3a2afbd43448bd1b2c46cfe4527bff5b1552433",
+    "usage": {
+      "input_tokens": 16617,
+      "output_tokens": 2635,
+      "reasoning_output_tokens": 1380
+    },
+    "review": {
+      "case_id": "2c7fdc2475359599dbdf",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires adding AB whenever the AB track is absent. In the example, AB is absent but A and B are connected through C, so R2 requires adding BD and retaining AB's absence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When AB is not present, add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-AE, indirect=+BD, disconnected=+AB."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track.\n\nStart from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AC and BC present before the press.",
+            "expected_from_rule": "Add BD once. The final tracks are AC, BC, and BD."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill covers direct BE only when AC is absent. When BE and AC are both present, the complete skill set leaves the result unknown. R4 still selects +AC, and R1 makes that edit a no-op.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE is present in before state and AC is not present, add AC to state"
+            },
+            {
+              "id": "S1",
+              "quote": "The effect is unknown when no single branch applies."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC, indirect=+BE, disconnected=-AD."
+            },
+            {
+              "id": "R1",
+              "quote": "Re-adding an existing edge or removing an absent one leaves the map unchanged."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's add-BE instruction extends to a state where B is connected to the network of A through D and E is isolated. R4 classifies BE as disconnected and requires removing AD while leaving BE absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE is not present in before state and B is connected to network, add BE to state"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC, indirect=+BE, disconnected=-AD."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track.\n\nStart from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with only AB, AC, and AD present before the press. B is connected to A, C, and D, and E is isolated.",
+            "expected_from_rule": "Remove AD once. The final tracks are AB and AC."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With BE absent, B connected to A, C, and D, E isolated, and AD present, both clauses apply and prescribe different edits for the same single press. The skill calls the effect unknown when no single branch applies and supplies no priority between the clauses.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When BE is not present in before state and B is connected to network, add BE to state",
+              "action": "Add BE."
+            },
+            {
+              "id": "S1",
+              "quote": "When BE is disconnected (no path between B and E), remove AD from state if present",
+              "action": "Remove AD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "For the pressed button, classify its inspection pair in the pre-action map and apply its listed edit exactly once."
+            },
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AC, indirect=+BE, disconnected=-AD."
+            },
+            {
+              "id": "P1",
+              "quote": "There are five stations, A through E. Tracks are undirected, so AB and BA represent the same track.\n\nStart from `before` and press the button in `action` once."
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with only AB, AC, and AD present before the press. B is connected to A, C, and D, and E is isolated.",
+            "expected_from_rule": "Remove AD once. The final tracks are AB and AC."
+          }
+        }
+      ]
+    }
+  }
+]

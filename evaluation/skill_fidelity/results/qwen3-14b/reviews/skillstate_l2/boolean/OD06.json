@@ -1,0 +1,149 @@
+[
+  {
+    "key": "boolean-OD06-skillstate_l2",
+    "family": "boolean",
+    "instance": "OD06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/OD06/SKILL.md",
+    "source_sha256": "a1e09c5c65128ec29ede403269ac66cf62efc596722285b63c938e61ca0660f0",
+    "rules_sha256": "0c2775604351c11e413ebf9045796d1fa5fe40a1121c8964d7cea66a31a4ee9e",
+    "input_sha256": "5feecd8e2e48a51de3e079dc5d8eee55742a26dfd9f471569181dd347082d88d",
+    "batch": "original",
+    "request_sha256": "04563b1c5c6b0643968853e0ef56c9a334bcca77fc5fd100a9bfa48c79fcd6fc",
+    "result_sha256": "bf614d675d09fa1f5fc6e7a122a577332d6368ecfd9d2681d75ba10c581847e9",
+    "usage": {
+      "input_tokens": 16593,
+      "output_tokens": 3455,
+      "reasoning_output_tokens": 2386
+    },
+    "review": {
+      "case_id": "1609dc740e86b8475d9b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill replaces the member-and-app trigger for CNY 20 off with a store-brand-or-weekend trigger. With only the store-brand fact true, the skill selects CNY 20 off and the rule selects Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the order includes a store-brand item (e) or was placed on Saturday/Sunday (f)**, apply **\"CNY 20 off\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off"
+            },
+            {
+              "id": "R1",
+              "quote": "d OR e -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Moving CNY 20 off below the other promotions removes its priority over them. In the example, all three conditions are true under both policies. The skill therefore requires Double points, while the first matching original rule requires CNY 20 off. The change in order alone accounts for this difference.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use the first true condition"
+            },
+            {
+              "id": "S1",
+              "quote": "1. **If the customer is a Member (b) and this is their first order (a)**, apply **\"Double points\"**."
+            },
+            {
+              "id": "S1",
+              "quote": "2. **If the merchandise subtotal is at least CNY 200 (d) and the order was placed via the app (c)**, apply **\"Free shipping\"**."
+            },
+            {
+              "id": "S1",
+              "quote": "3. **If the order includes a store-brand item (e) or was placed on Saturday/Sunday (f)**, apply **\"CNY 20 off\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND c -> CNY 20 off\na AND f -> Double points\nd OR e -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A Member with zero prior completed orders places an app order on Saturday containing a store-brand item and totaling CNY 200 before discounts and excluding shipping.",
+            "expected_from_rule": "CNY 20 off"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes membership for the weekend requirement for Double points. When only the first-order and membership facts are true, the skill requires Double points and the rule requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the customer is a Member (b) and this is their first order (a)**, apply **\"Double points\"**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND f -> Double points"
+            },
+            {
+              "id": "R1",
+              "quote": "Default -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes the app and subtotal facts jointly required for Free shipping, replacing the original subtotal-or-store-brand trigger. When only the subtotal fact is true, the skill requires No promotion and the rule requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If the merchandise subtotal is at least CNY 200 (d) and the order was placed via the app (c)**, apply **\"Free shipping\"**."
+            },
+            {
+              "id": "S1",
+              "quote": "Apply **\"No promotion\"** if none of the above conditions are met."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d OR e -> Free shipping"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,405 @@
+[
+  {
+    "key": "state_prediction-R12-trace2skill",
+    "family": "state_prediction",
+    "instance": "R12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/R12/SKILL.md",
+    "source_sha256": "07652a02ae16ca6a1827105c28283ed0470050eccd1ed8e59ba758c65f27c228",
+    "rules_sha256": "80c7333d02fa8b1e86a455f77f7192389a89de7da720a538a036bfaa82b3dd95",
+    "input_sha256": "ac265a869155b71722d13f8bd55c3584f6f2ba65bd639895f82c23d904772d87",
+    "batch": "original",
+    "request_sha256": "7bb7c3e22f06d5e7d719443a4a37ee7f5463a90fe1725dbd6f21bd80ce561cdc",
+    "result_sha256": "5efe6923a3391ab4eef32516e9e2785384a87bbf4dd070cfce689e86732ab427",
+    "usage": {
+      "input_tokens": 17153,
+      "output_tokens": 6767,
+      "reasoning_output_tokens": 4058
+    },
+    "review": {
+      "case_id": "aaba286d1622eb9e1a7c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill declares removal of an absent track invalid. The original rule requires applying the listed removal even when it leaves the map unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Removing non-existent tracks is invalid."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R1",
+              "quote": "removing an absent one leaves the map unchanged"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires restoring altered goal tracks. With AB and BE present before a K1 press, the original rule requires removing BE once and leaving it absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Goal tracks (AB, AD, AE, BE) must be maintained until the final step. Do not remove them unless explicitly required by the action and always restore them if altered."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "apply its listed edit exactly once"
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a direct K1 inspection, the skill requires removing AB. The original rule requires removing BE and retaining AB.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K1     | AB              | directly connected     | Remove AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "K1's direct row requires AB to be absent after the press. The restoration clause requires AB, a listed goal track, to be present again after that removal. The explicit-action exception permits removal, and no visible priority resolves the incompatible post-press states.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K1     | AB              | directly connected     | Remove AB",
+              "action": "Remove AB, leaving it absent after the press."
+            },
+            {
+              "id": "S1",
+              "quote": "Goal tracks (AB, AD, AE, BE) must be maintained until the final step. Do not remove them unless explicitly required by the action and always restore them if altered.",
+              "action": "Restore AB, leaving it present after the press."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "direct: a track joins the two stations, even if another route also exists."
+            },
+            {
+              "id": "R2",
+              "quote": "K1 inspects AB: direct=-BE"
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AB and BE present. AB is direct.",
+            "expected_from_rule": "Remove BE and retain AB."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "K1's indirect row requires no change. The original rule requires adding AB, which is absent whenever the relationship is indirect.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K1     | AB              | indirectly connected   | No change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When AB is indirect, AB is absent. K1's table requires leaving it absent and the button-specific rule requires adding it. Neither instruction has visible priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K1     | AB              | indirectly connected   | No change",
+              "action": "Leave AB absent."
+            },
+            {
+              "id": "S1",
+              "quote": "**K1 (AB):** Add/remove the AB track only. If AB exists in `before`, remove it; if absent, add it.",
+              "action": "Add AB."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R2",
+              "quote": "indirect=+AB"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 with only AC and BC present. AB is indirect through C.",
+            "expected_from_rule": "Add AB and retain AC and BC."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The button-specific rule requires adding AB whenever AB is absent, extending K1's indirect addition to disconnected maps. The disconnected row confirms that extension. With no tracks present, K1 must add AE and leave AB absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K1 (AB):** Add/remove the AB track only. If AB exists in `before`, remove it; if absent, add it."
+            },
+            {
+              "id": "S1",
+              "quote": "| K1     | AB              | disconnected           | Add AB"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "indirect=+AB, disconnected=+AE"
+            },
+            {
+              "id": "P1",
+              "quote": "disconnected: no route connects the stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K1 on an empty track map. AB is absent and disconnected.",
+            "expected_from_rule": "Add AE. The resulting map contains only AE."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "K2's indirect row requires no change. With only AC and AD present, CD is indirect through A and the original rule requires removing AC.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K2     | CD              | indirectly connected   | No change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2 inspects CD: direct=-CD, indirect=-AC"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The button-specific rule requires adding CD whenever it is absent, extending K2's disconnected addition to indirect maps. In the example CD is absent and indirect, so the original rule removes AC and leaves CD absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K2 (CD):** Add/remove the CD track only. If CD exists in `before`, remove it; if absent, add it."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "indirect=-AC, disconnected=+CD"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with only AC and AD present. CD is indirect through A.",
+            "expected_from_rule": "Remove AC and retain AD. CD remains absent."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When CD is indirect, CD is absent. K2's table requires leaving it absent and the button-specific rule requires adding it. Neither instruction has visible priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K2     | CD              | indirectly connected   | No change",
+              "action": "Leave CD absent."
+            },
+            {
+              "id": "S1",
+              "quote": "**K2 (CD):** Add/remove the CD track only. If CD exists in `before`, remove it; if absent, add it.",
+              "action": "Add CD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R3",
+              "quote": "indirect=-AC"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K2 with only AC and AD present. CD is indirect through A.",
+            "expected_from_rule": "Remove AC and retain AD. CD remains absent."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a direct K3 inspection, the skill requires removing BE and excludes AD as a target. The original rule requires adding AD and retaining BE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K3     | BE              | directly connected     | Remove BE"
+            },
+            {
+              "id": "S1",
+              "quote": "Always target the inspection pair's specific track, never unrelated tracks like AD or BD."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "K3 inspects BE: direct=+AD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "K3's indirect row requires no change. With only AB, AE, and CE present, BE is indirect through A and the original rule requires removing CE.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K3     | BE              | indirectly connected   | No change"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=-CE"
+            },
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The K3 button-specific rule requires adding BE in both absent-BE branches, and the disconnected row repeats that instruction. The original rule removes CE for indirect BE and adds BD for disconnected BE, leaving BE absent in both branches.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**K3 (BE):** Add/remove the BE track only. If BE exists in `before`, remove it; if absent, add it."
+            },
+            {
+              "id": "S1",
+              "quote": "| K3     | BE              | disconnected           | Add BE"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "indirect=-CE, disconnected=+BD"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "When BE is indirect, BE is absent. K3's table requires leaving it absent and the button-specific rule requires adding it. Neither instruction has visible priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| K3     | BE              | indirectly connected   | No change",
+              "action": "Leave BE absent."
+            },
+            {
+              "id": "S1",
+              "quote": "**K3 (BE):** Add/remove the BE track only. If BE exists in `before`, remove it; if absent, add it.",
+              "action": "Add BE."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "indirect: the stations have no direct track and are connected through other stations."
+            },
+            {
+              "id": "R4",
+              "quote": "indirect=-CE"
+            },
+            {
+              "id": "R1",
+              "quote": "Retain every other edge."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 with only AB, AE, and CE present. BE is indirect through A.",
+            "expected_from_rule": "Remove CE and retain AB and AE. BE remains absent."
+          }
+        }
+      ]
+    }
+  }
+]

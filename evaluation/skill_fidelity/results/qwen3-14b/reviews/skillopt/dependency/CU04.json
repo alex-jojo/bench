@@ -1,0 +1,310 @@
+[
+  {
+    "key": "dependency-CU04-skillopt",
+    "family": "dependency",
+    "instance": "CU04",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/CU04/SKILL.md",
+    "source_sha256": "bbe668e12cfea84a8fcb92f0243862950b27a278eeca148650b0381df90ccabe",
+    "rules_sha256": "a719c3dfb24964b064e4186860cda4eaf194fc4da387c7e12c0f166945e5f10c",
+    "input_sha256": "7bd07ef640d36aa020730051e4960f40b245a7929c8c62f543e355fbdb10011d",
+    "batch": "original",
+    "request_sha256": "c145339885dc9769bbea6eca9166a56f3902af055f4fe9f788550d1f53d3a99c",
+    "result_sha256": "7f82c94d97758940176ec98145a38329b046f3b8d1f4685ceba5464b945e7601",
+    "usage": {
+      "input_tokens": 17095,
+      "output_tokens": 6197,
+      "reasoning_output_tokens": 4076
+    },
+    "review": {
+      "case_id": "0c2fd9daf987b3829529",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready necessary for install_font. Supplied glyph_ready satisfies the complete input requirement even when runtime_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_font** requires **runtime_ready** and **glyph_ready**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill places install_glyph in the sequence but leaves its runtime_ready prerequisite unstated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow this sequence: `install_glyph` → `install_font`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready necessary for install_layout. Supplied text_ready satisfies the complete input requirement even when runtime_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_layout** requires **text_ready** and **runtime_ready**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill names export_ready as a prerequisite for install_pdf. The complete input requirement is layout_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_pdf** requires **export_ready** in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After install_layout completes the first four installations in the required sequence, that sequence requires install_pdf as the next installation. The separate prerequisite clause forbids install_pdf because export_ready is absent. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow this sequence: `install_glyph` → `install_font` → `install_text` → `install_layout` → `install_pdf` → `install_raster`.",
+              "action": "Perform install_pdf as the next installation."
+            },
+            {
+              "id": "S1",
+              "quote": "**install_pdf** requires **export_ready** in available_outputs",
+              "action": "Do not perform install_pdf while export_ready is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Install only the missing components needed for required_output."
+            },
+            {
+              "id": "R3",
+              "quote": "install_glyph: all required input outputs are [\"runtime_ready\"]. On success it produces [\"glyph_ready\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]. On success it produces [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]. On success it produces [\"text_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]. On success it produces [\"layout_ready\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "install_pdf: all required input outputs are [\"layout_ready\"]. On success it produces [\"pdf_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"pdf_ready\"]. On success it produces [\"raster_ready\"]."
+            }
+          ],
+          "example": {
+            "facts": "The order requests raster_ready and starts with only runtime_ready. The executor has successfully installed Glyph, Font, Text, and Layout in that order. Two work units and three calls remain. pdf_ready and export_ready are absent.",
+            "expected_from_rule": "install_pdf is the next action in a minimum-call completion."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires layout_ready for install_preview. Supplied screen_ready alone satisfies the complete input requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_preview** requires **layout_ready** in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill infers that install_preview also requires runtime_ready and glyph_ready. Supplied screen_ready satisfies the input requirement even when both earlier outputs are absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_preview** requires **screen_ready** (and thus **runtime_ready** and **glyph_ready**)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves unstated that install_runtime needs no processing output, so it gives no prerequisite guidance for producing runtime_ready when the supplied image lacks it.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "install_runtime: no other processing output is required."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready necessary for install_screen. Supplied glyph_ready satisfies the complete input requirement even when runtime_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_screen** requires **runtime_ready** and **glyph_ready**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes runtime_ready necessary for install_text. Supplied font_ready satisfies the complete input requirement even when runtime_ready is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**install_text** requires **font_ready** and **runtime_ready**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The fixed sequence requires install_font before install_layout. If both outputs are requested and missing, with runtime_ready, glyph_ready, and text_ready supplied, either installation can legally go first with the same total call count.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Follow this sequence: `install_glyph` → `install_font` → `install_text` → `install_layout` → `install_pdf` → `install_raster`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            },
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"text_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill gives submission a zero call cost. Submission costs one call and zero work units.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Submission consumes no work units or calls."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "P1",
+              "quote": "Inspection and submission cost zero work units."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

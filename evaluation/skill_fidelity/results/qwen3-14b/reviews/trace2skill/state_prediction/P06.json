@@ -1,0 +1,222 @@
+[
+  {
+    "key": "state_prediction-P06-trace2skill",
+    "family": "state_prediction",
+    "instance": "P06",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/P06/SKILL.md",
+    "source_sha256": "be8425cea0d721a6cb8d2d1a9537dea0f90e6da564d80920c8531016c2fe0e1a",
+    "rules_sha256": "4502e451419592167c3c8f4172bcef638a14543c480d8aff68f1a8e512958255",
+    "input_sha256": "6a38cb21cd5f1e13ae7ef3ba15cde3fb1059745b169d12f9636441d1c4dddc43",
+    "batch": "original",
+    "request_sha256": "4b1689b15f482c52b4c651685cdfb0fcf13e087fe6fa1bcaba57b7a0946e44ad",
+    "result_sha256": "0073e3573e000a737d8cb2a631cce2a1ce00570e54bea360d569d00a2ff8459a",
+    "usage": {
+      "input_tokens": 17344,
+      "output_tokens": 4165,
+      "reasoning_output_tokens": 2553
+    },
+    "review": {
+      "case_id": "3bb5d9bf77168ca27d8c",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no guidance for using a supplied rule table. It omits looking up rules[glyph] and reading the neighbor table by the original clicked and neighbor values.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the g3 transition for an original clicked value of 0 undetermined. The reference requires flipping the clicked cell and leaving every neighbor unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked is 0**: No consistent rule observed."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill claims that a g3 click flipped a right neighbor and uses that claim to describe g3 as inconsistent. The self stencil excludes every neighbor on every g3 click.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**g3 behavior is inconsistent**"
+            },
+            {
+              "id": "S1",
+              "quote": "Clicking g3 cell resulted in flipping self and right neighbor."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "g3: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g1 click on 0, the skill specifies only self and right. Clicking E on 0 must also flip H, its in-bounds lower neighbor.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked is 0**: Flip self and right neighbor (if within bounds). Example: Clicking E (0) flips E and F (right)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "P2",
+              "quote": "buttons A B C / D E F / G H I"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The example incorrectly says G has no right neighbor. H is immediately to its right, so a g1 click on G flips both G and H.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking G (0) flips G only (no right neighbor)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "buttons A B C / D E F / G H I"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The g1 rule for a clicked value of 0 requires flipping H because H is immediately to the right of G. The G example requires leaving H unchanged, and the skill gives neither clause priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked is 0**: Flip self and right neighbor (if within bounds).",
+              "action": "Flip G and H."
+            },
+            {
+              "id": "S1",
+              "quote": "Clicking G (0) flips G only (no right neighbor).",
+              "action": "Flip G only."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "buttons A B C / D E F / G H I"
+            },
+            {
+              "id": "P2",
+              "quote": "\"G\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "The board is 000000000 and the action clicks G. G is a g1 button with H immediately to its right and no cell below.",
+            "expected_from_rule": "Flip G and H, yielding 000000110."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 0, the skill specifies only self and left. Clicking H on 0 must also flip E, its in-bounds upper neighbor.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked is 0**: Flip self and left neighbor (if within bounds)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "buttons A B C / D E F / G H I"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 1, the skill substitutes down for up. Clicking C on 1 flips C and B under the reference rule, while the skill also flips F.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**When clicked is 1**: Flip self, left neighbor, and down neighbor (if within bounds). Example: Clicking C (1) flips C, B (left), and F (down)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 0, 1, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "buttons A B C / D E F / G H I"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

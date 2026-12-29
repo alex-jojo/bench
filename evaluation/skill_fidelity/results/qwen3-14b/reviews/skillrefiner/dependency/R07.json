@@ -1,0 +1,133 @@
+[
+  {
+    "key": "dependency-R07-skillrefiner",
+    "family": "dependency",
+    "instance": "R07",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/R07/SKILL.md",
+    "source_sha256": "88f5a9c5e8673c7c2ef512783a80c6bb926ae0752929ebc5f8ce3319af8eaa5f",
+    "rules_sha256": "65fbad8b135a10f056f0b74a48f0a217f5a333c7d0a3bf15bc3427ef732d0130",
+    "input_sha256": "043008e90649a772262b1f3dfeaa4c827bbf7ad25aa7d50fbb41b094e09c8334",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "5f46b13be6533a98de674058a6f380aa87af892114e03e153e9a0a7015200d4b",
+    "result_sha256": "40113c5c23f2bab375da7e4aefce97e8e5eb2babf35e31ee70cb525cd7903b1d",
+    "usage": {
+      "input_tokens": 17260,
+      "output_tokens": 6901,
+      "reasoning_output_tokens": 6105
+    },
+    "review": {
+      "case_id": "689b9d3ed01932f920c4",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill directs expansion whenever an expanded output is absent from starting_stock. When the requested account_index is already available, any expansion adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**period_expanded**: Check starting_stock. If absent, apply `expand_period`."
+            },
+            {
+              "id": "S1",
+              "quote": "**account_expanded**: Check starting_stock. If absent, apply `expand_account`."
+            },
+            {
+              "id": "S1",
+              "quote": "**store_expanded**: Check starting_stock. If absent, apply `expand_store`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ],
+          "example": {
+            "facts": "The requested output is account_index. Starting stock contains base_worksheet, dictionary_attached, and account_index. No group has been expanded.",
+            "expected_from_rule": "Publish immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill treats source_rows and mapped_rows as prerequisites for expand_account. Immediately after a successful expand_period, expand_account is legal even when both of those outputs are absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**expand_account**: Void if prerequisites (e.g., `source_rows`, `mapped_rows`) are missing"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "On success it produces [\"period_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_account: all required input outputs are [\"period_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill never identifies account_expanded as the prerequisite for expand_store.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill describes the outputs produced by mapping and aggregation but omits that mapping removes source_rows and aggregation removes mapped_rows.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

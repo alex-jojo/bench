@@ -1,0 +1,133 @@
+[
+  {
+    "key": "boolean-OD02-trace2skill",
+    "family": "boolean",
+    "instance": "OD02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/OD02/SKILL.md",
+    "source_sha256": "c784082a3eaa78e2d6ff2594852ad0470f41f1df524698aa8b676416bfd7ea74",
+    "rules_sha256": "0ed2b9eb83866116823987c1b0e51cafd59850e78d098c6388813a21b7469fc9",
+    "input_sha256": "8b6f0cc0cde6012fb8a5afddaca06e2ea8e00fa349c2d548378bf428c5c3f82f",
+    "batch": "original",
+    "request_sha256": "2518aabfd7ba11dbbbd091f9077303d1b3c27bf36bfc90a5e7b8b165e47ed5d3",
+    "result_sha256": "6883875a7a8329f522f21e031f162bfd29c5993e25bbd3d81800a0eded056048",
+    "usage": {
+      "input_tokens": 16715,
+      "output_tokens": 2445,
+      "reasoning_output_tokens": 1541
+    },
+    "review": {
+      "case_id": "ea97b0c9c8ebed278e74",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill lets the weekend fact alone trigger Free shipping when its earlier conditions are false. In the example, regular status makes the first skill condition false, the off-app channel makes the second false, and Saturday makes the third true. The original Free shipping condition also requires the app. Regular status and the absence of a store-brand item rule out the other original conditions, leaving Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "c) Check if (e OR f) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off\na AND e -> No promotion\nDefault -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            }
+          ],
+          "example": {
+            "facts": "A regular customer places a Saturday order outside the app. The order contains no store-brand item.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the app channel for membership in the CNY 20 off condition. An off-app member order with a qualifying subtotal triggers the original discount because the first original condition is false, but the skill's discount condition fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "b) Check if (c AND d) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c AND f -> Free shipping\nb AND d -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The original third condition selects No promotion when the earlier conditions fail and a first order includes a store-brand item. The skill reserves No promotion for its default, which a store-brand item prevents from applying.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Apply 'No promotion' only if all three conditions are explicitly false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND e -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes a first order by a member the trigger for Double points. The original policy selects Double points whenever all three original conditions fail, including orders where all six facts are false and the skill's Double points condition fails.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "a) Check if (a AND b) → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

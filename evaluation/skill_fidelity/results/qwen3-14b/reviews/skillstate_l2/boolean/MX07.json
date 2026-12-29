@@ -1,0 +1,133 @@
+[
+  {
+    "key": "boolean-MX07-skillstate_l2",
+    "family": "boolean",
+    "instance": "MX07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/MX07/SKILL.md",
+    "source_sha256": "1ef07c6dfe1b8d32e100dc5c6e108f7ea7e05f98f3cdd0143fbabc0d624000d5",
+    "rules_sha256": "1cabfe1476308cb320a47811edbe9a070e17c726ccbdd0091e1db19cdf2866c4",
+    "input_sha256": "9aae3f6fecbd954f1f750e0c9917929b25116dc2d0a57a1590c72466a70742d9",
+    "batch": "original",
+    "request_sha256": "b3c11415224dd0f952a69ad35bfb605fe050c2c320db52275875fe933dc5c780",
+    "result_sha256": "ce67fe0a3c6066e7d55bc482cfdc43d7cad00006bb19ce66d8bb2f4c6afce071",
+    "usage": {
+      "input_tokens": 16735,
+      "output_tokens": 2746,
+      "reasoning_output_tokens": 1814
+    },
+    "review": {
+      "case_id": "a8ae11ebbbfb79e37292",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill evaluates the executive-deadline condition before the service-failure condition. When both match and f is false, the skill selects P1 while R1 requires P2. Correcting the executive-deadline label alone would still leave the wrong condition taking precedence.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 2:** If `e` (sender is an executive) **AND** `d` (deadline stated) is true, assign **P1**."
+            },
+            {
+              "id": "S1",
+              "quote": "**Condition 3:** If `a` (service failure) **AND** `b` (business affected) **AND** `c` (no workaround) is true, assign **P2**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2; otherwise continue.\n2. If d AND e, submit P3; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When d and e are true and both the service-failure condition and f are false, the executive-deadline condition is the only match. The skill assigns P1, while R1 requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 2:** If `e` (sender is an executive) **AND** `d` (deadline stated) is true, assign **P1**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "2. If d AND e, submit P3; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting f first makes an explicit urgent request sufficient for P0. R1 reaches f only after both preceding conditions fail. In the example, the skill selects P0 while the service-failure condition takes precedence and requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Condition 1:** If `f` (sender explicitly asks for urgent action) is true, assign **P0**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If a AND b AND c, submit P2; otherwise continue.\n2. If d AND e, submit P3; otherwise continue.\n3. If f, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available."
+            },
+            {
+              "id": "P1",
+              "quote": "f = The sender explicitly asks for urgent or immediate action."
+            }
+          ],
+          "example": {
+            "facts": "The email reports a service failure affecting the customer's business, states that no workaround is available, and explicitly asks for urgent action.",
+            "expected_from_rule": "P2"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all three conditions are false, the skill assigns P3 while R1 requires P1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Default:** If none of the above apply, assign **P3**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "4. If none of the conditions matches, submit P1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

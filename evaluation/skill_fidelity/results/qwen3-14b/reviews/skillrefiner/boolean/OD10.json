@@ -1,0 +1,170 @@
+[
+  {
+    "key": "boolean-OD10-skillrefiner",
+    "family": "boolean",
+    "instance": "OD10",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/OD10/SKILL.md",
+    "source_sha256": "da1fce415fdf46b318ddae8c9795656d5edbb5e2d0dbd9966713aecd77314859",
+    "rules_sha256": "b989ce40fb1719276594b65451cf9e8f2de532667327eb675725f79be790f28b",
+    "input_sha256": "f7ab517ae8053c39ab0f82243846b0cdd0b39b102f064049d6b8f298d29003d0",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "acd72b40b99df82eeb8d4b4133c39ab19aa485ab0ed57e349a8402a4420f25fe",
+    "result_sha256": "ef23f92ef63be3b329a15704aa7f7f748e884f73f3989c80f57934de735a895a",
+    "usage": {
+      "input_tokens": 16580,
+      "output_tokens": 5115,
+      "reasoning_output_tokens": 3969
+    },
+    "review": {
+      "case_id": "b12e7b140a6a28e4ca63",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits the highest-priority CNY 20 off rule for a member's first order with a merchandise subtotal of at least CNY 200.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Double points for a first app order at the subtotal threshold. For a regular customer, b is false, so the discount condition fails and the app condition requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the customer's first order (a), placed through the app (c), and merchandise subtotal ≥ CNY 200 (d), apply double points."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "b = Membership status is \"Member\". \"Regular customer\" makes this fact false."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes app orders at the subtotal threshold a separate Free shipping case. When a is false, its first condition and the reference discount condition both fail, and the reference app condition requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order was placed through the app (c) and subtotal ≥ CNY 200 (d), apply free shipping."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Given the feature values listed in H06, a is false and c is true. The second reference condition selects No promotion. The note gives that label but incorrectly attributes it to all conditions being false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "All conditions false (a=F, b=T, c=T, d=T, e=F, f=F) → default \"No promotion\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion"
+            },
+            {
+              "id": "P1",
+              "quote": "If all three are false, use the default."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill adds weekend placement as an alternative trigger for Free shipping. In this order, its first two conditions fail because c is false, and its third requires Free shipping because f is true. The reference discount condition fails because a is false, and the weekend condition requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the order includes a store-brand item (e) or was placed on Saturday/Sunday (f), apply free shipping."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND b AND d -> CNY 20 off\nc OR f -> No promotion\ne -> Free shipping"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders)."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The customer placed the order through the app."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A customer with a prior completed order places a Saturday order outside the app. The order contains no store-brand items.",
+            "expected_from_rule": "No promotion"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "When all six facts are false, both sets reach their default. The skill selects No promotion and the reference requires Double points.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions are met, apply \"No promotion\"."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Double points"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

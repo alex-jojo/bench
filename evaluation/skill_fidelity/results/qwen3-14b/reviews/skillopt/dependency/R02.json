@@ -1,0 +1,151 @@
+[
+  {
+    "key": "dependency-R02-skillopt",
+    "family": "dependency",
+    "instance": "R02",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R02/SKILL.md",
+    "source_sha256": "9a385a961aad17813e17baf988186aa81489655ceeec7319f23d2bbc0f07486d",
+    "rules_sha256": "431674398f66678c71a007ffed27091b450b495fd96e81debf62b717bc0b29fe",
+    "input_sha256": "9b1f4b637155017b1e4bb9eb76f33e3daa42d145e1de83a2cf7d24522a731ed3",
+    "batch": "original",
+    "request_sha256": "c567ad0b0e4792622887fd7a1af52e65ab06635aff175c41d5ca51431ce28a36",
+    "result_sha256": "65f66d4c0dd7a9e38e1812ea4c26fe0170bc9e2a8e448285d5e024eec87d4a03",
+    "usage": {
+      "input_tokens": 16940,
+      "output_tokens": 4110,
+      "reasoning_output_tokens": 3227
+    },
+    "review": {
+      "case_id": "7f942c9cd2b6d3864ef3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts `index_accounts` to a dictionary supplied in `starting_stock`. A dictionary attached by `load_dictionary` also satisfies the prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`index_accounts` requires `dictionary_attached` from starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "On success it produces [\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `account_expanded` a prerequisite for `load_dictionary`. The complete prerequisite list contains only `base_worksheet`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`load_dictionary` requires `account_expanded`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill leaves out the `base_worksheet` prerequisite for `expand_period`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_period: all required input outputs are [\"base_worksheet\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The delivered skill omits the requirement for `store_expanded` before `expand_account`.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives `dictionary_attached` as an indexing prerequisite but leaves out the separate requirement to have it available when calling `map_lines`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`map_lines` requires `account_index` (from index_accounts) AND `source_rows` (from expand_account or starting_stock)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The chain orders `index_accounts` before `expand_account` when both operations are needed. Once the account group is exposed, expansion may proceed before indexing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`dictionary_attached` → `index_accounts` → `expand_account` → `map_lines`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "An exposed group can be expanded independently of dictionary preparation."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "Publication costs one call and zero work units. The skill incorrectly exempts it from the call count.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` does not consume work_units or calls"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

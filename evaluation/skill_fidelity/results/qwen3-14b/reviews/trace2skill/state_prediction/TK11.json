@@ -1,0 +1,235 @@
+[
+  {
+    "key": "state_prediction-TK11-trace2skill",
+    "family": "state_prediction",
+    "instance": "TK11",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/TK11/SKILL.md",
+    "source_sha256": "2a433a0ce80f51b081557565d90a1f87b43effbd50b22335b06d35b1119a600f",
+    "rules_sha256": "fbb5c3f7acbcdc7cb51344cbf6930a6e69bce01f32b60a75f2b4d388968adae6",
+    "input_sha256": "b4479815b27dc4f4f4e74236be4e7de8345a50c4fc752f1274f3e95d5dee15ff",
+    "batch": "original",
+    "request_sha256": "a20914c9d17e31ddaccbc0ec9be9b4bc731f3ddd11e46a5825df55141a9cb3ad",
+    "result_sha256": "3f6a6773bf0045d3233861ebcfe45290ceb6c488163b506d1eebbff7ce9b7c34",
+    "usage": {
+      "input_tokens": 17280,
+      "output_tokens": 4422,
+      "reasoning_output_tokens": 2709
+    },
+    "review": {
+      "case_id": "9a01becbfb9fddaea7d1",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses the valve's comparison pair to restrict which tanks may change. The rules apply the vector to all four tanks. For example, V2 compares B and C, and its HIGH vector decreases D when D is positive.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "no tanks outside the valve's assigned pair should be modified"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Add the signed four-component vector simultaneously to A, B, C, D."
+            },
+            {
+              "id": "R3",
+              "quote": "HIGH adds [0, 0, 0, -1]"
+            },
+            {
+              "id": "P1",
+              "quote": "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 EQUAL row leaves all four levels unchanged. The rule subtracts one from A and adds one to B before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | EQUAL| [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "EQUAL adds [-1, 1, 0, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V1 LOW row adds one to A alone. The rule also subtracts one from B and adds one to D.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V1    | LOW  | [+1, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "LOW adds [1, -1, 0, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 HIGH row adds one to C. The rule subtracts one from D before clamping and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V2    | HIGH | [0, 0, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "HIGH adds [0, 0, 0, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For the same V2 HIGH opening, the scope instruction keeps D at 10 while the step calculation applies a one-unit decrease to D. Both clauses govern D's change for that opening, and the skill supplies no priority between them.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Delta changes must only modify these pairs. Unrelated tanks (e.g., B for V3) must remain unchanged.",
+              "action": "Keep D at 10."
+            },
+            {
+              "id": "S1",
+              "quote": "Calculate required steps for non-target tanks based on delta vectors (e.g., 2 steps for D=10 → 8 with V2's -1 per HIGH case).",
+              "action": "Decrease D from 10 to 9 for the V2 HIGH opening."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Only the specified valve opens, exactly once."
+            },
+            {
+              "id": "P1",
+              "quote": "The four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D."
+            },
+            {
+              "id": "R1",
+              "quote": "HIGH (left > right)"
+            },
+            {
+              "id": "R3",
+              "quote": "HIGH adds [0, 0, 0, -1]"
+            }
+          ],
+          "example": {
+            "facts": "The before state is [0, 3, 1, 10] and the specified valve is V2. B is greater than C, so the opening is HIGH.",
+            "expected_from_rule": "The next state is [0, 3, 1, 9]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 EQUAL row subtracts one from B and adds one to C. The rule subtracts one from B, adds one to A and D, and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V2    | EQUAL| [0, -1, +1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "EQUAL adds [1, -1, 0, 1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V2 LOW row adds one to B and subtracts one from C. The rule subtracts one from B, adds one to D, and leaves C unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V2    | LOW  | [0, +1, -1, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "LOW adds [0, -1, 0, 1]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 HIGH row subtracts one from C and adds one to D. The rule subtracts one from B and C and leaves D unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | HIGH | [0, 0, -1, +1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "HIGH adds [0, -1, -1, 0]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 EQUAL row leaves all four levels unchanged. The rule adds one to C and subtracts one from B and D before clamping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | EQUAL| [0, 0, 0, 0]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "EQUAL adds [0, -1, 1, -1]"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The V3 LOW row adds one to C and subtracts one from D. The rule adds one to B and leaves C and D unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "| V3    | LOW  | [0, 0, +1, -1]"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "LOW adds [0, 1, 0, 0]."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

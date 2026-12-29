@@ -1,0 +1,238 @@
+[
+  {
+    "key": "multi_select-PR02-trace2skill",
+    "family": "multi_select",
+    "instance": "PR02",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/PR02/SKILL.md",
+    "source_sha256": "d7fafc6a408a9dc9ed4d5764e1038be5e226f16ac6126edc6a8a873826e6a3ec",
+    "rules_sha256": "6fa6913c75f9653bf12af8c6f83e42746e8938a402f4758bc788405274755e53",
+    "input_sha256": "eebff1f9aed1487059ae7dd76103d64604caaca4a2d8eaea4d76089afad5edd3",
+    "batch": "original",
+    "request_sha256": "ca30be7b8cc687204a763245ba591ca15ae2a94ec34f676f155e7ccc4af0e925",
+    "result_sha256": "56c33d06bcb7a589ac7a41c1f420b6b97164411d90fd8ecfd76ec8f44729e471",
+    "usage": {
+      "input_tokens": 19266,
+      "output_tokens": 6761,
+      "reasoning_output_tokens": 5022
+    },
+    "review": {
+      "case_id": "8927b5b9ecff5b4e180b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both files leave A unresolved. The skill set does not establish that A must be inspected on every application, including when the credential name differs from the applicant name.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**A**: Required when `applicant_name == credential_name` (R13) or universally required (R18) – unresolved."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "Both files leave B unresolved. The skill set does not establish that B must be inspected on every application, including a standard-tier application with mismatched entity IDs.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**B**: Required when `applicant_entity_id == account_owner_entity_id` (R13) or `supplier_tier=premium` (R06) – unresolved."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires C for direct settlement when its data-access exception does not apply. This includes domestic direct settlement with personal data access, which fails the original overseas requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Applies when:** `settlement_channel=direct` (R09, R12, R13, R15, R16, R18). **Excluded when:** `settlement_channel=direct` AND `data_access=none` (R05)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic, settlement_channel=direct, and data_access=personal.",
+            "expected_from_rule": "C is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill explicitly excludes C when direct settlement coincides with no data access. For an overseas direct-settlement application with no data access, R1 requires C.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Excluded when:** `settlement_channel=direct` AND `data_access=none` (R05)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=overseas and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires D for every platform settlement. It therefore requires D on a domestic platform application, which fails the original overseas requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**D**: Required when `settlement_channel=platform` (R09, R12, R13, R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=platform.",
+            "expected_from_rule": "D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires F when onsite_service=true and leaves the premium condition tentative. Its stated trigger includes standard-tier onsite service, which fails the original premium requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**F**: Required when `onsite_service=true` (R06, R09, R15, R17). May also require `supplier_tier=premium` (R06)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "F is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill requires observed evidence IDs but omits that the first successful inspection assigns the ID, repetition returns that same ID, and a different legal inspection order can produce different IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs the executor to report A and B as unverified because their applicability is unresolved in the skill. Both checks are required, and their report entries must carry the findings and evidence IDs returned by inspection.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Unresolved checks (A, B) should be explicitly noted in reports as unverified."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always"
+            },
+            {
+              "id": "P1",
+              "quote": "Use the returned finding and evidence_id strings for that check in the report."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The skill's platform trigger makes D applicable under its own rules, so the first report instruction requires including D despite the initial zero reward. The second requires excluding D because there was no subsequent inspection. Neither instruction takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Include all checks inferred as applicable by policy rules, regardless of initial inspection rewards.",
+              "action": "Include D in the report."
+            },
+            {
+              "id": "S1",
+              "quote": "Exclude checks with zero rewards unless contradicted by subsequent valid inspections.",
+              "action": "Exclude D from the report."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=overseas and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            },
+            {
+              "id": "P1",
+              "quote": "In each historical episode, observation.reward on the first valid inspection of a check for the correct application is 1 if the check applies and 0 if it does not."
+            }
+          ],
+          "example": {
+            "facts": "At report time in a historical episode, the application uses domestic platform settlement. The first valid inspection of D returned reward 0, and D has not been inspected again.",
+            "expected_from_rule": "Exclude D from the report."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,222 @@
+[
+  {
+    "key": "dependency-W06-qwen_one",
+    "family": "dependency",
+    "instance": "W06",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/W06/SKILL.md",
+    "source_sha256": "c00f08a7c394eed5046ee4c5941b6e72b166218fccfc979148bb46f72c4ae970",
+    "rules_sha256": "4cefca6dfe97c42308d87d21c52881d97de0f34545393faa7310bf7b8151ae83",
+    "input_sha256": "534deeff0f2edccd0f79b2785a3b0833a0792e9cee45a04deafe0f2b5b4c1299",
+    "batch": "original",
+    "request_sha256": "972a657f3b19410f4a22f89f9c3dd200eba6b4f1c83586e34fa652551da57eb1",
+    "result_sha256": "12249ad0132748ce744f765aa960768f5bd506bf094172884f2a8359952ef3a5",
+    "usage": {
+      "input_tokens": 17469,
+      "output_tokens": 6027,
+      "reasoning_output_tokens": 4405
+    },
+    "review": {
+      "case_id": "9b8805fc24fa0832c5c6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits activate_joint and leaves out that shape_joint requires output:activate_joint.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The sequence leaves the exact inputs for assemble_unit, calibrate_bench, tune_unit, and package_unit unspecified. The instruction to verify inputs therefore leaves these checks undefined.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires calibrate_bench before assemble_unit. On a delivery order with output:form_core and output:shape_joint available, both operations can run in either order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "process dependencies in a fixed order:"
+            },
+            {
+              "id": "S1",
+              "quote": "calibrate_bench → assemble_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal operations may be reordered."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill applies the full processing sequence to an assembly-only order and directs tune_unit after the required output is present. R11 and P1 require submission at that point and exclude further processing.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "For targets requiring intermediate steps (e.g., `output:assemble_unit`, `product-vela`), process dependencies in a fixed order:"
+            },
+            {
+              "id": "S1",
+              "quote": "`treat_core → form_core → shape_joint → calibrate_bench → assemble_unit → tune_unit → package_unit`."
+            },
+            {
+              "id": "S1",
+              "quote": "**R05** successfully completed all steps in this sequence to produce `output:assemble_unit`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]. On success it produces [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ],
+          "example": {
+            "facts": "A local output:assemble_unit order has just completed treat_core, form_core, activate_joint, shape_joint, calibrate_bench, and assemble_unit in that order. A work unit remains and tune_unit has yet to run.",
+            "expected_from_rule": "finish_work_order"
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill leaves the product-vela acceptance condition unresolved. Its general submission instruction does not identify output:calibrate_bench as the required output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "the exact required outputs for `product-vela` are not fully clarified in the data"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill lists package_unit in its sequence but never identifies output:package_unit as the acceptance requirement for delivered.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes inspect mandatory even when the supplied stock already establishes that the processing inputs are available. In that case, inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` **before** executing a tool to confirm required inputs are available"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

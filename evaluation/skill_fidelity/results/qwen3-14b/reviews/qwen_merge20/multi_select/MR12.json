@@ -1,0 +1,135 @@
+[
+  {
+    "key": "multi_select-MR12-qwen_merge20",
+    "family": "multi_select",
+    "instance": "MR12",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/MR12/SKILL.md",
+    "source_sha256": "50e7745ad779fea5e5efa938c98ff8beecb769fcb05d1d25b1dccee7e4a32d1e",
+    "rules_sha256": "397277edbf371c39f444c71e6ef391cc6a514d0000693a9d131d5bd22e65fa8c",
+    "input_sha256": "6f5460b354e9802ff575ee4953711e8dff939bbdb54990ab08ef392ae52995cf",
+    "batch": "continuation",
+    "request_sha256": "483ef66ee0e3825516ed0db405670ca3298acaa75514b7d802f93dfc54e472aa",
+    "result_sha256": "9af9d287c583d9dc1aa2a220d7538561f0156e5cb2a6e59731d021501f8e0a63",
+    "usage": {
+      "input_tokens": 18034,
+      "output_tokens": 3414,
+      "reasoning_output_tokens": 2595
+    },
+    "review": {
+      "case_id": "04ca2029a4302eaa2741",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes `large_meeting = true` necessary for `b`. MR12 requires `b` for small meetings as well.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`b` (Door occupancy sign) is only required for `large_meeting = true`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a small training session, the training row requires enabling `b` and the exclusion requires leaving it off under the exact on-list instruction. Both clauses apply and neither takes priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`training = true`         | `a` (Main lighting), `b` (Door occupancy sign), `e` (Lectern amplification)",
+              "action": "Enable `b`."
+            },
+            {
+              "id": "S1",
+              "quote": "`b` (Door occupancy sign) is only required for `large_meeting = true`.",
+              "action": "Leave `b` off."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Confirm when the on-list contains exactly the required devices."
+            }
+          ],
+          "example": {
+            "facts": "At device selection, `training = true` and `large_meeting = false`.",
+            "expected_from_rule": "Enable `b`."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes presentation or training for the actual trigger for `e`, a large meeting without breakout groups.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`e` (Lectern amplification) **if** `presentation = true` **or** `training = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires enabling `f` whenever attendees split into groups. Dropping the condition `presentation = false` extends that requirement to a booking with both breakout groups and a presentation, where the complete policy excludes `f`.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`f` (Shared whiteboard link) **if** `breakout_groups = true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true and presentation=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "At device selection, `breakout_groups = true` and `presentation = true`.",
+            "expected_from_rule": "Leave `f` off."
+          }
+        }
+      ]
+    }
+  }
+]

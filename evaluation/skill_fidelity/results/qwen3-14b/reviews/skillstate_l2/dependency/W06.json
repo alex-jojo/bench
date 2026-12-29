@@ -1,0 +1,247 @@
+[
+  {
+    "key": "dependency-W06-skillstate_l2",
+    "family": "dependency",
+    "instance": "W06",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/W06/SKILL.md",
+    "source_sha256": "1a20e31724e072dfbbffc84c444c62cf0c94819ba59f1bd30f9e676bf28067d7",
+    "rules_sha256": "4cefca6dfe97c42308d87d21c52881d97de0f34545393faa7310bf7b8151ae83",
+    "input_sha256": "4fd4fa3854b89b215c178e1f59381cad36c78494eb5ccb8bb16e171195aff9db",
+    "batch": "original",
+    "request_sha256": "a8a3a51718b2f05fa33b56de9a0e0c3d380e2821e4a5b14d96627b735e434df2",
+    "result_sha256": "3ff4483fc3e4f20a78c1f4fbe475b6b2788fb4819b1e2856dffd1f7249f6ebbf",
+    "usage": {
+      "input_tokens": 18283,
+      "output_tokens": 9586,
+      "reasoning_output_tokens": 7471
+    },
+    "review": {
+      "case_id": "0c5f465a1c07bb798b1f",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only success branch for form_core requires output:form_core to be the named target. The skill set leaves its successful use as a prerequisite for an assembly order unsupported.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:treat_core and required_output == output:form_core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The only success branch for activate_joint requires output:activate_joint to be the named target. The skill set leaves its successful use as a prerequisite for a joint-shaping order unsupported.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'output:activate_joint'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The assembly success branch also requires the earlier activation and treatment outputs. When starting_stock supplies output:form_core, output:shape_joint, and output:calibrate_bench without those earlier outputs, neither assembly branch applies even though both required inputs are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:activate_joint', 'output:form_core', 'output:shape_joint', and 'output:treat_core'"
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks 'output:form_core' or 'output:calibrate_bench'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The failure branch extends assembly's missing-input failure to missing output:calibrate_bench. In the example the skill predicts candidate_void and ends the order, although both required inputs are available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks 'output:form_core' or 'output:calibrate_bench', assemble_unit fails with 'candidate_void' status"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "A local assembly order starts with only output:form_core and output:shape_joint in starting_stock. The first assembly attempt has a work unit and enough calls for processing and submission.",
+            "expected_from_rule": "assemble_unit succeeds and produces output:assemble_unit."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The four outputs satisfy the success clause, while the absent output:calibrate_bench satisfies the failure clause for the same assembly attempt. The skill gives neither clause priority and its unknown-effect fallback does not resolve the incompatible outcomes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains 'output:activate_joint', 'output:form_core', 'output:shape_joint', and 'output:treat_core', assemble_unit produces 'output:assemble_unit'",
+              "action": "Produce output:assemble_unit."
+            },
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks 'output:form_core' or 'output:calibrate_bench', assemble_unit fails with 'candidate_void' status, consumes 1 work unit and 1 remaining call, and ends the work order",
+              "action": "Fail with candidate_void and end the work order."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+            }
+          ],
+          "example": {
+            "facts": "A local assembly order starts with output:activate_joint, output:form_core, output:shape_joint, and output:treat_core in starting_stock. Output:calibrate_bench is absent and there are enough resources for the first assembly attempt and submission.",
+            "expected_from_rule": "assemble_unit succeeds and produces output:assemble_unit."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no acceptance branch for product-vela when starting_stock supplies output:calibrate_bench alone. The acceptance rule requires only that output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains [\"output:activate_joint\", \"output:calibrate_bench\", \"output:shape_joint\"], operation_status becomes publication_accepted"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The acceptance branch applies the calibration-based test across finish_work_order submissions. It predicts publication_accepted for the local tuning order even though that order lacks its named output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains [\"output:activate_joint\", \"output:calibrate_bench\", \"output:shape_joint\"], operation_status becomes publication_accepted"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A local output:tune_unit order starts with only output:activate_joint, output:calibrate_bench, and output:shape_joint in starting_stock. A call is available for finish_work_order.",
+            "expected_from_rule": "finish_work_order rejects the submission because output:tune_unit is absent."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The rejection branch extends the product-vela requirement for output:calibrate_bench to a local assembly submission. It predicts publication_rejected even though the local order has its named output.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains [\"output:activate_joint\", \"output:assemble_unit\", \"output:form_core\", \"output:shape_joint\", \"output:treat_core\"] but not \"output:calibrate_bench\", operation_status becomes publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "A local work order naming a single processing output requires that output."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Use the specified submission tool when the workpiece meets the target."
+            }
+          ],
+          "example": {
+            "facts": "A local output:assemble_unit order has output:activate_joint, output:assemble_unit, output:form_core, output:shape_joint, and output:treat_core in starting_stock. Output:calibrate_bench is absent and a submission call is available.",
+            "expected_from_rule": "finish_work_order accepts the submission because output:assemble_unit is available."
+          }
+        }
+      ]
+    }
+  }
+]

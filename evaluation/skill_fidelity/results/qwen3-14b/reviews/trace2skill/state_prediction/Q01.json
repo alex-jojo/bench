@@ -1,0 +1,202 @@
+[
+  {
+    "key": "state_prediction-Q01-trace2skill",
+    "family": "state_prediction",
+    "instance": "Q01",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/Q01/SKILL.md",
+    "source_sha256": "f8943ba677af90396317f74e33fde3433332cbecff4940d6472c8e75e07e3ca2",
+    "rules_sha256": "a24e63568c9e14f53bd8a42551a4064583c7ce764d958536f6f7474f6cfb5881",
+    "input_sha256": "6c50dc7faa25a6b57194356831c517c3d2b4e18c182107016ac1d10f8758ccd9",
+    "batch": "original",
+    "request_sha256": "bf212d561afba11e8f71739f200f107c7756cd45a6342fe851f1e1562f47ef2e",
+    "result_sha256": "7e55a376b800a2e3eea0f4c461a18e8bf8e534f2155ba7adfc553c85a81a2541",
+    "usage": {
+      "input_tokens": 17348,
+      "output_tokens": 5108,
+      "reasoning_output_tokens": 3690
+    },
+    "review": {
+      "case_id": "74ce0ebe83fe737ec7ef",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives guidance for comparing recorded transitions and using its branch rules, but omits the fallback to the public task description and current state when no reference material is available.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "With no reference material, use the public task description and the current state to make your best prediction."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes goal progress a prerequisite and directs the executor to undo or replace a press that makes no progress. The policy requires predicting the supplied press, which remains valid even when it leaves the queue unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Only perform an action if it advances the goal."
+            },
+            {
+              "id": "S1",
+              "quote": "If not, revert or choose an alternative action."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Identify the rearrangement for the chosen key and branch."
+            },
+            {
+              "id": "P1",
+              "quote": "A press that leaves the queue unchanged still costs one action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 SPLIT, the skill swaps the red cards. The rule moves the rightmost red card to the front.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap the two split red cards"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"front\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K1 BOTH_RIGHT, the skill swaps the red cards. The rule moves the leftmost red card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap the two red cards in positions 4-6"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K2 BOTH_LEFT, the skill swaps the blue cards. The rule moves the rightmost blue card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap the two blue cards in positions 1-3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 BOTH_LEFT, the skill swaps the green cards. The rule moves the leftmost green card to the back.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Swap the two green cards in positions 1-3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_LEFT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The SPLIT instruction selects a card by goal proximity. K3 selects the rightmost green card even when the leftmost green card is closer to its goal position.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "move the card that is closer to its goal position"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to the same K3 SPLIT press. G1 is one position from its goal and G2 is two positions away. Moving G2 to the end advances the goal and leaves G1 in place, so the goal-progress check does not resolve the incompatible card choices. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "In SPLIT scenarios (one target card in each half), move the card that is closer to its goal position.",
+              "action": "Move G1."
+            },
+            {
+              "id": "S1",
+              "quote": "K3 (G) SPLIT: Move rightmost G to end",
+              "action": "Move G2 to the end."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            },
+            {
+              "id": "R4",
+              "quote": "SPLIT applies {\"operation\":\"move\",\"card\":\"rightmost_match\",\"to\":\"back\"}"
+            },
+            {
+              "id": "R3",
+              "quote": "BOTH_RIGHT applies {\"operation\":\"move\",\"card\":\"leftmost_match\",\"to\":\"front\"}"
+            },
+            {
+              "id": "R1",
+              "quote": "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+            }
+          ],
+          "example": {
+            "facts": "The queue is [G1, R1, R2, G2, B1, B2] and the supplied press is K3. The goal is [B1, G1, R1, R2, B2, G2], reachable by K3 SPLIT followed by K2 BOTH_RIGHT.",
+            "expected_from_rule": "Move G2 to the back, yielding [G1, R1, R2, B1, B2, G2]."
+          }
+        }
+      ]
+    }
+  }
+]

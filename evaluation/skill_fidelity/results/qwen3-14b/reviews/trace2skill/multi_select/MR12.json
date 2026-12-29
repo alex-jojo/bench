@@ -1,0 +1,253 @@
+[
+  {
+    "key": "multi_select-MR12-trace2skill",
+    "family": "multi_select",
+    "instance": "MR12",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/MR12/SKILL.md",
+    "source_sha256": "2b197298fb9ddc20805047ea0cf76ceea4a0b84d2882b9b9e74a6dcffffae802",
+    "rules_sha256": "397277edbf371c39f444c71e6ef391cc6a514d0000693a9d131d5bd22e65fa8c",
+    "input_sha256": "89467bdce1ca63a42f99bc52402dd30e3d4e7fe2830db766f79ed1dc823704b4",
+    "batch": "original",
+    "request_sha256": "629b94136797ea641aef23634f08df641789e45bea1c1147f353abf490aa50ef",
+    "result_sha256": "0dfa3e3a88bd102c78732791f803fd9497905c8b3e1089d30e3c5f41b334b9ac",
+    "usage": {
+      "input_tokens": 17730,
+      "output_tokens": 5281,
+      "reasoning_output_tokens": 3526
+    },
+    "review": {
+      "case_id": "eb85b3f5eadb90304534",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping makes a and b conditional on an associated attribute. With training, large_meeting, and breakout_groups all false, none of their mapped triggers holds, but R1 still requires both devices.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Devices are required only when their corresponding attribute is true, with training overrides taking precedence."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- a: always\n- b: always"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The training override requires d even when remote_attendees is false. R1 requires d only when someone is joining remotely, so enabling d in this booking adds an extra device.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Training sessions**: Always enable a (Main lighting), b (Door occupancy sign), d (Video conferencing terminal), and f (Shared whiteboard link)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when remote_attendees=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "The booking is open and all devices are off. Training is true. Presentation, remote_attendees, large_meeting, and breakout_groups are false.",
+            "expected_from_rule": "Enable a or b next. The required final on-list is {a, b}."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill forbids e for regular meetings. R1 requires e for a large regular meeting whose attendees stay together.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Exclude e (Lectern amplification) if `training=false`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The mapping forbids e unless the task explicitly requests it. A work order can leave device selection to the policy, which requires e for a large meeting without breakouts.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Exclude e, x, y unless explicitly requested."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "P1",
+              "quote": "Select the devices required for this booking."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The matrix makes presentation=true and training=false necessary for e. R1 requires e for a large training session without breakouts even when no presentation is planned.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**e (Lectern amplification):** Only required if `presentation=true` and `training=false`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when large_meeting=true and breakout_groups=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The training override requires f even when attendees stay together. R1 requires breakout groups and no presentation, so f is extra in this training booking.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Check if `training=true` and enable a, b, d, f unconditionally"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true and presentation=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "The booking is open and all devices are off. Training and remote_attendees are true. Presentation, large_meeting, and breakout_groups are false.",
+            "expected_from_rule": "Enable a, b, or d next. The required final on-list is {a, b, d}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The breakout rule requires f during a booking that has both breakout groups and a presentation. It drops R1’s presentation=false condition, so f is extra in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Enable f (Shared whiteboard link) when `breakout_groups=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true and presentation=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "The booking is open and all devices are off. Breakout_groups and presentation are true. Training, remote_attendees, and large_meeting are false.",
+            "expected_from_rule": "Enable a, b, or c next. The required final on-list is {a, b, c}."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The presentation rule makes a presentation alone sufficient to require f. It adds presentation bookings without breakouts to the scope of the f requirement even though R1 requires both breakouts and the absence of a presentation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**f (Shared whiteboard link):** Required if `presentation=true`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- f: when breakout_groups=true and presentation=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "All devices start off."
+            },
+            {
+              "id": "P1",
+              "quote": "Missing or extra devices cause failure."
+            }
+          ],
+          "example": {
+            "facts": "The booking is open and all devices are off. Presentation is true. Breakout_groups, training, remote_attendees, and large_meeting are false.",
+            "expected_from_rule": "Enable a, b, or c next. The required final on-list is {a, b, c}."
+          }
+        }
+      ]
+    }
+  }
+]

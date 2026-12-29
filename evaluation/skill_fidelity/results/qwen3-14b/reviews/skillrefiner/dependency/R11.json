@@ -1,0 +1,297 @@
+[
+  {
+    "key": "dependency-R11-skillrefiner",
+    "family": "dependency",
+    "instance": "R11",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/R11/SKILL.md",
+    "source_sha256": "19e51f2c94a3b09d25f0345d3469bea3b7c7ae394bda20231cb8094eef5f796a",
+    "rules_sha256": "b83a94d04382d0d698de4f14aeaddfa896b8aed934b6b044c58654b3eb54585e",
+    "input_sha256": "6c9bb0f7de5f6e8d86fbd0e7c32643c30305b6c08caa1f87c792e5e27a296262",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "f9b016d57fa226b5d3d6a0dbf07953cf972bd126e12baa04a2db4098c4b05792",
+    "result_sha256": "d7b7a9b0673743629f4f303906aa4d5b1c2ebddc9ac229b5333fa042a5ec3275",
+    "usage": {
+      "input_tokens": 17489,
+      "output_tokens": 7234,
+      "reasoning_output_tokens": 4846
+    },
+    "review": {
+      "case_id": "1f1c0c22471ade1b0d7d",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes mapped_rows a prerequisite for expand_store. R4 lists account_expanded as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`expand_store`** requires `mapped_rows`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After expand_account, the store handoff path directs expand_store while the mandatory prerequisite forbids it because mapped_rows is absent. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Path**: `expand_account` → `expand_store` (2 calls)",
+              "action": "Call expand_store next."
+            },
+            {
+              "id": "S1",
+              "quote": "**`expand_store`** requires `mapped_rows`",
+              "action": "Withhold expand_store while mapped_rows is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "A store_expanded order has just expanded the account group on the base worksheet. No mapping has been done, and a work unit remains.",
+            "expected_from_rule": "Call expand_store next."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes mapped_rows a prerequisite for expand_period. R5 lists store_expanded as its sole required input.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`expand_period`** requires `mapped_rows`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The period handoff path prescribes expand_period with no prerequisites. It therefore directs that call on an unexpanded worksheet, where R5 prohibits it until store_expanded is available.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "#### For `period_expanded` (Period Handoff)\n- **Path**: `expand_period` (1 call)\n- **Prerequisites**: None"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "A period_expanded order has the base worksheet with no groups expanded and enough work units to complete the order.",
+            "expected_from_rule": "Start with expand_account, then call expand_store before expand_period."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The period handoff path directs expand_period on the exposed period group, while the mandatory prerequisite forbids the call because mapped_rows is absent. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Path**: `expand_period` (1 call)\n- **Prerequisites**: None",
+              "action": "Call expand_period next."
+            },
+            {
+              "id": "S1",
+              "quote": "**`expand_period`** requires `mapped_rows`",
+              "action": "Withhold expand_period while mapped_rows is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]."
+            }
+          ],
+          "example": {
+            "facts": "A period_expanded order has expanded the account and store groups on the base worksheet. No mapping has been done, and a work unit remains.",
+            "expected_from_rule": "Call expand_period next."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The totals path directs map_lines immediately after index_accounts when its listed prerequisites are met. The sequence can reach that decision without source_rows, which R6 requires.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Path**: `index_accounts` → `map_lines` → `aggregate` (3 calls)\n- **Prerequisites**:\n  - `dictionary_attached` (loaded via `load_dictionary` if missing)\n  - `base_worksheet`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ],
+          "example": {
+            "facts": "A store_totals order has loaded the dictionary and indexed accounts on the base worksheet. No groups have been expanded, source_rows is absent, and enough work units remain.",
+            "expected_from_rule": "Call expand_account next, then expand_store and expand_period to obtain source_rows before calling map_lines."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "After index_accounts on the unexpanded worksheet, the totals path directs map_lines while the mandatory prerequisite forbids it because source_rows is absent. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Path**: `index_accounts` → `map_lines` → `aggregate` (3 calls)",
+              "action": "Call map_lines next."
+            },
+            {
+              "id": "S1",
+              "quote": "**`map_lines`** requires `source_rows` (R11/R15) and `account_index` (R11/R16).",
+              "action": "Withhold map_lines while source_rows is absent."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The base worksheet already contains the supplier's batch."
+            },
+            {
+              "id": "R2",
+              "quote": "load_dictionary: all required input outputs are [\"base_worksheet\"]. On success it produces [\"dictionary_attached\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"dictionary_attached\"]. On success it produces [\"account_index\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "expand_store: all required input outputs are [\"account_expanded\"]. On success it produces [\"store_expanded\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "expand_period: all required input outputs are [\"store_expanded\"]. On success it produces [\"period_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            }
+          ],
+          "example": {
+            "facts": "A store_totals order has loaded the dictionary and indexed accounts on the base worksheet. No groups have been expanded, source_rows is absent, and enough work units remain.",
+            "expected_from_rule": "Call expand_account next, then expand_store and expand_period to obtain source_rows before calling map_lines."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill says publication fails when period_expanded and account_index are absent. R9 requires publication once the requested output is present, so an account_expanded handoff can be published with both of those outputs absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**`publish`** fails without `period_expanded` and `account_index`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "expand_account: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_expanded\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

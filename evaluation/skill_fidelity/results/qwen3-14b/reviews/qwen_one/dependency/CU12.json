@@ -1,0 +1,183 @@
+[
+  {
+    "key": "dependency-CU12-qwen_one",
+    "family": "dependency",
+    "instance": "CU12",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/dependency/CU12/SKILL.md",
+    "source_sha256": "dbccc7f176986fe06debd3850f51b521eda5198fa6fc874ef50b2f3f2824d9fc",
+    "rules_sha256": "26059353fb55487d7aaf6895c719ac21fba38ac6b0a8f8cf96b7c2331d9eee5c",
+    "input_sha256": "1f1b7d000b061d370dd74daa7acd234349e7186920de4e5ca106c1a03df0f8a2",
+    "batch": "continuation",
+    "request_sha256": "d22ee29cab6701b0bee1a0323e88695e0d58fb032c241648b292ab6ac7f36786",
+    "result_sha256": "dbfcee874fcc8f0d37802738bb4a30681464415d1e5469281ef04fb69016526e",
+    "usage": {
+      "input_tokens": 17236,
+      "output_tokens": 5529,
+      "reasoning_output_tokens": 4385
+    },
+    "review": {
+      "case_id": "e19ddd4978c497761c0e",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to obtain pdf_ready before installing Export when that input is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "install_export: all required input outputs are [\"pdf_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires earlier dependencies even when the immediate input is supplied. Supplied glyph_ready suffices for Font without runtime_ready, and supplied raster_ready suffices for Print without text_ready.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Runtime is a universal prerequisite** for all components. If not already present in `starting_stock`, it must be installed first."
+            },
+            {
+              "id": "S1",
+              "quote": "**Font** requires Runtime and Glyph."
+            },
+            {
+              "id": "S1",
+              "quote": "**Text** is required for components like Preview, Screen, and Print"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "install_font: all required input outputs are [\"glyph_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives no instruction to obtain screen_ready before installing Preview when that input is missing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes Layout a prerequisite for Print, Screen, and Preview. With font_ready supplied, their dependency chains run through Text and Raster, and Preview also requires Screen. Installing Layout for any of these chains alone violates the fewest-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Export, PDF, Print, Preview, Screen** require Runtime, Glyph, Font, and Layout."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "install_preview: all required input outputs are [\"screen_ready\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "install_print: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "install_raster: all required input outputs are [\"text_ready\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "install_screen: all required input outputs are [\"raster_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The instruction to inspect adds a call when starting_stock already establishes that every requested output is ready. In that case, submitting immediately satisfies the fewest-calls requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Use `inspect` to confirm existing components"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "Submit with submit_installation when every output named by required_output is ready."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls, including submission."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are ready on the supplied image before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires Layout before Text even when both are requested and font_ready is already available. Both installation orders are legal and use the same number of calls.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Always install components in the order: `Runtime → Glyph → Font → Layout → [Text/Raster] → [Target Component]`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "install_layout: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "install_text: all required input outputs are [\"font_ready\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Independent legal installations may be reordered."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

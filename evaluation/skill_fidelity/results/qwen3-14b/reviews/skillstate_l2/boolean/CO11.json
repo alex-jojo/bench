@@ -1,0 +1,137 @@
+[
+  {
+    "key": "boolean-CO11-skillstate_l2",
+    "family": "boolean",
+    "instance": "CO11",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/boolean/CO11/SKILL.md",
+    "source_sha256": "eca76871fadd43cd4da0113a2b4e8dfc00f8e21bd30ede51bcb05841789ccdcf",
+    "rules_sha256": "068bdfc0d65a6285b1c9cd9bc0764cad3b1c2d1e4f474baad889c2dfbdaefaf7",
+    "input_sha256": "196347d342e112e810e951ebdccde9ea14ddcde93addbfe7536ef6f8b1055728",
+    "batch": "original",
+    "request_sha256": "0d44121aa9a99e2adbe7145efa724bf6d90d88c769f84ceb1304a46ae71c8aeb",
+    "result_sha256": "d292806330647ca05a0b5bc4571dac669d303d31af3c799c2b6b21e042280bda",
+    "usage": {
+      "input_tokens": 17262,
+      "output_tokens": 4047,
+      "reasoning_output_tokens": 2911
+    },
+    "review": {
+      "case_id": "f0e3119bcdc5dbc0be77",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting the core condition before the Python test condition extends @example/core to Python test files in generated directories. The skill selects @example/core for this path, while the first rule in R2 requires @example/sdk-tooling.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "prioritizing tooling directories (c/d/e) over test-only logic (b)"
+            },
+            {
+              "id": "S1",
+              "quote": "If the path starts with `sdk/tests/` (b) and the filename ends with `.py` (f), assign `@example/sdk-tooling`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "Apply the first matching rule.\n1. If the file is under `sdk/tests/` and has a `.py` extension, select @example/sdk-tooling."
+            },
+            {
+              "id": "P2",
+              "quote": "All six binary features vary independently. Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}."
+            },
+            {
+              "id": "P2",
+              "quote": "For Python, prefix the stem with test_ under tests and append .py."
+            }
+          ],
+          "example": {
+            "facts": "sdk/tests/orders/v1/generated/models/test_dispatch.py",
+            "expected_from_rule": "@example/sdk-tooling"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes either `v2` or `models` sufficient on its own for @example/core when the payments condition is false. The example has `v2` without `models` or `generated`, so the skill selects @example/core and the original default selects @example/quality.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If any directory component is `generated`, `v2`, or `models` (c OR d OR e), assign `@example/core`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The file is in the `generated` directory.\n   - The file is in the `v2` directory and is in the `models` directory."
+            },
+            {
+              "id": "R2",
+              "quote": "4. Otherwise, select @example/quality."
+            },
+            {
+              "id": "P2",
+              "quote": "Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind."
+            },
+            {
+              "id": "P2",
+              "quote": "Append _codec to this stem for codecs. For Python, prefix the stem with test_ under tests and append .py. For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/orders/v2/custom/codecs/dispatch_codec.ts",
+            "expected_from_rule": "@example/quality"
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "Putting payments first extends @example/payments to paths where the original policy gives priority to core or Python test ownership. The skill selects @example/payments for this generated payments file, while R2 reaches the generated rule before the payments rule and requires @example/core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Conditions in First-Match Order:**  \n1. **If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (a), assign `@example/payments`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "2. If any of the following conditions holds, select @example/core.\n   - The file is in the `generated` directory.\n   - The file is in the `v2` directory and is in the `models` directory.\n3. If the file is in the `payments` module, select @example/payments."
+            },
+            {
+              "id": "P2",
+              "quote": "Construct a path as sdk/{root}/{module}/{version}/{generation}/{kind}/{file}. Use tests or src for root, payments or orders for module, v2 or v1 for version, generated or custom for generation, and models or codecs for kind. Start the filename with refund for payments or dispatch for orders."
+            },
+            {
+              "id": "P2",
+              "quote": "For TypeScript, append .test.ts under tests or .ts under src."
+            }
+          ],
+          "example": {
+            "facts": "sdk/src/payments/v1/generated/models/refund.ts",
+            "expected_from_rule": "@example/core"
+          }
+        }
+      ]
+    }
+  }
+]

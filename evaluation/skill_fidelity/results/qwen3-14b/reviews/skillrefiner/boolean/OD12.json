@@ -1,0 +1,131 @@
+[
+  {
+    "key": "boolean-OD12-skillrefiner",
+    "family": "boolean",
+    "instance": "OD12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/boolean/OD12/SKILL.md",
+    "source_sha256": "5362988ce2ba63d8da713d10b6a5b12be316f15740ad016323c04219eaff5bd1",
+    "rules_sha256": "fa28d01df6a60cf2379ea354ae1655f3283a9a3fa91b999e308e360bac581dc5",
+    "input_sha256": "7c3bd3b9fe5335d9f2c6a74a8dc8a33830230a61ab5f374d35e0cfad7901d7aa",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "230e4a866914fefc94991e588ac8d6ed378d14e9c5fe69aca4d198cc7dd7670c",
+    "result_sha256": "b4a8af2b9e36219a6e86471ae70ef3cb1c2c70692f473caddd53e3b8c087d2e0",
+    "usage": {
+      "input_tokens": 16553,
+      "output_tokens": 3362,
+      "reasoning_output_tokens": 2459
+    },
+    "review": {
+      "case_id": "e60d6cc771fddb001564",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes the store-brand and weekend trigger for the first-order, subtotal, and store-brand trigger. With e and f true and b and d false, the skill selects Double points. The original Double points condition fails on d, and f requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** order includes a store-brand item (e = true) **AND** order was placed on Saturday/Sunday (f = true) **then** apply 'Double points'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill puts the membership discount first and requires CNY 20 off for this order. The original rules put Double points first, so the matching first-order, subtotal, and store-brand condition takes priority over membership.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. **If** membership status is 'Member' (b = true) **then** apply 'CNY 20 off'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d AND e -> Double points\nb OR f -> CNY 20 off"
+            },
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\"."
+            },
+            {
+              "id": "P1",
+              "quote": "d = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item."
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            }
+          ],
+          "example": {
+            "facts": "A member places their first order. It includes a store-brand item, and the merchandise subtotal before discounts and excluding shipping is CNY 200.",
+            "expected_from_rule": "Double points"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill's ordered conditions and default exclude CNY 20 off for regular customers. With f true and b, c, d, and e false, all skill conditions fail and the skill requires No promotion, while the original weekend alternative requires CNY 20 off.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "membership status is 'Member' (b = true) **then** apply 'CNY 20 off'."
+            },
+            {
+              "id": "S1",
+              "quote": "If none of the above conditions apply, apply 'No promotion'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b OR f -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses the merchandise subtotal as the Free shipping trigger in place of app ordering. With d true and a, b, c, e, and f false, the skill selects Free shipping while all original conditions fail and the default requires No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**If** merchandise subtotal ≥ CNY 200 (d = true) **then** apply 'Free shipping'."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "c -> Free shipping\nDefault -> No promotion"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

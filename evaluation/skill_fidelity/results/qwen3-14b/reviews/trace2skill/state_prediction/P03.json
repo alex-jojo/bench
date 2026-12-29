@@ -1,0 +1,120 @@
+[
+  {
+    "key": "state_prediction-P03-trace2skill",
+    "family": "state_prediction",
+    "instance": "P03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/state_prediction/P03/SKILL.md",
+    "source_sha256": "d8f6cdd015b82fe94242c6722f05a3d1bd926c1b9403931ae73fd240d7b1d575",
+    "rules_sha256": "58cef5a37ad84d9f8d1b8db3b2a76e359528cd66d366edefe3ee83087812694b",
+    "input_sha256": "8bcd68adfd3a09447cea3a4387d8113c89d6b352b0bf3ef1f30ed30de1784847",
+    "batch": "original",
+    "request_sha256": "7c4e618833fadbb750744d5bfeac9bbdcd15888191431c7f073a4032207f3e02",
+    "result_sha256": "39b1180cd86fa13e8b44934c4ac4899dfe3e90aaf2df6fa8587a2b00623a9519",
+    "usage": {
+      "input_tokens": 17551,
+      "output_tokens": 3672,
+      "reasoning_output_tokens": 2916
+    },
+    "review": {
+      "case_id": "c33654bd5823ff5b562b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set gives no guidance for the case where a rule table is supplied. R1 requires looking up the clicked glyph’s entry and using its clicked update, stencil, and neighbor table.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If a rule table is provided, read rules[glyph]."
+            },
+            {
+              "id": "R1",
+              "quote": "Use clicked_update for the clicked cell. The stencil names the affected neighbors."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill’s complete update for a g1 click on 1 leaves the lower neighbor unchanged. R3 flips that neighbor whenever it is in bounds.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the **pre-click value is 1**, flip the **clicked cell and its right neighbor**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "A compound stencil such as down_right means the lower and right neighbors separately."
+            },
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For a g2 click on 1, the skill directs neighbor flips to the right and down. R4 directs them up and left, skipping out-of-grid neighbors.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the **pre-click value is 1**, flip the **clicked cell, its right neighbor, and its down neighbor**"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[0, 1, 1, 0]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill’s transition evidence identifies E and D as g2 buttons. The supplied layout assigns both buttons to g3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Clicking E (g2, value 1)"
+            },
+            {
+              "id": "S1",
+              "quote": "Clicking D (g2, value 0)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g3\",\"E\":\"g3\""
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

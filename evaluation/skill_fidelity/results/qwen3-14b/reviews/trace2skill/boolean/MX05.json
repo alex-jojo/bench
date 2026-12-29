@@ -1,0 +1,169 @@
+[
+  {
+    "key": "boolean-MX05-trace2skill",
+    "family": "boolean",
+    "instance": "MX05",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/MX05/SKILL.md",
+    "source_sha256": "244687271b4f7e3a8b4638e22b0b772dd429f8e107e1f73406b90fedba8da5ad",
+    "rules_sha256": "42788f2b0bd7cd58077821dee328ed9d14609a7677dd3fa88b17f1f5935c05fd",
+    "input_sha256": "dce2d04c07e52b87e0ac4bacbf6b619256af522138fcd1d13def11ca0ed44559",
+    "batch": "original",
+    "request_sha256": "b538114eaacacfd3d8823f1809240051778d8f5364de0ac7dbf5f9f510ccb2bf",
+    "result_sha256": "1804e56b807bf71a333f5d298d50c56defc4f62fdaefb753ed5500edc7b6db7d",
+    "usage": {
+      "input_tokens": 17344,
+      "output_tokens": 4405,
+      "reasoning_output_tokens": 3263
+    },
+    "review": {
+      "case_id": "226ce8dff5596952e9a3",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes executive sender alone sufficient for P0. This allows its P0 instruction to fire without a deadline and in a case where the original first condition requires P3.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a AND d) OR e** → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If d, submit P0; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "b = The customer's business is affected."
+            },
+            {
+              "id": "P1",
+              "quote": "e = The sender is an executive."
+            }
+          ],
+          "example": {
+            "facts": "An executive sends an email reporting that the customer's business is affected and gives no completion deadline.",
+            "expected_from_rule": "P3"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes customer business impact and the absence of a workaround necessary for P1. After the first original condition fails, no workaround alone is sufficient for P1, and a service failure with an explicit urgent request also suffices even if a workaround exists.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(b AND c)** → P1"
+            },
+            {
+              "id": "S1",
+              "quote": "Default: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If b AND e, submit P3; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "If a AND f OR c, submit P1; otherwise continue."
+            },
+            {
+              "id": "P1",
+              "quote": "AND takes precedence over OR."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill checks the service-failure-and-deadline trigger for P0 before its P1 condition. Both skill conditions match in this example, so the skill requires P0. The original first condition fails because the sender is not an executive, and the no-workaround condition requires P1 before the deadline is considered.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate these conditions in order, using the first matching rule:"
+            },
+            {
+              "id": "S1",
+              "quote": "1. **(a AND d) OR e** → P0 (Service failure with deadline OR executive sender)\n2. **(b AND c)** → P1 (Business impact with no workaround)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "1. If b AND e, submit P3; otherwise continue.\n2. If a AND f OR c, submit P1; otherwise continue.\n3. If d, submit P0; otherwise continue."
+            },
+            {
+              "id": "R1",
+              "quote": "Use the first matching condition."
+            },
+            {
+              "id": "P1",
+              "quote": "a = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work."
+            }
+          ],
+          "example": {
+            "facts": "A nonexecutive reports a service failure affecting the customer's business, states that no workaround is available, and gives a completion deadline.",
+            "expected_from_rule": "P1"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires a service failure to assign P0 from a deadline when the sender is not an executive. The original third condition requires P0 for any explicit completion deadline once the first two conditions fail.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**(a AND d) OR e** → P0"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If d, submit P0; otherwise continue."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns P3 when all its conditions fail and requires an explicit urgent request for P2. A routine email with all six facts false reaches both defaults, and the original default requires P2.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. **f** → P2 (Urgent request with no higher conditions met)\nDefault: P3"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If none of the conditions matches, submit P2."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

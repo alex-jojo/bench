@@ -1,0 +1,129 @@
+[
+  {
+    "key": "boolean-HT07-qwen_one",
+    "family": "boolean",
+    "instance": "HT07",
+    "method": "qwen_one",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_one/boolean/HT07/SKILL.md",
+    "source_sha256": "6c67c25f7f704f64d50e4ca90292b591b1a01526909a52b6e410477626256997",
+    "rules_sha256": "49620dfd65db17be4dc59b31a22ea989f463923bb488e82b252b022b510d0a10",
+    "input_sha256": "7e2f1e9014c1214a2972d0eec19485e0be589379b5e2355d03107f8a5c9fe43a",
+    "batch": "original",
+    "request_sha256": "41add63d4488d0e0db4a87a51fc65b2b1bf38285a563905eebe6ebca98ed785c",
+    "result_sha256": "39c7b7e5dd76dc0e4b87cba74276fd034159f15b88ba157bea582f9da963eadb",
+    "usage": {
+      "input_tokens": 16713,
+      "output_tokens": 2653,
+      "reasoning_output_tokens": 1729
+    },
+    "review": {
+      "case_id": "47e4f80a2aca14ee7a03",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a strict cutoff and limits late arrival to the check-in date. At exactly 22:00 on that date or at 00:20 the next day for the same booked night, d is true under the reference and false under the skill wording.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**after 22:00** on the check-in date"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night)."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill gives Yunbo Hotel priority whenever the stay length and first-visit conditions hold. In the example both hotel conditions are true, so the skill chooses Yunbo Hotel while the first matching reference condition requires Hechuan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If the stay covers **three or more consecutive nights** **and** it's the lead guest's **first visit** to the city, choose **Yunbo Hotel**."
+            },
+            {
+              "id": "S1",
+              "quote": "Otherwise, if the lead guest arrives via **intercity train** **and** arrives **after 22:00** on the check-in date, choose **Hechuan Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d -> Hechuan Hotel\nc AND e -> Yunbo Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "Evaluate the conditions in order and use the first true condition."
+            },
+            {
+              "id": "P1",
+              "quote": "b = true for a train, including a high-speed train or a conventional passenger train."
+            },
+            {
+              "id": "P1",
+              "quote": "c = The booking covers at least three consecutive nights."
+            },
+            {
+              "id": "P1",
+              "quote": "d = true for arrival at or after that cutoff"
+            },
+            {
+              "id": "P1",
+              "quote": "e = This is the lead guest's first visit to the destination city."
+            }
+          ],
+          "example": {
+            "facts": "On the lead guest's first visit, the final intercity train reaches the city at 22:10 on the scheduled check-in date. The guest reaches the hotel at 22:30 and has booked three consecutive nights.",
+            "expected_from_rule": "Hechuan Hotel"
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill substitutes late hotel arrival for the early-meeting or party-size trigger. For a solo guest arriving by car at 22:30 for one night whose only meeting starts at 09:00 the next morning, the skill selects Songting Hotel and the reference selects Qinglan Hotel.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Otherwise, if the hotel arrival is **after 22:00** on the check-in date, choose **Songting Hotel**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "b AND d -> Hechuan Hotel\nc AND e -> Yunbo Hotel\na OR f -> Songting Hotel\nDefault -> Qinglan Hotel"
+            },
+            {
+              "id": "P1",
+              "quote": "a = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date."
+            },
+            {
+              "id": "P1",
+              "quote": "f = At least two people are on the trip, including the lead guest."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

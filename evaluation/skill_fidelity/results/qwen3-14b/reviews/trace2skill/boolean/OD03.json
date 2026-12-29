@@ -1,0 +1,155 @@
+[
+  {
+    "key": "boolean-OD03-trace2skill",
+    "family": "boolean",
+    "instance": "OD03",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/boolean/OD03/SKILL.md",
+    "source_sha256": "8413c331623cf0b96547e9e1efbdf6cff52d07f89c98f45b6e1fbeaa6cd30d67",
+    "rules_sha256": "e05f07f3063fd5dc0567149c0027b8e0b3a4b4dc7a7daf2133efd7023c8b75bd",
+    "input_sha256": "44750eb6c89b64fecd7c3c1a4c015ac368a19fcfb0541c0743de0b575bd510b5",
+    "batch": "original",
+    "request_sha256": "32ad025fe1d4c45c2a06532815522cb6b82d44bb5992c2565a6b1d39b4fd97aa",
+    "result_sha256": "02f1e7c962b4de4f4df07fd3b7822eafb1c1b4852421c19c744c5e16495d687e",
+    "usage": {
+      "input_tokens": 17237,
+      "output_tokens": 3990,
+      "reasoning_output_tokens": 2907
+    },
+    "review": {
+      "case_id": "f81f0396a2dcab8b9bcc",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses d AND e to select CNY 20 off as the first condition. The original first condition uses a AND d to select No promotion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "1. Check if (d AND e) → 'CNY 20 off'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses f AND c to select Free shipping when its first condition fails. The original second condition uses e AND f to select Double points when a AND d is false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "2. If false, check (f AND c) → 'Free shipping'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion\ne AND f -> Double points"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses a AND b to select Double points when its first two conditions fail. The original third condition uses b AND c to select CNY 20 off when a AND d and e AND f are both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "3. If false, check (a AND b) → 'Double points'"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion\ne AND f -> Double points\nb AND c -> CNY 20 off"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill assigns No promotion as the default. When all six facts are false, both sets of conditions reach the default, and the original rule requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Default: 'No promotion' if all are false"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Default -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "H03 explicitly assigns No promotion to a fact combination that also falls outside the skill’s own default. On the stated facts, all three original conditions are false, so the original rule requires Free shipping.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "H03: (a=true, b=true, d=false, e=false, c=false, f=false) → No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion\ne AND f -> Double points\nb AND c -> CNY 20 off\nDefault -> Free shipping"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "The skill’s first two conditions are false and a AND b is true, so its ordered procedure requires Double points. Its H03 clause explicitly applies No promotion to the same facts. The stated condition order gives neither instruction priority over the other.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If false, check (a AND b) → 'Double points'",
+              "action": "Double points"
+            },
+            {
+              "id": "S1",
+              "quote": "When a=true, b=true, d=false, e=false, c=false, f=false: 'No promotion' is applied (H03).",
+              "action": "No promotion"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "a = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday."
+            },
+            {
+              "id": "R1",
+              "quote": "a AND d -> No promotion\ne AND f -> Double points\nb AND c -> CNY 20 off\nDefault -> Free shipping"
+            }
+          ],
+          "example": {
+            "facts": "A Member places their first order on a weekday outside the app. The merchandise subtotal is below CNY 200 and the order includes no store-brand item.",
+            "expected_from_rule": "Free shipping"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,207 @@
+[
+  {
+    "key": "dependency-W02-skillrefiner",
+    "family": "dependency",
+    "instance": "W02",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W02/SKILL.md",
+    "source_sha256": "56cd7384ce2973671bdf7a9ccf662375082e98c666e4c2fc94d0a8a5cb624794",
+    "rules_sha256": "810251237a0dac61c7c75c5db3b0fc2fe9ff12f82a2eed67328a7b65248e55b7",
+    "input_sha256": "1a75daeb09510667f779403995c24feb00c05ca2a6d22864dcd4fa25ee14342b",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "a2366d7295d8c514f4ad142fb75d6feefdf8a72ba42885e843a7338dee936e62",
+    "result_sha256": "34a77faa1319b266ec99b4bd7372b341293274353e0ef662657bd767f9f906d9",
+    "usage": {
+      "input_tokens": 17805,
+      "output_tokens": 6477,
+      "reasoning_output_tokens": 5006
+    },
+    "review": {
+      "case_id": "346cf5e4cf29463ba363",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The product-nova clause permits form_core first by allowing any order among the three named operations. R2 rules out form_core while output:treat_core is missing, and the skill's generic prerequisite statement supplies no exception for product-nova.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "treat_core, form_core, calibrate_bench can be in any order before activate_joint"
+            },
+            {
+              "id": "S1",
+              "quote": "**form_core**: Requires output:treat_core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required."
+            },
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: no other processing output is required."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ],
+          "example": {
+            "facts": "A product-nova order has empty starting_stock, work units available, and no processing completed.",
+            "expected_from_rule": "The first processing call may be treat_core, activate_joint, or calibrate_bench."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives output:form_core as a prerequisite for assemble_unit, but no skill or visible convention establishes that output:shape_joint and output:calibrate_bench must also be available before assembly on a local output:assemble_unit order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit**: Requires output:form_core"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "A local work order naming a single processing output requires that output."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires shape_joint on product-luma and delivery orders whenever its output is absent from starting_stock. R5 makes that output an input to assembly. In the example, assembly is already supplied, so R9 permits submission and P1 rules out the extra shape_joint call.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**shape_joint**: Required for delivery/product-luma if not in starting_stock"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\",\"output:calibrate_bench\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with output:assemble_unit and output:activate_joint, without output:shape_joint, and has a work unit available.",
+            "expected_from_rule": "Submit immediately with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes treatment, forming, and calibration outputs necessary for product-luma acceptance. R9 requires only output:assemble_unit, including when that output is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required outputs: treat_core, form_core, calibrate_bench, shape_joint, assemble_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes six earlier processing outputs necessary for product-nova acceptance. R10 requires only output:tune_unit, including when that output is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required outputs: treat_core, form_core, calibrate_bench, activate_joint, shape_joint, assemble_unit, tune_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-nova, require all of [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivery list makes treatment, forming, calibration, activation, assembly, and tuning outputs necessary for acceptance. R11 requires only output:package_unit, including when that output is supplied in starting_stock.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required outputs: treat_core, form_core, calibrate_bench, activate_joint, shape_joint, assemble_unit, tune_unit, package_unit"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

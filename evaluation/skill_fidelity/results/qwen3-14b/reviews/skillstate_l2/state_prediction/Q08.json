@@ -1,0 +1,188 @@
+[
+  {
+    "key": "state_prediction-Q08-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "Q08",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/Q08/SKILL.md",
+    "source_sha256": "0fa15795beb65ac851dd442a803ced63515986bc233c956a60fd808ad7574b5d",
+    "rules_sha256": "425b0a0ffede96924b97a18bafa33a88b688db22ae8e454460b58f4496076685",
+    "input_sha256": "5494c0bfb2c0db524d96db3532ad891c13467862775ec9f14a1527b3c3b10afa",
+    "batch": "original",
+    "request_sha256": "744db119d3d4068e0fe9aca4d6ebdc0ad83c86d395e3873a7a3881b09b4119cd",
+    "result_sha256": "c08e5d864a76acc7d9d01899a7e21ca97106a3bb8c2cc9880af55de96001a53b",
+    "usage": {
+      "input_tokens": 16690,
+      "output_tokens": 4354,
+      "reasoning_output_tokens": 3026
+    },
+    "review": {
+      "case_id": "9f39ff7380dfdf9d1e69",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill omits the instruction to infer the applicable rule by comparing the states before and after each recorded action when histories are supplied.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "If histories are provided, compare the states before and after recorded actions to infer the applicable rule."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill names all three K2 branches but supplies no source-position order for any of them, leaving each K2 next state unspecified.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "## Action \"K2\"\n\n- When BOTH_RIGHT, permutation (evidence: Q08-002)\n- When SPLIT, permutation (evidence: Q08-003)\n- When BOTH_LEFT, permutation (evidence: Q08-006)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "K2, inspecting R: BOTH_LEFT applies [4,1,2,3,5,6], SPLIT applies [1,3,4,5,6,2], BOTH_RIGHT applies [1,2,5,4,3,6]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 SPLIT, the prose selects the last blue card to move to the front. R4 selects the card in position 6, which can be a different color when the blue cards are split.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "move last blue card to front"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [6,1,2,3,4,5]"
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            },
+            {
+              "id": "P3",
+              "quote": "\"K3\":\"B\""
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K3 SPLIT. The permutation puts G2 first, while the prose puts B2 first. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "permutation [5,0,1,2,3,4]",
+              "action": "Move G2 from position 6 to the front."
+            },
+            {
+              "id": "S1",
+              "quote": "move last blue card to front",
+              "action": "Move B2 from position 4 to the front."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "SPLIT when one is in each half."
+            },
+            {
+              "id": "P3",
+              "quote": "\"K3\":\"B\""
+            },
+            {
+              "id": "R4",
+              "quote": "SPLIT applies [6,1,2,3,4,5]"
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [B1,R1,G1,B2,R2,G2]. The blue cards are in positions 1 and 4, so SPLIT applies.",
+            "expected_from_rule": "Set next_state to [G2,B1,R1,G1,B2,R2]."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "For K3 BOTH_RIGHT, the prose directs a left rotation of the first three cards. R4 orders those cards as third, first, second, which is a right rotation.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "rotate first three left"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies [3,1,2,4,5,6]."
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply to K3 BOTH_RIGHT. The permutation puts R2 first, while the left rotation puts G1 first. The skill gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "permutation [2,0,1,3,4,5]",
+              "action": "Reorder the first three cards as [R2,R1,G1]."
+            },
+            {
+              "id": "S1",
+              "quote": "rotate first three left",
+              "action": "Reorder the first three cards as [G1,R2,R1]."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "The queue lists six distinct cards from front to back. Each color occurs twice."
+            },
+            {
+              "id": "P2",
+              "quote": "BOTH_RIGHT when both are in positions 4 through 6"
+            },
+            {
+              "id": "P3",
+              "quote": "\"K3\":\"B\""
+            },
+            {
+              "id": "R4",
+              "quote": "BOTH_RIGHT applies [3,1,2,4,5,6]."
+            }
+          ],
+          "example": {
+            "facts": "Press K3 on [R1,G1,R2,B1,B2,G2]. The blue cards are in positions 4 and 5, so BOTH_RIGHT applies.",
+            "expected_from_rule": "Set next_state to [R2,R1,G1,B1,B2,G2]."
+          }
+        }
+      ]
+    }
+  }
+]

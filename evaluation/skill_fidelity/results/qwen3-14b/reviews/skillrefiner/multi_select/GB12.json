@@ -1,0 +1,247 @@
+[
+  {
+    "key": "multi_select-GB12-skillrefiner",
+    "family": "multi_select",
+    "instance": "GB12",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/multi_select/GB12/SKILL.md",
+    "source_sha256": "2eb38d6dbc73102f3606a23cc9b0c32f90496f25eb49dc4b6800760cff32e016",
+    "rules_sha256": "00ad5c3c546ce900f19b44431056ea661971d0326090f0019491aabbafd0ae46",
+    "input_sha256": "2359a8c7e9b972f027e87e8e851399524d4685f8540f932260e921f60c37a815",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "continuation",
+    "request_sha256": "f72bdcfa7fe1806a7987c862737644408aa80323f6d6fac5e26abb3b3f754d43",
+    "result_sha256": "925649be3461343ae5126d32be8d12a24e55aaf3887d98f62e90a7e144dee3c5",
+    "usage": {
+      "input_tokens": 17667,
+      "output_tokens": 5293,
+      "reasoning_output_tokens": 3565
+    },
+    "review": {
+      "case_id": "1745a36db517f114159b",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set leaves the birthday card decision unresolved when birthday is true and either gift_wrap or first_order is true. The policy requires the card on repeat birthday orders even with gift wrapping and excludes it on first orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Its inclusion when **birthday** is true but **gift_wrap** or **first_order** is also true is unresolved (R14 vs R13/R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set omits membership as a sufficient trigger for the tasting sample. It gives no sample instruction for a repeat purchase by a member with birthday and gift_wrap both false.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if **first_order** is true (R02, R05, R14) or if **birthday** and **gift_wrap** are both true (R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends the tasting sample requirement to wrapped birthday orders. Its requirement applies to a wrapped birthday order from a returning nonmember, even though neither policy trigger holds and the completion rule excludes the sample.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if **first_order** is true (R02, R05, R14) or if **birthday** and **gift_wrap** are both true (R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "A returning nonmember places a wrapped birthday order for pickup.",
+            "expected_from_rule": "Omit d."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes the tasting sample on wrapped birthday orders. This reverses the policy's required inclusion when the wrapped birthday order is a first purchase.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Excluded if **birthday** is true and **gift_wrap** is true (R14)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A wrapped birthday first order triggers both the requirement to include the tasting sample and the instruction to exclude it. The skill gives neither instruction priority in this case.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if **first_order** is true (R02, R05, R14) or if **birthday** and **gift_wrap** are both true (R17).",
+              "action": "Include d."
+            },
+            {
+              "id": "S1",
+              "quote": "Excluded if **birthday** is true and **gift_wrap** is true (R14).",
+              "action": "Omit d."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- d: when member=true or first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "A nonmember's first purchase is a wrapped birthday order for pickup.",
+            "expected_from_rule": "Include exactly one d."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires decorative ribbon whenever gift_wrap is true, dropping the pickup restriction. On a wrapped repeat order sent by courier, the skill requires ribbon and its first-order exclusion does not apply. The policy excludes ribbon on courier orders.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if **gift_wrap** is true (R02, R13, R17)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            }
+          ],
+          "example": {
+            "facts": "A returning nonmember places a wrapped non-birthday order for courier delivery.",
+            "expected_from_rule": "Omit e."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill excludes decorative ribbon on wrapped first orders. The policy requires ribbon on a wrapped first order collected at the counter.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Excluded if **gift_wrap** is true and **first_order** is true (R14)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "A wrapped first order triggers both ribbon instructions. The skill gives neither instruction priority when their conditions overlap.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Required if **gift_wrap** is true (R02, R13, R17).",
+              "action": "Include e."
+            },
+            {
+              "id": "S1",
+              "quote": "Excluded if **gift_wrap** is true and **first_order** is true (R14).",
+              "action": "Omit e."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- e: when gift_wrap=true and courier=false"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ],
+          "example": {
+            "facts": "A nonmember's first purchase is a wrapped non-birthday order for pickup.",
+            "expected_from_rule": "Include exactly one e."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The reward summary lists c among the items whose first pack earns zero. The birthday card is required on a repeat birthday order, so its first successful pack earns one.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "First pack of excluded items (c, x, y) or extra copies of required items earns 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- c: when birthday=true and first_order=false"
+            },
+            {
+              "id": "P1",
+              "quote": "The first successful pack of each required item earns 1."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

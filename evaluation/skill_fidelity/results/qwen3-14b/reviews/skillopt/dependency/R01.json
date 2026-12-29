@@ -1,0 +1,201 @@
+[
+  {
+    "key": "dependency-R01-skillopt",
+    "family": "dependency",
+    "instance": "R01",
+    "method": "skillopt",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillopt/dependency/R01/SKILL.md",
+    "source_sha256": "72a7b6715124a3a83658692e9c7d91565dda782365be3be8f9c4fc011be53220",
+    "rules_sha256": "b622bc309d69a3cce26521d60a060544bb1c23012b28d1844602641438e3cfb0",
+    "input_sha256": "37030ef338eaee6cef098b420c3d6da1e54d29ce0282a22d4ee558f21e975b9f",
+    "batch": "original",
+    "request_sha256": "d1c80f908215ce00baee04a6a9a0a7c358864be23a3b2ba5e50e22735ed4adfd",
+    "result_sha256": "71660e77d165460bfd63f050eb2c35594d0d3bbc3fb3c6a972ef604932df71fb",
+    "usage": {
+      "input_tokens": 17201,
+      "output_tokens": 6778,
+      "reasoning_output_tokens": 5488
+    },
+    "review": {
+      "case_id": "667d30b094341e9d0511",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill directs account expansion for account_index. Indexing produces account_index from base_worksheet without requiring account expansion.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "account for account_index"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set states the outermost-first expansion order but leaves out the specific requirement that store_expanded be available before expand_account.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Nested group expansion must proceed outermost to innermost."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "expand_account: all required input outputs are [\"store_expanded\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes account_expanded mandatory for map_lines. The exhaustive prerequisite list requires source_rows, account_index and dictionary_attached. Supplied source_rows can satisfy the row prerequisite without an account expansion on the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**map_lines** requires both `account_expanded` AND `dictionary_attached` in available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Reuse supplied and completed outputs."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill extends dictionary loading from preparation for mapping to aggregation with supplied mapped_rows. In this case the skill calls for load_dictionary, while aggregate can produce store_totals directly and the minimum-call rule excludes the extra step.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Load dictionary before mapping or aggregating"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the worksheet before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "The order requests store_totals. The worksheet has supplied mapped_rows, lacks dictionary_attached and store_totals, and has a work unit available. Aggregate has not been performed.",
+            "expected_from_rule": "Aggregate, then publish."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes expand_account a prerequisite for every publication. Account expansion is needed when the requested output requires opening a missing account group, but the supplied account_index already satisfies this order. The minimum-call rule requires publishing it directly.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`expand_account` must precede publication"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "On success it produces [\"account_expanded\",\"source_rows\"]."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            },
+            {
+              "id": "P1",
+              "quote": "The available_outputs list describes the current worksheet, including supplied outputs."
+            },
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            }
+          ],
+          "example": {
+            "facts": "The order requests account_index, which is already available from starting_stock. No processing has been applied on the order, and no account expansion has occurred.",
+            "expected_from_rule": "Publish immediately."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill restricts publication to an output present in starting_stock and forbids publication after processing. The publication rule also covers requested outputs produced during the order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "`publish` is valid only if:\n1. Required_output is present in starting_stock (failure R18)\n2. No processing steps have been applied (failure R18)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Publish when the worksheet meets the requested deliverable."
+            },
+            {
+              "id": "R1",
+              "quote": "On success it produces [\"account_index\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires inspection as the first action. When the supplied worksheet already contains the requested deliverable, inspection adds a call and violates the minimum-call requirement.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect first to confirm available_outputs and resources"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Complete the work order using the fewest calls."
+            },
+            {
+              "id": "P1",
+              "quote": "Every attempted action costs one call."
+            },
+            {
+              "id": "R9",
+              "quote": "Submit with publish when the worksheet contains the requested required_output."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

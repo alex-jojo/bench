@@ -1,0 +1,157 @@
+[
+  {
+    "key": "state_prediction-P12-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "P12",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/P12/SKILL.md",
+    "source_sha256": "d10a71d37ee4eedfa4b0d7eaf1e4a15318e42ec5130b3b858a288492cd0ae0ba",
+    "rules_sha256": "187683fe6ee625e59514d1363caf0e78a3c0756fe3e27fb77b79893f88aa378f",
+    "input_sha256": "ec146a3bdd4d46c2a282245c8ef193d169b630d4d1e4b2de31223ec5c0dabc87",
+    "batch": "continuation",
+    "request_sha256": "3c2a3e9e6422a5daa22df7a1c3cabe493f1cd9cd8973614ae255240c94897a77",
+    "result_sha256": "e5771711b80e13d925647776072243ac0cbcb7c81eeebdcb1e82d49c36d8ee63",
+    "usage": {
+      "input_tokens": 17598,
+      "output_tokens": 3901,
+      "reasoning_output_tokens": 2724
+    },
+    "review": {
+      "case_id": "96510a49a32963518cd6",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "When B starts at 0, the skill gives B's final value but leaves both neighbor updates unresolved. The g1 table sets C and E to 0 for either original neighbor value.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 0, flip clicked cell (B) to 1. Neighbor updates are unresolved"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The B=1 branch extends neighbor flips to neighbors that already equal B. Its explicit instructions set C and E to 0 in this example. The g1 table gives 1 for each (1,1) pair. The uncertainty note supplies no exception to the stated flip instructions.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip clicked cell (B) to 0."
+            },
+            {
+              "id": "S1",
+              "quote": "if right (C) is 1, flip to 0. For down (E), if 0, flip to 1; if 1, flip to 0."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "R3",
+              "quote": "g1: clicked_update=flip, stencil=down_right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"B\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "B, C, and E start at 1. Click B.",
+            "expected_from_rule": "Set B to 0, keep C and E at 1, and leave every other cell unchanged."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The D=0 branch explicitly leaves A unchanged. When D and A both start at 0, the g2 table requires A to become 1, and the clicked-cell update also sets D to 1.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 0, flip the clicked cell (D) only"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g2\""
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "When D starts at 1, the skill extends the flip of A to either original value. In this example the skill flips A to 1, and the g2 table requires A to stay at 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip the clicked cell (D) and the cell above it (A)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "For each affected neighbor, use its original value and the original clicked value."
+            },
+            {
+              "id": "R4",
+              "quote": "g2: clicked_update=flip, stencil=up_left, boundary=clip, neighbor_table_00_01_10_11=[1, 1, 0, 0]."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"D\":\"g2\""
+            }
+          ],
+          "example": {
+            "facts": "D starts at 1 and A starts at 0. Click D.",
+            "expected_from_rule": "Set D to 0, keep A at 0, and leave every other cell unchanged."
+          }
+        }
+      ]
+    }
+  }
+]

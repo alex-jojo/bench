@@ -1,0 +1,161 @@
+[
+  {
+    "key": "multi_select-PR10-trace2skill",
+    "family": "multi_select",
+    "instance": "PR10",
+    "method": "trace2skill",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/trace2skill/multi_select/PR10/SKILL.md",
+    "source_sha256": "7bb970c5e89589e1796e4172ab5be011b9474d6821395046a02bde33886c5f28",
+    "rules_sha256": "4128e50fceffdfddbbeb6f7528128779f08033e86f71e84a3ddea531dfa79b81",
+    "input_sha256": "a7f6b28935e8d439b9302a15953b4a380a26c039c36d1d8dd6c6b57fa68fb5ff",
+    "batch": "original",
+    "request_sha256": "903511a4688f8cb663aec2d24d19e28d598691fa1de5627328327bb22cf03e79",
+    "result_sha256": "09d38b93c2f498bb2ddff98befb7b2959c4c68614734078a5210d63fc0385fe2",
+    "usage": {
+      "input_tokens": 18940,
+      "output_tokens": 4170,
+      "reasoning_output_tokens": 3094
+    },
+    "review": {
+      "case_id": "9f8f53456add665b5395",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Insufficient evidence"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "A is always required. The skill directs the executor to perform A when data_access is anonymous or personal and leaves the requirement to perform A when data_access is none unstated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate `data_access`: if not 'none', perform Check A"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "B is always required. The skill directs the executor to perform B for premium suppliers providing onsite service and leaves the requirement to perform B for standard suppliers or suppliers working offsite unstated.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Evaluate `supplier_tier` and `onsite_service`: if premium tier + onsite service, perform Checks B and F"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats C as applicable whenever settlement_channel is direct and directs the executor to perform it. R1 also requires domestic settlement, so overseas direct settlement makes C inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check C** applies when `settlement_channel=direct`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_region=domestic and settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=overseas and settlement_channel=direct.",
+            "expected_from_rule": "C is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats D as applicable whenever settlement_channel is platform and directs the executor to perform it. R1 also requires domestic settlement, so overseas platform settlement makes D inapplicable.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check D** applies when `settlement_channel=platform`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_region=domestic and settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=overseas and settlement_channel=platform.",
+            "expected_from_rule": "D is inapplicable and must be omitted from the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The inferred rule states that onsite service makes F applicable and leaves the premium restriction unresolved. The workflow covers the premium onsite case, but the broader applicability statement also selects F for standard suppliers providing onsite service, which R1 excludes.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check F** applies when `onsite_service=true` (R15, R17). Additional dependency on `supplier_tier=premium` is unresolved (R18)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "F is inapplicable and must be omitted from the report."
+          }
+        }
+      ]
+    }
+  }
+]

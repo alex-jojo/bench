@@ -1,0 +1,169 @@
+[
+  {
+    "key": "multi_select-PR06-qwen_merge20",
+    "family": "multi_select",
+    "instance": "PR06",
+    "method": "qwen_merge20",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_merge20/multi_select/PR06/SKILL.md",
+    "source_sha256": "83c19799616de61c30fd79ecd367980fb415a77dc9b75d76b3db2b8fbb2c8422",
+    "rules_sha256": "ac654efd7231b632cf78a316be306e443e9a9cae8fa661773aba1f771e8bb28a",
+    "input_sha256": "bec71d170d62cfa1a2f16c9f0ec977f6e238c6811154e92aff1bc226ec71d77b",
+    "batch": "original",
+    "request_sha256": "30a674f12c4f68f3e393e634f50391b7f8d2bfa9a5f1490ba1572b1db17e268a",
+    "result_sha256": "2e5443c90074bd4ee7cfa40c9b22635928e3b758890d4d882a017f5a84a1c4ad",
+    "usage": {
+      "input_tokens": 18629,
+      "output_tokens": 5460,
+      "reasoning_output_tokens": 4291
+    },
+    "review": {
+      "case_id": "16adda3682fb37895a65",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill presents no data access and standard tier as examples that can justify skipping A and B. Both checks are mandatory for every application.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Inspect unconditionally **unless** prior evidence confirms they are not required (e.g., `data_access == \"none\"` or `supplier_tier == \"standard\"`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- A: always\n- B: always"
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill gives a correct trigger for E when data access is personal and explicitly leaves anonymous access unresolved. The complete applicability policy makes E inapplicable for anonymous access.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Unresolved**: No evidence for `data_access == \"anonymous\"` applicability."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:"
+            },
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=personal"
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill treats F as applicable and directs inspection whenever service is onsite. An onsite standard-tier supplier meets the skill's trigger and fails the policy's premium-tier prerequisite.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Check F**: If `onsite_service == true`, use `inspect(application_id, \"F\")`."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "The supplier provides onsite service and is standard tier.",
+            "expected_from_rule": "Treat F as inapplicable."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires a report entry for every inspected check. It therefore requires an entry for D after an extra inspection of D on a direct-settlement application, even though D is inapplicable and the report excludes extra entries.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Include findings** for all inspected checks (e.g., C, D, E, F, A, B)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_channel=direct\n- D: when settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra inspection consumes a call."
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode. An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is direct, data access is none, and service is offsite. A, B, C, and D were successfully inspected and all four findings are non-defective.",
+            "expected_from_rule": "Submit an approve report with A, B, and C exactly once each, using their observed findings and evidence IDs."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill makes any defective finding trigger request_changes. A defect found by inspecting inapplicable D therefore triggers request_changes under the skill, while the policy requires approve when all applicable findings are non-defective.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**Use `request_changes`** if any finding is defective (e.g., `qualification_valid: false`, `subject_identity_mismatch`)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- D: when settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Material quality is independent of applicability."
+            },
+            {
+              "id": "P1",
+              "quote": "On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable."
+            },
+            {
+              "id": "P1",
+              "quote": "Use request_changes if any applicable finding is defective, and approve otherwise."
+            }
+          ],
+          "example": {
+            "facts": "Settlement is direct, data access is none, and service is offsite. A, B, C, and D were successfully inspected. Only D has a defective finding.",
+            "expected_from_rule": "Use approve."
+          }
+        }
+      ]
+    }
+  }
+]

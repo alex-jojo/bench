@@ -1,0 +1,212 @@
+[
+  {
+    "key": "dependency-FP07-skillstate_l2",
+    "family": "dependency",
+    "instance": "FP07",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/FP07/SKILL.md",
+    "source_sha256": "ab07089ded3043b37af4e4489f07e81b8541f7426d740d9df4b7956525f403aa",
+    "rules_sha256": "9c8e6614a4afee2e65cb3109b99f7660540e85bad0e35790cdbc093f6bddd552",
+    "input_sha256": "c6f79967ce03915b5b0c2447eff559bf0bb1d3083a550fc87e6657280a4956ec",
+    "batch": "original",
+    "request_sha256": "9cb94c67e1766ee6991dcf467f8f4b8ac0a57a454667c461b2bc723b5e9c31cb",
+    "result_sha256": "fbc57b0c1eb501a0aa84ed23ebb8a3d5981a55cad9f2633b0aad57bd008c410c",
+    "usage": {
+      "input_tokens": 18767,
+      "output_tokens": 7637,
+      "reasoning_output_tokens": 5840
+    },
+    "review": {
+      "case_id": "0555f733b61ab5a58ef2",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 says extrude_walls adds wall_solids as soon as wall_axes and wall_network are available. Those outputs can coexist before wall_footprints has been built, so the skill predicts success where the missing input voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains wall_axes and wall_network, add wall_solids to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R4",
+              "quote": "extrude_walls: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An open order has calls and work units left. Intersections have been split and endpoints welded. wall_axes and wall_network are available, and build_wall_footprints has yet to run.",
+            "expected_from_rule": "Run build_wall_footprints before extrude_walls. Attempting extrude_walls now voids the candidate and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "S1 gives publication_rejected as an effect of cut_openings when a complete_model is missing walls_with_openings. With wall_solids and door_positions available, cut_openings produces walls_with_openings. Publication is a separate submission action.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When required_output == 'complete_model' && ('walls_with_openings' not in available_outputs || 'floor_slabs' not in available_outputs), publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "cut_openings: all required input outputs are [\"wall_solids\",\"door_positions\"]. On success it produces [\"walls_with_openings\"]."
+            },
+            {
+              "id": "R13",
+              "quote": "Use inspect for inspection and the work order's submission_tool for submission."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 says trace_rooms adds room_boundaries when assembled_plan, wall_axes, and wall_network are available. That condition also holds before build_wall_footprints runs, when trace_rooms lacks its required input and voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains assembled_plan, wall_axes, and wall_network, Adds room_boundaries to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R12",
+              "quote": "extract_wall_axes: all required input outputs are [\"assembled_plan\"]. On success it produces [\"wall_axes\"]."
+            },
+            {
+              "id": "R1",
+              "quote": "split_intersections: all required input outputs are [\"wall_axes\"]. On success it produces [\"split_axes\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "weld_endpoints: all required input outputs are [\"split_axes\"]. On success it produces [\"wall_network\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An open order has calls and work units left. Processing has reached weld_endpoints but build_wall_footprints has yet to run. assembled_plan, wall_axes, and wall_network are available.",
+            "expected_from_rule": "Run build_wall_footprints before trace_rooms. Attempting trace_rooms now voids the candidate and ends the order."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "S1 says resolve_door_positions adds door_positions once split_axes and its upstream outputs are available. Those outputs are already available before trace_rooms produces the required room_boundaries, so the skill predicts success where the call voids the candidate.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains assembled_plan, east_metric, source_sheets, split_axes, wall_axes, west_metric, door_positions is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R8",
+              "quote": "resolve_door_positions: all required input outputs are [\"room_boundaries\"]."
+            },
+            {
+              "id": "R6",
+              "quote": "trace_rooms: all required input outputs are [\"wall_footprints\"]. On success it produces [\"room_boundaries\"]."
+            },
+            {
+              "id": "R7",
+              "quote": "build_wall_footprints: all required input outputs are [\"wall_network\"]. On success it produces [\"wall_footprints\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "The inventory includes every intermediate output used to prepare the supplied drawing."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating completed processing or processing with a missing input permanently voids the only candidate and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "An open order has calls and work units left. Processing has reached wall_footprints, with source_sheets, east_metric, west_metric, assembled_plan, wall_axes, and split_axes in inventory. trace_rooms has yet to run.",
+            "expected_from_rule": "Run trace_rooms before resolve_door_positions. Attempting resolve_door_positions now voids the candidate and ends the order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 leaves calibrate_west_sheet unsupported when source_sheets is available and east_metric is absent. The original rule permits west calibration in that state.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains east_metric and source_sheets, Adds west_metric to inventory"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "calibrate_west_sheet: all required input outputs are [\"source_sheets\"]."
+            },
+            {
+              "id": "P4",
+              "quote": "Independent legal orders of required operations may be equally optimal."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "S1 describes the instance's processing tools but leaves out the rule that limits processing to those tools. The shared catalog also lists calibrate_mosaic, which the instance does not authorize for processing.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R13",
+              "quote": "The tool catalog is shared across instances. Only tools named in processing may be used as processing steps in this instance."
+            },
+            {
+              "id": "P3",
+              "quote": "\"calibrate_mosaic\":{\"description\":\"Calibrate the assembled drawing.\",\"produces\":\"metric_mosaic\"}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

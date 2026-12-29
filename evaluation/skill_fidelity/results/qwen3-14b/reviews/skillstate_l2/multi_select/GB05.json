@@ -1,0 +1,153 @@
+[
+  {
+    "key": "multi_select-GB05-skillstate_l2",
+    "family": "multi_select",
+    "instance": "GB05",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/multi_select/GB05/SKILL.md",
+    "source_sha256": "0f7d44a8f7ef069e31c7b981a6564a96fd81a4897825201232eabd59c9f0c9d7",
+    "rules_sha256": "f075555a62c7c35aaca64893804b92543d5bb259d1a53ac14057ef7c5f60edba",
+    "input_sha256": "9e2807b6ff9b40787e2b6722ced3984e5063fd0b7514f8d5e743bf92b258bec8",
+    "batch": "original",
+    "request_sha256": "801ba75b2f3e00ceceb20648f59db3359ee21b3c0a122d5e7f1a3cfb42021ead",
+    "result_sha256": "95462b72f879b7ce52a7f9e67a664b275852720039f5ca3215d59c6850ff0a8f",
+    "usage": {
+      "input_tokens": 17217,
+      "output_tokens": 1670,
+      "reasoning_output_tokens": 827
+    },
+    "review": {
+      "case_id": "b0563e0e139e50bbc214",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill requires skipping a when birthday and first_order are both false. R1 requires including a for every order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip if !(birthday || first_order)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "a: always"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill uses gift_wrap to decide whether to include d. R1 uses first_order, so a first purchase without gift wrapping requires d even though the skill says to skip it.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When gift_wrap is true, Include d"
+            },
+            {
+              "id": "S1",
+              "quote": "When gift_wrap is false, Skip d"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "d: when first_order=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires skipping e whenever gift_wrap is false. The packing policy permits skipping e only when birthday is also false, so the skill skips a required item on an unwrapped birthday order.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Skip if gift_wrap: false."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "e: when gift_wrap=true or birthday=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P2",
+              "quote": "\"e\": \"Decorative ribbon\""
+            }
+          ],
+          "example": {
+            "facts": "The box is empty at the start of an order with birthday=true and gift_wrap=false.",
+            "expected_from_rule": "Include e."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires including f whenever gift_wrap is true. R1 also requires courier=true, so the skill adds f to a gift-wrapped pickup order even though f is excluded.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When gift_wrap is true, Include 'f' (Extra cushioning pad)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "f: when courier=true and gift_wrap=true"
+            },
+            {
+              "id": "R2",
+              "quote": "All 32 Boolean combinations of the five public profile attributes are within the generator’s domain."
+            },
+            {
+              "id": "P1",
+              "quote": "The box starts empty."
+            },
+            {
+              "id": "P1",
+              "quote": "Call seal when the box contains exactly one unit of every required item and no other items."
+            },
+            {
+              "id": "P2",
+              "quote": "\"f\": \"Extra cushioning pad\""
+            }
+          ],
+          "example": {
+            "facts": "The box is empty at the start of an order with gift_wrap=true and courier=false.",
+            "expected_from_rule": "Skip f."
+          }
+        }
+      ]
+    }
+  }
+]

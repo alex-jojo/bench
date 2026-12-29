@@ -1,0 +1,282 @@
+[
+  {
+    "key": "multi_select-PR08-qwen_twenty",
+    "family": "multi_select",
+    "instance": "PR08",
+    "method": "qwen_twenty",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/qwen_twenty/multi_select/PR08/SKILL.md",
+    "source_sha256": "28a818dd3a52d9a84a5c9d203d6ca9cebbd9941161151722a80ed94ba6c7d727",
+    "rules_sha256": "8ac65302304075bc130514d33ddff486d7c1fb5abdb769e2d1c327b194f792e4",
+    "input_sha256": "8f3ce8fc4ccb2a2e0130de9372b7af890d61a1208c47fcae555a629af36c13ba",
+    "batch": "original",
+    "request_sha256": "87d7ba5075bd0040dc5dc6a45a35f8ea0f16ed9d1553d9bdc15b84a4f18267c2",
+    "result_sha256": "f01c7c270c26d7cb61cdfebdf59d7cd28a25d5e48d68f1785969cb157d13ef4d",
+    "usage": {
+      "input_tokens": 34746,
+      "output_tokens": 5656,
+      "reasoning_output_tokens": 3719
+    },
+    "review": {
+      "case_id": "270d8b615ddceaad94cd",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "R04 makes overseas settlement a prerequisite for C. A domestic application with direct settlement is possible and requires C.",
+          "skill_evidence": [
+            {
+              "id": "R04",
+              "quote": "**Skip Check C** unless `settlement_region` is \"overseas\" (unconfirmed)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_channel=direct"
+            },
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 names C as an applicable report entry in its platform-settlement example. Platform settlement excludes C.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "`settlement_channel` was **platform**"
+            },
+            {
+              "id": "R16",
+              "quote": "Include **only applicable checks** (e.g., C, D, E in R16)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "Complete applicability policy for this organization:\n- A: always\n- B: always\n- C: when settlement_channel=direct"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "On a domestic direct-settlement application, R03 requires inspecting C and R04 requires skipping it. The provisional wording supplies no priority that resolves the two commands.",
+          "skill_evidence": [
+            {
+              "id": "R03",
+              "quote": "**Check C**: Always inspect if `settlement_channel` is `\"direct\"`.",
+              "action": "Inspect C"
+            },
+            {
+              "id": "R04",
+              "quote": "**Skip Check C** unless `settlement_region` is \"overseas\" (unconfirmed).",
+              "action": "Skip C"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_channel=direct"
+            },
+            {
+              "id": "P1",
+              "quote": "Call submit_report after inspecting every applicable check."
+            }
+          ],
+          "example": {
+            "facts": "settlement_region=domestic and settlement_channel=direct. C is pending.",
+            "expected_from_rule": "Inspect C before submitting the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R18 offers unconditional application of D as an alternative to re-evaluation. That option treats D as applicable on a direct-settlement application, outside the platform-only rule.",
+          "skill_evidence": [
+            {
+              "id": "R18",
+              "quote": "**Check A/B/D**: Apply unconditionally (based on this example) or re-evaluate if additional attributes (e.g., `supplier_tier`) are known."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- C: when settlement_channel=direct\n- D: when settlement_channel=platform"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "P1",
+              "quote": "An extra or duplicate report entry earns zero report credit."
+            }
+          ],
+          "example": {
+            "facts": "The application uses direct settlement.",
+            "expected_from_rule": "Treat D as inapplicable and exclude it from the report."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R16 makes personal data access necessary for E. Anonymous data access also requires E.",
+          "skill_evidence": [
+            {
+              "id": "R16",
+              "quote": "**Check E (Data processing terms)** applies **only when** `data_access` is **personal**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "anonymous for access to anonymous data"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "With anonymous data access, R10 requires including E and R16 classifies E as inapplicable, which excludes it from the report under the reporting convention. Neither instruction has stated priority.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "If `data_access: anonymous` or `personal` → Include **B** and **E**.",
+              "action": "Include E"
+            },
+            {
+              "id": "R16",
+              "quote": "**Check E (Data processing terms)** applies **only when** `data_access` is **personal**.",
+              "action": "Exclude E as inapplicable"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            },
+            {
+              "id": "R1",
+              "quote": "- E: when data_access=anonymous or data_access=personal"
+            },
+            {
+              "id": "P1",
+              "quote": "Include each applicable check exactly once, with its finding and evidence ID from this episode."
+            }
+          ],
+          "example": {
+            "facts": "The application has data_access=anonymous.",
+            "expected_from_rule": "Inspect E and include it exactly once in the report."
+          }
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "R10 makes onsite service sufficient to include F. A standard-tier supplier can provide onsite service, and the policy excludes F for that supplier.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "If `onsite_service: true` → Include **A** and **F**."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            },
+            {
+              "id": "R3",
+              "quote": "Any combination of domestic or overseas, direct or platform, none or anonymous or personal, onsite or offsite, and standard or premium can occur."
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "Exclude F from the report."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "For a standard-tier onsite supplier, R10 requires including F and R08 prohibits including it. Neither instruction states a priority or an exception that resolves the overlap.",
+          "skill_evidence": [
+            {
+              "id": "R10",
+              "quote": "If `onsite_service: true` → Include **A** and **F**.",
+              "action": "Include F"
+            },
+            {
+              "id": "R08",
+              "quote": "**Check F:** Include only if `onsite_service == true` **and** `supplier_tier == \"premium\"`.",
+              "action": "Exclude F"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "The five profile fields accept their allowed values independently."
+            },
+            {
+              "id": "R1",
+              "quote": "- F: when onsite_service=true and supplier_tier=premium"
+            }
+          ],
+          "example": {
+            "facts": "onsite_service=true and supplier_tier=standard.",
+            "expected_from_rule": "Exclude F from the report."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skills direct the executor to use IDs from successful inspections, but leave out when an ID is first issued, that repetition returns the original ID, and that another legal inspection order can assign different IDs.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "The evidence ID is issued for this episode on the first successful inspection of each check. Repetition returns its original ID. Another legal inspection order may assign different IDs"
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "R06 directs the executor to inspect applicable D and E before other checks. The task explicitly permits any inspection order.",
+          "skill_evidence": [
+            {
+              "id": "R06",
+              "quote": "**Inspect checks D and E first** based on observed attributes"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Checks are independent and may be inspected in any order."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

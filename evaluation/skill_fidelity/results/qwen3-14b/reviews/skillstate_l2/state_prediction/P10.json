@@ -1,0 +1,187 @@
+[
+  {
+    "key": "state_prediction-P10-skillstate_l2",
+    "family": "state_prediction",
+    "instance": "P10",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/state_prediction/P10/SKILL.md",
+    "source_sha256": "17f940359b3dd4bee78e518ec7912b36e78747b5a1f2f7da64abde0d1774c50c",
+    "rules_sha256": "ea122a61e9f0b2dc0c4615b97dbbe9b92e01253ed7639a7b7f8bbe8af2caef94",
+    "input_sha256": "6f5cebd89237f96e349a65d3038a917b71e3b9cc2b8f5317f833dc82ea19c148",
+    "batch": "original",
+    "request_sha256": "b25b62cb1d2f49a9fbb631fea09788ad0e52b7275a6ef79d67156504b69b88c7",
+    "result_sha256": "9bc07bce5a89158b76955b0370e7ccfbfd535dbc6470ca8ca444f853d2be551a",
+    "usage": {
+      "input_tokens": 17574,
+      "output_tokens": 4192,
+      "reasoning_output_tokens": 2749
+    },
+    "review": {
+      "case_id": "99b5fcab2c87c6845326",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Not found in this review"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Found"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill says to flip only E whenever E starts at 0. That update is correct when F starts at 0. When F starts at 1, R3 also requires setting F to 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 0, flip clicked cell only (evidence: P10-019)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\",\"F\":\"g2\""
+            },
+            {
+              "id": "P2",
+              "quote": "Boundary clip skips out-of-grid neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click E with E=0 and F=1. From any starting board, click E if needed to set E=0, then click F if needed to set F=1. F's right stencil clips at the boundary.",
+            "expected_from_rule": "Set E to 1 and F to 0. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "When E starts at 1, the skill specifies that E flips but leaves F's update unresolved. R3 requires F to end at 1, so the skill omits when to flip F and when to leave it unchanged.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip clicked cell and possibly flip right neighbor (F), but conflicting transitions prevent definitive rule"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "\"E\":\"g2\""
+            },
+            {
+              "id": "R3",
+              "quote": "stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]"
+            },
+            {
+              "id": "R1",
+              "quote": "The entry is the neighbor's final value."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill's general G=1 branch says to leave H unchanged regardless of its starting value. R3 supports leaving H unchanged when H starts at 1 and requires flipping H when it starts at 0.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip clicked cell (G) to 0; leave H unchanged"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip, stencil=right, boundary=clip, neighbor_table_00_01_10_11=[0, 0, 1, 1]."
+            },
+            {
+              "id": "R1",
+              "quote": "Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11."
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            },
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"G\":\"g2\",\"H\":\"g1\""
+            }
+          ],
+          "example": {
+            "facts": "Click G with G=1 and H=0. From any starting board, click G if needed to set G=1, then click H if needed to set H=0. H's self stencil leaves G unchanged.",
+            "expected_from_rule": "Set G to 0 and H to 1. Leave all other cells unchanged."
+          }
+        },
+        {
+          "label": "Unresolved conflict",
+          "reason": "Both instructions apply when G starts at 1 and H starts at 0. One requires H to stay at 0 and the other requires H to become 1. The skill acknowledges uncertainty and gives neither instruction priority.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1, flip clicked cell (G) to 0; leave H unchanged",
+              "action": "Set G to 0 and leave H at 0."
+            },
+            {
+              "id": "S1",
+              "quote": "When clicked cell is 1 and right neighbor (H) is 0, flip clicked cell (G) to 0 and flip right neighbor (H) to 1",
+              "action": "Set G to 0 and H to 1."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P2",
+              "quote": "The 3 by 3 board has buttons A B C / D E F / G H I."
+            },
+            {
+              "id": "P2",
+              "quote": "\"G\":\"g2\",\"H\":\"g1\""
+            },
+            {
+              "id": "R3",
+              "quote": "g2: clicked_update=flip"
+            },
+            {
+              "id": "R2",
+              "quote": "g1: clicked_update=flip, stencil=self"
+            },
+            {
+              "id": "R1",
+              "quote": "A self stencil has no neighbors."
+            }
+          ],
+          "example": {
+            "facts": "Click G with G=1 and H=0. If needed, first click G to set G=1, then click H to set H=0 without changing G.",
+            "expected_from_rule": null
+          }
+        }
+      ]
+    }
+  }
+]

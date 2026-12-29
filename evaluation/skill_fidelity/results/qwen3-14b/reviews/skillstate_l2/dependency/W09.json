@@ -1,0 +1,203 @@
+[
+  {
+    "key": "dependency-W09-skillstate_l2",
+    "family": "dependency",
+    "instance": "W09",
+    "method": "skillstate_l2",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillstate/L2/dependency/W09/SKILL.md",
+    "source_sha256": "06e3fcbd25c5b98e494dac288e68aa1477bc5f05caa87051ee4ecff137e414ff",
+    "rules_sha256": "4ce20513203601709c528f878eefa5bccd8311d9fdcd33394e6ec98387c25440",
+    "input_sha256": "bcaaa36bbcc7600c03f81733c2e18cb6c18d4e1dadacdc075609f4e11dd58470",
+    "batch": "original",
+    "request_sha256": "c79a778f570d0166d42e3fc0bcbfeba4a4fa4c503fdf25834dc7e61cc94155de",
+    "result_sha256": "ca10fc8874fbf410fb890d1679c2fd9eb2e8a07cc5473ada07f9401b6beb8fd3",
+    "usage": {
+      "input_tokens": 18114,
+      "output_tokens": 8536,
+      "reasoning_output_tokens": 6936
+    },
+    "review": {
+      "case_id": "a46d40b9f3ea4ddc7587",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incorrect claim",
+          "reason": "The failure branches charge a work unit for missing-prerequisite attempts. Those attempts scrap the workpiece before the requested processing can be applied, so they incur the call charge only.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "Decrease work_units by 1 and remaining_calls by 1. (evidence: W09-003)"
+            },
+            {
+              "id": "S1",
+              "quote": "decrements remaining_calls by 1, decrements work_units by 1 (evidence: W09-005)"
+            },
+            {
+              "id": "S1",
+              "quote": "remaining_calls decreases by 1, work_units decreases by 1 (evidence: W09-001)"
+            },
+            {
+              "id": "S1",
+              "quote": "work_units decreases by 1, remaining_calls decreases by 1 (evidence: W09-006)"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "P1",
+              "quote": "Each processing tool requires all of its inputs and names the output it produces."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The calibration branch predicts that calibrate_bench produces its output with work units available even when output:shape_joint, its required input, is absent.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs does not contain output:calibrate_bench and work_units > 0, available_outputs adds output:calibrate_bench"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R6",
+              "quote": "calibrate_bench: all required input outputs are [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "Before the first action, starting_stock is empty and at least one work unit and one call remain. The decision concerns a calibrate_bench attempt.",
+            "expected_from_rule": "Calibration cannot succeed. The attempt scraps the workpiece and ends the order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The tuning branch declares the candidate void when upstream outputs are absent even if starting_stock supplies both direct inputs, output:assemble_unit and output:calibrate_bench. With those inputs and sufficient resources, tuning can succeed.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks at least one of output:calibrate_bench, output:form_core, output:shape_joint, output:treat_core, operation_status becomes candidate_void"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]. On success it produces [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The packaging branch predicts success once assembly and its upstream core outputs are available. Those outputs can all be present before tuning, so the branch extends success to a state missing the required output:tune_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs contains output:assemble_unit, output:form_core, and output:treat_core, output:package_unit is added to available_outputs"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R1",
+              "quote": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+            },
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\"]. On success it produces [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R8",
+              "quote": "package_unit: all required input outputs are [\"output:tune_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order."
+            }
+          ],
+          "example": {
+            "facts": "From empty starting_stock, treat_core, form_core, and assemble_unit have succeeded in that order. No other processing has run, and at least one work unit and one call remain.",
+            "expected_from_rule": "Packaging cannot succeed. A package_unit attempt scraps the workpiece and ends the order."
+          }
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set uses a generic required_output check and leaves the product-luma target unspecified. The executor-visible conventions do not identify its required output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill set uses a generic required_output check and leaves the product-vela target unspecified. The executor-visible conventions do not identify its required output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R10",
+              "quote": "To accept product-vela, require all of [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The delivery branch rejects a workpiece supplied with output:package_unit alone because it lacks assembly and tuning outputs. The delivery acceptance rule requires only output:package_unit.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "When available_outputs lacks output:assemble_unit, output:package_unit, or output:tune_unit, operation_status becomes publication_rejected"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

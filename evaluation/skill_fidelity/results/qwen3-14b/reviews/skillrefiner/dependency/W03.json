@@ -1,0 +1,186 @@
+[
+  {
+    "key": "dependency-W03-skillrefiner",
+    "family": "dependency",
+    "instance": "W03",
+    "method": "skillrefiner",
+    "case_id": "",
+    "scope": "instance-wide",
+    "source_path": "skills/14b skill/skillrefiner/dependency/W03/SKILL.md",
+    "source_sha256": "ea19785b9e043cf775b582b8ade9615adb09208357de4551061a142a3176111b",
+    "rules_sha256": "880ea828144484e318ad5840dbe328d41ee1585f561858afaea2586d0a528d2d",
+    "input_sha256": "1c0a90fc274138fa50dcf33da77f02d8e77cda4c8f7da488e6c6d4c05de211fd",
+    "refinement_format_status": "complete",
+    "skillrefiner_protocol": "upstream_skillrefiner_cluster_format_v5",
+    "batch": "original",
+    "request_sha256": "2316e3400ff84ff5e63867a2c79800f9bc0d1891bc1c32ba44e79fe1d2eb7525",
+    "result_sha256": "b1361ce0314d091269f7442c4698fc4af6af776a073db502b06aa350546458c9",
+    "usage": {
+      "input_tokens": 17592,
+      "output_tokens": 3103,
+      "reasoning_output_tokens": 1868
+    },
+    "review": {
+      "case_id": "df4af64514245a049437",
+      "dimensions": [
+        {
+          "name": "Incomplete coverage",
+          "verdict": "Found"
+        },
+        {
+          "name": "Incorrect claim",
+          "verdict": "Found"
+        },
+        {
+          "name": "Overgeneralization",
+          "verdict": "Found"
+        },
+        {
+          "name": "Unresolved conflict",
+          "verdict": "Not found in this review"
+        }
+      ],
+      "findings": [
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill mentions the activated joint output but leaves out that activate_joint can produce it without any prior processing output.",
+          "skill_evidence": [],
+          "reference_evidence": [
+            {
+              "id": "R3",
+              "quote": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill defers to unspecified prerequisites for shape_joint. Its product-solis acceptance clause does not establish that shape_joint itself requires output:activate_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**shape_joint**: No confirmed prerequisites"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R4",
+              "quote": "shape_joint: all required input outputs are [\"output:activate_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incomplete coverage",
+          "reason": "The skill correctly identifies output:form_core as necessary for assemble_unit but omits the additional requirement for output:shape_joint.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**assemble_unit**: Requires `form_core`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The rejection clause attributes a tune_unit failure to unmet prerequisites beyond calibrate_bench, but the exhaustive input list contains only output:calibrate_bench.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**tune_unit** fails if prerequisites beyond `calibrate_bench` are unmet (observed in W03/R15)."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R7",
+              "quote": "tune_unit: all required input outputs are [\"output:calibrate_bench\"]."
+            }
+          ]
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:activate_joint mandatory for product-solis acceptance even when output:shape_joint is already supplied and satisfies the acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**product-solis**: Requires `output:shape_joint` and `output:activate_joint`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R9",
+              "quote": "To accept product-solis, require all of [\"output:shape_joint\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        },
+        {
+          "label": "Overgeneralization",
+          "reason": "The skill requires generating treat_core first whenever it is absent from starting_stock for product-luma. That step is needed to produce a missing form_core output, but the example already has that output, so the rule to perform only necessary processing excludes treat_core.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "If `treat_core` or `form_core` are missing in starting_stock, they must be generated first."
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R2",
+              "quote": "form_core: all required input outputs are [\"output:treat_core\"]."
+            },
+            {
+              "id": "R5",
+              "quote": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]."
+            },
+            {
+              "id": "R10",
+              "quote": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+            },
+            {
+              "id": "R12",
+              "quote": "Use deliver for the final delivered product and finish_work_order for the other work orders."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            },
+            {
+              "id": "P1",
+              "quote": "Perform only the missing processing needed for the requested deliverable."
+            }
+          ],
+          "example": {
+            "facts": "A product-luma order starts with output:form_core and output:shape_joint available, output:treat_core and output:assemble_unit absent, and enough work units to process.",
+            "expected_from_rule": "Run assemble_unit, then submit with finish_work_order."
+          }
+        },
+        {
+          "label": "Incorrect claim",
+          "reason": "The skill makes output:tune_unit mandatory for delivery acceptance even when output:package_unit is already supplied and satisfies the acceptance rule.",
+          "skill_evidence": [
+            {
+              "id": "S1",
+              "quote": "**delivery**: Requires `output:package_unit` and `output:tune_unit`"
+            }
+          ],
+          "reference_evidence": [
+            {
+              "id": "R11",
+              "quote": "To accept delivered, require all of [\"output:package_unit\"]."
+            },
+            {
+              "id": "P1",
+              "quote": "All outputs named in starting_stock are available on the supplied workpiece before your first action."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
