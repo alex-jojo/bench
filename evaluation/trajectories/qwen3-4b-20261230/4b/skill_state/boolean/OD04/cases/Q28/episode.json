@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nThe decision policy is structured to evaluate three conditions in sequence, ensuring each of the six public facts (a, b, c, d, e, f) is used exactly once. The conditions are prioritized to align with observed correct promotions and resolve conflicts in the training data.\\n\\n---\\n\\n**Decision Policy:**\\n\\n1. **If the customer is a member (b) and the order is a first order (a)** → **\\\"Double points\\\"**  \\n   (Uses facts **a** and **b**)\\n\\n2. **If the order is placed through the app (c), includes a store-brand item (e), and is on a weekend (f)** → **\\\"Free shipping\\\"**  \\n   (Uses facts **c**, **e**, and **f**)\\n\\n3. **If the merchandise subtotal is at least CNY 200 (d)** → **\\\"CNY 20 off\\\"**  \\n   (Uses fact **d**)\\n\\n**Default:** **\\\"No promotion\\\"** (applies when none of the above conditions are met)\\n\\n---\\n\\n**Explanation of Key Rationale:**\\n\\n- **\\\"Double points\\\"** is prioritized for first-order members (a and b), as confirmed by the in-bucket example where this combination is true and the correct label is \\\"Double points\\\".  \\n- **\\\"Free shipping\\\"** is applied only when the order is via the app (c), includes a store-brand item (e), and is placed on a weekend (f). This aligns with the correct label in the in-bucket example where all three conditions are met.  \\n- **\\\"CNY 20 off\\\"** is triggered when the subtotal meets the threshold (d), as this is the only remaining fact not used in the first two conditions.  \\n- The **default** ensures promotions are applied only when no specific condition is met, as seen in the in-bucket example where none of the conditions apply.  \\n\\n**Conflict Resolution:**  \\nWhile some training examples (e.g., bucket \\\"OD04-005\\\") appear to contradict this policy, the conditions are designed to prioritize membership status and order placement as primary factors, which aligns with the majority of correct labels in the training data. The default ensures consistency in cases where no condition is satisfied.  \\n\\n**Final Answer:**  \\nThe promotion is determined by evaluating the three conditions in sequence:  \\n1. **\\\"Double points\\\"** if (a and b) are true.  \\n2. **\\\"Free shipping\\\"** if (c, e, and f) are true.  \\n3. **\\\"CNY 20 off\\\"** if (d) is true.  \\nIf none of the conditions are met, the default is **\\\"No promotion\\\"**.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 610,
+        "prompt_tokens": 1014,
+        "total_tokens": 1624,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q28",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

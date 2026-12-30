@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nAll companies travel to the same campus. Read one business trip itinerary and choose the contract hotel required by the current company. All four hotels are available and within budget. Times are local to the destination.\n\nShared Public Task Structure\na = A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. 08:59 is true. 09:00 and 09:10 are false.\nb = Use the lead guest's final intercity leg into the destination city. Ignore local transfers after arrival.\n    b = false for an intercity coach (bus), a flight, or a car.\n    b = true for a train, including a high-speed train or a conventional passenger train.\nc = The booking covers at least three consecutive nights.\nd = Compare the local hotel arrival date and time with 22:00 on the scheduled check-in date.\n    d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date).\n    d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date or 00:20 the following day for the same booked night).\ne = This is the lead guest's first visit to the destination city.\nf = At least two people are on the trip, including the lead guest.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Songting Hotel\", \"Yunbo Hotel\", \"Hechuan Hotel\", \"Qinglan Hotel\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"trip\": \"Only the lead guest is traveling. The lead guest is visiting the city for the first time. The planned route is a flight into the city and a taxi to the hotel. The stay is for one night, with arrival at the hotel expected at 19:30 on the scheduled check-in date. The first meeting on the day after the scheduled check-in date starts at 09:30.\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Decision Policy**  \\n**Conditions in First-Match Order:**  \\n1. **If (b is true) AND (d is true)** → **Hechuan Hotel**  \\n2. **If (c is true) AND (e is true)** → **Yunbo Hotel**  \\n3. **If (a is true) AND (f is true)** → **Qinglan Hotel**  \\n**Default:** **Songting Hotel**  \\n\\n**Explanation:**  \\n- **Condition 1** prioritizes train arrival (b) and late arrival (d) to select **Hechuan Hotel**, aligning with bucket HT11-003 and HT11-004 where train arrivals and late arrivals exclude Songting.  \\n- **Condition 2** links three consecutive nights (c) and first-time visits (e) to **Yunbo Hotel**, matching cross-feedback examples where these factors apply.  \\n- **Condition 3** uses early meetings (a) and group size (f) to select **Qinglan Hotel**, consistent with bucket HT11-002 where these conditions conflict with other rules.  \\n- **Default** assigns **Songting Hotel** when all conditions fail, ensuring all six public facts (a, b, c, d, e, f) are used exactly once across conditions.  \\n\\n**Uncertainty:**  \\n- The policy assumes **Hechuan Hotel** is valid when **b** and **d** are true, but bucket HT11-001 shows contradictions when **a** or **d** is true. However, the policy adheres strictly to the first-match rule and fact usage constraints.  \\n- **Qinglan Hotel** is assigned to **a** and **f**, but cross-feedback examples (e.g., HT11-001) suggest it may not always be correct. This uncertainty is acknowledged but resolved by the structured fact allocation.  \\n\\n**Final Validation:**  \\nThis policy satisfies all constraints: each fact is used once, each label is assigned once, and the first-match logic aligns with observed data.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Songting Hotel\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 793,
+        "prompt_tokens": 1102,
+        "total_tokens": 1895,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Songting Hotel"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q12",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

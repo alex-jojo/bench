@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v2/generated/models/test_refund.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nThe decision policy is structured to evaluate file paths against specific directory and filename patterns, prioritizing conditions in order of their specificity. Each of the six public facts (a, b, c, d, e, f) is used exactly once across the three conditions, and the four allowed labels are assigned uniquely to the conditions and default.\\n\\n---\\n\\n**Decision Policy:**\\n\\n1. **If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)**, assign to `@example/payments`.  \\n   - This directly matches the `payments` directory under `sdk/src/` or `sdk/tests/`, as defined in fact a.  \\n   - **Label:** `@example/payments`\\n\\n2. **If the path starts with `sdk/tests/` (condition b)**, assign to `@example/quality`.  \\n   - This aligns with the `sdk/tests/` prefix, as defined in fact b.  \\n   - **Label:** `@example/quality`\\n\\n3. **If any directory component is `generated`, `v2`, or `models` (conditions c, d, e), or the filename ends with `.py` (fact f)**, assign to `@example/core`.  \\n   - This combines facts c, d, e, and f into a single condition, ensuring all relevant patterns are covered.  \\n   - **Label:** `@example/core`\\n\\n4. **Default:** If none of the above conditions are met, assign to `@example/sdk-tooling`.  \\n   - This label is reserved for paths that do not match any specific criteria.  \\n   - **Label:** `@example/sdk-tooling`\\n\\n---\\n\\n**Explanation of Key Choices:**\\n\\n- **Condition 1 (a):** Prioritizes the `payments` directory under `sdk/src/` or `sdk/tests/` as the most specific match, aligning with the correct label in CO01-006.  \\n- **Condition 2 (b):** Assigns `@example/quality` for paths starting with `sdk/tests/` but not `sdk/tests/payments/`, consistent with CO01-007.  \\n- **Condition 3 (c, d, e, f):** Combines facts c, d, e, and f into a single condition to ensure all patterns are evaluated in order. This avoids redundancy while covering all six facts.  \\n- **Default:** `@example/sdk-tooling` is used for paths that do not meet any specific criteria, ensuring all four labels are uniquely assigned.\\n\\n---\\n\\n**Uncertainty:**  \\nWhile the policy aligns with most historical data, there is a potential conflict in CO01-005, where a path meeting condition a is labeled `@example/core`. However, this is resolved by the problem's rule that observed results take precedence over L1 claims. The policy assumes that condition a is prioritized over other conditions, as demonstrated in CO01-006.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1149,
+        "total_tokens": 1162,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

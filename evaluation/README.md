@@ -1,5 +1,11 @@
 # Held-out evaluation
 
+## Qwen3-4B self-evaluation
+
+The [December 30 results](trajectories/qwen3-4b-20261230/README.md) add 7,932 graded cases for 661 Qwen3-4B skills. Qwen3-4B answered 1,891 correctly at temperature 0. Together with the December 28 release, this covers all 1,728 Qwen3-4B skill instances across nine methods, with 4,996 correct answers in 20,736 attempts.
+
+[Compare all nine methods](trajectories/qwen3-4b-20261230/combined-method-results.csv) or browse the new [instance reports](trajectories/qwen3-4b-20261230/instance-results.csv) and [case trajectories](trajectories/qwen3-4b-20261230/case-results.csv).
+
 ## Given Rules with Qwen3-4B
 
 On December 30, 2026, Qwen3-4B solved **2,208 of 2,304 held-out cases (95.83%)** at temperature 0 with the instance rules supplied directly. The [Given Rules report](trajectories/given_rules/gr4b1230c71d/README.md) covers all 16 environments and links to the 192 instance reports. Download the [environment results](trajectories/given_rules/gr4b1230c71d/environment-results.csv) or the [case results](trajectories/given_rules/gr4b1230c71d/case-results.csv) to compare scores.
