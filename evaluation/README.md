@@ -1,5 +1,9 @@
 # Held-out evaluation
 
+## Given Rules with Qwen3-4B
+
+On December 30, 2026, Qwen3-4B solved **2,208 of 2,304 held-out cases (95.83%)** at temperature 0 with the instance rules supplied directly. The [Given Rules report](trajectories/given_rules/gr4b1230c71d/README.md) covers all 16 environments and links to the 192 instance reports. Download the [environment results](trajectories/given_rules/gr4b1230c71d/environment-results.csv) or the [case results](trajectories/given_rules/gr4b1230c71d/case-results.csv) to compare scores.
+
 ## December 2026 Qwen3-4B evaluations
 
 [Browse all 27 batches](trajectories/qwen3-4b-20261228/README.md) or download the [case results](trajectories/qwen3-4b-20261228/case-results.csv) and [instance results](trajectories/qwen3-4b-20261228/instance-results.csv). Qwen3-4B answered 12,420 of 39,192 scored cases correctly. The release includes the public episodes for every attempt and the native trajectories for 9,276 multi-select cases.
