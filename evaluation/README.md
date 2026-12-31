@@ -10,6 +10,10 @@ The [December 30 results](trajectories/qwen3-4b-20261230/README.md) add 7,932 gr
 
 The [December 18 Direct control](trajectories/direct/9b71af2c7d/README.md) scored **196 of 2,304 held-out cases (8.51%)** at temperature 0 without instance rules or generated skills. Browse the [16 environments](trajectories/direct/9b71af2c7d/environment-results.csv) and [192 instance reports](trajectories/direct/9b71af2c7d/instance-results.csv). The [case index](trajectories/direct/9b71af2c7d/case-results.csv) gives the score and trajectory paths for each attempt.
 
+## Direct20 with Qwen3-4B
+
+The [December 31 Direct20 evaluation](trajectories/direct20/d20b4cb12ab/README.md) scored **481 of 2,304 held-out cases (20.88%)** at temperature 0. Qwen3-4B received 20 training histories per instance. Browse the [16 environments](trajectories/direct20/d20b4cb12ab/environment-results.csv), [192 instance reports](trajectories/direct20/d20b4cb12ab/instance-results.csv) and [case results with trajectory paths](trajectories/direct20/d20b4cb12ab/case-results.csv).
+
 ## Given Rules with Qwen3-4B
 
 On December 30, 2026, Qwen3-4B solved **2,208 of 2,304 held-out cases (95.83%)** at temperature 0 with the instance rules supplied directly. The [Given Rules report](trajectories/given_rules/gr4b1230c71d/README.md) covers all 16 environments and links to the 192 instance reports. Download the [environment results](trajectories/given_rules/gr4b1230c71d/environment-results.csv) or the [case results](trajectories/given_rules/gr4b1230c71d/case-results.csv) to compare scores.
