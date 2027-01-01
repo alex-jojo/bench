@@ -61,6 +61,16 @@ class SharedEvaluation(unittest.TestCase):
                     self.assertEqual(metrics["settings"]["test_tokens"], 8192)
                     self.assertEqual(metrics["recorded_test_requests"], len(sent))
                     self.assertEqual(metrics["answer_protocol"], "single-chat-thinking-v1")
+                    if family == "dependency":
+                        self.assertEqual(metrics["observation_protocol"], "dependency-hidden-v1")
+                        self.assertGreater(len(sent), 1)
+                        for payload in sent[1:]:
+                            observation = json.loads(payload["messages"][-1]["content"])
+                            self.assertNotIn("process_score", observation)
+                            self.assertIn("observation", observation)
+                            self.assertIn("format_error", observation)
+                    else:
+                        self.assertNotIn("observation_protocol", metrics)
                     self.assertEqual(len(sent), metrics["test_model_calls"])
                     self.assertEqual(metrics["physical_api_requests"], len(sent))
                     self.assertEqual(metrics["logical_model_calls"], metrics["test_model_calls"])
@@ -518,6 +528,62 @@ class SharedEvaluation(unittest.TestCase):
                 self.assertFalse(row["success"])
                 self.assertEqual(row["format_errors"], expected)
 
+    def test_dependency_hidden_scores_and_legacy_replay(self):
+        import httpx
+        from experiments.baseline_eval import solver_protocol
+        from experiments.baseline_replay import replay
+        from skill_experiments.model import save
+
+        suite = Suite("dependency", "W01")
+        qid = "T01"
+        contexts = {qid: ""}
+        actions = iter(("form_core", "calibrate_bench", "finish_work_order"))
+        sent = []
+
+        def chat(client, request, **kwargs):
+            messages = json.loads(request.content)["messages"]
+            sent.append(messages)
+            order = json.loads(messages[1]["content"])
+            action = {"name": next(actions), "arguments": {"work_order_id": order["work_order_id"]}}
+            message = {"role": "assistant", "content": "<think></think>" + json.dumps({"action": action})}
+            choice = {"index": 0, "message": message, "finish_reason": "stop"}
+            return httpx.Response(200, request=request, json={"model": "fixture", "choices": [choice]})
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(httpx.Client, "send", chat):
+            out = Path(tmp) / "run"
+            metrics = evaluate(suite, "direct", contexts, out, model="fixture",
+                               base_url="http://fixture.invalid/v1", cases=[qid])
+            folder = out / "cases" / qid
+            episode = json.loads((folder / "episode.json").read_bytes())
+            receipts = [s["observation"] for s in episode["steps"]]
+            self.assertEqual([r["process_score"] for r in receipts], [0.0, 0.5, 1.0])
+            self.assertEqual(metrics["mean_necessary_output_process_score"], 1.0)
+            self.assertEqual(metrics["correct"], 1)
+            self.assertEqual(len(sent), 3)
+            for index, messages in enumerate(sent):
+                self.assertNotIn("process_score", str(messages))
+                for receipt, msg in zip(receipts[:index], messages[3::2], strict=True):
+                    self.assertEqual(json.loads(msg["content"]),
+                                     {k: v for k, v in receipt.items() if k != "process_score"})
+            self.assertEqual(replay(suite, "direct", contexts, out), metrics)
+
+            # Reconstruct the requests made before dependency observations were versioned.
+            for number in (2, 3):
+                path = folder / f"turn-{number:02}" / "request.json"
+                request = json.loads(path.read_bytes())
+                for receipt, msg in zip(receipts, request["messages"][3::2]):
+                    msg["content"] = json.dumps(receipt, ensure_ascii=False, separators=(",", ":"))
+                save(path, request)
+            with self.assertRaises(AssertionError):
+                replay(suite, "direct", contexts, out)
+            self.assertEqual(metrics.pop("observation_protocol"),
+                             solver_protocol(suite, "fixture")["observation_protocol"])
+            save(out / "metrics.json", metrics)
+            self.assertEqual(replay(suite, "direct", contexts, out), metrics)
+            save(out / "metrics.json", {**metrics, "observation_protocol": "unknown"})
+            with self.assertRaisesRegex(ValueError, "observation_protocol"):
+                replay(suite, "direct", contexts, out)
+
     def test_dependency_tool_contract_and_premature_submission(self):
         from experiments.baseline_eval import run_case
         from skill_experiments.model import Settings
@@ -529,11 +595,14 @@ class SharedEvaluation(unittest.TestCase):
                 order = json.loads(suite.opening(qid, "direct", "", suite.session(qid))[1]["content"])
                 args = {"work_order_id": order["work_order_id"]}
                 actions = iter((("missing_tool", args), ("inspect", {}), (order["submission_tool"], args)))
-                def generate(*unused):
+                def generate(client, settings, messages, *unused):
+                    self.assertIn("process_score", messages[1]["content"])
+                    for message in messages[3::2]:
+                        self.assertNotIn("process_score", json.loads(message["content"]))
                     name, arguments = next(actions)
                     return json.dumps({"action": {"name": name, "arguments": arguments}}), True, "stop", {"model": "fixture"}
                 with self.subTest(iid=iid):
-                    row = run_case(suite, qid, "direct", "", Path(tmp) / iid, Settings(), None, generate=generate)
+                    row = run_case(suite, qid, "direct20", "", Path(tmp) / iid, Settings(), None, generate=generate)
                     self.assertFalse(row["success"])
                     self.assertEqual((row["model_calls"], row["format_errors"]), (3, 2))
 

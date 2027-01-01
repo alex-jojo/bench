@@ -6,7 +6,8 @@ import tempfile
 from types import SimpleNamespace
 
 from .request_ledger import request_counts
-from .baseline_eval import CHAT_PROTOCOL, FORMAT_ERRORS_VERSION, completion_result, decode, run_case, run_interactive_case, sha
+from .baseline_eval import (CHAT_PROTOCOL, DEPENDENCY_OBSERVATION_PROTOCOL, FORMAT_ERRORS_VERSION,
+                            completion_result, decode, run_case, run_interactive_case, sha)
 from experiments.constrained_actions import JSON_PROTOCOL
 from skill_experiments.model import Settings
 
@@ -17,6 +18,10 @@ def read(path):
 
 def replay(suite, method, contexts, source):
     metrics = read(source / "metrics.json")
+    # Legacy dependency runs recorded feedback="hidden" but forwarded the native receipt.
+    legacy_dependency = suite.family == "dependency" and "observation_protocol" not in metrics
+    if "observation_protocol" in metrics and metrics["observation_protocol"] != DEPENDENCY_OBSERVATION_PROTOCOL:
+        raise ValueError(f"Unknown observation_protocol: {metrics['observation_protocol']}")
     format_version = metrics.get("format_errors_version")
     if format_version not in (None, FORMAT_ERRORS_VERSION):
         raise ValueError(f"Unknown format_errors_version: {format_version}")
@@ -108,7 +113,8 @@ def replay(suite, method, contexts, source):
                         assert request["extra_body"]["chat_template_kwargs"]["enable_thinking"] == settings.enable_thinking
                     return decode(read(original / "response.json"))
                 observed = run_case(suite, qid, method, context, scratch / qid, settings, None, generate=recorded,
-                                    feedback=metrics.get("feedback", "hidden"), turn_prompt=metrics.get("turn_prompt"))
+                                    feedback=metrics.get("feedback", "hidden"), turn_prompt=metrics.get("turn_prompt"),
+                                    legacy_dependency_observations=legacy_dependency)
             episode = read(scratch / qid / "episode.json")
             if format_version is None:
                 # Unversioned runs counted incomplete interactive turns or top-level parse errors.

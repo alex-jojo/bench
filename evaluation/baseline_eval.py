@@ -20,12 +20,15 @@ from skill_experiments.pipeline import observation_message
 
 PROTOCOL = "shared_baseline_evaluation_v1"
 CHAT_PROTOCOL = "single-chat-thinking-v1"
+DEPENDENCY_OBSERVATION_PROTOCOL = "dependency-hidden-v1"
 FORMAT_ERRORS_VERSION = "native_submission_v1"
 PER_CASE = ("bge_top5", "skillpyramid")
 
 
 def solver_protocol(suite, model, *, feedback="hidden"):
     """Resolve new runs and cache keys together. Replay uses the recorded protocol."""
+    if suite.family == "dependency":
+        return {"answer_protocol": CHAT_PROTOCOL, "observation_protocol": DEPENDENCY_OBSERVATION_PROTOCOL}
     if (suite.family, suite.protocol, model) != ("multi_select", "interactive", "Qwen3-4B"):
         return {"answer_protocol": CHAT_PROTOCOL}
     from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL
@@ -110,7 +113,7 @@ def completion_result(raw):
 
 
 def run_case(suite, case, method, skill, folder, settings, client, *, generate=None, feedback="hidden",
-             turn_prompt="default"):
+             turn_prompt="default", legacy_dependency_observations=False):
     from experiments.four_systems.experiment import stable_seed
     generate = generate or chat_turn
     if suite.protocol == "interactive":
@@ -152,6 +155,9 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
         if session.done:
             grade = session.grade() if callable(session.grade) else session.grade
             break
+        if suite.family == "dependency" and not legacy_dependency_observations:
+            # Keep the full receipt in the episode. Only the solver's live view omits progress.
+            receipt = {key: value for key, value in receipt.items() if key != "process_score"}
         observation = observation_message(session, receipt)
         messages.extend([{"role": "assistant", "content": final if usable else ""},
                          {"role": "user", "content": observation}])
@@ -289,7 +295,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
             metrics["case_workers"] = min(case_workers, len(cases))
         if isolate_vllm_cache:
             metrics["cache_isolation"] = "vllm_per_request"
-        metrics["answer_protocol"] = suite.answer_protocol
+        metrics.update(protocol)
         if suite.protocol == "interactive" and (turn_prompt := suite.interactive.turn_prompt(method)):
             metrics["turn_prompt"] = turn_prompt
         for field in ("report_partial_score", "process_rate", "success_and_optimal",
