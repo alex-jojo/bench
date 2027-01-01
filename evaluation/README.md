@@ -38,7 +38,7 @@ Browse [all 2,268 SkillState L2 held-out trajectories](trajectories/skill_state/
 
 ### Qwen3-8B skill evaluations
 
-Qwen3-4B evaluated four methods on the same 2,304 held-out cases at temperature 0 with hidden feedback. Each method covers 192 instances in 16 environments. The results include all attempts, including format errors.
+Qwen3-4B evaluated four methods on the same 2,304 held-out cases at temperature 0 with `--feedback hidden`. See [Dependency observations](#dependency-observations) for the behavior of this flag in archived runs. Each method covers 192 instances in 16 environments. The results include all attempts, including format errors.
 
 | Method | Correct | Scored | Planned | Accuracy | Results |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -66,3 +66,9 @@ Each scored case has a `cases/<case>/episode.json`. The run's `metrics.json` rec
 Multi-select uses interactive tool episodes with hidden step rewards by default. All Qwen3-4B methods use [legal-action decoding](../tasks/multi_select/suite/README.md#interactive-test-trajectories) for these episodes. The evaluator requires the matching local tokenizer and records `answer_protocol=multi-select-legal-action-v1`. Use the original protocol for an archived replay. See the [PR01 walkthrough](../README.md#supplier-review-walkthrough-pr01) for a complete example and [verification](verification/) for the offline checks.
 
 Runs with `format_errors_version` set to `native_submission_v1` count one format error for each scored turn with an incomplete reply or a submission rejected by the native format checks. These include invalid labels or state shapes, unknown tools, invalid arguments and malformed supplier reports. A well-formed wrong prediction, a premature submission with a valid payload, or a valid operation attempted before its prerequisites earns zero format errors. The run total sums the per-case counts. Replay uses the original counting rule for older runs that omit the version.
+
+### Dependency observations
+
+New dependency evaluations record `"observation_protocol": "dependency-hidden-v1"` in `metrics.json`. The solver receives the operation status, updated state, remaining resources and any format errors. The evaluator removes `process_score` from each live observation before the next model call. Training histories, including the examples supplied by Direct20, retain their rewards. The native receipts in `episode.json` and the final grades retain the original scoring data.
+
+Before this version, Workshop, Grouped Ledger and Component Upgrade sent cumulative progress to the solver even with `--feedback hidden`. Floor Plan already hid progress. Replay preserves the original observations for unversioned runs. Keep the affected historical results separate from new evaluations.
